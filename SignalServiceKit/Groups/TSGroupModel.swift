@@ -26,6 +26,7 @@ public final class TSGroupModelV2: TSGroupModel {
         self.secretParamsData = coder.decodeObject(of: NSData.self, forKey: "secretParamsData") as Data? ?? Data()
         self.wasJustMigrated = coder.decodeObject(of: NSNumber.self, forKey: "wasJustMigrated")?.boolValue ?? false
         self.isTerminated = coder.decodeObject(of: NSNumber.self, forKey: "isTerminated")?.boolValue ?? false
+        self.isDeletedTombstone = coder.decodeObject(of: NSNumber.self, forKey: "isDeletedTombstone")?.boolValue ?? false
         super.init(coder: coder)
     }
 
@@ -51,6 +52,7 @@ public final class TSGroupModelV2: TSGroupModel {
         coder.encode(self.secretParamsData, forKey: "secretParamsData")
         coder.encode(NSNumber(value: self.wasJustMigrated), forKey: "wasJustMigrated")
         coder.encode(NSNumber(value: self.isTerminated), forKey: "isTerminated")
+        coder.encode(NSNumber(value: self.isDeletedTombstone), forKey: "isDeletedTombstone")
     }
 
     override public var hash: Int {
@@ -70,6 +72,7 @@ public final class TSGroupModelV2: TSGroupModel {
         hasher.combine(secretParamsData)
         hasher.combine(wasJustMigrated)
         hasher.combine(isTerminated)
+        hasher.combine(isDeletedTombstone)
         return hasher.finalize()
     }
 
@@ -90,6 +93,7 @@ public final class TSGroupModelV2: TSGroupModel {
         guard self.secretParamsData == object.secretParamsData else { return false }
         guard self.wasJustMigrated == object.wasJustMigrated else { return false }
         guard self.isTerminated == object.isTerminated else { return false }
+        guard self.isDeletedTombstone == object.isDeletedTombstone else { return false }
         return true
     }
 
@@ -109,6 +113,7 @@ public final class TSGroupModelV2: TSGroupModel {
         result.secretParamsData = self.secretParamsData
         result.wasJustMigrated = self.wasJustMigrated
         result.isTerminated = self.isTerminated
+        result.isDeletedTombstone = self.isDeletedTombstone
         return result
     }
 
@@ -126,6 +131,18 @@ public final class TSGroupModelV2: TSGroupModel {
     /// join, but don't yet have access to on the service. Other fields on this
     /// group model may not be populated.
     public var isJoinRequestPlaceholder: Bool
+
+    /// Whether the group's data on this device was deleted at an admin's
+    /// request, leaving only a tombstone.
+    public private(set) var isDeletedTombstone: Bool
+
+    /// When `true`, the group's next update must come from a snapshot fetched
+    /// from the server. Group changes, whether embedded in a message or
+    /// fetched from the server, can't be applied on top of this model.
+    public var requiresSnapshotForNextUpdate: Bool {
+        return isJoinRequestPlaceholder || isDeletedTombstone
+    }
+
     public var wasJustMigrated: Bool
     public var didJustAddSelfViaGroupLink: Bool
 
@@ -149,6 +166,7 @@ public final class TSGroupModelV2: TSGroupModel {
         didJustAddSelfViaGroupLink: Bool,
         addedByAddress: SignalServiceAddress?,
         isTerminated: Bool,
+        isDeletedTombstone: Bool,
     ) {
         self.descriptionText = descriptionText
         self.membership = groupMembership
@@ -162,6 +180,7 @@ public final class TSGroupModelV2: TSGroupModel {
         self.wasJustMigrated = wasJustMigrated
         self.didJustAddSelfViaGroupLink = didJustAddSelfViaGroupLink
         self.isTerminated = isTerminated
+        self.isDeletedTombstone = isDeletedTombstone
 
         let avatarData: Data?
         switch avatarDataState {
@@ -270,6 +289,7 @@ public final class TSGroupModelV2: TSGroupModel {
         result += "didJustAddSelfViaGroupLink: \(didJustAddSelfViaGroupLink),\n"
         result += "descriptionText: \(String(describing: descriptionText)),\n"
         result += "isTerminated: \(isTerminated),\n"
+        result += "isDeletedTombstone: \(isDeletedTombstone),\n"
         result += "]"
         return result
     }
@@ -290,6 +310,23 @@ public final class TSGroupModelV2: TSGroupModel {
             inviteLink: Result(catching: { try GroupInviteLink(masterKey: masterKey(), inviteLinkPassword: inviteLinkPassword ?? Data()) }),
             requireAdminApproval: requireAdminApproval,
         )
+    }
+
+    // MARK: -
+
+    /// A copy of this group with most of its data deleted.
+    func clearedForDataDeletion() throws -> TSGroupModelV2 {
+        var builder = self.asBuilder
+        builder.groupMembership = GroupMembership()
+        builder.groupAccess = .defaultForV2
+        builder.descriptionText = nil
+        builder.avatarDataState = .missing
+        builder.avatarUrlPath = nil
+        builder.inviteLinkPassword = nil
+        builder.isAnnouncementsOnly = false
+        builder.addedByAddress = nil
+        builder.isDeletedTombstone = true
+        return try builder.buildAsV2()
     }
 }
 

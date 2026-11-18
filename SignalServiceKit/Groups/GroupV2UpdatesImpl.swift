@@ -322,17 +322,28 @@ public class GroupV2UpdatesImpl: GroupV2Updates {
                 return abs(lastSuccessfulRefreshDate.timeIntervalSinceNow) < refreshFrequency
             }()
 
-            if !options.contains(.leavingGroup) {
-                let databaseStorage = SSKEnvironment.shared.databaseStorageRef
-                try databaseStorage.read { tx in
+            let databaseStorage = SSKEnvironment.shared.databaseStorageRef
+            let shouldRefresh = try databaseStorage.read { tx in
+                if
+                    !options.contains(.leavingGroup),
+                    SSKEnvironment.shared.blockingManagerRef.isGroupIdBlocked(groupId, transaction: tx)
+                {
                     // If we're blocked, it's an immediate error unless we're leaving the group.
-                    if SSKEnvironment.shared.blockingManagerRef.isGroupIdBlocked(groupId, transaction: tx) {
-                        throw GroupsV2Error.groupBlocked
-                    }
+                    throw GroupsV2Error.groupBlocked
                 }
+
+                if
+                    let groupModel = TSGroupThread.fetchThread(forGroupId: groupId, tx: tx)?.groupModel as? TSGroupModelV2,
+                    groupModel.isTerminated,
+                    groupModel.isDeletedTombstone
+                {
+                    return false
+                }
+
+                return true
             }
 
-            if isThrottled {
+            if isThrottled || !shouldRefresh {
                 return
             }
 
@@ -813,7 +824,7 @@ public extension GroupV2UpdatesImpl {
         if
             let changeActionsProto = groupChange.changeActionsProto,
             groupChange.revision == oldGroupModel.revision + 1,
-            !oldGroupModel.isJoinRequestPlaceholder
+            !oldGroupModel.requiresSnapshotForNextUpdate
         {
             logger.info("Applying changeActions.")
 
@@ -1094,7 +1105,7 @@ extension GroupsV2Error: IsRetryableProvider {
             .cannotBuildGroupChangeProto_conflictingChange,
             .cannotBuildGroupChangeProto_tooManyMembers,
             .localUserIsNotARequestingMember,
-            .cantApplyChangesToPlaceholder,
+            .cantApplyChangesWithoutSnapshot,
             .expiredGroupInviteLink,
             .terminatedGroup,
             .groupBlocked,

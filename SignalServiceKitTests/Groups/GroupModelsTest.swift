@@ -204,6 +204,7 @@ class GroupModelsTest: SSKBaseTest {
                 didJustAddSelfViaGroupLink: false,
                 addedByAddress: nil,
                 isTerminated: false,
+                isDeletedTombstone: false,
             )
 
             return try! NSKeyedArchiver.archivedData(
@@ -257,6 +258,7 @@ class GroupModelsTest: SSKBaseTest {
             XCTAssertNil(groupModel.inviteLinkPassword)
             XCTAssertFalse(groupModel.isAnnouncementsOnly)
             XCTAssertEqual(groupModel.isJoinRequestPlaceholder, isJoinRequestPlaceholder)
+            XCTAssertFalse(groupModel.isDeletedTombstone)
             XCTAssertFalse(groupModel.wasJustMigrated)
             XCTAssertFalse(groupModel.didJustAddSelfViaGroupLink)
             XCTAssertNil(groupModel.addedByAddress)

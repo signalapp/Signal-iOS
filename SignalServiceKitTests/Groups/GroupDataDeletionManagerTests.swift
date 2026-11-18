@@ -145,6 +145,157 @@ final class GroupDataDeletionManagerTests: SSKBaseTest {
         XCTAssertFalse(hasVoiceMessageDraft)
     }
 
+    // MARK: - Group info
+
+    private func insertGroupThreadWithInfo(
+        isLocalUserMember: Bool,
+        isTerminated: Bool,
+        tx: DBWriteTransaction,
+    ) -> TSGroupThread {
+        let groupThread = insertGroupThread(tx: tx)
+        var membershipBuilder = GroupMembership.Builder()
+        if isLocalUserMember {
+            membershipBuilder.addFullMember(LocalIdentifiers.forUnitTests.aci, role: .administrator)
+        }
+        membershipBuilder.addFullMember(adminAci, role: .administrator)
+        membershipBuilder.addFullMember(otherAci, role: .normal)
+        var modelBuilder = (groupThread.groupModel as! TSGroupModelV2).asBuilder
+        modelBuilder.groupMembership = membershipBuilder.build()
+        modelBuilder.groupAccess = GroupAccess(members: .administrator, attributes: .administrator, addFromInviteLink: .administrator, memberLabels: .administrator)
+        modelBuilder.descriptionText = "Chores and rent"
+        modelBuilder.avatarUrlPath = "groups/avatar"
+        modelBuilder.inviteLinkPassword = Data(repeating: 1, count: 16)
+        modelBuilder.isAnnouncementsOnly = true
+        modelBuilder.addedByAddress = SignalServiceAddress(adminAci)
+        modelBuilder.groupV2Revision = 3
+        modelBuilder.isTerminated = isTerminated
+        groupThread.update(with: try! modelBuilder.buildAsV2(), transaction: tx)
+        return groupThread
+    }
+
+    private func deleteGroupDataAndFetchGroupModel(groupThread: TSGroupThread, tx: DBWriteTransaction) -> TSGroupModelV2 {
+        groupDataDeletionManager.deleteGroupData(
+            groupThread: groupThread,
+            preservedInteraction: insertInfoMessage(in: groupThread, tx: tx),
+            localIdentifiers: .forUnitTests,
+            tx: tx,
+        )
+        return TSGroupThread.fetchViaCache(uniqueId: groupThread.uniqueId, transaction: tx)!.groupModel as! TSGroupModelV2
+    }
+
+    func testClearsGroupInfoForRemovedMember() {
+        let groupModel = write { tx in
+            let groupThread = insertGroupThreadWithInfo(isLocalUserMember: false, isTerminated: false, tx: tx)
+            return deleteGroupDataAndFetchGroupModel(groupThread: groupThread, tx: tx)
+        }
+
+        XCTAssertTrue(groupModel.isDeletedTombstone)
+        XCTAssertEqual(groupModel.groupName, "Roommates")
+        XCTAssertEqual(groupModel.revision, 3)
+        XCTAssertFalse(groupModel.isTerminated)
+        XCTAssertTrue(groupModel.groupMembership.allMembersOfAnyKind.isEmpty)
+        XCTAssertEqual(groupModel.access, .defaultForV2)
+        XCTAssertNil(groupModel.descriptionText)
+        XCTAssertNil(groupModel.avatarUrlPath)
+        XCTAssertNil(groupModel.inviteLinkPassword)
+        XCTAssertFalse(groupModel.isAnnouncementsOnly)
+        XCTAssertNil(groupModel.addedByAddress)
+    }
+
+    func testClearsEveryMemberOfEndedGroup() {
+        let groupModel = write { tx in
+            let groupThread = insertGroupThreadWithInfo(isLocalUserMember: true, isTerminated: true, tx: tx)
+            return deleteGroupDataAndFetchGroupModel(groupThread: groupThread, tx: tx)
+        }
+
+        XCTAssertTrue(groupModel.isDeletedTombstone)
+        XCTAssertTrue(groupModel.isTerminated)
+        XCTAssertTrue(groupModel.groupMembership.allMembersOfAnyKind.isEmpty)
+        XCTAssertNil(groupModel.descriptionText)
+    }
+
+    func testTombstoneFlagSurvivesLocalUpdatesAndArchiving() throws {
+        let tombstone = write { tx in
+            let groupThread = insertGroupThreadWithInfo(isLocalUserMember: false, isTerminated: false, tx: tx)
+            return deleteGroupDataAndFetchGroupModel(groupThread: groupThread, tx: tx)
+        }
+
+        let locallyUpdated = try tombstone.asBuilder.buildAsV2()
+        let unarchived = try XCTUnwrap(NSKeyedUnarchiver.unarchivedObject(
+            ofClass: TSGroupModelV2.self,
+            from: NSKeyedArchiver.archivedData(withRootObject: tombstone, requiringSecureCoding: true),
+        ))
+
+        XCTAssertTrue(locallyUpdated.isDeletedTombstone)
+        XCTAssertTrue(unarchived.isDeletedTombstone)
+    }
+
+    func testTombstoneRejectsChanges() throws {
+        try write { tx in
+            let groupThread = insertGroupThreadWithInfo(isLocalUserMember: false, isTerminated: false, tx: tx)
+            _ = deleteGroupDataAndFetchGroupModel(groupThread: groupThread, tx: tx)
+            let tombstoneThread = TSGroupThread.fetchViaCache(uniqueId: groupThread.uniqueId, transaction: tx)!
+
+            XCTAssertThrowsError(try GroupsV2IncomingChanges.applyChangesToGroupModel(
+                groupThread: tombstoneThread,
+                localIdentifiers: .forUnitTests,
+                changeActionsProto: GroupsProtoGroupChangeActions.builder().buildInfallibly(),
+                downloadedAvatars: GroupAvatarStateMap(),
+                options: [],
+                receivedDataDeletionRequest: nil,
+            )) { error in
+                switch error {
+                case GroupsV2Error.cantApplyChangesWithoutSnapshot:
+                    break
+                default:
+                    XCTFail("Unexpected error: \(error)")
+                }
+            }
+        }
+    }
+
+    func testReAddOverTombstoneDescribesOnlyLocalUser() throws {
+        let (tombstone, reAddedGroupModel) = write { tx in
+            let groupThread = insertGroupThreadWithInfo(isLocalUserMember: false, isTerminated: false, tx: tx)
+            let tombstone = deleteGroupDataAndFetchGroupModel(groupThread: groupThread, tx: tx)
+
+            var membershipBuilder = GroupMembership.Builder()
+            membershipBuilder.addFullMember(LocalIdentifiers.forUnitTests.aci, role: .normal)
+            membershipBuilder.addFullMember(adminAci, role: .administrator)
+            membershipBuilder.addFullMember(otherAci, role: .normal)
+            var modelBuilder = TSGroupModelBuilder(secretParams: try! tombstone.secretParams())
+            modelBuilder.name = "Roommates"
+            modelBuilder.groupMembership = membershipBuilder.build()
+            modelBuilder.descriptionText = "Chores and rent"
+            modelBuilder.groupV2Revision = tombstone.revision + 2
+            return (tombstone, try! modelBuilder.buildAsV2())
+        }
+
+        let updateItems = SSKEnvironment.shared.databaseStorageRef.read { tx in
+            GroupUpdateItemBuilderImpl(
+                contactsManager: SSKEnvironment.shared.contactManagerRef,
+                recipientDatabaseTable: DependenciesBridge.shared.recipientDatabaseTable,
+            ).precomputedUpdateItemsByDiffingModels(
+                oldGroupModel: tombstone,
+                newGroupModel: reAddedGroupModel,
+                oldDisappearingMessageToken: .disabledToken,
+                newDisappearingMessageToken: .disabledToken,
+                localIdentifiers: .forUnitTests,
+                groupUpdateSource: .unknown,
+                dataDeletionRequest: nil,
+                tx: tx,
+            )
+        }
+
+        XCTAssertEqual(updateItems.count, 1)
+        switch updateItems.first {
+        case .localUserAddedByUnknownUser:
+            break
+        default:
+            XCTFail("Expected only the local user being added, got \(updateItems).")
+        }
+    }
+
     // MARK: - Group update info messages
 
     private let adminAci = Aci.constantForTesting("00000000-0000-4000-8000-00000000000A")

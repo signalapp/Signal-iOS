@@ -484,7 +484,7 @@ class SpecificGroupMessageProcessor {
             if let retryableError = RetryableError(error) {
                 throw retryableError
             }
-            if case GroupsV2Error.cantApplyChangesToPlaceholder = error {
+            if case GroupsV2Error.cantApplyChangesWithoutSnapshot = error {
                 Logger.warn("Error: \(error)")
             } else {
                 owsFailDebug("Error: \(error)")

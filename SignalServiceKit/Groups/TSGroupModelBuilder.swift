@@ -30,6 +30,7 @@ public struct TSGroupModelBuilder {
     public var wasJustMigrated: Bool = false
     public var didJustAddSelfViaGroupLink: Bool = false
     public var isTerminated: Bool = false
+    public var isDeletedTombstone: Bool = false
 
     private init(groupVersion: GroupVersion) {
         self.groupVersion = groupVersion
@@ -50,6 +51,7 @@ public struct TSGroupModelBuilder {
             self.isAnnouncementsOnly = v2.isAnnouncementsOnly
             self.descriptionText = v2.descriptionText
             self.isTerminated = v2.isTerminated
+            self.isDeletedTombstone = v2.isDeletedTombstone
 
             // Do not copy transient properties:
             //
@@ -85,6 +87,7 @@ public struct TSGroupModelBuilder {
         self.wasJustMigrated = false
         self.didJustAddSelfViaGroupLink = false
         self.isTerminated = groupV2Snapshot.isTerminated
+        self.isDeletedTombstone = false
     }
 
     static func builderForSnapshot(
@@ -143,6 +146,7 @@ public struct TSGroupModelBuilder {
                 didJustAddSelfViaGroupLink: didJustAddSelfViaGroupLink,
                 addedByAddress: addedByAddress,
                 isTerminated: isTerminated,
+                isDeletedTombstone: isDeletedTombstone,
             )
         }
     }

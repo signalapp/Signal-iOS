@@ -67,8 +67,9 @@ public enum GroupDataDeletionRequest: Equatable {
 
 /// A manager that can delete group data.
 public protocol GroupDataDeletionManager {
-    /// Deletes the group's content on this device from before `preservedInteraction`.
-    /// Interactions are deleted asynchronously as there may be a lot of them.
+    /// Deletes the group's content on this device from before `preservedInteraction`,
+    /// and clears the group's info down to its title. Interactions are deleted
+    /// asynchronously as there may be a lot of them.
     func deleteGroupData(
         groupThread: TSGroupThread,
         preservedInteraction: TSInteraction,
@@ -118,5 +119,21 @@ final class GroupDataDeletionManagerImpl: GroupDataDeletionManager {
             localIdentifiers: localIdentifiers,
             tx: tx,
         )
+
+        clearGroupModel(groupThread: groupThread, tx: tx)
+    }
+
+    private func clearGroupModel(groupThread: TSGroupThread, tx: DBWriteTransaction) {
+        guard let groupModel = groupThread.groupModel as? TSGroupModelV2 else {
+            owsFailDebug("Can't clear the group model of \(groupThread.logString).")
+            return
+        }
+
+        do {
+            let cleared = try groupModel.clearedForDataDeletion()
+            groupThread.update(with: cleared, transaction: tx)
+        } catch {
+            owsFailDebug("Couldn't clear the group model of \(groupThread.logString): \(error)")
+        }
     }
 }

@@ -425,6 +425,7 @@ open class TSGroupThread: TSThread {
                 didJustAddSelfViaGroupLink: false,
                 addedByAddress: nil,
                 isTerminated: false,
+                isDeletedTombstone: false,
             ),
         )
         groupThread.id = nil

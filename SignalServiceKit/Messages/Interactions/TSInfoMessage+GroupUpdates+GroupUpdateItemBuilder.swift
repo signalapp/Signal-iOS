@@ -1162,7 +1162,7 @@ private struct DiffingGroupUpdateItemBuilder {
     private let localIdentifiers: LocalIdentifiers
     private let groupUpdateSource: GroupUpdateSource
     private let dataDeletionRequest: GroupDataDeletionRequest?
-    private let isReplacingJoinRequestPlaceholder: Bool
+    private let isReplacingIncompleteModel: Bool
 
     /// The update items, in order.
     private(set) var itemList = [PersistableGroupUpdateItem]()
@@ -1185,9 +1185,9 @@ private struct DiffingGroupUpdateItemBuilder {
         self.dataDeletionRequest = dataDeletionRequest
 
         if let oldGroupModelV2 = oldGroupModel as? TSGroupModelV2 {
-            self.isReplacingJoinRequestPlaceholder = oldGroupModelV2.isJoinRequestPlaceholder
+            self.isReplacingIncompleteModel = oldGroupModelV2.requiresSnapshotForNextUpdate
         } else {
-            self.isReplacingJoinRequestPlaceholder = false
+            self.isReplacingIncompleteModel = false
         }
 
         populate(
@@ -1221,7 +1221,7 @@ private struct DiffingGroupUpdateItemBuilder {
         newDisappearingMessageToken: DisappearingMessageToken?,
         groupUpdateSource: GroupUpdateSource,
     ) {
-        if isReplacingJoinRequestPlaceholder {
+        if isReplacingIncompleteModel {
             addMembershipUpdates(
                 oldGroupMembership: oldGroupModel.groupMembership,
                 newGroupMembership: newGroupModel.groupMembership,

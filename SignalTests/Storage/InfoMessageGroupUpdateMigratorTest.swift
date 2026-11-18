@@ -131,6 +131,7 @@ private extension TSGroupModelV2 {
             didJustAddSelfViaGroupLink: false,
             addedByAddress: nil,
             isTerminated: false,
+            isDeletedTombstone: false,
         )
     }
 }

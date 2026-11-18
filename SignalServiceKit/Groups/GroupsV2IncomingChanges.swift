@@ -76,8 +76,8 @@ public class GroupsV2IncomingChanges {
         guard let oldGroupModel = groupThread.groupModel as? TSGroupModelV2 else {
             throw OWSAssertionError("Invalid group model.")
         }
-        guard !oldGroupModel.isJoinRequestPlaceholder else {
-            throw GroupsV2Error.cantApplyChangesToPlaceholder
+        guard !oldGroupModel.requiresSnapshotForNextUpdate else {
+            throw GroupsV2Error.cantApplyChangesWithoutSnapshot
         }
         let groupV2Params = try oldGroupModel.groupV2Params()
         let (updateSource, changeAuthor) = try changeActionsProto.updateSource(

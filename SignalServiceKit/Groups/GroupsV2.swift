@@ -14,7 +14,7 @@ public enum GroupsV2Error: Error {
     case cannotBuildGroupChangeProto_conflictingChange
     case cannotBuildGroupChangeProto_tooManyMembers
     case localUserIsNotARequestingMember
-    case cantApplyChangesToPlaceholder
+    case cantApplyChangesWithoutSnapshot
     case expiredGroupInviteLink
     case terminatedGroup
     case groupBlocked
