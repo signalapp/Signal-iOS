@@ -11,12 +11,12 @@ import SignalUI
 class AuthenticatorAppNameViewController: OWSTableViewController2 {
 
     private let initialName: String?
-    private let onContinue: (String) async throws -> Void
+    private let onContinue: (String) async -> Void
     private let onCancel: () -> Void
 
     init(
         initialName: String? = nil,
-        onContinue: @escaping (String) async throws -> Void,
+        onContinue: @escaping (String) async -> Void,
         onCancel: @escaping () -> Void,
     ) {
         self.initialName = initialName
@@ -116,12 +116,7 @@ class AuthenticatorAppNameViewController: OWSTableViewController2 {
         guard !name.isEmpty else { return }
         // TODO[#less]: Show spinner
         Task {
-            do {
-                try await onContinue(name)
-            } catch {
-                // TODO[#less]: show error to the user
-            }
-            self.dismiss(animated: true)
+            await onContinue(name)
         }
     }
 }

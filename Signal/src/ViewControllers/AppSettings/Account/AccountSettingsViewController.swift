@@ -796,28 +796,48 @@ class AccountSettingsViewController: OWSTableViewController2 {
     }
 
     private func didSelectSetUpWebAuthn() {
-        navigationController?.pushViewController(
-            PasskeyEducationViewController { [weak self] in
-                guard let self else { return }
-                let webAuthn = WebAuthn(
-                    accountEntropyPool: getAccountEntropyPool(),
-                    dateProvider: dateProvider,
-                    serviceProvider: serviceProvider,
+        let navigationController = OWSNavigationController()
+        navigationController.viewControllers = [PasskeyEducationViewController { [weak self, navigationController] in
+            guard let self else { return }
+            let accountEntropyPool = getAccountEntropyPool()
+            let webAuthn = WebAuthn(
+                accountEntropyPool: accountEntropyPool,
+                dateProvider: dateProvider,
+                serviceProvider: serviceProvider,
+            )
+            do {
+                // Initiate the system passkey flow
+                let method = try await webAuthn.setup()
+
+                // Succeeded in setting up passkey, continue to rename
+                let vc = AuthenticatorAppNameViewController(
+                    initialName: method.metadata?.name,
+                    onContinue: { [weak self, weak navigationController] name in
+                        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+                        do {
+                            try await self?.rename(
+                                method: method,
+                                accountEntropyPool: accountEntropyPool,
+                                newName: name,
+                            )
+                            self?.loadMfaState()
+                        } catch {
+                            // TODO[#less]: Display the error to the user.
+                        }
+                        navigationController?.dismiss(animated: true)
+                    },
+                    onCancel: { [weak navigationController] in
+                        navigationController?.dismiss(animated: true)
+                    },
                 )
-                Task { [weak self] in
-                    guard let self else { return }
-                    do {
-                        let method = try await webAuthn.setup()
-                        loadMfaState()
-                        showRenameTwoFactorMethod(accountEntropyPool: getAccountEntropyPool(), method: method)
-                    } catch {
-                        Logger.error("Failed! \(error)")
-                        // TODO[#less]: Display the error to the user.
-                    }
-                }
-            },
-            animated: true,
-        )
+                vc.navigationItem.hidesBackButton = true
+                navigationController.pushViewController(vc, animated: true)
+            } catch {
+                Logger.error("Failed! \(error)")
+                // TODO[#less]: Display the error to the user.
+            }
+        }]
+        presentFormSheet(navigationController, animated: true)
     }
 
     private func showRenameTwoFactorMethod(
@@ -827,13 +847,18 @@ class AccountSettingsViewController: OWSTableViewController2 {
         let navigationController = OWSNavigationController()
         navigationController.viewControllers = [AuthenticatorAppNameViewController(
             initialName: method.metadata?.name,
-            onContinue: { [weak self] name in
+            onContinue: { [weak self, weak navigationController] name in
                 let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
-                try await self?.rename(
-                    method: method,
-                    accountEntropyPool: accountEntropyPool,
-                    newName: name,
-                )
+                do {
+                    try await self?.rename(
+                        method: method,
+                        accountEntropyPool: accountEntropyPool,
+                        newName: name,
+                    )
+                } catch {
+                    // TODO[#less]: Display the error to the user.
+                }
+                navigationController?.dismiss(animated: true)
             },
             onCancel: { [weak navigationController] in
                 navigationController?.dismiss(animated: true)

@@ -16,7 +16,7 @@ class PasskeyEducationViewController: OWSViewController {
         static let bulletIconSpacing: CGFloat = 12
     }
 
-    private let onSetUpPasskey: () -> Void
+    private let onSetUpPasskey: () async -> Void
 
     private lazy var imageView: UIImageView = {
         let imageView = UIImageView(image: .twoFactorPasskey)
@@ -40,7 +40,7 @@ class PasskeyEducationViewController: OWSViewController {
         return titleLabel
     }()
 
-    init(onSetUpPasskey: @escaping () -> Void) {
+    init(onSetUpPasskey: @escaping () async -> Void) {
         self.onSetUpPasskey = onSetUpPasskey
         super.init()
 
@@ -117,7 +117,9 @@ class PasskeyEducationViewController: OWSViewController {
                 comment: "Button on a view introducing passkeys that starts setting up a passkey.",
             )),
             primaryAction: UIAction { [weak self] _ in
-                self?.onSetUpPasskey()
+                Task {
+                    await self?.onSetUpPasskey()
+                }
             },
         )
         stackView.addArrangedSubview(
