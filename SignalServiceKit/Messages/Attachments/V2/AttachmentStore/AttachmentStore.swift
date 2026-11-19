@@ -665,55 +665,29 @@ public struct AttachmentStore {
             lastFullscreenViewTimestamp = nil
         }
 
-        let latestTransitTierInfo: Attachment.TransitTierInfo?
-        if
-            var existingTransitTierInfo = attachment.latestTransitTierInfo,
-            existingTransitTierInfo.encryptionKey == attachment.encryptionKey
-        {
-            // Whatever the integrity check was before, we now want it
-            // to be the ciphertext digest NOT the plaintext hash.
-            // We disallow reusing existing transit tier info when
-            // forwarding if it doesn't have a digest, as digest is
-            // required on the outgoing proto. So to allow forwarding
-            // (where otherwise applicable) set the digest here.
-            existingTransitTierInfo.integrityCheck = .ciphertextDigest(streamInfo.ciphertextDigest)
-            // Wipe the last download attempt time; its now succeeded.
-            existingTransitTierInfo.lastDownloadAttemptTimestamp = nil
-
-            latestTransitTierInfo = existingTransitTierInfo
-        } else if
-            let existingTransitTierInfo = attachment.latestTransitTierInfo,
-            case .ciphertextDigest = existingTransitTierInfo.integrityCheck
-        {
-            latestTransitTierInfo = existingTransitTierInfo
-        } else {
-            latestTransitTierInfo = nil
-        }
-
         switch sourceType {
         case .transitTier:
             attachment.streamInfo = streamInfo
             attachment.plaintextHash = streamInfo.plaintextHash
-            attachment.latestTransitTierInfo = latestTransitTierInfo
             attachment.lastFullscreenViewTimestamp = lastFullscreenViewTimestamp ?? attachment.lastFullscreenViewTimestamp
+            if var latestTransitTierInfo = attachment.latestTransitTierInfo {
+                latestTransitTierInfo.lastDownloadAttemptTimestamp = nil
+                attachment.latestTransitTierInfo = latestTransitTierInfo
+            }
         case .mediaTierFullsize:
             attachment.streamInfo = streamInfo
             attachment.plaintextHash = streamInfo.plaintextHash
-            attachment.latestTransitTierInfo = latestTransitTierInfo
+            attachment.lastFullscreenViewTimestamp = lastFullscreenViewTimestamp ?? attachment.lastFullscreenViewTimestamp
             if var mediaTierInfo = attachment.mediaTierInfo {
-                // Wipe the last download attempt time; its now succeeded.
                 mediaTierInfo.lastDownloadAttemptTimestamp = nil
-
                 attachment.mediaTierInfo = mediaTierInfo
             }
-            attachment.lastFullscreenViewTimestamp = lastFullscreenViewTimestamp ?? attachment.lastFullscreenViewTimestamp
         case .mediaTierThumbnail:
+            attachment.localRelativeFilePathThumbnail = streamInfo.localRelativeFilePath
             if var thumbnailMediaTierInfo = attachment.thumbnailMediaTierInfo {
                 thumbnailMediaTierInfo.lastDownloadAttemptTimestamp = nil
-
                 attachment.thumbnailMediaTierInfo = thumbnailMediaTierInfo
             }
-            attachment.localRelativeFilePathThumbnail = streamInfo.localRelativeFilePath
         }
 
         let newRecord = Attachment.Record(attachment: attachment)
