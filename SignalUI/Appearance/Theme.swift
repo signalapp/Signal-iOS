@@ -310,6 +310,7 @@ public final class Theme {
         backgroundColor
     }
 
+    @available(iOS, deprecated: 26)
     public class var toolbarBackgroundColor: UIColor { navbarBackgroundColor }
 
     public class var launchScreenBackgroundColor: UIColor {

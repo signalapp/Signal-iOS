@@ -322,6 +322,7 @@ extension ConversationViewController {
     }
 
     var backgroundContainer: CVBackgroundContainer { viewState.backgroundContainer }
+
     var reactionsDetailSheet: ReactionsDetailSheet? {
         get { viewState.reactionsDetailSheet }
         set { viewState.reactionsDetailSheet = newValue }
