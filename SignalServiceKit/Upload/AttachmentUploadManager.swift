@@ -981,7 +981,7 @@ public class AttachmentUploadManagerImpl: AttachmentUploadManager {
             // Write the thumbnail to the file.
             try encryptedThumbnailData.write(to: fileUrl)
 
-            return .uploadUsingLocalFileEncryption(Upload.LocalUploadMetadata(
+            return .uploadUsingFreshEncryption(Upload.LocalUploadMetadata(
                 fileUrl: fileUrl,
                 key: attachmentKey.combinedKey,
                 digest: encryptedThumbnailMetadata.digest,
