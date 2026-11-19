@@ -238,9 +238,6 @@ GEM
     unicode-emoji (4.2.0)
     uri (1.1.1)
     word_wrap (1.0.0)
-    xcode-install (2.8.1)
-      claide (>= 0.9.1)
-      fastlane (>= 2.1.0, < 3.0.0)
     xcodeproj (1.28.1)
       CFPropertyList (>= 2.3.3, < 4.0)
       atomos (~> 0.1.3)
@@ -260,7 +257,6 @@ PLATFORMS
 
 DEPENDENCIES
   fastlane
-  xcode-install
 
 BUNDLED WITH
    2.6.9
