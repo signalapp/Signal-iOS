@@ -128,7 +128,7 @@ struct ConversationHeaderBuilder {
             }
         }
 
-        if !isShowingGroupDescription, !groupThread.groupModel.isPlaceholder {
+        if !isShowingGroupDescription, !groupThread.groupModel.isPlaceholder, !groupThread.shouldShowAsDeletedTombstone {
             let memberCount = groupThread.groupModel.groupMembership.fullMembers.count
             var groupMembersText = GroupViewUtils.formatGroupMembersLabel(memberCount: memberCount, isTerminated: groupThread.isTerminatedGroup)
             if groupThread.isGroupV1Thread {

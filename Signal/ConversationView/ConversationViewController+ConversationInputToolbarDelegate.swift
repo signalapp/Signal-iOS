@@ -306,6 +306,10 @@ extension ConversationViewController {
                     return
                 }
 
+                guard thread.canSaveDraft else {
+                    return
+                }
+
                 let didChange = Self.draftHasChanged(
                     currentDraft: currentDraft,
                     quotedReply: quotedReply,

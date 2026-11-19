@@ -81,4 +81,32 @@ extension TSThread {
         }
         return groupModelV2.isTerminated
     }
+
+    /// Whether to show this thread as a group whose data was deleted. A pending
+    /// request to rejoin the group is shown instead of the deleted state.
+    public var shouldShowAsDeletedTombstone: Bool {
+        guard
+            let groupThread = self as? TSGroupThread,
+            let groupModelV2 = groupThread.groupModel as? TSGroupModelV2
+        else {
+            return false
+        }
+        // A request to rejoin through an invite link keeps the tombstone flag
+        // until it's approved.
+        return groupModelV2.isDeletedTombstone
+            && !groupModelV2.isJoinRequestPlaceholder
+            && !groupModelV2.groupMembership.isLocalUserRequestingMember
+    }
+
+    /// Whether a draft may be saved to this thread. Drafts aren't saved to a
+    /// group whose data was deleted.
+    public var canSaveDraft: Bool {
+        guard
+            let groupThread = self as? TSGroupThread,
+            let groupModelV2 = groupThread.groupModel as? TSGroupModelV2
+        else {
+            return true
+        }
+        return !groupModelV2.isDeletedTombstone
+    }
 }

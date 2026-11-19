@@ -230,6 +230,41 @@ final class GroupDataDeletionManagerTests: SSKBaseTest {
         XCTAssertTrue(unarchived.isDeletedTombstone)
     }
 
+    func testPendingJoinRequestIsShownInsteadOfTombstone() throws {
+        try write { tx in
+            let groupThread = insertGroupThreadWithInfo(isLocalUserMember: false, isTerminated: false, tx: tx)
+            XCTAssertFalse(groupThread.shouldShowAsDeletedTombstone)
+            XCTAssertTrue(groupThread.canSaveDraft)
+
+            let tombstone = deleteGroupDataAndFetchGroupModel(groupThread: groupThread, tx: tx)
+
+            func reloadThread(updatingTo groupModel: TSGroupModelV2) -> TSGroupThread {
+                groupThread.update(with: groupModel, transaction: tx)
+                return TSGroupThread.fetchViaCache(uniqueId: groupThread.uniqueId, transaction: tx)!
+            }
+
+            let tombstoneThread = reloadThread(updatingTo: tombstone)
+            XCTAssertTrue(tombstoneThread.shouldShowAsDeletedTombstone)
+            XCTAssertFalse(tombstoneThread.canSaveDraft)
+
+            var requestingMembership = GroupMembership.Builder()
+            requestingMembership.addRequestingMember(LocalIdentifiers.forUnitTests.aci)
+
+            var placeholderBuilder = tombstone.asBuilder
+            placeholderBuilder.groupMembership = requestingMembership.build()
+            placeholderBuilder.isJoinRequestPlaceholder = true
+            let placeholderThread = reloadThread(updatingTo: try placeholderBuilder.buildAsV2())
+            XCTAssertFalse(placeholderThread.shouldShowAsDeletedTombstone)
+            XCTAssertFalse(placeholderThread.canSaveDraft)
+
+            let locallyUpdated = try (placeholderThread.groupModel as! TSGroupModelV2).asBuilder.buildAsV2()
+            XCTAssertFalse(locallyUpdated.isJoinRequestPlaceholder)
+            let requestingThread = reloadThread(updatingTo: locallyUpdated)
+            XCTAssertFalse(requestingThread.shouldShowAsDeletedTombstone)
+            XCTAssertFalse(requestingThread.canSaveDraft)
+        }
+    }
+
     func testTombstoneRejectsChanges() throws {
         try write { tx in
             let groupThread = insertGroupThreadWithInfo(isLocalUserMember: false, isTerminated: false, tx: tx)

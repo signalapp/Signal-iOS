@@ -935,7 +935,9 @@ class CVComponentThreadDetails: CVComponentBase, CVRootComponent {
     private static func buildGroupsSafetySection(
         from groupThread: TSGroupThread,
         tx: DBReadTransaction,
-    ) -> CVComponentState.ThreadDetails.SafetySection {
+    ) -> CVComponentState.ThreadDetails.SafetySection? {
+        guard !groupThread.shouldShowAsDeletedTombstone else { return nil }
+
         let accountManager = DependenciesBridge.shared.tsAccountManager
 
         let groupMembership = groupThread.groupModel.groupMembership

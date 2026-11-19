@@ -63,7 +63,9 @@ extension ConversationSettingsViewController {
         addBadgesItemIfNecessary(to: contents)
 
         // Group sections
-        if let groupModel = currentGroupModel, !groupModel.isPlaceholder {
+        if thread.shouldShowAsDeletedTombstone {
+            buildTerminatedGroupSettingsSection(contents: contents)
+        } else if let groupModel = currentGroupModel, !groupModel.isPlaceholder {
             contents.add(buildGroupMembershipSection(groupModel: groupModel, sectionIndex: contents.sections.count))
 
             if let groupModelV2 = groupModel as? TSGroupModelV2 {
@@ -673,7 +675,7 @@ extension ConversationSettingsViewController {
     }
 
     private func addDisappearingMessagesItemIfNecessary(to section: OWSTableSection) {
-        guard !thread.isReleaseNotesThread else { return }
+        guard !thread.isReleaseNotesThread, !thread.shouldShowAsDeletedTombstone else { return }
 
         let canEditConversationAttributes = self.canEditConversationAttributes
         let disappearingMessagesConfiguration = self.disappearingMessagesConfiguration
