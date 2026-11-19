@@ -3593,7 +3593,7 @@
 			repositoryURL = "https://github.com/signalapp/libPhoneNumber-iOS";
 			requirement = {
 				kind = exactVersion;
-				version = "1.2.0-signal.2";
+				version = "1.2.0-signal.3";
 			};
 		};
 		6EA6825FE538D9157EB1011D /* XCRemoteSwiftPackageReference "Signal-Message-Backup-Tests" */ = {
