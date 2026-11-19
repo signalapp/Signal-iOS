@@ -10489,9 +10489,6 @@
 /* Menu option to rename a two-factor authentication method. */
 "SETTINGS_TWO_FACTOR_METHODS_RENAME" = "Rename";
 
-/* Title for the alert to rename a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_RENAME_TITLE" = "Rename";
-
 /* Row Label for the 'Two-Factor Authentication' section that adds a new two-factor authentication method. */
 "SETTINGS_TWO_FACTOR_METHODS_SET_UP" = "Set Up";
 

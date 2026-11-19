@@ -10,13 +10,16 @@ import SignalUI
 /// authentication: naming it, so the user can tell it apart from others later.
 class AuthenticatorAppNameViewController: OWSTableViewController2 {
 
-    private let onContinue: (String) -> Void
+    private let initialName: String?
+    private let onContinue: (String) async throws -> Void
     private let onCancel: () -> Void
 
     init(
-        onContinue: @escaping (String) -> Void,
+        initialName: String? = nil,
+        onContinue: @escaping (String) async throws -> Void,
         onCancel: @escaping () -> Void,
     ) {
+        self.initialName = initialName
         self.onContinue = onContinue
         self.onCancel = onCancel
         super.init()
@@ -64,6 +67,7 @@ class AuthenticatorAppNameViewController: OWSTableViewController2 {
         textField.autocorrectionType = .no
         textField.returnKeyType = .continue
         textField.clearButtonMode = .whileEditing
+        textField.text = initialName
         textField.addAction(UIAction { [weak self] _ in
             self?.updateContinueButton()
         }, for: .editingChanged)
@@ -110,7 +114,15 @@ class AuthenticatorAppNameViewController: OWSTableViewController2 {
     private func didTapContinue() {
         let name = trimmedName
         guard !name.isEmpty else { return }
-        onContinue(name)
+        // TODO[#less]: Show spinner
+        Task {
+            do {
+                try await onContinue(name)
+            } catch {
+                // TODO[#less]: show error to the user
+            }
+            self.dismiss(animated: true)
+        }
     }
 }
 

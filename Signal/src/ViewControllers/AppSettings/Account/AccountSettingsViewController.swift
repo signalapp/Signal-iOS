@@ -824,48 +824,41 @@ class AccountSettingsViewController: OWSTableViewController2 {
         accountEntropyPool: SignalServiceKit.AccountEntropyPool,
         method: ConfirmedMfaKey,
     ) {
-        let alert = UIAlertController(
-            title: OWSLocalizedString(
-                "SETTINGS_TWO_FACTOR_METHODS_RENAME_TITLE",
-                comment: "Title for the alert to rename a two-factor authentication method.",
-            ),
-            message: nil,
-            preferredStyle: .alert,
-        )
-        alert.addTextField { textField in
-            textField.text = method.metadata?.name
-            textField.placeholder = OWSLocalizedString(
-                "SETTINGS_TWO_FACTOR_METHODS_NAME_PLACEHOLDER",
-                comment: "Placeholder for the field where the user names a two-factor authentication method.",
+        let navigationController = OWSNavigationController()
+        navigationController.viewControllers = [AuthenticatorAppNameViewController(
+            initialName: method.metadata?.name,
+            onContinue: { [weak self] name in
+                let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+                try await self?.rename(
+                    method: method,
+                    accountEntropyPool: accountEntropyPool,
+                    newName: name,
+                )
+            },
+            onCancel: { [weak navigationController] in
+                navigationController?.dismiss(animated: true)
+            },
+        )]
+        presentFormSheet(navigationController, animated: true)
+    }
+
+    private func rename(
+        method: ConfirmedMfaKey,
+        accountEntropyPool: SignalServiceKit.AccountEntropyPool,
+        newName: String,
+    ) async throws {
+        guard newName != method.metadata?.name else { return }
+        try await serviceProvider.withAuthService(.accounts) {
+            try await $0.setMfaKeyMetadata(
+                for: method.id,
+                metadata: MfaMetadata(
+                    name: newName,
+                    createdAt: method.metadata?.createdAt ?? Date(),
+                ),
+                svrKey: accountEntropyPool.getMasterKey().asSvrKey,
             )
-            textField.autocapitalizationType = .words
-            textField.clearButtonMode = .whileEditing
         }
-        alert.addAction(UIAlertAction(title: CommonStrings.cancelButton, style: .cancel))
-        alert.addAction(UIAlertAction(title: CommonStrings.saveButton, style: .default) { [weak self, weak alert] _ in
-            guard let self else { return }
-            let name = alert?.textFields?.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            guard !name.isEmpty, name != method.metadata?.name else { return }
-            Task {
-                do {
-                    try await self.serviceProvider.withAuthService(.accounts) {
-                        try await $0.setMfaKeyMetadata(
-                            for: method.id,
-                            metadata: MfaMetadata(
-                                name: name,
-                                createdAt: method.metadata?.createdAt ?? Date(),
-                            ),
-                            svrKey: accountEntropyPool.getMasterKey().asSvrKey,
-                        )
-                    }
-                    self.loadMfaState()
-                } catch {
-                    // TODO[#less]: Report the error to the user
-                    Logger.error("Failed to rename MFA method: \(error)")
-                }
-            }
-        })
-        present(alert, animated: true)
+        loadMfaState()
     }
 
     private func showRemoveTwoFactorMethod(_ method: ConfirmedMfaKey) {
