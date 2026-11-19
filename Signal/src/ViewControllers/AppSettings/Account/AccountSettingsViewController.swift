@@ -862,18 +862,58 @@ class AccountSettingsViewController: OWSTableViewController2 {
     }
 
     private func showRemoveTwoFactorMethod(_ method: ConfirmedMfaKey) {
-        let actionSheet = ActionSheetController(
-            title: String.nonPluralLocalizedStringWithFormat(
+
+        let (sheetTitle, sheetMessage, toastTitle) = switch method.kind {
+        case .totp:
+            (
                 OWSLocalizedString(
-                    "SETTINGS_TWO_FACTOR_METHODS_REMOVE_CONFIRMATION_TITLE_FORMAT",
-                    comment: "Title for the sheet confirming removal of a two-factor authentication method. Embeds {{the method's name}}.",
+                    "SETTINGS_TWO_FACTOR_METHODS_REMOVE_AUTHENTICATOR_APP_TITLE",
+                    comment: "Title for the sheet confirming removal of a authenticator app two-factor method.",
                 ),
-                method.metadata?.name ?? CommonStrings.unknownValue,
-            ),
-            message: OWSLocalizedString(
-                "SETTINGS_TWO_FACTOR_METHODS_REMOVE_CONFIRMATION_MESSAGE",
-                comment: "Message for the sheet confirming removal of a two-factor authentication method.",
-            ),
+                OWSLocalizedString(
+                    "SETTINGS_TWO_FACTOR_METHODS_REMOVE_AUTHENTICATOR_APP_MESSAGE",
+                    comment: "Message for the sheet confirming removal of a authenticator app two-factor method.",
+                ),
+                OWSLocalizedString(
+                    "SETTINGS_TWO_FACTOR_METHODS_REMOVE_AUTHENTICATOR_APP_SUCCESS_TOAST",
+                    comment: "Toast indicating that the user has removed an authenticator app.",
+                ),
+            )
+        case .webAuthn:
+            (
+                OWSLocalizedString(
+                    "SETTINGS_TWO_FACTOR_METHODS_REMOVE_PASSKEY_TITLE",
+                    comment: "Title for the sheet confirming removal of a passkey two-factor method.",
+                ),
+                OWSLocalizedString(
+                    "SETTINGS_TWO_FACTOR_METHODS_REMOVE_PASSKEY_MESSAGE",
+                    comment: "Message for the sheet confirming removal of a passkey two-factor method.",
+                ),
+                OWSLocalizedString(
+                    "SETTINGS_TWO_FACTOR_METHODS_REMOVE_PASSKEY_SUCCESS_TOAST",
+                    comment: "Toast indicating that the user has removed a passkey.",
+                ),
+            )
+        case .unknown:
+            (
+                OWSLocalizedString(
+                    "SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_MESSAGE",
+                    comment: "Title for the sheet confirming removal of an unknown two-factor method.",
+                ),
+                OWSLocalizedString(
+                    "SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_SUCCESS_TOAST",
+                    comment: "Message for the sheet confirming removal of an unknown two-factor method.",
+                ),
+                OWSLocalizedString(
+                    "SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_TITLE",
+                    comment: "Toast indicating that the user has removed a unknown two-factor method.",
+                ),
+            )
+        }
+
+        let actionSheet = ActionSheetController(
+            title: sheetTitle,
+            message: sheetMessage,
         )
         actionSheet.addAction(ActionSheetAction(
             title: OWSLocalizedString(
@@ -884,11 +924,15 @@ class AccountSettingsViewController: OWSTableViewController2 {
         ) { [weak self] _ in
             Task { [weak self] in
                 guard let self else { return }
+                guard await LocalDeviceAuthentication(useCase: .removeTwoFactorAuthMethod).performBiometricAuth() != nil else { return }
                 do {
                     try await serviceProvider.withAuthService(.accounts) {
                         try await $0.removeMfaKey(id: method.id)
                     }
                     self.loadMfaState()
+
+                    let toast = ToastController(text: toastTitle, image: .minusCircle)
+                    toast.presentToastView(from: .bottom, of: view, inset: view.safeAreaInsets.bottom + 8)
                 } catch {
                     Logger.error("Failed to remove MFA method: \(error)")
                     // TODO[#less]: Report the error to the user

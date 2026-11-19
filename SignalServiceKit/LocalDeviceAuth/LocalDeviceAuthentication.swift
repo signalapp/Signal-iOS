@@ -19,6 +19,7 @@ public struct LocalDeviceAuthentication {
         case unlockPaymentsLock
         case unlockScreenLock
         case viewRecoveryKey
+        case removeTwoFactorAuthMethod
 
         public var localizedReason: String {
             switch self {
@@ -66,6 +67,11 @@ public struct LocalDeviceAuthentication {
                 return OWSLocalizedString(
                     "VIEW_RECOVERY_KEY_AUTHENTICATION_REASON",
                     comment: "Description of how and why Signal iOS uses Touch ID/Face ID/Phone Passcode to view your recovery key.",
+                )
+            case .removeTwoFactorAuthMethod:
+                return OWSLocalizedString(
+                    "REMOVE_MFA_AUTHENTICATION_REASON",
+                    comment: "Description of how and why Signal iOS uses Touch ID/Face ID/Phone Passcode to remove a two-factor authentication method.",
                 )
             }
         }

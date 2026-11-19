@@ -8728,6 +8728,9 @@
 /* A message that displays when you joined a call on two devices and mute one from the other. */
 "REMOTE_MUTE_TOAST_YOU_MUTED_YOURSELF" = "You muted yourself from another device.";
 
+/* Description of how and why Signal iOS uses Touch ID/Face ID/Phone Passcode to remove a two-factor authentication method. */
+"REMOVE_MFA_AUTHENTICATION_REASON" = "Authenticate to remove two-factor authentication method";
+
 /* Accessibility label for a button that removes the preview from a drafted message. */
 "REMOVE_PREVIEW" = "Remove preview";
 
@@ -10480,11 +10483,32 @@
 /* Menu option to remove a two-factor authentication method. */
 "SETTINGS_TWO_FACTOR_METHODS_REMOVE" = "Remove";
 
-/* Message for the sheet confirming removal of a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_CONFIRMATION_MESSAGE" = "You won't be able to use it to verify your account on a new device.";
+/* Message for the sheet confirming removal of a authenticator app two-factor method. */
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_AUTHENTICATOR_APP_MESSAGE" = "You won't be able to use this authenticator app with your Signal Login anymore.";
 
-/* Title for the sheet confirming removal of a two-factor authentication method. Embeds {{the method's name}}. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_CONFIRMATION_TITLE_FORMAT" = "Remove %@?";
+/* Toast indicating that the user has removed an authenticator app. */
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_AUTHENTICATOR_APP_SUCCESS_TOAST" = "Authenticator App Removed";
+
+/* Title for the sheet confirming removal of a authenticator app two-factor method. */
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_AUTHENTICATOR_APP_TITLE" = "Remove Authenticator App?";
+
+/* Message for the sheet confirming removal of a passkey two-factor method. */
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_PASSKEY_MESSAGE" = "You won't be able to use this passkey with your Signal Login anymore.";
+
+/* Toast indicating that the user has removed a passkey. */
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_PASSKEY_SUCCESS_TOAST" = "Passkey Removed";
+
+/* Title for the sheet confirming removal of a passkey two-factor method. */
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_PASSKEY_TITLE" = "Remove Passkey?";
+
+/* Title for the sheet confirming removal of an unknown two-factor method. */
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_MESSAGE" = "You won't be able to use this method with your Signal Login anymore.";
+
+/* Message for the sheet confirming removal of an unknown two-factor method. */
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_SUCCESS_TOAST" = "Removed Two-Factor Authentication Method";
+
+/* Toast indicating that the user has removed a unknown two-factor method. */
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_TITLE" = "Remove Two-Factor Authentication Method?";
 
 /* Menu option to rename a two-factor authentication method. */
 "SETTINGS_TWO_FACTOR_METHODS_RENAME" = "Rename";
