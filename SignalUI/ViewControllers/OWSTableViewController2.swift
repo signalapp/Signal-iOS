@@ -1098,8 +1098,24 @@ private class OWSTableView: UITableView {
         }
     }
 
+    private var lastHorizontalLayoutMargins: (leading: CGFloat, trailing: CGFloat)?
+
     override func layoutMarginsDidChange() {
         super.layoutMarginsDidChange()
+
+        // Only horizontal margins affect cell layout. Vertical margins
+        // change with things like the keyboard showing, and reloading
+        // then would rebuild every cell mid-animation (making them slide in)
+        let margins = directionalLayoutMargins
+        if
+            let lastHorizontalLayoutMargins,
+            lastHorizontalLayoutMargins.leading == margins.leading,
+            lastHorizontalLayoutMargins.trailing == margins.trailing
+        {
+            return
+        }
+
+        lastHorizontalLayoutMargins = (margins.leading, margins.trailing)
         tableViewDelegate?.tableViewDidChangeWidth()
     }
 }
