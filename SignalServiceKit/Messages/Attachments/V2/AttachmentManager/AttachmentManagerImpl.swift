@@ -371,7 +371,6 @@ public class AttachmentManagerImpl: AttachmentManager {
                     mediaTierInfo: hasLocalKey ? nil : .init(
                         cdnNumber: mediaTierCdnNumber,
                         unencryptedByteCount: proto.locatorInfo.size,
-                        plaintextHash: plaintextHash,
                         incrementalMacInfo: incrementalMacInfo,
                         uploadEra: uploadEra,
                         lastDownloadAttemptTimestamp: nil,

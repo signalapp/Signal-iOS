@@ -7,8 +7,7 @@ import Foundation
 
 /// Represents an attachment that exists (or existed) on the transit tier,
 /// and therefore can be sent.
-/// May be downloaded as well, independent of its presence on the transit tier.
-public class AttachmentTransitPointer {
+public class AttachmentTransitTierPointer {
 
     public let attachment: Attachment
 
@@ -40,13 +39,6 @@ public class AttachmentTransitPointer {
         self.init(
             attachment: attachment,
             info: info,
-        )
-    }
-
-    var asAnyPointer: AttachmentPointer {
-        return AttachmentPointer(
-            attachment: attachment,
-            source: .transitTier(self),
         )
     }
 }

@@ -1038,12 +1038,9 @@ class BackupListMediaManagerImpl: BackupListMediaManager {
             fullsizeUnencryptedByteCount = record.unencryptedByteCount
         }
 
-        let fullsizePlaintextHash = attachment.mediaTierInfo?.plaintextHash
-            ?? attachment.streamInfo?.plaintextHash
-            ?? attachment.plaintextHash
         guard
             let fullsizeUnencryptedByteCount,
-            let fullsizePlaintextHash
+            attachment.plaintextHash != nil
         else {
             // We have a matching local attachment but we don't have
             // sufficient metadata from either a backup or local stream
@@ -1063,7 +1060,6 @@ class BackupListMediaManagerImpl: BackupListMediaManager {
             mediaTierInfo: Attachment.MediaTierInfo(
                 cdnNumber: listedMedia.cdnNumber,
                 unencryptedByteCount: fullsizeUnencryptedByteCount,
-                plaintextHash: fullsizePlaintextHash,
                 incrementalMacInfo: attachment.mediaTierInfo?.incrementalMacInfo,
                 uploadEra: uploadEraAtStartOfListMedia,
                 lastDownloadAttemptTimestamp: nil,

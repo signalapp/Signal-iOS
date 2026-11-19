@@ -61,7 +61,6 @@ extension Attachment.MediaTierInfo {
     public static func mock(
         cdnNumber: UInt32? = nil,
         unencryptedByteCount: UInt32? = nil,
-        plaintextHash: Data? = nil,
         incrementalMacInfo: Attachment.IncrementalMacInfo? = nil,
         uploadEra: String? = nil,
         lastDownloadAttemptTimestamp: UInt64? = nil,
@@ -69,7 +68,6 @@ extension Attachment.MediaTierInfo {
         return Attachment.MediaTierInfo(
             cdnNumber: cdnNumber ?? 3,
             unencryptedByteCount: unencryptedByteCount ?? 16,
-            plaintextHash: plaintextHash ?? Randomness.generateRandomBytes(32),
             incrementalMacInfo: incrementalMacInfo,
             uploadEra: uploadEra ?? "1",
             lastDownloadAttemptTimestamp: lastDownloadAttemptTimestamp,

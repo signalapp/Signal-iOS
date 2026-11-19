@@ -23,15 +23,15 @@ public class ReferencedAttachment: CustomDebugStringConvertible {
         return .init(reference: reference, attachmentStream: attachmentStream)
     }
 
-    public var asReferencedTransitPointer: ReferencedAttachmentTransitPointer? {
-        guard let attachmentPointer = AttachmentTransitPointer(attachment: attachment) else {
+    public var asReferencedTransitTierPointer: ReferencedAttachmentTransitTierPointer? {
+        guard let attachmentPointer = AttachmentTransitTierPointer(attachment: attachment) else {
             return nil
         }
         return .init(reference: reference, attachmentPointer: attachmentPointer)
     }
 
-    public var asReferencedBackupPointer: ReferencedAttachmentBackupPointer? {
-        guard let attachmentPointer = AttachmentBackupPointer(attachment: attachment) else {
+    public var asReferencedMediaTierPointer: ReferencedAttachmentMediaTierPointer? {
+        guard let attachmentPointer = AttachmentMediaTierPointer(attachment: attachment) else {
             return nil
         }
         return .init(reference: reference, attachmentPointer: attachmentPointer)
@@ -108,19 +108,19 @@ public class ReferencedAttachmentStream: ReferencedAttachment {
     }
 }
 
-public class ReferencedAttachmentTransitPointer: ReferencedAttachment {
-    public let attachmentPointer: AttachmentTransitPointer
+public class ReferencedAttachmentTransitTierPointer: ReferencedAttachment {
+    public let attachmentPointer: AttachmentTransitTierPointer
 
-    public init(reference: AttachmentReference, attachmentPointer: AttachmentTransitPointer) {
+    public init(reference: AttachmentReference, attachmentPointer: AttachmentTransitTierPointer) {
         self.attachmentPointer = attachmentPointer
         super.init(reference: reference, attachment: attachmentPointer.attachment)
     }
 }
 
-public class ReferencedAttachmentBackupPointer: ReferencedAttachment {
-    public let attachmentPointer: AttachmentBackupPointer
+public class ReferencedAttachmentMediaTierPointer: ReferencedAttachment {
+    public let attachmentPointer: AttachmentMediaTierPointer
 
-    public init(reference: AttachmentReference, attachmentPointer: AttachmentBackupPointer) {
+    public init(reference: AttachmentReference, attachmentPointer: AttachmentMediaTierPointer) {
         self.attachmentPointer = attachmentPointer
         super.init(reference: reference, attachment: attachmentPointer.attachment)
     }
@@ -242,7 +242,7 @@ extension ReferencedAttachment {
     func asProtoForSending(
         includeIncrementalMac: Bool = true,
     ) -> SSKProtoAttachmentPointer? {
-        guard let pointer = AttachmentTransitPointer(attachment: attachment) else {
+        guard let pointer = AttachmentTransitTierPointer(attachment: attachment) else {
             return nil
         }
 

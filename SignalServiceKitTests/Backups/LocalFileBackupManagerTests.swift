@@ -113,7 +113,7 @@ struct LocalFileBackupManagerTests {
             let offloadedWithLocalKeyId = LocalFileBackupTestSupport.insertMockAttachment(
                 Attachment.mock(
                     plaintextHash: plaintextHash,
-                    mediaTierInfo: .mock(plaintextHash: plaintextHash),
+                    mediaTierInfo: .mock(),
                 ),
                 tx: tx,
             )

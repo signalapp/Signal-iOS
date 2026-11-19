@@ -97,10 +97,9 @@ public class BackupListMediaManagerTests {
                 return insertAttachment(
                     plaintextHash: plaintextHash,
                     encryptionKey: .generate(),
-                    mediaTierInfo: .init(
+                    mediaTierInfo: Attachment.MediaTierInfo(
                         cdnNumber: 1,
                         unencryptedByteCount: 100,
-                        plaintextHash: plaintextHash,
                         incrementalMacInfo: nil,
                         uploadEra: localUploadEra,
                         lastDownloadAttemptTimestamp: nil,
@@ -180,10 +179,9 @@ public class BackupListMediaManagerTests {
                 return insertAttachment(
                     plaintextHash: plaintextHash,
                     encryptionKey: encryptionKey,
-                    mediaTierInfo: .init(
+                    mediaTierInfo: Attachment.MediaTierInfo(
                         cdnNumber: matchingCdnNumber,
                         unencryptedByteCount: 100,
-                        plaintextHash: plaintextHash,
                         incrementalMacInfo: nil,
                         uploadEra: localUploadEra,
                         lastDownloadAttemptTimestamp: nil,
@@ -222,10 +220,9 @@ public class BackupListMediaManagerTests {
                 return insertAttachment(
                     plaintextHash: plaintextHash,
                     encryptionKey: encryptionKey,
-                    mediaTierInfo: .init(
+                    mediaTierInfo: Attachment.MediaTierInfo(
                         cdnNumber: matchingCdnNumber,
                         unencryptedByteCount: 100,
-                        plaintextHash: plaintextHash,
                         incrementalMacInfo: nil,
                         uploadEra: localUploadEra,
                         lastDownloadAttemptTimestamp: nil,
@@ -356,8 +353,6 @@ public class BackupListMediaManagerTests {
         mediaTierInfo: Attachment.MediaTierInfo?,
         tx: DBWriteTransaction,
     ) -> Attachment.IDType {
-        owsPrecondition(mediaTierInfo == nil || mediaTierInfo!.plaintextHash == plaintextHash)
-
         let thread = TSThread(uniqueId: UUID().uuidString)
         try! thread.insert(tx.database)
 

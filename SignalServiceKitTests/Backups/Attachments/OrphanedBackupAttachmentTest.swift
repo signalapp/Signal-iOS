@@ -25,7 +25,6 @@ struct OrphanedBackupAttachmentTest {
             mediaTierInfo: Attachment.MediaTierInfo(
                 cdnNumber: 2,
                 unencryptedByteCount: 123,
-                plaintextHash: plaintextHash,
                 incrementalMacInfo: nil,
                 uploadEra: "initialUploadEra",
             ),

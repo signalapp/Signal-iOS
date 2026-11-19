@@ -528,7 +528,10 @@ extension ReferencedAttachment {
             }
         }
 
-        if let mediaTierInfo = attachment.mediaTierInfo {
+        if
+            let mediaTierInfo = attachment.mediaTierInfo,
+            let plaintextHash = attachment.plaintextHash
+        {
             if mediaTierInfo.isUploaded(currentUploadEra: context.currentUploadEra) {
                 let estimatedMediaTierSize = Cryptography.estimatedMediaTierCDNSize(
                     unencryptedSize: UInt64(safeCast: mediaTierInfo.unencryptedByteCount),
@@ -542,7 +545,7 @@ extension ReferencedAttachment {
 
             locatorInfo.key = attachment.encryptionKey
             locatorInfo.size = mediaTierInfo.unencryptedByteCount
-            locatorInfo.integrityCheck = .plaintextHash(mediaTierInfo.plaintextHash)
+            locatorInfo.integrityCheck = .plaintextHash(plaintextHash)
 
             if let cdnNumber = mediaTierInfo.cdnNumber {
                 locatorInfo.mediaTierCdnNumber = cdnNumber

@@ -1004,6 +1004,7 @@ public class AttachmentDownloadManagerImpl: AttachmentDownloadManager {
                 let cdnNumber = attachment.mediaTierInfo?.cdnNumber ?? remoteConfigProvider.currentConfig().mediaTierFallbackCdnNumber
                 guard
                     let mediaTierInfo = attachment.mediaTierInfo,
+                    let plaintextHash = attachment.plaintextHash,
                     let mediaName = attachment.mediaName
                 else {
                     return .unretryableError(OWSAssertionError("missing media tier info"))
@@ -1046,7 +1047,7 @@ public class AttachmentDownloadManagerImpl: AttachmentDownloadManager {
                     outerAttachmentKey: outerAttachmentKey,
                     innerDecryptionMetadata: DecryptionMetadata(
                         key: attachmentKey,
-                        integrityCheck: .plaintextHash(mediaTierInfo.plaintextHash),
+                        integrityCheck: .plaintextHash(plaintextHash),
                         plaintextLength: plaintextSize,
                     ),
                     localAttachmentKey: attachmentKey,

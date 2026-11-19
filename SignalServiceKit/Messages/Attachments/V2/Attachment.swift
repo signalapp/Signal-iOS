@@ -301,12 +301,6 @@ public class Attachment {
         /// Provided by the sender of incoming attachments.
         public let unencryptedByteCount: UInt32
 
-        /// Sha256 hash of the plaintext of the media content.
-        ///
-        /// Equivalent to `StreamInfo.plaintextHash`, but may be available
-        /// if the rest of `StreamInfo` is unavailable (e.g. after a restore).
-        public let plaintextHash: Data
-
         /// Incremental mac info used for streaming, if available. Only set for streamable mime types.
         public let incrementalMacInfo: IncrementalMacInfo?
 
@@ -463,12 +457,12 @@ public class Attachment {
         return AttachmentStream(attachment: self)
     }
 
-    public func asTransitTierPointer() -> AttachmentTransitPointer? {
-        return AttachmentTransitPointer(attachment: self)
+    public func asTransitTierPointer() -> AttachmentTransitTierPointer? {
+        return AttachmentTransitTierPointer(attachment: self)
     }
 
-    public func asBackupTierPointer() -> AttachmentBackupPointer? {
-        return AttachmentBackupPointer(attachment: self)
+    public func asMediaTierPointer() -> AttachmentMediaTierPointer? {
+        return AttachmentMediaTierPointer(attachment: self)
     }
 
     public func asAnyPointer() -> AttachmentPointer? {
@@ -491,8 +485,8 @@ public class Attachment {
 
     public enum TransitUploadStrategy {
         case reuseExistingUpload(Upload.ReusedUploadMetadata)
-        case reuseStreamEncryption(Upload.LocalUploadMetadata)
-        case freshUpload(AttachmentStream)
+        case uploadUsingLocalFileEncryption(Upload.LocalUploadMetadata)
+        case uploadUsingFreshEncryption(AttachmentStream)
         case missingLocalFile
     }
 
@@ -536,7 +530,7 @@ public class Attachment {
             // Reuse our local encryption for sending.
             // Without this, we'd have to reupload all our outgoing attacments
             // in order to copy them to the media tier.
-            return .reuseStreamEncryption(Upload.LocalUploadMetadata(
+            return .uploadUsingLocalFileEncryption(Upload.LocalUploadMetadata(
                 fileUrl: stream.fileURL,
                 key: encryptionKey,
                 digest: stream.ciphertextDigest,
@@ -545,7 +539,7 @@ public class Attachment {
             ))
         } else {
             // Upload from scratch
-            return .freshUpload(stream)
+            return .uploadUsingFreshEncryption(stream)
         }
     }
 }
@@ -632,13 +626,13 @@ private extension Attachment.MediaTierInfo {
         guard
             let uploadEra,
             let unencryptedByteCount,
-            let plaintextHash
+            // We need this to address and validate the media tier upload.
+            plaintextHash != nil
         else {
             return nil
         }
         self.cdnNumber = cdnNumber
         self.unencryptedByteCount = unencryptedByteCount
-        self.plaintextHash = plaintextHash
         self.uploadEra = uploadEra
         self.lastDownloadAttemptTimestamp = lastDownloadAttemptTimestamp
         if let incrementalMac, let incrementalMacChunkSize {

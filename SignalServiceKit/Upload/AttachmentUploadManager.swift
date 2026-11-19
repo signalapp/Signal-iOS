@@ -442,7 +442,6 @@ public class AttachmentUploadManagerImpl: AttachmentUploadManager {
             let mediaTierInfo = Attachment.MediaTierInfo(
                 cdnNumber: cdnNumber,
                 unencryptedByteCount: uploadResult.localUploadMetadata.plaintextDataLength,
-                plaintextHash: attachmentStream.plaintextHash,
                 incrementalMacInfo: uploadResult.incrementalMacInfo,
                 uploadEra: uploadEra,
                 lastDownloadAttemptTimestamp: nil,
@@ -646,7 +645,8 @@ public class AttachmentUploadManagerImpl: AttachmentUploadManager {
             record: attachmentUploadRecord,
             logger: logger,
         ) {
-        case .existing(let metadata), .reuse(let metadata):
+        case .uploadUsingPriorFreshEncryption(let metadata),
+             .uploadUsingLocalFileEncryption(let metadata):
             // Cached metadata is still good to use
             localMetadata = metadata
 
@@ -660,7 +660,7 @@ public class AttachmentUploadManagerImpl: AttachmentUploadManager {
                 attachmentUploadRecord.uploadSessionUrl = nil
             }
 
-        case .new(let metadata):
+        case .uploadUsingFreshEncryption(let metadata):
             localMetadata = metadata
             updateRecord = true
             cleanupMetadata = true
@@ -671,7 +671,7 @@ public class AttachmentUploadManagerImpl: AttachmentUploadManager {
             attachmentUploadRecord.uploadFormTimestamp = nil
             attachmentUploadRecord.uploadSessionUrl = nil
 
-        case .alreadyUploaded(let metadata):
+        case .reuseExistingUpload(let metadata):
             // No need to upload - Cleanup the upload record and return
             return (
                 attachmentUploadRecord,
@@ -878,10 +878,10 @@ public class AttachmentUploadManagerImpl: AttachmentUploadManager {
     }
 
     private enum MetadataResult {
-        case new(Upload.LocalUploadMetadata)
-        case existing(Upload.LocalUploadMetadata)
-        case reuse(Upload.LocalUploadMetadata)
-        case alreadyUploaded(Upload.ReusedUploadMetadata)
+        case uploadUsingFreshEncryption(Upload.LocalUploadMetadata)
+        case uploadUsingPriorFreshEncryption(Upload.LocalUploadMetadata)
+        case uploadUsingLocalFileEncryption(Upload.LocalUploadMetadata)
+        case reuseExistingUpload(Upload.ReusedUploadMetadata)
     }
 
     private func getOrFetchUploadMetadata(
@@ -910,7 +910,7 @@ public class AttachmentUploadManagerImpl: AttachmentUploadManager {
                 now.timeIntervalSince(Date(millisecondsSince1970: transitTierInfo.uploadTimestamp)) < messageQueueTime
             {
                 // Reuse the existing transit tier upload without reuploading.
-                return .alreadyUploaded(.init(
+                return .reuseExistingUpload(.init(
                     cdnKey: transitTierInfo.cdnKey,
                     cdnNumber: transitTierInfo.cdnNumber,
                     key: attachment.encryptionKey,
@@ -934,7 +934,7 @@ public class AttachmentUploadManagerImpl: AttachmentUploadManager {
                     encryptedDataLength: stream.encryptedByteCount,
                     plaintextDataLength: stream.unencryptedByteCount,
                 )
-                return .reuse(metadata)
+                return .uploadUsingLocalFileEncryption(metadata)
             }
 
         case .mediaTier(_, isThumbnail: true):
@@ -981,7 +981,7 @@ public class AttachmentUploadManagerImpl: AttachmentUploadManager {
             // Write the thumbnail to the file.
             try encryptedThumbnailData.write(to: fileUrl)
 
-            return .reuse(Upload.LocalUploadMetadata(
+            return .uploadUsingLocalFileEncryption(Upload.LocalUploadMetadata(
                 fileUrl: fileUrl,
                 key: attachmentKey.combinedKey,
                 digest: encryptedThumbnailMetadata.digest,
@@ -995,10 +995,10 @@ public class AttachmentUploadManagerImpl: AttachmentUploadManager {
                 throw OWSGenericError("Cannot upload attachment \(attachment.id): missing local file.")
             case .reuseExistingUpload(let metadata):
                 logger.debug("Attachment previously uploaded.")
-                return .alreadyUploaded(metadata)
-            case .reuseStreamEncryption(let metadata):
-                return .reuse(metadata)
-            case .freshUpload(let stream):
+                return .reuseExistingUpload(metadata)
+            case .uploadUsingLocalFileEncryption(let metadata):
+                return .uploadUsingLocalFileEncryption(metadata)
+            case .uploadUsingFreshEncryption(let stream):
                 // Attempting to upload an existing attachment that's older than 3 days requires
                 // the attachment to be re-encrypted before upload.
                 // If this exists in the upload record from a prior attempt, use
@@ -1012,10 +1012,10 @@ public class AttachmentUploadManagerImpl: AttachmentUploadManager {
                     // register the file with the OrphanedAttachmentCleaner
                     OWSFileSystem.fileOrFolderExists(url: metadata.fileUrl)
                 {
-                    return .existing(metadata)
+                    return .uploadUsingPriorFreshEncryption(metadata)
                 } else {
                     let metadata = try buildMetadata(forUploading: stream)
-                    return .new(metadata)
+                    return .uploadUsingFreshEncryption(metadata)
                 }
             }
         }
