@@ -30,7 +30,6 @@ extension ConversationViewController {
     }
 
     func updateWallpaperView() {
-        AssertIsOnMainThread()
         backgroundContainer.set(wallpaperView: viewState.wallpaperViewBuilder?.build())
     }
 }

@@ -248,6 +248,12 @@ final class ConversationViewController: OWSViewController, OWSNavigationChildCon
 
         self.layout.delegate = self.loadCoordinator
 
+        // Wallpaper view is behind everything.
+        backgroundContainer.delegate = self
+        view.addSubview(backgroundContainer)
+        backgroundContainer.autoPinEdgesToSuperviewEdges()
+        setUpWallpaper()
+
         // We use the root view bounds as the initial frame for the collection
         // view so that its contents can be laid out immediately.
         //
@@ -278,16 +284,11 @@ final class ConversationViewController: OWSViewController, OWSNavigationChildCon
 
         self.collectionView.accessibilityIdentifier = "collectionView"
 
-        self.registerReuseIdentifiers()
+        // This is necessary because collection view is neither the root view
+        // nor is it located at index 0.
+        setContentScrollView(collectionView)
 
-        // The view controller will only automatically adjust content insets for a
-        // scrollView at index 0, so we need the collection view to remain subview index 0.
-        // But the background views should appear visually behind the collection view.
-        let backgroundContainer = self.backgroundContainer
-        backgroundContainer.delegate = self
-        self.view.addSubview(backgroundContainer)
-        backgroundContainer.autoPinEdgesToSuperviewEdges()
-        setUpWallpaper()
+        self.registerReuseIdentifiers()
 
         self.view.addSubview(bottomBarContainer)
         bottomBarContainer.autoPinWidthToSuperview()
