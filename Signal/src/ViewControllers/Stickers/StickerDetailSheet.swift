@@ -8,6 +8,15 @@ import SignalServiceKit
 import SignalUI
 
 class StickerDetailSheet: OWSTableSheetViewController {
+
+    override var sheetBackgroundColor: UIColor {
+        if #available(iOS 26, *) {
+            .clear
+        } else {
+            super.sheetBackgroundColor
+        }
+    }
+
     enum StickerContext {
         /// The sticker came from a message in the ConversationViewController.
         case message
@@ -38,7 +47,14 @@ class StickerDetailSheet: OWSTableSheetViewController {
         self.stickerMetadata = stickerMetadata
         self.stickerManager = stickerManager
         self.actions = actions
-        super.init()
+
+        if #available(iOS 26.0, *) {
+            super.init(visualEffect: UIGlassEffect())
+            self.topCornerRadius = 40
+            self.tableViewController.backgroundStyle = .clear
+        } else {
+            super.init()
+        }
     }
 
     // MARK: Sticker preview image
