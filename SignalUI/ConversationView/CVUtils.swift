@@ -203,3 +203,20 @@ public class CVAnimatedImageView: SDAnimatedImageView, CVView {
         self.image = nil
     }
 }
+
+extension SDAnimatedImage {
+    /// Calculates how many loops can fit into a given time limit.
+    /// If a loop starts within the time limit, it is included.
+    public func loopCount(timeLimit: TimeInterval) -> Int? {
+        var loopDuration: TimeInterval = 0
+        for frameIndex in 0..<animatedImageFrameCount {
+            loopDuration += animatedImageDuration(at: frameIndex)
+        }
+
+        guard loopDuration > 0 else {
+            return nil
+        }
+
+        return Int((timeLimit / loopDuration).rounded(.up))
+    }
+}

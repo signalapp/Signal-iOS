@@ -289,6 +289,7 @@ class CVComponentBase: NSObject, CVNode {
     var messageCellType: CVMessageCellType { componentState.messageCellType }
     var conversationStyle: ConversationStyle { itemModel.conversationStyle }
     var mediaCache: CVMediaCache { itemModel.mediaCache }
+    var loopingPlaybackState: CVLoopingPlaybackState { itemModel.loopingPlaybackState }
     var isDarkThemeEnabled: Bool { conversationStyle.isDarkThemeEnabled }
 
     var isGroupThread: Bool {

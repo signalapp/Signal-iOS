@@ -11,12 +11,14 @@ class CVMediaView: ManualLayoutViewWithLayer {
     // MARK: -
 
     private let mediaCache: CVMediaCache
+    private let loopingPlaybackState: CVLoopingPlaybackState
     let attachment: CVAttachment
     private let interaction: TSInteraction
     private let conversationStyle: ConversationStyle
     private let maxMessageWidth: CGFloat
     private let isBorderless: Bool
     private let isLoopingVideo: Bool
+    private let loopingMediaAutoplaySetting: LoopingMediaAutoplay
     private let thumbnailQuality: AttachmentThumbnailQuality
     private let isBroken: Bool
     private var reusableMediaView: ReusableMediaView?
@@ -29,21 +31,25 @@ class CVMediaView: ManualLayoutViewWithLayer {
 
     init(
         mediaCache: CVMediaCache,
+        loopingPlaybackState: CVLoopingPlaybackState,
         attachment: CVAttachment,
         interaction: TSInteraction,
         maxMessageWidth: CGFloat,
         isBorderless: Bool,
         isLoopingVideo: Bool,
+        loopingMediaAutoplaySetting: LoopingMediaAutoplay,
         isBroken: Bool,
         thumbnailQuality: AttachmentThumbnailQuality,
         conversationStyle: ConversationStyle,
     ) {
         self.mediaCache = mediaCache
+        self.loopingPlaybackState = loopingPlaybackState
         self.attachment = attachment
         self.interaction = interaction
         self.maxMessageWidth = maxMessageWidth
         self.isBorderless = isBorderless
         self.isLoopingVideo = isLoopingVideo
+        self.loopingMediaAutoplaySetting = loopingMediaAutoplaySetting
         self.isBroken = isBroken
         self.thumbnailQuality = thumbnailQuality
         self.conversationStyle = conversationStyle
@@ -217,13 +223,17 @@ class CVMediaView: ManualLayoutViewWithLayer {
         }
         mediaView.backgroundColor = isBorderless ? .clear : Theme.washColor
 
-        if addProgressViewIfNeeded() == false, reusableMediaView.isVideo {
+        if addProgressViewIfNeeded() == false, reusableMediaView.showsPlayButton {
             addVideoPlayButton()
+        }
+
+        reusableMediaView.onLoopingPlaybackDidComplete = { [weak self] in
+            self?.addVideoPlayButton()
         }
     }
 
     private func createNewReusableMediaView(mediaViewAdapter: MediaViewAdapter, isAnimated: Bool) {
-        let reusableMediaView = ReusableMediaView(mediaViewAdapter: mediaViewAdapter, mediaCache: mediaCache)
+        let reusableMediaView = ReusableMediaView(mediaViewAdapter: mediaViewAdapter, mediaCache: mediaCache, loopingPlaybackState: loopingPlaybackState)
         mediaCache.setMediaView(reusableMediaView, forKey: mediaViewAdapter.cacheKey, isAnimated: isAnimated)
         applyReusableMediaView(reusableMediaView)
     }
@@ -245,12 +255,17 @@ class CVMediaView: ManualLayoutViewWithLayer {
     }
 
     private func configureForLoopingVideo(attachmentStream: AttachmentStream) {
-        if let reusableMediaView = mediaCache.getMediaView(.attachment(attachmentStream.id), isAnimated: true) {
+        let cacheKey = CVMediaCache.CacheKey.attachment(attachmentStream.id)
+        if let reusableMediaView = mediaCache.getMediaView(cacheKey, isAnimated: true) {
             applyReusableMediaView(reusableMediaView)
             return
         }
 
-        let mediaViewAdapter = MediaViewAdapterLoopingVideo(attachmentStream: attachmentStream)
+        let mediaViewAdapter = MediaViewAdapterLoopingVideo(
+            attachmentStream: attachmentStream,
+            loopingMediaAutoplaySetting: loopingMediaAutoplaySetting,
+            hasCompletedLoopingPlayback: loopingPlaybackState.hasCompletedLoopingPlayback(attachmentStream.id),
+        )
         createNewReusableMediaView(mediaViewAdapter: mediaViewAdapter, isAnimated: true)
     }
 
@@ -261,7 +276,11 @@ class CVMediaView: ManualLayoutViewWithLayer {
             return
         }
 
-        let mediaViewAdapter = MediaViewAdapterAnimated(attachmentStream: attachmentStream)
+        let mediaViewAdapter = MediaViewAdapterAnimated(
+            attachmentStream: attachmentStream,
+            loopingMediaAutoplaySetting: loopingMediaAutoplaySetting,
+            hasCompletedLoopingPlayback: loopingPlaybackState.hasCompletedLoopingPlayback(attachmentStream.id),
+        )
         createNewReusableMediaView(mediaViewAdapter: mediaViewAdapter, isAnimated: true)
     }
 

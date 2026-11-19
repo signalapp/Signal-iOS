@@ -32,6 +32,15 @@ public class LoopingVideo {
 }
 
 private class LoopingVideoPlayer: AVPlayer {
+    var loopingTimeLimit: TimeInterval?
+    private var completedLoopCount = 0
+    var onLoopingPlaybackDidComplete: (() -> Void)?
+
+    init(loopingTimeLimit: TimeInterval?) {
+        self.loopingTimeLimit = loopingTimeLimit
+        super.init()
+        sharedInit()
+    }
 
     override init() {
         super.init()
@@ -66,6 +75,7 @@ private class LoopingVideoPlayer: AVPlayer {
 
     override func replaceCurrentItem(with newItem: AVPlayerItem?) {
         readyStatusObserver = nil
+        completedLoopCount = 0
 
         if let oldItem = currentItem {
             NotificationCenter.default.removeObserver(
@@ -88,7 +98,26 @@ private class LoopingVideoPlayer: AVPlayer {
 
     @objc
     private func playerItemDidPlayToCompletion(_ notification: NSNotification) {
-        guard (notification.object as AnyObject) === currentItem else { return }
+        guard
+            (notification.object as AnyObject) === currentItem,
+            rate == 0
+        else {
+            return
+        }
+
+        completedLoopCount += 1
+
+        if
+            let loopingTimeLimit,
+            let item = currentItem
+        {
+            let elapsedTime = Double(completedLoopCount) * item.duration.seconds
+            guard elapsedTime < loopingTimeLimit else {
+                onLoopingPlaybackDidComplete?()
+                return
+            }
+        }
+
         seek(to: .zero)
         play()
     }
@@ -126,7 +155,26 @@ public class LoopingVideoView: UIView {
 
     public weak var delegate: LoopingVideoViewDelegate?
 
-    private let player = LoopingVideoPlayer()
+    public var onLoopingPlaybackDidComplete: (() -> Void)?
+    private let player: LoopingVideoPlayer
+    public var shouldAutoplay: Bool
+
+    public init(
+        shouldAutoplay: Bool,
+        loopingTimeLimit: TimeInterval?,
+    ) {
+        self.shouldAutoplay = shouldAutoplay
+        self.player = LoopingVideoPlayer(
+            loopingTimeLimit: loopingTimeLimit,
+        )
+        super.init(frame: .zero)
+        playerLayer.player = player
+        player.onLoopingPlaybackDidComplete = { [weak self] in
+            DispatchQueue.main.async {
+                self?.onLoopingPlaybackDidComplete?()
+            }
+        }
+    }
 
     public var video: LoopingVideo? {
         didSet {
@@ -137,16 +185,15 @@ public class LoopingVideoView: UIView {
             if let asset = video?.asset {
                 let playerItem = AVPlayerItem(asset: asset, automaticallyLoadedAssetKeys: ["tracks"])
                 self.player.replaceCurrentItem(with: playerItem)
-                self.player.play()
+
+                if shouldAutoplay {
+                    self.player.play()
+                }
+
                 self.invalidateIntrinsicContentSize()
                 self.delegate?.loopingVideoViewChangedPlayerItem()
             }
         }
-    }
-
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        playerLayer.player = player
     }
 
     required init?(coder: NSCoder) {

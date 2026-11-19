@@ -62,8 +62,9 @@ class CVComponentSticker: CVComponentBase, CVComponent, CVAccessibilityComponent
                 let mediaViewAdapter = MediaViewAdapterSticker(
                     attachmentStream: referencedAttachmentStream.attachmentStream,
                     isAnimated: isAnimated,
+                    loopingMediaAutoplaySetting: componentState.loopingMediaAutoplaySetting,
                 )
-                reusableMediaView = ReusableMediaView(mediaViewAdapter: mediaViewAdapter, mediaCache: mediaCache)
+                reusableMediaView = ReusableMediaView(mediaViewAdapter: mediaViewAdapter, mediaCache: mediaCache, loopingPlaybackState: loopingPlaybackState)
                 mediaCache.setMediaView(reusableMediaView, forKey: cacheKey, isAnimated: isAnimated)
             }
 

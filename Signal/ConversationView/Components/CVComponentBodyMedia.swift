@@ -53,11 +53,13 @@ class CVComponentBodyMedia: CVComponentBase, CVComponent {
         let albumView = componentView.albumView
         albumView.configure(
             mediaCache: mediaCache,
+            loopingPlaybackState: loopingPlaybackState,
             items: items,
             interaction: interaction,
             isBorderless: isBorderless,
             cellMeasurement: cellMeasurement,
             conversationStyle: conversationStyle,
+            loopingMediaAutoplaySetting: componentState.loopingMediaAutoplaySetting,
         )
 
         let stackView = componentView.stackView

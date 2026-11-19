@@ -15,6 +15,8 @@ class CVLoader {
     private let spoilerState: SpoilerRenderState
     private let prevRenderState: CVRenderState
     private let messageLoader: MessageLoader
+    private let tsAccountManager: TSAccountManager
+    private let db: DB
 
     init(
         threadUniqueId: String,
@@ -23,6 +25,8 @@ class CVLoader {
         spoilerState: SpoilerRenderState,
         prevRenderState: CVRenderState,
         messageLoader: MessageLoader,
+        tsAccountManager: TSAccountManager,
+        db: DB,
     ) {
         self.threadUniqueId = threadUniqueId
         self.loadRequest = loadRequest
@@ -30,6 +34,8 @@ class CVLoader {
         self.spoilerState = spoilerState
         self.prevRenderState = prevRenderState
         self.messageLoader = messageLoader
+        self.tsAccountManager = tsAccountManager
+        self.db = db
     }
 
     func loadPromise() -> Promise<CVUpdate> {
@@ -48,7 +54,7 @@ class CVLoader {
 
         return firstly(on: CVUtils.workQueue(isInitialLoad: loadRequest.isInitialLoad)) { () -> CVUpdate in
             // To ensure coherency, the entire load should be done with a single transaction.
-            let loadState: LoadState = try SSKEnvironment.shared.databaseStorageRef.read { transaction in
+            let loadState: LoadState = try self.db.read { transaction in
                 let thread = TSThread.fetchViaCache(uniqueId: threadUniqueId, transaction: transaction)
                 let threadViewModel = { () -> ThreadViewModel in
                     guard let thread else {
@@ -65,9 +71,11 @@ class CVLoader {
                     return ConversationViewModel.load(for: thread, tx: transaction)
                 }()
 
-                guard let localAci = DependenciesBridge.shared.tsAccountManager.localIdentifiers(tx: transaction)?.aci else {
+                guard let localAci = self.tsAccountManager.localIdentifiers(tx: transaction)?.aci else {
                     throw OWSAssertionError("User not registered")
                 }
+
+                let isLoopingMediaAutoplayEnabled = StickerSettingStore().isLoopingMediaAutoplayEnabled(tx: transaction)
 
                 let loadContext = CVLoadContext(
                     loadRequest: loadRequest,
@@ -77,6 +85,7 @@ class CVLoader {
                     messageLoader: messageLoader,
                     prevRenderState: prevRenderState,
                     localAci: localAci,
+                    loopingMediaAutoplaySetting: isLoopingMediaAutoplayEnabled ? .limited : .off,
                     transaction: transaction,
                 )
                 let preprocessingContext = MessageLoaderPreprocessingContext(
@@ -325,6 +334,7 @@ class CVLoader {
         let coreState = CVCoreState(
             conversationStyle: conversationStyle,
             mediaCache: CVMediaCache(),
+            loopingPlaybackState: CVLoopingPlaybackState(),
         )
         let groupNameColors = GroupNameColors.forThread(thread)
 
@@ -351,6 +361,7 @@ class CVLoader {
         let coreState = CVCoreState(
             conversationStyle: conversationStyle,
             mediaCache: CVMediaCache(),
+            loopingPlaybackState: CVLoopingPlaybackState(),
         )
         return CVLoader.buildStandaloneRenderItem(
             interaction: interaction,
@@ -396,6 +407,7 @@ class CVLoader {
             transaction: transaction,
             avatarBuilder: avatarBuilder,
             localAci: localAci,
+            loopingMediaAutoplaySetting: .unlimited,
         )
         guard
             let itemModel = CVItemModelBuilder.buildStandaloneItem(
@@ -450,6 +462,7 @@ class CVLoader {
         let coreState = CVCoreState(
             conversationStyle: conversationStyle,
             mediaCache: CVMediaCache(),
+            loopingPlaybackState: CVLoopingPlaybackState(),
         )
         let threadViewModel = ThreadViewModel(
             thread: thread,
@@ -468,6 +481,7 @@ class CVLoader {
             transaction: transaction,
             avatarBuilder: avatarBuilder,
             localAci: localAci,
+            loopingMediaAutoplaySetting: .unlimited,
         )
         do {
             return try CVComponentState.build(

@@ -219,7 +219,7 @@ class MediaItemViewController: OWSViewController, VideoPlaybackStatusProvider {
             owsFailBeta("Invalid looping video")
             return nil
         }
-        let videoView = LoopingVideoView()
+        let videoView = LoopingVideoView(shouldAutoplay: true, loopingTimeLimit: nil)
         videoView.video = loopingVideo
         return videoView
     }

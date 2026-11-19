@@ -30,6 +30,7 @@ class CVItemModel {
     private let coreState: CVCoreState
     var conversationStyle: ConversationStyle { coreState.conversationStyle }
     var mediaCache: CVMediaCache { coreState.mediaCache }
+    var loopingPlaybackState: CVLoopingPlaybackState { coreState.loopingPlaybackState }
 
     init(
         interaction: TSInteraction,

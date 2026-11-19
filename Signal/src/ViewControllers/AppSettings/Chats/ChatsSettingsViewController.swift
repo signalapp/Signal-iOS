@@ -62,6 +62,25 @@ class ChatsSettingsViewController: OWSTableViewController2 {
         ))
         contents.add(linkPreviewSection)
 
+        let stickerGifAutoplaySection = OWSTableSection()
+        stickerGifAutoplaySection.footerTitle = OWSLocalizedString(
+            "SETTINGS_AUTOPLAY_STICKERS_GIFS_FOOTER",
+            comment: "Footer for setting for enabling & disabling sticker and gif autoplay.",
+        )
+        stickerGifAutoplaySection.add(.switch(
+            withText: OWSLocalizedString(
+                "SETTINGS_AUTOPLAY_STICKERS_GIFS",
+                comment: "Setting for enabling & disabling sticker and gif autoplay.",
+            ),
+            isOn: {
+                DependenciesBridge.shared.db.read { tx in StickerSettingStore().isLoopingMediaAutoplayEnabled(tx: tx) }
+            },
+            actionBlock: { [weak self] uiSwitch in
+                self?.didToggleStickerGifAutoplayEnabled(uiSwitch)
+            },
+        ))
+        contents.add(stickerGifAutoplaySection)
+
         let sharingSuggestionsSection = OWSTableSection()
         sharingSuggestionsSection.footerTitle = OWSLocalizedString(
             "SETTINGS_SHARING_SUGGESTIONS_NOTIFICATIONS_FOOTER",
@@ -156,6 +175,15 @@ class ChatsSettingsViewController: OWSTableViewController2 {
         db.write { tx in
             let linkPreviewSettingManager = DependenciesBridge.shared.linkPreviewSettingManager
             linkPreviewSettingManager.setAreLinkPreviewsEnabled(sender.isOn, shouldSendSyncMessage: true, tx: tx)
+        }
+    }
+
+    private func didToggleStickerGifAutoplayEnabled(_ sender: UISwitch) {
+        Logger.info("toggled to: \(sender.isOn)")
+        let db = DependenciesBridge.shared.db
+        db.write { tx in
+            let stickerSettingStore = StickerSettingStore()
+            stickerSettingStore.setLoopingMediaAutoplayEnabled(sender.isOn, tx: tx)
         }
     }
 

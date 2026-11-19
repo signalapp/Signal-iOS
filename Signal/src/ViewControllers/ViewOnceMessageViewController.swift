@@ -171,7 +171,7 @@ class ViewOnceMessageViewController: OWSViewController {
         case .loopingVideo:
             let asset = try content.loadAVAsset()
             let video = LoopingVideo(asset: asset)
-            let view = LoopingVideoView()
+            let view = LoopingVideoView(shouldAutoplay: true, loopingTimeLimit: nil)
             view.contentMode = .scaleAspectFit
             view.video = video
 

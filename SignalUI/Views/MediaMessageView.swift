@@ -128,7 +128,7 @@ class MediaMessageView: UIView, AudioPlayerDelegate {
         }
         let video = LoopingVideo(attachment)
 
-        let loopingVideoView = LoopingVideoView()
+        let loopingVideoView = LoopingVideoView(shouldAutoplay: true, loopingTimeLimit: nil)
         loopingVideoView.video = video
         if contentMode == .scaleAspectFill {
             addSubviewWithScaleAspectFillLayout(view: loopingVideoView, aspectRatio: previewImage.size.aspectRatio)

@@ -125,7 +125,7 @@ class MediaGalleryFileCell: MediaTileListModeCell {
             shouldDimWallpaperInDarkMode: false,
             chatColor: ChatColorSettingStore.Constants.defaultColor.colorSetting,
         )
-        let coreState = CVCoreState(conversationStyle: conversationStyle, mediaCache: fileItem.mediaCache)
+        let coreState = CVCoreState(conversationStyle: conversationStyle, mediaCache: fileItem.mediaCache, loopingPlaybackState: CVLoopingPlaybackState())
         let viewStateSnapshot = CVViewStateSnapshot.mockSnapshotForStandaloneItems(
             coreState: coreState,
             spoilerReveal: spoilerState.revealState,
@@ -137,6 +137,7 @@ class MediaGalleryFileCell: MediaTileListModeCell {
             transaction: transaction,
             avatarBuilder: CVAvatarBuilder(transaction: transaction),
             localAci: localAci,
+            loopingMediaAutoplaySetting: .unlimited,
         )
         guard
             let componentState = try? CVComponentState.build(

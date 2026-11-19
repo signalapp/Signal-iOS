@@ -8,7 +8,7 @@ import SignalUI
 
 class GifPickerCell: UICollectionViewCell {
 
-    private let mp4View = LoopingVideoView()
+    private let mp4View = LoopingVideoView(shouldAutoplay: true, loopingTimeLimit: nil)
     private let activityIndicator: UIActivityIndicatorView = {
         let view = UIActivityIndicatorView(style: .medium)
         view.backgroundColor = UIColor.white.withAlphaComponent(0.3)

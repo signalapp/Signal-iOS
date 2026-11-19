@@ -151,7 +151,7 @@ class AudioCell: MediaTileListModeCell {
             shouldDimWallpaperInDarkMode: false,
             chatColor: ChatColorSettingStore.Constants.defaultColor.colorSetting,
         )
-        let coreState = CVCoreState(conversationStyle: conversationStyle, mediaCache: audioItem.mediaCache)
+        let coreState = CVCoreState(conversationStyle: conversationStyle, mediaCache: audioItem.mediaCache, loopingPlaybackState: CVLoopingPlaybackState())
         let viewStateSnapshot = CVViewStateSnapshot.mockSnapshotForStandaloneItems(
             coreState: coreState,
             spoilerReveal: spoilerState.revealState,
@@ -163,6 +163,7 @@ class AudioCell: MediaTileListModeCell {
             transaction: transaction,
             avatarBuilder: CVAvatarBuilder(transaction: transaction),
             localAci: localAci,
+            loopingMediaAutoplaySetting: .unlimited,
         )
         guard
             let componentState = try? CVComponentState.build(

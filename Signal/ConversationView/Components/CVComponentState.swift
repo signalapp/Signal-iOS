@@ -364,6 +364,8 @@ struct CVComponentState: Equatable {
 
     let sticker: Sticker?
 
+    let loopingMediaAutoplaySetting: LoopingMediaAutoplay
+
     /// The attachment has no stream and cannot be downloaded because there is no cdn info.
     /// Typically happens if we restore from a free-tier backup with old media expired from transit tier.
     enum UndownloadableAttachment: Equatable {
@@ -601,6 +603,7 @@ struct CVComponentState: Equatable {
         messageHasBodyAttachments: Bool,
         hasRenderableContent: Bool,
         poll: Poll?,
+        loopingMediaAutoplaySetting: LoopingMediaAutoplay,
     ) {
         self.messageCellType = messageCellType
         self.senderName = senderName
@@ -634,6 +637,7 @@ struct CVComponentState: Equatable {
         self.messageHasBodyAttachments = messageHasBodyAttachments
         self.hasRenderableContent = hasRenderableContent
         self.poll = poll
+        self.loopingMediaAutoplaySetting = loopingMediaAutoplaySetting
     }
 
     // MARK: - Equatable
@@ -668,7 +672,8 @@ struct CVComponentState: Equatable {
             lhs.bottomLabel == rhs.bottomLabel &&
             lhs.skippedDownloads == rhs.skippedDownloads &&
             lhs.sendFailureBadge == rhs.sendFailureBadge &&
-            lhs.poll == rhs.poll
+            lhs.poll == rhs.poll &&
+            lhs.loopingMediaAutoplaySetting == rhs.loopingMediaAutoplaySetting
     }
 
     // MARK: - Building
@@ -787,6 +792,7 @@ struct CVComponentState: Equatable {
                 messageHasBodyAttachments: messageHasBodyAttachments,
                 hasRenderableContent: hasRenderableContent,
                 poll: poll,
+                loopingMediaAutoplaySetting: itemBuildingContext.loopingMediaAutoplaySetting,
             )
         }
 

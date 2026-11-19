@@ -23,6 +23,7 @@ struct CVLoadContext: CVItemBuildingContext {
     let transaction: DBReadTransaction
     let avatarBuilder: CVAvatarBuilder
     let localAci: Aci
+    let loopingMediaAutoplaySetting: LoopingMediaAutoplay
 
     init(
         loadRequest: CVLoadRequest,
@@ -32,6 +33,7 @@ struct CVLoadContext: CVItemBuildingContext {
         messageLoader: MessageLoader,
         prevRenderState: CVRenderState,
         localAci: Aci,
+        loopingMediaAutoplaySetting: LoopingMediaAutoplay,
         transaction: DBReadTransaction,
     ) {
         self.loadRequest = loadRequest
@@ -43,6 +45,7 @@ struct CVLoadContext: CVItemBuildingContext {
         self.transaction = transaction
         self.avatarBuilder = CVAvatarBuilder(transaction: transaction)
         self.localAci = localAci
+        self.loopingMediaAutoplaySetting = loopingMediaAutoplaySetting
     }
 
     // Convenience Accessors
@@ -64,6 +67,7 @@ protocol CVItemBuildingContext {
     var avatarBuilder: CVAvatarBuilder { get }
     var localAci: Aci { get }
     var prevRenderState: CVRenderState? { get }
+    var loopingMediaAutoplaySetting: LoopingMediaAutoplay { get }
 }
 
 // MARK: -
@@ -85,6 +89,7 @@ struct CVItemBuildingContextImpl: CVItemBuildingContext {
     let transaction: DBReadTransaction
     let avatarBuilder: CVAvatarBuilder
     let localAci: Aci
+    let loopingMediaAutoplaySetting: LoopingMediaAutoplay
 }
 
 // MARK: -

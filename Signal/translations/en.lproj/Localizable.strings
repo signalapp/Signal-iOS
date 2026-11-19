@@ -9394,6 +9394,12 @@
 /* Format string for the default 'Note' sound. Embeds the system {{sound name}}. */
 "SETTINGS_AUDIO_DEFAULT_TONE_LABEL_FORMAT" = "%@ (default)";
 
+/* Setting for enabling & disabling sticker and gif autoplay. */
+"SETTINGS_AUTOPLAY_STICKERS_GIFS" = "Autoplay Stickers and GIFs";
+
+/* Footer for setting for enabling & disabling sticker and gif autoplay. */
+"SETTINGS_AUTOPLAY_STICKERS_GIFS_FOOTER" = "When turned on, stickers and GIFs will play automatically.";
+
 /* Label for the 'backups' section of app settings. */
 "SETTINGS_BACKUPS" = "Backups";
 

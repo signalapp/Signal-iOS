@@ -87,6 +87,8 @@ class CVViewState {
 
     let mediaCache = CVMediaCache()
 
+    let loopingPlaybackState = CVLoopingPlaybackState()
+
     let contactShareViewHelper = ContactShareViewHelper()
 
     var userHasScrolled = false
@@ -333,7 +335,7 @@ extension ConversationViewController {
 extension CVViewState {
 
     var asCoreState: CVCoreState {
-        CVCoreState(conversationStyle: conversationStyle, mediaCache: mediaCache)
+        CVCoreState(conversationStyle: conversationStyle, mediaCache: mediaCache, loopingPlaybackState: loopingPlaybackState)
     }
 }
 
@@ -383,6 +385,7 @@ extension ConversationViewController {
 struct CVCoreState {
     let conversationStyle: ConversationStyle
     let mediaCache: CVMediaCache
+    let loopingPlaybackState: CVLoopingPlaybackState
 }
 
 class CVTextExpansion {

@@ -557,6 +557,8 @@ class CVLoadCoordinator: NSObject {
             spoilerState: spoilerState,
             prevRenderState: prevRenderState,
             messageLoader: messageLoader,
+            tsAccountManager: DependenciesBridge.shared.tsAccountManager,
+            db: DependenciesBridge.shared.db,
         )
 
         firstly {

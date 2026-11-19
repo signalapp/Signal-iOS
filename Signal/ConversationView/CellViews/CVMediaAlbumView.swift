@@ -29,11 +29,13 @@ class CVMediaAlbumView: ManualStackViewWithLayer {
 
     func configure(
         mediaCache: CVMediaCache,
+        loopingPlaybackState: CVLoopingPlaybackState,
         items: [CVMediaAlbumItem],
         interaction: TSInteraction,
         isBorderless: Bool,
         cellMeasurement: CVCellMeasurement,
         conversationStyle: ConversationStyle,
+        loopingMediaAutoplaySetting: LoopingMediaAutoplay,
     ) {
 
         guard let maxMessageWidth = cellMeasurement.value(key: Self.measurementKey_maxMessageWidth) else {
@@ -58,11 +60,13 @@ class CVMediaAlbumView: ManualStackViewWithLayer {
             )
             return CVMediaView(
                 mediaCache: mediaCache,
+                loopingPlaybackState: loopingPlaybackState,
                 attachment: item.attachment,
                 interaction: interaction,
                 maxMessageWidth: maxMessageWidth,
                 isBorderless: isBorderless,
                 isLoopingVideo: item.renderingFlag == .shouldLoop,
+                loopingMediaAutoplaySetting: loopingMediaAutoplaySetting,
                 isBroken: item.isBroken,
                 thumbnailQuality: thumbnailQuality,
                 conversationStyle: conversationStyle,
