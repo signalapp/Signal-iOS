@@ -30,9 +30,9 @@ class CVBackgroundContainer: ManualLayoutViewWithLayer, WallpaperBlurProvider {
     }
 
     func set(wallpaperView: WallpaperView?) {
-        if let wallpaperView {
-            wallpaperView.contentView?.removeFromSuperview()
-            wallpaperView.dimmingView?.removeFromSuperview()
+        if let previousWallpaperView = self.wallpaperView {
+            previousWallpaperView.contentView?.removeFromSuperview()
+            previousWallpaperView.dimmingView?.removeFromSuperview()
         }
 
         self.wallpaperView = wallpaperView
