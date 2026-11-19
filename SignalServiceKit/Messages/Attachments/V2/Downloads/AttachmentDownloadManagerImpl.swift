@@ -974,6 +974,14 @@ public class AttachmentDownloadManagerImpl: AttachmentDownloadManager {
                 guard let transitTierInfo = attachment.latestTransitTierInfo else {
                     return .unretryableError(OWSAssertionError("Attempting to download an attachment without cdn info"))
                 }
+                let integrityCheck: AttachmentIntegrityCheck
+                if let ciphertextDigest = transitTierInfo.ciphertextDigest {
+                    integrityCheck = .ciphertextDigest(ciphertextDigest)
+                } else if let plaintextHash = attachment.plaintextHash {
+                    integrityCheck = .plaintextHash(plaintextHash)
+                } else {
+                    return .unretryableError(OWSAssertionError("Attempting to download an attachment without integrity check"))
+                }
                 guard let attachmentKey = try? AttachmentKey(combinedKey: transitTierInfo.encryptionKey) else {
                     return .unretryableError(OWSAssertionError("can't download file with malformed attachment key"))
                 }
@@ -985,7 +993,7 @@ public class AttachmentDownloadManagerImpl: AttachmentDownloadManager {
                     mimeType: attachment.mimeType,
                     attachmentKey: attachmentKey,
                     plaintextLength: transitTierInfo.unencryptedByteCount,
-                    integrityCheck: transitTierInfo.integrityCheck,
+                    integrityCheck: integrityCheck,
                 )
                 let attachmentLimits = IncomingAttachmentLimits.currentLimits(remoteConfig: remoteConfigProvider.currentConfig())
                 let globalMaxDownloadSize: UInt64

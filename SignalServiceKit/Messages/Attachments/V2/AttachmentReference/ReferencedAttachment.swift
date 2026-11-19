@@ -242,22 +242,17 @@ extension ReferencedAttachment {
     func asProtoForSending(
         includeIncrementalMac: Bool = true,
     ) -> SSKProtoAttachmentPointer? {
-        guard let pointer = AttachmentTransitTierPointer(attachment: attachment) else {
-            return nil
-        }
-
-        let ciphertextDigest: Data
-        switch pointer.info.integrityCheck {
-        case .ciphertextDigest(let data):
-            ciphertextDigest = data
-        case .plaintextHash:
+        guard
+            let transitTierInfo = attachment.latestTransitTierInfo,
+            let ciphertextDigest = transitTierInfo.ciphertextDigest
+        else {
             return nil
         }
 
         let builder = SSKProtoAttachmentPointer.builder()
-        builder.setCdnNumber(pointer.cdnNumber)
-        builder.setCdnKey(pointer.cdnKey)
-        builder.setContentType(pointer.attachment.mimeType)
+        builder.setCdnNumber(transitTierInfo.cdnNumber)
+        builder.setCdnKey(transitTierInfo.cdnKey)
+        builder.setContentType(attachment.mimeType)
 
         reference.sourceFilename.map(builder.setFileName(_:))
 
@@ -287,7 +282,7 @@ extension ReferencedAttachment {
         }
 
         let pixelSize: CGSize?
-        if let streamInfo = pointer.attachment.streamInfo {
+        if let streamInfo = attachment.streamInfo {
             pixelSize = streamInfo.mediaSizePixels
         } else {
             pixelSize = reference.sourceMediaSizePixels
@@ -297,24 +292,24 @@ extension ReferencedAttachment {
             builder.setHeight(UInt32(pixelSize.height.rounded()))
         }
 
-        builder.setKey(pointer.info.encryptionKey)
-        builder.setSize(pointer.info.unencryptedByteCount)
+        builder.setKey(transitTierInfo.encryptionKey)
+        builder.setSize(transitTierInfo.unencryptedByteCount)
         builder.setDigest(ciphertextDigest)
-        builder.setUploadTimestamp(pointer.uploadTimestamp)
+        builder.setUploadTimestamp(transitTierInfo.uploadTimestamp)
 
         if
             includeIncrementalMac,
-            let incrementalMacInfo = pointer.info.incrementalMacInfo
+            let incrementalMacInfo = transitTierInfo.incrementalMacInfo
         {
             builder.setIncrementalMac(incrementalMacInfo.mac)
             builder.setChunkSize(incrementalMacInfo.chunkSize)
         }
 
-        if let blurHash = pointer.attachment.blurHash {
+        if let blurHash = attachment.blurHash {
             builder.setBlurHash(blurHash)
         }
 
-        if let audioDetails = pointer.attachment.audioDetails {
+        if let audioDetails = attachment.audioDetails {
             builder.setAudioDurationSeconds(Float(audioDetails.duration))
 
             // Nil for Attachments we haven't yet migrated the waveforms of.

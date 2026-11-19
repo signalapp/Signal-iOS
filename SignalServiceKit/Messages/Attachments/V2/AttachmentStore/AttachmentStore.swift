@@ -780,16 +780,16 @@ public struct AttachmentStore {
         // Otherwise keep the existing originalTransitTierInfo, including if it is nil.
         let originalTransitTierInfo: Attachment.TransitTierInfo?
         if transitTierInfo.encryptionKey == attachmentStream.attachment.encryptionKey {
-            switch transitTierInfo.integrityCheck {
-            case .ciphertextDigest(let digest):
+            switch transitTierInfo.ciphertextDigest {
+            case .some(let digest):
                 if digest == attachmentStream.ciphertextDigest {
                     originalTransitTierInfo = transitTierInfo
                 } else {
                     owsFailDebug("How are we reusing encryption key but have a different digest?")
                     originalTransitTierInfo = attachmentStream.attachment.originalTransitTierInfo
                 }
-            case .plaintextHash:
-                owsFailDebug("Using plaintext hash for just-uploaded attachment integrity check; unable to verify digest")
+            case nil:
+                owsFailDebug("Missing digest for just-uploaded attachment; unable to verify digest")
                 originalTransitTierInfo = attachmentStream.attachment.originalTransitTierInfo
             }
         } else {

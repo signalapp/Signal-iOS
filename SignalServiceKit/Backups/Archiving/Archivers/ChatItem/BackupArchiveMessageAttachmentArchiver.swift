@@ -558,20 +558,12 @@ extension ReferencedAttachment {
             locatorInfo.key = attachment.encryptionKey
             locatorInfo.size = transitTierInfoToExport.unencryptedByteCount
 
-            // At the time of writing, TransitTierInfo.integrityCheck prefers
-            // the encrypted digest even if both are present. (See comment in
-            // that type's init.) So, manually check for the plaintext hash
-            // here, falling back to the encrypted digest otherwise.
             if let plaintextHash = attachment.plaintextHash {
                 locatorInfo.integrityCheck = .plaintextHash(plaintextHash)
+            } else if let ciphertextDigest = transitTierInfoToExport.ciphertextDigest {
+                locatorInfo.integrityCheck = .encryptedDigest(ciphertextDigest)
             } else {
-                switch transitTierInfoToExport.integrityCheck {
-                case .plaintextHash(let plaintextHash):
-                    owsFailDebug("Missing Attachment plaintext hash, but had one on TransitTierInfo!")
-                    locatorInfo.integrityCheck = .plaintextHash(plaintextHash)
-                case .ciphertextDigest(let ciphertextDigest):
-                    locatorInfo.integrityCheck = .encryptedDigest(ciphertextDigest)
-                }
+                owsFailDebug("Missing both plaintext hash and digest!")
             }
         } else {
             // This attachment isn't uploaded anywhere and this device won't be

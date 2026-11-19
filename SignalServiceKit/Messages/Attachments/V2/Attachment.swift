@@ -278,9 +278,12 @@ public class Attachment {
         /// Provided by the sender of incoming attachments.
         public let unencryptedByteCount: UInt32
 
-        /// Generated locally for outgoing attachments.
-        /// For incoming attachments, taken off the service proto. If validation fails, the download is rejected.
-        public var integrityCheck: AttachmentIntegrityCheck
+        /// Digest of the uploaded ciphertext. Generated locally for outgoing
+        /// attachments, and taken off the service proto for incoming ones.
+        ///
+        /// May be missing when restored from a Backup whose `integrityCheck`
+        /// was a plaintext hash.
+        public var ciphertextDigest: Data?
 
         /// Incremental mac info used for streaming, if available. Only set for streamable types.
         public let incrementalMacInfo: IncrementalMacInfo?
@@ -499,10 +502,8 @@ public class Attachment {
         if
             // We have a prior upload
             let latestTransitTierInfo,
-            // That upload includes a digest (if we restore from a backup
-            // with no digest, we can't forward that transit tier info
-            // even though we know about it and its maybe recent).
-            case .ciphertextDigest(let digest) = latestTransitTierInfo.integrityCheck,
+            // That upload includes a digest
+            let digest = latestTransitTierInfo.ciphertextDigest,
             // And we are still in the window to reuse it
             dateProvider().timeIntervalSince(
                 Date(millisecondsSince1970: latestTransitTierInfo.uploadTimestamp),
@@ -559,38 +560,14 @@ private extension Attachment.TransitTierInfo {
         incrementalMac: Data?,
         incrementalMacChunkSize: UInt32?,
     ) {
-        let integrityCheck: AttachmentIntegrityCheck?
-        if let ciphertextDigest {
-            // This is slightly load-bearing but we want to use digest if we
-            // have it because we can only _send_ attachments with digests.
-            // Other mechanisms will ensure we never get to the send flow
-            // without first doing a transit tier upload that sets the
-            // digest, so we just have to ensure we _read_ that digest here
-            // instead of the plaintext hash.
-            integrityCheck = .ciphertextDigest(ciphertextDigest)
-        } else if let plaintextHash {
-            integrityCheck = .plaintextHash(plaintextHash)
-        } else {
-            integrityCheck = nil
-        }
         guard
             let cdnNumber,
             let cdnKey,
             let uploadTimestamp,
             let encryptionKey,
-            let integrityCheck
+            // We must have one of these two to validate a download.
+            ciphertextDigest != nil || plaintextHash != nil
         else {
-            // Don't include encryptionKey/plaintextHash here; they're provided
-            // sometimes. Do include unencryptedByteCount here because it's optional
-            // but should never be present when the required fields are missing.
-            owsAssertDebug(
-                cdnNumber == nil
-                    && cdnKey == nil
-                    && uploadTimestamp == nil
-                    && unencryptedByteCount == nil
-                    && ciphertextDigest == nil,
-                "Have partial transit cdn info!",
-            )
             return nil
         }
         self.cdnNumber = cdnNumber
@@ -600,7 +577,7 @@ private extension Attachment.TransitTierInfo {
         self.encryptionKey = encryptionKey
         // Old clients may have incorrectly persisted `nil` when `0` was provided.
         self.unencryptedByteCount = unencryptedByteCount ?? 0
-        self.integrityCheck = integrityCheck
+        self.ciphertextDigest = ciphertextDigest
         if let incrementalMac, let incrementalMacChunkSize {
             self.incrementalMacInfo = .init(mac: incrementalMac, chunkSize: incrementalMacChunkSize)
         } else {

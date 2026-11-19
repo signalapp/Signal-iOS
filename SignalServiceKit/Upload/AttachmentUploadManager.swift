@@ -1080,11 +1080,7 @@ public class AttachmentUploadManagerImpl: AttachmentUploadManager {
             uploadTimestamp: result.beginTimestamp,
             encryptionKey: result.localUploadMetadata.key,
             unencryptedByteCount: result.localUploadMetadata.plaintextDataLength,
-            // ALWAYS use digest for integrity check for uploaded attachments;
-            // we only allow sending using a digest integrity check not a plaintext hash
-            // so prefer digest if we have both. If we don't, this attachment we just
-            // uploaded to be able to send will fail to send.
-            integrityCheck: .ciphertextDigest(result.localUploadMetadata.digest),
+            ciphertextDigest: result.localUploadMetadata.digest,
             incrementalMacInfo: result.incrementalMacInfo,
             lastDownloadAttemptTimestamp: nil,
         )

@@ -40,7 +40,7 @@ extension Attachment.TransitTierInfo {
         uploadTimestamp: UInt64? = nil,
         encryptionKey: Data? = nil,
         unencryptedByteCount: UInt32? = nil,
-        integrityCheck: AttachmentIntegrityCheck? = nil,
+        ciphertextDigest: Data? = nil,
         incrementalMacInfo: Attachment.IncrementalMacInfo? = nil,
         lastDownloadAttemptTimestamp: UInt64? = nil,
     ) -> Attachment.TransitTierInfo {
@@ -50,7 +50,7 @@ extension Attachment.TransitTierInfo {
             uploadTimestamp: uploadTimestamp ?? Date().ows_millisecondsSince1970,
             encryptionKey: encryptionKey ?? Randomness.generateRandomBytes(64),
             unencryptedByteCount: unencryptedByteCount ?? UInt32.random(in: 0..<95_000_000),
-            integrityCheck: integrityCheck ?? .ciphertextDigest(Randomness.generateRandomBytes(32)),
+            ciphertextDigest: ciphertextDigest ?? Randomness.generateRandomBytes(32),
             incrementalMacInfo: incrementalMacInfo,
             lastDownloadAttemptTimestamp: lastDownloadAttemptTimestamp,
         )

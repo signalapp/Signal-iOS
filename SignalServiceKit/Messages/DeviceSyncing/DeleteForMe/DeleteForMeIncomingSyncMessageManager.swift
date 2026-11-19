@@ -196,7 +196,7 @@ final class DeleteForMeIncomingSyncMessageManagerImpl: DeleteForMeIncomingSyncMe
                 let ciphertextDigestMatch = targetAttachmentCandidates.first(where: {
                     if let digest = $0.attachment.streamInfo?.ciphertextDigest {
                         return ciphertextDigest == digest
-                    } else if case let .ciphertextDigest(digest) = $0.attachment.latestTransitTierInfo?.integrityCheck {
+                    } else if let digest = $0.attachment.latestTransitTierInfo?.ciphertextDigest {
                         return ciphertextDigest == digest
                     } else {
                         return false

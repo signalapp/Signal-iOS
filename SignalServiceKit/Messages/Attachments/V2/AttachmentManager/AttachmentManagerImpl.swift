@@ -288,7 +288,7 @@ public class AttachmentManagerImpl: AttachmentManager {
             uploadTimestamp: proto.uploadTimestamp,
             encryptionKey: encryptionKey,
             unencryptedByteCount: proto.size,
-            integrityCheck: .ciphertextDigest(ciphertextDigest),
+            ciphertextDigest: ciphertextDigest,
             // TODO: [Attachment Streaming] Extract incremental MAC info from the attachment pointer.
             incrementalMacInfo: nil,
             lastDownloadAttemptTimestamp: nil,
@@ -524,18 +524,19 @@ public class AttachmentManagerImpl: AttachmentManager {
             uploadTimestampMs = 0
         }
 
-        let integrityCheck: AttachmentIntegrityCheck
+        let ciphertextDigest: Data?
         switch locatorInfo.integrityCheck {
         case .plaintextHash(let data):
             guard !data.isEmpty else {
                 return nil
             }
-            integrityCheck = .plaintextHash(data)
+            // The caller stores the plaintext hash on the attachment.
+            ciphertextDigest = nil
         case .encryptedDigest(let data):
             guard !data.isEmpty else {
                 return nil
             }
-            integrityCheck = .ciphertextDigest(data)
+            ciphertextDigest = data
         case .none:
             return nil
         }
@@ -546,7 +547,7 @@ public class AttachmentManagerImpl: AttachmentManager {
             uploadTimestamp: uploadTimestampMs,
             encryptionKey: locatorInfo.key,
             unencryptedByteCount: locatorInfo.size,
-            integrityCheck: integrityCheck,
+            ciphertextDigest: ciphertextDigest,
             incrementalMacInfo: incrementalMacInfo,
             lastDownloadAttemptTimestamp: nil,
         )
@@ -893,24 +894,22 @@ public class AttachmentManagerImpl: AttachmentManager {
             pendingAttachmentOriginalTransitTierInfo,
         ].compacted()
         for candidateOriginalTransitTierInfo in candidateOriginalTransitTierInfos {
-            guard candidateOriginalTransitTierInfo.encryptionKey == pendingAttachmentEncryptionKey else {
+            guard
+                candidateOriginalTransitTierInfo.encryptionKey == pendingAttachmentEncryptionKey,
+                let ciphertextDigest = candidateOriginalTransitTierInfo.ciphertextDigest
+            else {
+                // Can't verify the key and digest (and iv) match, so we can't
+                // use this one.
                 continue
             }
-            switch candidateOriginalTransitTierInfo.integrityCheck {
-            case .plaintextHash:
-                // Can't verify the digest (and iv) match, so we can't use this one.
-                continue
-            case .ciphertextDigest(let ciphertextDigest):
-                if
-                    ciphertextDigest == pendingAttachmentStreamInfo.ciphertextDigest,
-                    originalTransitTierInfo == nil
-                    || originalTransitTierInfo!.uploadTimestamp
-                    < candidateOriginalTransitTierInfo.uploadTimestamp
-                {
-                    originalTransitTierInfo = candidateOriginalTransitTierInfo
-                }
+            if
+                ciphertextDigest == pendingAttachmentStreamInfo.ciphertextDigest,
+                originalTransitTierInfo == nil
+                || originalTransitTierInfo!.uploadTimestamp
+                < candidateOriginalTransitTierInfo.uploadTimestamp
+            {
+                originalTransitTierInfo = candidateOriginalTransitTierInfo
             }
-
         }
 
         // Set the stream info on the existing attachment, if needed.

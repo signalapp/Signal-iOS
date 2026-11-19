@@ -618,7 +618,7 @@ class AttachmentStoreTests: XCTestCase {
             uploadTimestamp: Date().ows_millisecondsSince1970,
             encryptionKey: UUID().data,
             unencryptedByteCount: 100,
-            integrityCheck: .ciphertextDigest(UUID().data),
+            ciphertextDigest: UUID().data,
             incrementalMacInfo: nil,
             lastDownloadAttemptTimestamp: nil,
         )

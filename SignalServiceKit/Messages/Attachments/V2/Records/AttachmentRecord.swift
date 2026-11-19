@@ -196,12 +196,7 @@ extension Attachment {
             self._latestTransitUploadTimestamp = DBUInt64Optional(wrappedValue: latestTransitTierInfo?.uploadTimestamp)
             self.latestTransitEncryptionKey = latestTransitTierInfo?.encryptionKey
             self.latestTransitUnencryptedByteCount = latestTransitTierInfo?.unencryptedByteCount
-            switch latestTransitTierInfo?.integrityCheck {
-            case .ciphertextDigest(let data):
-                self.latestTransitCiphertextDigest = data
-            case nil, .plaintextHash:
-                self.latestTransitCiphertextDigest = nil
-            }
+            self.latestTransitCiphertextDigest = latestTransitTierInfo?.ciphertextDigest
             self.latestTransitTierIncrementalMac = latestTransitTierInfo?.incrementalMacInfo?.mac
             self.latestTransitTierIncrementalMacChunkSize = latestTransitTierInfo?.incrementalMacInfo?.chunkSize
             self._latestTransitLastDownloadAttemptTimestamp = DBUInt64Optional(wrappedValue: latestTransitTierInfo?.lastDownloadAttemptTimestamp)
@@ -210,12 +205,7 @@ extension Attachment {
             self.originalTransitCdnKey = originalTransitTierInfo?.cdnKey
             self._originalTransitUploadTimestamp = DBUInt64Optional(wrappedValue: originalTransitTierInfo?.uploadTimestamp)
             self.originalTransitUnencryptedByteCount = originalTransitTierInfo?.unencryptedByteCount
-            switch originalTransitTierInfo?.integrityCheck {
-            case .ciphertextDigest(let data):
-                self.originalTransitCiphertextDigest = data
-            case nil, .plaintextHash:
-                self.originalTransitCiphertextDigest = nil
-            }
+            self.originalTransitCiphertextDigest = originalTransitTierInfo?.ciphertextDigest
             self.originalTransitTierIncrementalMac = originalTransitTierInfo?.incrementalMacInfo?.mac
             self.originalTransitTierIncrementalMacChunkSize = originalTransitTierInfo?.incrementalMacInfo?.chunkSize
 
