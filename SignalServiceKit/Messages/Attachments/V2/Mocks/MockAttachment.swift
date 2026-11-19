@@ -158,7 +158,7 @@ extension Attachment {
             streamInfo: streamInfo,
             audioDetails: audioDetails,
             latestTransitTierInfo: transitTierInfo,
-            originalTransitTierInfo: transitTierInfo?.encryptionKey == encryptionKey ? transitTierInfo : nil,
+            originalTransitTierInfo: nil,
             mediaTierInfo: mediaTierInfo,
             thumbnailMediaTierInfo: thumbnailInfo,
             originalAttachmentIdForQuotedReply: originalAttachmentIdForQuotedReply,

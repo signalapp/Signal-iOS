@@ -772,34 +772,16 @@ public struct AttachmentStore {
         transitTierInfo: Attachment.TransitTierInfo,
         tx: DBWriteTransaction,
     ) {
-        // After we upload, we set the original transit tier info if the
-        // upload's encryption key matches the primary attachment key.
-        // Also check digest; we never expect this check to fail (how would we
-        // have reused an encryption key but changed the IV?) but it is easy
-        // to check and is one less assumption made by this code.
-        // Otherwise keep the existing originalTransitTierInfo, including if it is nil.
-        let originalTransitTierInfo: Attachment.TransitTierInfo?
-        if transitTierInfo.encryptionKey == attachmentStream.attachment.encryptionKey {
-            switch transitTierInfo.ciphertextDigest {
-            case .some(let digest):
-                if digest == attachmentStream.ciphertextDigest {
-                    originalTransitTierInfo = transitTierInfo
-                } else {
-                    owsFailDebug("How are we reusing encryption key but have a different digest?")
-                    originalTransitTierInfo = attachmentStream.attachment.originalTransitTierInfo
-                }
-            case nil:
-                owsFailDebug("Missing digest for just-uploaded attachment; unable to verify digest")
-                originalTransitTierInfo = attachmentStream.attachment.originalTransitTierInfo
-            }
-        } else {
-            originalTransitTierInfo = attachmentStream.attachment.originalTransitTierInfo
+        let attachment = attachmentStream.attachment
+        if
+            transitTierInfo.encryptionKey == attachment.encryptionKey,
+            transitTierInfo.ciphertextDigest == attachmentStream.ciphertextDigest
+        {
+            attachment.originalTransitTierInfo = transitTierInfo
         }
+        attachment.latestTransitTierInfo = transitTierInfo
 
-        attachmentStream.attachment.latestTransitTierInfo = transitTierInfo
-        attachmentStream.attachment.originalTransitTierInfo = originalTransitTierInfo
-
-        let record = Attachment.Record(attachment: attachmentStream.attachment)
+        let record = Attachment.Record(attachment: attachment)
         failIfThrows {
             try record.update(tx.database)
         }

@@ -408,25 +408,20 @@ public class Attachment {
         )
         self.latestTransitTierInfo = latestTransitTierInfo
 
-        // At read time, we populate "original" transit tier info with _any_ transit
-        // tier info we have in the database row that matches the encryption key.
+        // "Original" transit tier info is an upload of our local file that may
+        // have been supplanted by a reupload, for example when forwarding. The
+        // original must have our local encryption key and ciphertext digest.
         if
-            // If we have a latest transit info on disk
             let latestTransitTierInfo,
-            // It uses the primary encryption key
             latestTransitTierInfo.encryptionKey == encryptionKey,
-            // And represents the same file (same iv -> same digest,
-            // or we have no local digest which means we will use the
-            // transit download as the file when its done, or we have
-            // only plaintext integrity check which means it always matches.)
-
-            record.latestTransitCiphertextDigest == record.ciphertextDigest
-            || record.ciphertextDigest == nil
-            || record.latestTransitCiphertextDigest == nil
-
+            let ciphertextDigest = record.ciphertextDigest,
+            latestTransitTierInfo.ciphertextDigest == ciphertextDigest
         {
             self.originalTransitTierInfo = latestTransitTierInfo
-        } else {
+        } else if
+            let ciphertextDigest = record.ciphertextDigest,
+            record.originalTransitCiphertextDigest == ciphertextDigest
+        {
             self.originalTransitTierInfo = TransitTierInfo(
                 cdnNumber: record.originalTransitCdnNumber,
                 cdnKey: record.originalTransitCdnKey,
@@ -439,6 +434,8 @@ public class Attachment {
                 incrementalMac: record.originalTransitTierIncrementalMac,
                 incrementalMacChunkSize: record.originalTransitTierIncrementalMacChunkSize,
             )
+        } else {
+            self.originalTransitTierInfo = nil
         }
         self.mediaTierInfo = MediaTierInfo(
             cdnNumber: record.mediaTierCdnNumber,

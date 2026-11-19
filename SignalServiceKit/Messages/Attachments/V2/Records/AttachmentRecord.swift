@@ -255,8 +255,7 @@ extension Attachment {
                 streamInfo: nil,
                 audioDetails: audioDetails,
                 latestTransitTierInfo: latestTransitTierInfo,
-                originalTransitTierInfo: latestTransitTierInfo.encryptionKey == encryptionKey
-                    ? latestTransitTierInfo : nil,
+                originalTransitTierInfo: nil,
                 mediaTierInfo: nil,
                 thumbnailMediaTierInfo: nil,
                 originalAttachmentIdForQuotedReply: nil,
@@ -314,8 +313,7 @@ extension Attachment {
                 streamInfo: nil,
                 audioDetails: audioDetails,
                 latestTransitTierInfo: latestTransitTierInfo,
-                originalTransitTierInfo: latestTransitTierInfo?.encryptionKey == encryptionKey
-                    ? latestTransitTierInfo : nil,
+                originalTransitTierInfo: nil,
                 mediaTierInfo: mediaTierInfo,
                 thumbnailMediaTierInfo: thumbnailMediaTierInfo,
                 originalAttachmentIdForQuotedReply: nil,
@@ -369,8 +367,7 @@ extension Attachment {
                 streamInfo: nil,
                 audioDetails: nil,
                 latestTransitTierInfo: thumbnailTransitTierInfo,
-                originalTransitTierInfo: thumbnailTransitTierInfo?.encryptionKey == thumbnailEncryptionKey
-                    ? thumbnailTransitTierInfo : nil,
+                originalTransitTierInfo: nil,
                 mediaTierInfo: nil,
                 thumbnailMediaTierInfo: nil,
                 originalAttachmentIdForQuotedReply: originalAttachment.id,
