@@ -526,6 +526,7 @@ class HomeTabBarController: UITabBarController, UINavigationControllerDelegate, 
             threadUniqueId,
             animated: animated,
         )
+        chatListViewController.lockTableViewContentOffset()
 
         let conversationViewController = SSKEnvironment.shared.databaseStorageRef.read { tx in
             ConversationViewController.load(

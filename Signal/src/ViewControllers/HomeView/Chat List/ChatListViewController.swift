@@ -264,6 +264,8 @@ class ChatListViewController: OWSViewController, HomeTabViewController {
             hasEverAppeared = true
         }
 
+        unlockTableViewContentOffset()
+
         presentGetStartedBannerIfNecessary()
         reconcileExperienceUpgrades()
         requestReviewIfAppropriate()
@@ -300,6 +302,8 @@ class ChatListViewController: OWSViewController, HomeTabViewController {
 
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
+
+        unlockTableViewContentOffset()
 
         searchResultsController.viewDidDisappear(animated)
         viewState.backupDownloadProgressView.didDisappear()

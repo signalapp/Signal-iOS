@@ -65,6 +65,15 @@ extension ChatListViewController {
         }
     }
 
+    func lockTableViewContentOffset() {
+        guard splitViewController?.isCollapsed ?? false else { return }
+        clvTableView.isContentOffsetLocked = true
+    }
+
+    func unlockTableViewContentOffset() {
+        clvTableView.isContentOffsetLocked = false
+    }
+
     // MARK: Archive
 
     func archiveSelectedConversation() {

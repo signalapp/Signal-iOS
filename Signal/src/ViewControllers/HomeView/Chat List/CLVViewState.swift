@@ -195,6 +195,7 @@ extension ChatListViewController {
     // MARK: - Views
 
     var tableView: UITableView { tableDataSource.tableView }
+    var clvTableView: CLVTableView { tableDataSource.tableView }
 
     var searchBar: UISearchBar { viewState.searchController.searchBar }
     var searchResultsController: ConversationSearchViewController { viewState.searchResultsController }

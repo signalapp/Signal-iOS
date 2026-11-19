@@ -918,6 +918,8 @@ class CLVTableDataSource: NSObject, UITableViewDataSource, UITableViewDelegate {
 class CLVTableView: UITableView {
     fileprivate var lastReloadDate: Date?
 
+    var isContentOffsetLocked = false
+
     // A `tableFooterView` that always expands to fill available contentSize
     // when the table view contents otherwise wouldn't fill the space. This
     // supports Filter by Unread by helping to make transitions between very
@@ -955,6 +957,20 @@ class CLVTableView: UITableView {
     override func adjustedContentInsetDidChange() {
         super.adjustedContentInsetDidChange()
         updateFooterHeight()
+    }
+
+    override var contentOffset: CGPoint {
+        get { super.contentOffset }
+        set {
+            // Let the user's own scrolling through; reject everything else while locked
+            guard !isContentOffsetLocked || isTracking || isDecelerating else { return }
+            super.contentOffset = newValue
+        }
+    }
+
+    override func setContentOffset(_ contentOffset: CGPoint, animated: Bool) {
+        guard !isContentOffsetLocked else { return }
+        super.setContentOffset(contentOffset, animated: animated)
     }
 
     private func updateFooterHeight() {
