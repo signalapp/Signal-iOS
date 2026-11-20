@@ -808,6 +808,7 @@ class AccountSettingsViewController: OWSTableViewController2 {
             do {
                 // Initiate the system passkey flow
                 let method = try await webAuthn.setup()
+                loadMfaState()
 
                 // Succeeded in setting up passkey, continue to rename
                 let vc = AuthenticatorAppNameViewController(
