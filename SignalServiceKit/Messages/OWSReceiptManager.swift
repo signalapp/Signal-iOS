@@ -346,7 +346,7 @@ public class OWSReceiptManager: NSObject {
 
     func enqueueLinkedDeviceReadReceipt(
         forMessage message: TSIncomingMessage,
-        transaction: DBWriteTransaction,
+        transaction tx: DBWriteTransaction,
     ) {
         let threadUniqueId = message.uniqueThreadId
 
@@ -361,13 +361,31 @@ public class OWSReceiptManager: NSObject {
         )
 
         if
-            let oldReadReceipt = try? Self.toLinkedDevicesReadReceiptMapStore.fetchJSONAsValue(ReceiptForLinkedDevice.self, forKey: threadUniqueId, tx: transaction),
-            oldReadReceipt.messageIdTimestamp > newReadReceipt.messageIdTimestamp
+            let oldReadReceipt = try? Self.toLinkedDevicesReadReceiptMapStore.fetchJSONAsValue(
+                ReceiptForLinkedDevice.self,
+                forKey: threadUniqueId,
+                tx: tx,
+            ),
+            let oldReadReceiptTargetUniqueId = oldReadReceipt.messageUniqueId,
+            let oldReadReceiptTarget = TSIncomingMessage.fetchIncomingMessageViaCache(
+                uniqueId: oldReadReceiptTargetUniqueId,
+                transaction: tx,
+            ),
+            oldReadReceiptTarget.sortId > message.sortId
         {
-            // If there's an existing "linked device" read receipt for the same thread with
-            // a newer timestamp, discard this "linked device" read receipt.
+            // If there's an existing linked device read receipt for the same
+            // thread that's displayed as more recent, discard this new read
+            // receipt.
+            //
+            // Compared using sortId to de-dupe on the visible ordering in the
+            // chat, rather than timestamps (as edits to old messages carry new
+            // timestamps).
         } else {
-            Self.toLinkedDevicesReadReceiptMapStore.writeValueAsJSON(newReadReceipt, forKey: threadUniqueId, tx: transaction)
+            Self.toLinkedDevicesReadReceiptMapStore.writeValueAsJSON(
+                newReadReceipt,
+                forKey: threadUniqueId,
+                tx: tx,
+            )
         }
     }
 
