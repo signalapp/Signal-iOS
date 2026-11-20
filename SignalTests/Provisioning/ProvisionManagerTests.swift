@@ -58,7 +58,7 @@ public class ProvisioningManagerTests {
         let provisioningCode = "ABC123"
 
         let ephemeralDeviceId = "ephemeral-device-id"
-        let newDeviceIdentityKeyPair = IdentityKeyPair.generate()
+        let newDeviceDecryptionState = RecvProvisionCiphertextState.generate()
 
         let accountKeyStore = AccountKeyStore(
             backupSettingsStore: BackupSettingsStore(),
@@ -97,22 +97,16 @@ public class ProvisioningManagerTests {
         let provisioningUrl = DeviceProvisioningURL(
             type: .linkDevice,
             ephemeralDeviceId: ephemeralDeviceId,
-            publicKey: newDeviceIdentityKeyPair.publicKey,
+            publicKey: newDeviceDecryptionState.publicKey,
         )
 
         // Old device: Using the provisioning URL read from the new device, build a provisioning
         // message, encrypt id, and send the envelope back to the new device
         _ = try await provisioningManager.provision(with: provisioningUrl, shouldLinkNSync: false)
         let (messageBody, _) = self.mockDeviceProvisioningService.provisionedDevices.removeFirst()
-        let provisionEnvelope = try Signalservice_ProvisionEnvelope(serializedBytes: messageBody)
 
-        // New device: take the received provisioning envelope and decrypts the
-        // envelope.body using the envelope.publicKey and the new device keypair
-        let provisioningCipher = ProvisioningCipher(ourKeyPair: newDeviceIdentityKeyPair)
-        let provisionMessageData = try provisioningCipher.decrypt(
-            data: provisionEnvelope.body,
-            theirPublicKey: PublicKey(provisionEnvelope.publicKey),
-        )
+        // New device: decrypt the received provisioning envelope
+        let provisionMessageData = try newDeviceDecryptionState.decryptEnvelope(messageBody)
         let provisionMessage = try LinkingProvisioningMessage(Signalservice_ProvisionMessage(serializedBytes: provisionMessageData))
 
         // Validate that all the data in the decrypted envelope on the new device side matches the

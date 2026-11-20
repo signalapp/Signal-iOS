@@ -6,18 +6,6 @@
 import Foundation
 public import LibSignalClient
 
-public struct RegistrationProvisioningEnvelope {
-
-    public let body: Data
-    public let publicKey: Data
-
-    public init(serializedData: Data) throws {
-        let proto = try RegistrationProtos_RegistrationProvisionEnvelope(serializedBytes: serializedData)
-        self.body = proto.body
-        self.publicKey = proto.publicKey
-    }
-}
-
 public struct RegistrationProvisioningMessage {
 
     public enum Capability: String {
@@ -140,7 +128,9 @@ public struct RegistrationProvisioningMessage {
         }
     }
 
-    public func buildEncryptedMessageBody(theirPublicKey: PublicKey) throws -> Data {
+    /// - Parameter theirPublicKey: The secondary's public key from its provisioning QR code.
+    /// - Returns: A serialized `ProvisionEnvelope`.
+    public func buildEncryptedMessageBody(theirPublicKey: ProvisioningPublicKey) throws -> Data {
         var messageBuilder = RegistrationProtos_RegistrationProvisionMessage()
 
         messageBuilder.accountEntropyPool = accountEntropyPool.rawString
@@ -197,19 +187,13 @@ public struct RegistrationProvisioningMessage {
 
         let plainTextMessage = try messageBuilder.serializedData()
 
-        let ourKeyPair = IdentityKeyPair.generate()
-        let cipher = ProvisioningCipher(ourKeyPair: ourKeyPair)
-        let encryptedMessage: Data
         do {
-            encryptedMessage = try cipher.encrypt(plainTextMessage, theirPublicKey: theirPublicKey)
+            return try encryptProvisionMessage(
+                secondaryPublicKey: theirPublicKey,
+                provisionMessage: plainTextMessage,
+            )
         } catch {
             throw OWSAssertionError("Failed to encrypt registration provisioning message")
         }
-
-        var envelopeBuilder = RegistrationProtos_RegistrationProvisionEnvelope()
-        envelopeBuilder.publicKey = ourKeyPair.publicKey.serialize()
-        envelopeBuilder.body = encryptedMessage
-
-        return try envelopeBuilder.serializedData()
     }
 }

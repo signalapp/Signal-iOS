@@ -35,7 +35,7 @@ struct DeviceProvisioningURLTest {
         let url = try #require(DeviceProvisioningURL(urlString: testCase.urlString))
         #expect(url.ephemeralDeviceId == testCase.uuid)
         let publicKey = try PublicKey(keyData: testCase.publicKeyData)
-        #expect(url.publicKey == publicKey)
+        #expect(url.publicKey.serialize() == publicKey.serialize())
     }
 
     @Test(arguments: [

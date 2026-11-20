@@ -67,7 +67,7 @@ class BaseQuickRestoreQRCodeViewController:
     }
 
     func waitForMessage() async throws -> RegistrationProvisioningMessage {
-        let messageData = try await provisioningSocketManager.waitForMessageData(RegistrationProtos_RegistrationProvisionEnvelope.self)
+        let messageData = try await provisioningSocketManager.waitForMessageData()
         return try RegistrationProvisioningMessage(RegistrationProtos_RegistrationProvisionMessage(serializedBytes: messageData))
     }
 

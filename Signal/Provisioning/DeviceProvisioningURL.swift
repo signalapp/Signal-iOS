@@ -23,7 +23,8 @@ public class DeviceProvisioningURL {
 
     let ephemeralDeviceId: String
 
-    let publicKey: PublicKey
+    /// The secondary's public key.
+    let publicKey: ProvisioningPublicKey
 
     public let capabilities: [Capability]
 
@@ -42,7 +43,7 @@ public class DeviceProvisioningURL {
     public init(
         type: LinkType,
         ephemeralDeviceId: String,
-        publicKey: PublicKey,
+        publicKey: ProvisioningPublicKey,
         capabilities: [Capability] = [],
     ) {
         self.linkType = type
@@ -87,7 +88,7 @@ public class DeviceProvisioningURL {
         }
 
         var ephemeralDeviceId: String?
-        var publicKey: PublicKey?
+        var publicKey: ProvisioningPublicKey?
         var capabilities: [Capability] = []
         for queryItem in queryItems {
             switch queryItem.name {
@@ -121,7 +122,7 @@ public class DeviceProvisioningURL {
         self.capabilities = capabilities
     }
 
-    private static func encodePublicKey(_ publicKey: PublicKey) throws -> String {
+    private static func encodePublicKey(_ publicKey: ProvisioningPublicKey) throws -> String {
         let base64PubKey: String = publicKey.serialize().base64EncodedString()
         guard let encodedPubKey = base64PubKey.encodeURIComponent else {
             throw OWSAssertionError("Failed to url encode query params")
@@ -129,20 +130,13 @@ public class DeviceProvisioningURL {
         return encodedPubKey
     }
 
-    private static func decodePublicKey(_ encodedPublicKey: String?) -> PublicKey? {
-        guard let encodedPublicKey else {
+    private static func decodePublicKey(_ encodedPublicKey: String?) -> ProvisioningPublicKey? {
+        guard
+            let encodedPublicKey,
+            let pubkeyBytes = try? Data.data(fromBase64Url: encodedPublicKey)
+        else {
             return nil
         }
-        guard let annotatedPublicKey = try? Data.data(fromBase64Url: encodedPublicKey) else {
-            return nil
-        }
-        let publicKey: PublicKey
-        do {
-            publicKey = try PublicKey(annotatedPublicKey)
-        } catch {
-            owsFailDebug("failed to parse key: \(error)")
-            return nil
-        }
-        return publicKey
+        return ProvisioningPublicKey(pubkeyBytes)
     }
 }

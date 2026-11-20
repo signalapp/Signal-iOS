@@ -354,7 +354,7 @@ class ProvisioningController: NSObject {
         navigationController: UINavigationController,
     ) async -> LinkingProvisioningMessage? {
         do {
-            let messageData = try await provisioningSocketManager.waitForMessageData(Signalservice_ProvisionEnvelope.self)
+            let messageData = try await provisioningSocketManager.waitForMessageData()
             return try LinkingProvisioningMessage(Signalservice_ProvisionMessage(serializedBytes: messageData))
         } catch let error {
             Logger.warn("couldn't decrypt/decode provisioning envelope: \(error)")

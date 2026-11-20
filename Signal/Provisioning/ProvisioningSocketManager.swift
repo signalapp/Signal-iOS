@@ -6,17 +6,6 @@
 import Foundation
 import LibSignalClient
 import SignalServiceKit
-import SwiftProtobuf
-
-// MARK: -
-
-protocol ProvisioningEnvelope: SwiftProtobuf.Message {
-    var body: Data { get }
-    var publicKey: Data { get }
-}
-
-extension Signalservice_ProvisionEnvelope: ProvisioningEnvelope {}
-extension RegistrationProtos_RegistrationProvisionEnvelope: ProvisioningEnvelope {}
 
 // MARK: - ProvisioningSocketManager
 
@@ -34,17 +23,18 @@ protocol ProvisioningSocketManagerUIDelegate: AnyObject {
 
 class ProvisioningSocketManager: ProvisioningConnectionListener {
     private struct DecryptableProvisionEnvelope {
-        private let cipher: ProvisioningCipher
+        private let decryptionState: RecvProvisionCiphertextState
         private let encryptedEnvelope: Data
 
-        init(cipher: ProvisioningCipher, data: Data) {
-            self.cipher = cipher
+        init(decryptionState: RecvProvisionCiphertextState, data: Data) {
+            self.decryptionState = decryptionState
             self.encryptedEnvelope = data
         }
 
-        func decrypt<Envelope: ProvisioningEnvelope>(_ envelopeType: Envelope.Type) throws -> Data {
-            let envelope = try Envelope(serializedBytes: encryptedEnvelope)
-            return try cipher.decrypt(data: envelope.body, theirPublicKey: try PublicKey(envelope.publicKey))
+        /// Decrypts the serialized `ProvisionEnvelope`, returning the serialized `ProvisionMessage` or
+        /// `RegistrationProvisionMessage` inside it.
+        func decrypt() throws -> Data {
+            return try decryptionState.decryptEnvelope(encryptedEnvelope)
         }
     }
 
@@ -53,8 +43,9 @@ class ProvisioningSocketManager: ProvisioningConnectionListener {
         /// The socket from which we hope to receive a provisioning envelope
         /// from a primary.
         let socket: ProvisioningConnection
-        /// The cipher to be used in encrypting the provisioning envelope.
-        let cipher: ProvisioningCipher
+        /// The state used to decrypt the provisioning envelope. Its public key
+        /// goes in the provisioning URL.
+        let decryptionState: RecvProvisionCiphertextState
         /// A continuation waiting for us to fetch the address necessary for
         /// us to construct a provisioning URL, which we will present to the
         /// primary via QR code. The provisioning URL will contain the necessary
@@ -141,7 +132,7 @@ class ProvisioningSocketManager: ProvisioningConnectionListener {
             }
 
             stop()
-            let envelope = DecryptableProvisionEnvelope(cipher: fulfilledCommunicationAttempt.cipher, data: envelope)
+            let envelope = DecryptableProvisionEnvelope(decryptionState: fulfilledCommunicationAttempt.decryptionState, data: envelope)
             continuation.resume(returning: envelope)
 
             existingContinuation = nil
@@ -165,7 +156,7 @@ class ProvisioningSocketManager: ProvisioningConnectionListener {
     private static func buildProvisioningUrl(
         type: DeviceProvisioningURL.LinkType,
         address: String,
-        publicKey: PublicKey,
+        publicKey: ProvisioningPublicKey,
     ) throws -> URL {
 
         let shouldLinkAndSync: Bool = {
@@ -226,15 +217,14 @@ class ProvisioningSocketManager: ProvisioningConnectionListener {
     func openNewProvisioningSocket() async throws -> URL {
         let libsignalNet = DependenciesBridge.shared.libsignalNet
 
-        let ourKeyPair = IdentityKeyPair.generate()
-        let cipher = ProvisioningCipher(ourKeyPair: ourKeyPair)
+        let decryptionState = RecvProvisionCiphertextState.generate()
 
         let socket = try await libsignalNet.connectProvisioning()
 
         let provisioningAddress: String = try await withCheckedThrowingContinuation { continuation in
             let newAttempt = ProvisioningCommunicationAttempt(
                 socket: socket,
-                cipher: cipher,
+                decryptionState: decryptionState,
                 fetchProvisioningAddressContinuation: continuation,
             )
 
@@ -246,11 +236,13 @@ class ProvisioningSocketManager: ProvisioningConnectionListener {
         return try Self.buildProvisioningUrl(
             type: linkType,
             address: provisioningAddress,
-            publicKey: ourKeyPair.publicKey,
+            publicKey: decryptionState.publicKey,
         )
     }
 
-    func waitForMessageData<Envelope: ProvisioningEnvelope>(_ envelopeType: Envelope.Type) async throws -> Data {
+    /// Waits for the primary's provisioning envelope and decrypts it, returning the serialized `ProvisionMessage` or
+    /// `RegistrationProvisionMessage` inside it.
+    func waitForMessageData() async throws -> Data {
         let decryptableProvisionEnvelope: DecryptableProvisionEnvelope = try await withCheckedThrowingContinuation { newContinuation in
             awaitProvisionEnvelopeContinuation.update { existingContinuation in
                 guard existingContinuation == nil else {
@@ -260,7 +252,7 @@ class ProvisioningSocketManager: ProvisioningConnectionListener {
                 existingContinuation = newContinuation
             }
         }
-        return try decryptableProvisionEnvelope.decrypt(envelopeType)
+        return try decryptableProvisionEnvelope.decrypt()
     }
 
     private var rotationTask: Task<Void, Never>?
