@@ -58,7 +58,9 @@ extension ConversationViewController: MessageActionsDelegate {
             }
 
             if let quotedMessage = message.quotedMessage {
-                let originalMessage = (quotedMessage.timestampValue?.uint64Value).flatMap {
+                // [Reply Privately] TODO: Look up the original in its source group once send is supported
+                let sameThreadTimestamp = quotedMessage.privateReplyGroupId == nil ? quotedMessage.timestampValue?.uint64Value : nil
+                let originalMessage = sameThreadTimestamp.flatMap {
                     return InteractionFinder.findMessage(
                         withTimestamp: $0,
                         threadId: message.uniqueThreadId,

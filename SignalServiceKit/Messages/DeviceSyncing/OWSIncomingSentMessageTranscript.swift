@@ -283,12 +283,18 @@ public class OWSIncomingSentMessageTranscript: SentMessageTranscript {
             do {
                 validatedQuotedReply = try quotedReplyManager.validateAndBuildQuotedReply(
                     from: quoteProto,
-                    threadUniqueId: target.thread.uniqueId,
+                    thread: target.thread,
+                    expectedPrivateReplyQuoteAuthor: (target.thread as? TSContactThread)?.contactAddress.aci,
                     tx: tx,
                 )
             } catch {
-                owsFailDebug("Unexpected error for incoming quote reply! \(error)")
-                return nil
+                if quoteProto.hasGroupID {
+                    Logger.warn("Dropping invalid private reply quote: \(error)")
+                    validatedQuotedReply = nil
+                } else {
+                    owsFailDebug("Unexpected error for incoming quote reply! \(error)")
+                    return nil
+                }
             }
         } else {
             validatedQuotedReply = nil

@@ -3,12 +3,24 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
 
-import LibSignalClient
+public import LibSignalClient
 public import UIKit
 
 public struct ValidatedQuotedReply {
     public let quotedReply: TSQuotedMessage
     public let thumbnailDataSource: QuotedReplyAttachmentDataSource?
+}
+
+public enum QuotedReplyOriginalMessage {
+    case found(TSMessage)
+    case remotelyDeleted
+    case notFound
+}
+
+private enum PrivateReplyValidationError: Error {
+    case invalidGroupId
+    case notInContactThread
+    case unexpectedQuoteAuthor
 }
 
 // MARK: -
@@ -18,23 +30,61 @@ public struct QuotedReplyManager {
     private let attachmentStore: AttachmentStore
     private let attachmentValidator: AttachmentContentValidator
     private let db: any DB
+    private let editMessageStore: EditMessageStore
     private let tsAccountManager: TSAccountManager
 
     init(
         attachmentStore: AttachmentStore,
         attachmentValidator: AttachmentContentValidator,
         db: any DB,
+        editMessageStore: EditMessageStore,
         tsAccountManager: TSAccountManager,
     ) {
         self.attachmentStore = attachmentStore
         self.attachmentValidator = attachmentValidator
         self.db = db
+        self.editMessageStore = editMessageStore
         self.tsAccountManager = tsAccountManager
     }
 
+    public func resolveOriginalMessageForNavigation(
+        timestamp: UInt64?,
+        author: SignalServiceAddress,
+        threadUniqueId: String,
+        tx: DBReadTransaction,
+    ) -> QuotedReplyOriginalMessage {
+        guard
+            let timestamp,
+            let originalMessage = InteractionFinder.findMessage(
+                withTimestamp: timestamp,
+                threadId: threadUniqueId,
+                author: author,
+                transaction: tx,
+            )
+        else {
+            return .notFound
+        }
+        if originalMessage.wasRemotelyDeleted {
+            return .remotelyDeleted
+        }
+        switch originalMessage.editState {
+        case .latestRevisionRead, .latestRevisionUnread, .none:
+            return .found(originalMessage)
+        case .pastRevision:
+            guard let latestRevision = editMessageStore.findMessage(fromEdit: originalMessage, tx: tx) else {
+                owsFailDebug("Couldn't find original edit")
+                return .notFound
+            }
+            return .found(latestRevision)
+        }
+    }
+
+    /// - Throws: ``PrivateReplyValidationError`` if the quote is an invalid
+    ///   private reply.
     public func validateAndBuildQuotedReply(
         from quoteProto: SSKProtoDataMessageQuote,
-        threadUniqueId: String,
+        thread: TSThread,
+        expectedPrivateReplyQuoteAuthor: Aci?,
         tx: DBReadTransaction,
     ) throws -> ValidatedQuotedReply {
         let timestamp = quoteProto.id
@@ -51,12 +101,33 @@ public struct QuotedReplyManager {
             throw OWSAssertionError("Quoted message missing or invalid author!")
         }
 
-        let originalMessage = InteractionFinder.findMessage(
-            withTimestamp: timestamp,
-            threadId: threadUniqueId,
-            author: .init(quoteAuthor),
-            transaction: tx,
-        )
+        let privateReplyGroupId: GroupIdentifier?
+        let originalThreadId: String?
+        if let groupIdData = quoteProto.groupID {
+            guard let groupId = try? GroupIdentifier(contents: groupIdData) else {
+                throw PrivateReplyValidationError.invalidGroupId
+            }
+            guard thread is TSContactThread else {
+                throw PrivateReplyValidationError.notInContactThread
+            }
+            guard quoteAuthor == expectedPrivateReplyQuoteAuthor else {
+                throw PrivateReplyValidationError.unexpectedQuoteAuthor
+            }
+            privateReplyGroupId = groupId
+            originalThreadId = TSGroupThread.fetchThread(forGroupId: groupId, tx: tx)?.uniqueId
+        } else {
+            privateReplyGroupId = nil
+            originalThreadId = thread.uniqueId
+        }
+
+        let originalMessage = originalThreadId.flatMap {
+            InteractionFinder.findMessage(
+                withTimestamp: timestamp,
+                threadId: $0,
+                author: .init(quoteAuthor),
+                transaction: tx,
+            )
+        }
         if let originalMessage {
             // Prefer to generate the quoted content locally if available.
             do {
@@ -64,6 +135,7 @@ public struct QuotedReplyManager {
                     originalMessage: originalMessage,
                     quoteProto: quoteProto,
                     quoteAuthor: quoteAuthor,
+                    privateReplyGroupId: privateReplyGroupId,
                     tx: tx,
                 )
             } catch {
@@ -77,6 +149,7 @@ public struct QuotedReplyManager {
             quoteProto: quoteProto,
             quoteAuthor: quoteAuthor,
             quoteTimestamp: timestamp,
+            privateReplyGroupId: privateReplyGroupId,
             tx: tx,
         )
     }
@@ -88,6 +161,7 @@ public struct QuotedReplyManager {
         quoteProto: SSKProtoDataMessageQuote,
         quoteAuthor: Aci,
         quoteTimestamp: UInt64,
+        privateReplyGroupId: GroupIdentifier?,
         tx: DBReadTransaction,
     ) throws -> ValidatedQuotedReply {
         let quoteAuthorAddress = SignalServiceAddress(quoteAuthor)
@@ -110,6 +184,7 @@ public struct QuotedReplyManager {
                     isGiftBadge: true,
                     isTargetMessageViewOnce: false,
                     isPoll: false,
+                    privateReplyGroupId: privateReplyGroupId?.serialize(),
                 ),
                 thumbnailDataSource: nil,
             )
@@ -169,6 +244,7 @@ public struct QuotedReplyManager {
                 isGiftBadge: false,
                 isTargetMessageViewOnce: false,
                 isPoll: false,
+                privateReplyGroupId: privateReplyGroupId?.serialize(),
             ),
             thumbnailDataSource: thumbnailDataSource,
         )
@@ -179,6 +255,7 @@ public struct QuotedReplyManager {
         originalMessage: TSMessage,
         quoteProto: SSKProtoDataMessageQuote,
         quoteAuthor: Aci,
+        privateReplyGroupId: GroupIdentifier?,
         tx: DBReadTransaction,
     ) throws -> ValidatedQuotedReply {
         let authorAddress: SignalServiceAddress
@@ -210,6 +287,7 @@ public struct QuotedReplyManager {
                     isGiftBadge: false,
                     isTargetMessageViewOnce: true,
                     isPoll: false,
+                    privateReplyGroupId: privateReplyGroupId?.serialize(),
                 ),
                 thumbnailDataSource: nil,
             )
@@ -300,6 +378,7 @@ public struct QuotedReplyManager {
                 // Checked above
                 isTargetMessageViewOnce: false,
                 isPoll: isPoll,
+                privateReplyGroupId: privateReplyGroupId?.serialize(),
             ),
             thumbnailDataSource: thumbnailOriginalAttachmentSource.map { .originalAttachment($0) },
         )
@@ -757,6 +836,7 @@ public struct QuotedReplyManager {
                     isGiftBadge: false,
                     isTargetMessageViewOnce: false,
                     isPoll: false,
+                    privateReplyGroupId: nil,
                 ),
                 thumbnailDataSource: nil,
             )

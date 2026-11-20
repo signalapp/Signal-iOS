@@ -616,6 +616,8 @@ extension ConversationViewController: CVComponentDelegate {
                 loadMessage: quotedStory,
             )
             presentFullScreen(vc, animated: true)
+        } else if let privateReplyGroup = quotedReply.privateReplyGroup {
+            openPrivateReplyOriginal(quotedReply, groupId: privateReplyGroup.groupId)
         } else {
             scrollToQuotedMessage(quotedReply, isAnimated: true)
         }

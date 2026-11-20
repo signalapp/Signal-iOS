@@ -755,10 +755,13 @@ extension AppSetup.GlobalsContinuation {
             validator: attachmentContentValidator,
         )
 
+        let editMessageStore = EditMessageStore()
+
         let quotedReplyManager = QuotedReplyManager(
             attachmentStore: attachmentStore,
             attachmentValidator: attachmentContentValidator,
             db: db,
+            editMessageStore: editMessageStore,
             tsAccountManager: tsAccountManager,
         )
 
@@ -804,7 +807,6 @@ extension AppSetup.GlobalsContinuation {
             linkPreviewSettingStore: linkPreviewSettingStore,
         )
 
-        let editMessageStore = EditMessageStore()
         let editManager = EditManagerImpl(
             context: .init(
                 attachmentContentValidator: attachmentContentValidator,

@@ -15,6 +15,13 @@ protocol CVQuotedMessageViewDelegate: AnyObject {
 
 class CVQuotedMessageView: ManualStackViewWithLayer {
 
+    static var originalMessageAndGroupNotFoundText: String {
+        OWSLocalizedString(
+            "QUOTED_REPLY_ORIGINAL_MESSAGE_AND_GROUP_NOT_FOUND",
+            comment: "Footer label below a quoted message in a private reply (a 1:1 reply to a message from a group), and toast shown when tapping it, when neither the original message nor its group is on this device.",
+        )
+    }
+
     struct State: Equatable {
         let quotedReplyModel: QuotedReplyModel
         let displayableQuotedText: DisplayableText?
@@ -94,6 +101,17 @@ class CVQuotedMessageView: ManualStackViewWithLayer {
                 authorName = CommonStrings.you
             } else {
                 authorName = state.quotedAuthorName
+            }
+            if let privateReplyGroup = quotedReplyModel.privateReplyGroup {
+                let groupName = privateReplyGroup.groupName ?? CommonStrings.unknownGroup
+                authorName = String.nonPluralLocalizedStringWithFormat(
+                    OWSLocalizedString(
+                        "QUOTED_REPLY_AUTHOR_AND_GROUP_FORMAT",
+                        comment: "Header of a quoted message in a private reply, a 1:1 reply to a message from a group. Embeds {{ %1$@ the quoted message's author name, or 'You' }} and {{ %2$@ the name of the group the quoted message is from }}.",
+                    ),
+                    authorName,
+                    groupName,
+                )
             }
             let padding = " "
             if let labelString = state.memberLabel {
@@ -390,10 +408,15 @@ class CVQuotedMessageView: ManualStackViewWithLayer {
         }
 
         var quoteContentSourceLabelConfig: CVLabelConfig {
-            let text = OWSLocalizedString(
-                "QUOTED_REPLY_CONTENT_FROM_REMOTE_SOURCE",
-                comment: "Footer label that appears below quoted messages when the quoted content was not derived locally. When the local user doesn't have a copy of the message being quoted, e.g. if it had since been deleted, we instead show the content specified by the sender.",
-            )
+            let text: String
+            if let privateReplyGroup = quotedReplyModel.privateReplyGroup, privateReplyGroup.groupName == nil {
+                text = CVQuotedMessageView.originalMessageAndGroupNotFoundText
+            } else {
+                text = OWSLocalizedString(
+                    "QUOTED_REPLY_CONTENT_FROM_REMOTE_SOURCE",
+                    comment: "Footer label that appears below quoted messages when the quoted content was not derived locally. When the local user doesn't have a copy of the message being quoted, e.g. if it had since been deleted, we instead show the content specified by the sender.",
+                )
+            }
             return CVLabelConfig.unstyledText(
                 text,
                 font: UIFont.dynamicTypeFootnote,
@@ -610,7 +633,7 @@ class CVQuotedMessageView: ManualStackViewWithLayer {
                     // the common case, we'll be pressing against the top, trailing, and bottom
                     // edges, so we round the .topTrailing and .bottomTrailing corners.
                     var eligibleCorners: OWSDirectionalRectCorner = [.topTrailing, .bottomTrailing]
-                    if quotedReplyModel.sourceOfOriginal == .remote {
+                    if quotedReplyModel.isOriginalMessageUnavailable {
                         eligibleCorners.remove(.bottomTrailing)
                     }
                     let maskLayer = CAShapeLayer()
@@ -743,7 +766,7 @@ class CVQuotedMessageView: ManualStackViewWithLayer {
 
         outerVStackSubviews.append(hStack)
 
-        if quotedReplyModel.sourceOfOriginal == .remote {
+        if quotedReplyModel.isOriginalMessageUnavailable {
             remotelySourcedContentIconView.setTemplateImageName("link-slash-compact", tintColor: Theme.lightThemePrimaryColor)
 
             let quoteContentSourceLabelConfig = configurator.quoteContentSourceLabelConfig
@@ -909,7 +932,7 @@ class CVQuotedMessageView: ManualStackViewWithLayer {
 
         outerVStackSubviewInfos.append(hStackMeasurement.measuredSize.asManualSubviewInfo)
 
-        if quotedReplyModel.sourceOfOriginal == .remote {
+        if quotedReplyModel.isOriginalMessageUnavailable {
             let remotelySourcedContentIconSize = CGSize.square(configurator.remotelySourcedContentIconSize)
 
             let quoteContentSourceLabelConfig = configurator.quoteContentSourceLabelConfig

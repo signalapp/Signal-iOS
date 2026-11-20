@@ -4008,6 +4008,18 @@ public class SSKProtoDataMessageQuote: NSObject, Codable, NSSecureCoding {
         return proto.hasAuthorAciBinary
     }
 
+    @objc
+    public var groupID: Data? {
+        guard hasGroupID else {
+            return nil
+        }
+        return proto.groupID
+    }
+    @objc
+    public var hasGroupID: Bool {
+        return proto.hasGroupID
+    }
+
     public var hasUnknownFields: Bool {
         return !proto.unknownFields.data.isEmpty
     }
@@ -4115,6 +4127,9 @@ extension SSKProtoDataMessageQuote {
         if let _value = authorAciBinary {
             builder.setAuthorAciBinary(_value)
         }
+        if let _value = groupID {
+            builder.setGroupID(_value)
+        }
         if let _value = unknownFields {
             builder.setUnknownFields(_value)
         }
@@ -4198,6 +4213,17 @@ public class SSKProtoDataMessageQuoteBuilder: NSObject {
 
     public func setAuthorAciBinary(_ valueParam: Data) {
         proto.authorAciBinary = valueParam
+    }
+
+    @objc
+    @available(swift, obsoleted: 1.0)
+    public func setGroupID(_ valueParam: Data?) {
+        guard let valueParam = valueParam else { return }
+        proto.groupID = valueParam
+    }
+
+    public func setGroupID(_ valueParam: Data) {
+        proto.groupID = valueParam
     }
 
     public func setUnknownFields(_ unknownFields: SwiftProtobuf.UnknownStorage) {

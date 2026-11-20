@@ -31,6 +31,7 @@ NS_ASSUME_NONNULL_BEGIN
                       isGiftBadge:(BOOL)isGiftBadge
           isTargetMessageViewOnce:(BOOL)isTargetMessageViewOnce
                            isPoll:(BOOL)isPoll
+              privateReplyGroupId:(nullable NSData *)privateReplyGroupId
 {
     OWSAssertDebug(authorAddress.isValid);
 
@@ -48,6 +49,7 @@ NS_ASSUME_NONNULL_BEGIN
     _isGiftBadge = isGiftBadge;
     _isTargetMessageViewOnce = isTargetMessageViewOnce;
     _isPoll = isPoll;
+    _privateReplyGroupId = [privateReplyGroupId copy];
 
     return self;
 }
@@ -105,6 +107,9 @@ NS_ASSUME_NONNULL_BEGIN
     [coder encodeObject:[self valueForKey:@"isGiftBadge"] forKey:@"isGiftBadge"];
     [coder encodeObject:[self valueForKey:@"isPoll"] forKey:@"isPoll"];
     [coder encodeObject:[self valueForKey:@"isTargetMessageViewOnce"] forKey:@"isTargetMessageViewOnce"];
+    if (self.privateReplyGroupId != nil) {
+        [coder encodeObject:self.privateReplyGroupId forKey:@"privateReplyGroupId"];
+    }
     OWSAttachmentInfo *quotedAttachment = self.quotedAttachment;
     if (quotedAttachment != nil) {
         [coder encodeObject:quotedAttachment forKey:@"quotedAttachment"];
@@ -127,6 +132,7 @@ NS_ASSUME_NONNULL_BEGIN
     self->_isPoll = [(NSNumber *)[coder decodeObjectOfClass:[NSNumber class] forKey:@"isPoll"] boolValue];
     self->_isTargetMessageViewOnce = [(NSNumber *)[coder decodeObjectOfClass:[NSNumber class]
                                                                       forKey:@"isTargetMessageViewOnce"] boolValue];
+    self->_privateReplyGroupId = [coder decodeObjectOfClass:[NSData class] forKey:@"privateReplyGroupId"];
     self->_quotedAttachment = [coder decodeObjectOfClass:[OWSAttachmentInfo class] forKey:@"quotedAttachment"];
     self->_timestamp = [(NSNumber *)[coder decodeObjectOfClass:[NSNumber class]
                                                         forKey:@"timestamp"] unsignedLongLongValue];
@@ -161,6 +167,7 @@ NS_ASSUME_NONNULL_BEGIN
     result ^= self.isGiftBadge;
     result ^= self.isPoll;
     result ^= self.isTargetMessageViewOnce;
+    result ^= self.privateReplyGroupId.hash;
     result ^= self.quotedAttachment.hash;
     result ^= self.timestamp;
     return result;
@@ -193,6 +200,9 @@ NS_ASSUME_NONNULL_BEGIN
     if (self.isTargetMessageViewOnce != typedOther.isTargetMessageViewOnce) {
         return NO;
     }
+    if (![NSObject isObject:self.privateReplyGroupId equalToObject:typedOther.privateReplyGroupId]) {
+        return NO;
+    }
     if (![NSObject isObject:self.quotedAttachment equalToObject:typedOther.quotedAttachment]) {
         return NO;
     }
@@ -212,6 +222,7 @@ NS_ASSUME_NONNULL_BEGIN
     result->_isGiftBadge = self.isGiftBadge;
     result->_isPoll = self.isPoll;
     result->_isTargetMessageViewOnce = self.isTargetMessageViewOnce;
+    result->_privateReplyGroupId = self.privateReplyGroupId;
     result->_quotedAttachment = self.quotedAttachment;
     result->_timestamp = self.timestamp;
     return result;
@@ -240,7 +251,8 @@ NS_ASSUME_NONNULL_BEGIN
                          receivedQuotedAttachmentInfo:attachmentInfo
                                           isGiftBadge:isGiftBadge
                               isTargetMessageViewOnce:isTargetMessageViewOnce
-                                               isPoll:isPoll];
+                                               isPoll:isPoll
+                                  privateReplyGroupId:nil];
 }
 
 - (nullable NSNumber *)getTimestampValue

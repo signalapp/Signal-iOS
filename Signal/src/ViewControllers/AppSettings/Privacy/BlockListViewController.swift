@@ -94,10 +94,7 @@ class BlockListViewController: OWSTableViewController2 {
                     return TSGroupThread.fetchViaCache(uniqueId: $0, transaction: tx)
                 }
                 let groupModel = groupThread?.groupModel
-                let groupName = groupModel?.groupName ?? OWSLocalizedString(
-                    "UNKNOWN_GROUP",
-                    comment: "Title shown for a group when it's name isn't known. Visible for blocked groups whose name isn't known.",
-                )
+                let groupName = groupModel?.groupName ?? CommonStrings.unknownGroup
                 let groupAvatarImage: UIImage? = {
                     if let avatarData = groupModel?.avatarDataState.dataIfPresent {
                         return UIImage(data: avatarData)

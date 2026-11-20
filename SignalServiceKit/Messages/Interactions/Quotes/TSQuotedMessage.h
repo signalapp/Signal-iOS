@@ -55,6 +55,8 @@ typedef NS_ENUM(NSUInteger, TSQuotedMessageContentSource) {
 
 @property (nonatomic, readonly) BOOL isPoll;
 
+@property (nullable, nonatomic, readonly) NSData *privateReplyGroupId;
+
 #pragma mark - Attachments
 
 - (nullable OWSAttachmentInfo *)attachmentInfo;
@@ -81,7 +83,8 @@ typedef NS_ENUM(NSUInteger, TSQuotedMessageContentSource) {
      receivedQuotedAttachmentInfo:(nullable OWSAttachmentInfo *)attachmentInfo
                       isGiftBadge:(BOOL)isGiftBadge
           isTargetMessageViewOnce:(BOOL)isTargetMessageViewOnce
-                           isPoll:(BOOL)isPoll;
+                           isPoll:(BOOL)isPoll
+              privateReplyGroupId:(nullable NSData *)privateReplyGroupId;
 
 // used when restoring quoted messages from backups
 + (instancetype)quotedMessageFromBackupWithTargetMessageTimestamp:(nullable NSNumber *)timestamp

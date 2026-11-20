@@ -1380,7 +1380,8 @@ public final class MessageReceiver {
                 let quotedReplyManager = DependenciesBridge.shared.quotedReplyManager
                 validatedQuotedReply = try quotedReplyManager.validateAndBuildQuotedReply(
                     from: quoteProto,
-                    threadUniqueId: thread.uniqueId,
+                    thread: thread,
+                    expectedPrivateReplyQuoteAuthor: registeredState.localIdentifiers.aci,
                     tx: tx,
                 )
             } catch {

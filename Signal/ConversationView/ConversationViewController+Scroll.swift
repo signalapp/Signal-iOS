@@ -300,51 +300,54 @@ extension ConversationViewController {
             presentRemotelySourcedQuotedReplyToast()
             return
         }
-        let quotedMessage: TSMessage?
-        if let timestamp = quotedReply.originalMessageTimestamp {
-            quotedMessage = SSKEnvironment.shared.databaseStorageRef.read { transaction in
-                InteractionFinder.findMessage(
-                    withTimestamp: timestamp,
-                    threadId: self.thread.uniqueId,
-                    author: quotedReply.originalMessageAuthorAddress,
-                    transaction: transaction,
-                )
-            }
-        } else {
-            quotedMessage = nil
+        let originalMessage = self.context.db.read { tx in
+            DependenciesBridge.shared.quotedReplyManager.resolveOriginalMessageForNavigation(
+                timestamp: quotedReply.originalMessageTimestamp,
+                author: quotedReply.originalMessageAuthorAddress,
+                threadUniqueId: self.thread.uniqueId,
+                tx: tx,
+            )
         }
-        if let quotedMessage {
-            if quotedMessage.wasRemotelyDeleted {
-                presentMissingQuotedReplyToast()
-                return
-            }
-
-            let targetUniqueId: String
-            switch quotedMessage.editState {
-            case .latestRevisionRead, .latestRevisionUnread, .none:
-                targetUniqueId = quotedMessage.uniqueId
-            case .pastRevision:
-                // If this is an older edit revision, find the current
-                // edit and use that uniqueId instead of the old one.
-                let currentEdit = SSKEnvironment.shared.databaseStorageRef.read { transaction in
-                    DependenciesBridge.shared.editMessageStore.findMessage(
-                        fromEdit: quotedMessage,
-                        tx: transaction,
-                    )
-                }
-                if let currentEdit {
-                    targetUniqueId = currentEdit.uniqueId
-                } else {
-                    owsFailDebug("Couldn't find original edit")
-                    return
-                }
-            }
-
+        switch originalMessage {
+        case .found(let message):
             ensureInteractionLoadedThenScrollToInteraction(
-                targetUniqueId,
+                message.uniqueId,
                 alignment: .centerIfNotEntirelyOnScreen,
                 isAnimated: isAnimated,
             )
+        case .remotelyDeleted:
+            presentMissingQuotedReplyToast()
+        case .notFound:
+            break
+        }
+    }
+
+    func openPrivateReplyOriginal(_ quotedReply: QuotedReplyModel, groupId: Data) {
+        let originalMessage: QuotedReplyOriginalMessage? = self.context.db.read { tx in
+            guard let groupThread = TSGroupThread.fetchThread(forGroupIdData: groupId, tx: tx) else {
+                return nil
+            }
+            let quotedReplyManager = DependenciesBridge.shared.quotedReplyManager
+            return quotedReplyManager.resolveOriginalMessageForNavigation(
+                timestamp: quotedReply.originalMessageTimestamp,
+                author: quotedReply.originalMessageAuthorAddress,
+                threadUniqueId: groupThread.uniqueId,
+                tx: tx,
+            )
+        }
+        switch originalMessage {
+        case nil:
+            presentToastCVC(CVQuotedMessageView.originalMessageAndGroupNotFoundText)
+        case .found(let message):
+            SignalApp.shared.presentConversationForThread(
+                threadUniqueId: message.uniqueThreadId,
+                focusMessageId: message.uniqueId,
+                animated: true,
+            )
+        case .remotelyDeleted:
+            presentMissingQuotedReplyToast()
+        case .notFound:
+            presentRemotelySourcedQuotedReplyToast()
         }
     }
 
