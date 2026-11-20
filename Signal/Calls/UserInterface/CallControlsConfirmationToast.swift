@@ -11,6 +11,7 @@ class CallControlsConfirmationToastView: UIView {
         case mute(isOn: Bool)
         case speakerphone(isOn: Bool)
         case ring(isOn: Bool)
+        case logBookmark
 
         var imageName: String {
             switch self {
@@ -32,6 +33,8 @@ class CallControlsConfirmationToastView: UIView {
                 } else {
                     return "bell-slash"
                 }
+            case .logBookmark:
+                return "error-circle"
             }
         }
 
@@ -73,6 +76,8 @@ class CallControlsConfirmationToastView: UIView {
                         comment: "Text for a toast confirming that ringing has been turned off for a call.",
                     )
                 }
+            case .logBookmark:
+                return "Internal: logged call issue"
             }
         }
     }

@@ -77,6 +77,13 @@ class CallControls: UIView {
         viewModel.didPressMore()
     }
 
+    private lazy var logBookmarkButton = createButton(
+        iconName: "error-circle",
+        accessibilityLabel: "Internal: log call issue",
+    ) { [viewModel] _ in
+        viewModel.didPressLogBookmark()
+    }
+
     private lazy var joinButtonActivityIndicator = UIActivityIndicatorView(style: .medium)
 
     private lazy var joinButton: UIButton = {
@@ -177,6 +184,9 @@ class CallControls: UIView {
         stackView.addArrangedSubview(videoButton)
         stackView.addArrangedSubview(muteButton)
         stackView.addArrangedSubview(moreButton)
+        if DebugFlags.internalSettings {
+            stackView.addArrangedSubview(logBookmarkButton)
+        }
         stackView.addArrangedSubview(ringButton)
         stackView.addArrangedSubview(hangUpButton)
 
@@ -706,6 +716,12 @@ extension CallControlsViewModel {
         confirmationToastManager.toastInducingCallControlChangeDidOccur(state: .mute(isOn: shouldMute))
         didOverrideDefaultMuteState = true
         refreshView?()
+    }
+
+    @MainActor
+    func didPressLogBookmark() {
+        callService.callManager.logBookmarkMessage()
+        confirmationToastManager.toastInducingCallControlChangeDidOccur(state: .logBookmark)
     }
 
     @MainActor
