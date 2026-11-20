@@ -21,6 +21,7 @@ class StoryZoomAnimator: NSObject, UIViewControllerAnimatedTransitioning {
     private let backgroundView = UIView()
     private let storyViewContainer = UIView()
     private var interactiveCompletion: (() -> Void)?
+    private var storyCardLayout = StoryCardLayout.tallPhone
 
     init(storyTransitionContext: StoryTransitionContext) {
         self.context = storyTransitionContext
@@ -28,8 +29,11 @@ class StoryZoomAnimator: NSObject, UIViewControllerAnimatedTransitioning {
     }
 
     func transitionDuration(using transitionContext: UIViewControllerContextTransitioning?) -> TimeInterval { totalDuration }
+
     var totalDuration: TimeInterval { presentationDelay + presentationDuration + crossFadeDuration }
+
     var crossFadeDuration: TimeInterval { 0.1 }
+
     var presentationDelay: TimeInterval {
         if context.isPresenting {
             return context.thumbnailRepresentsStoryView ? 0 : crossFadeDuration
@@ -40,6 +44,14 @@ class StoryZoomAnimator: NSObject, UIViewControllerAnimatedTransitioning {
 
     var presentationDuration: TimeInterval { 0.2 }
 
+    @available(iOS 26, *)
+    private static var storyThumbnailCornerConfiguration: UICornerConfiguration {
+        .uniformCorners(radius: .fixed(storyThumbnailCornerRadius))
+    }
+
+    @available(iOS, deprecated: 26)
+    private static var storyThumbnailCornerRadius: CGFloat { 12 }
+
     func animateTransition(using transitionContext: UIViewControllerContextTransitioning) {
         let containerView = transitionContext.containerView
 
@@ -49,13 +61,58 @@ class StoryZoomAnimator: NSObject, UIViewControllerAnimatedTransitioning {
             return
         }
 
+        // `containerView` comes configured with proper safe area insets
+        // and traits so we can derive story card layout from it.
+        storyCardLayout = .forView(containerView)
+
         let getCenterCroppedDismissedFrame = {
             return containerView.convert(
                 self.context.thumbnailView.frame,
                 from: self.context.thumbnailView.superview,
             )
         }
-        var storyViewDismissedSize = getCenterCroppedDismissedFrame().size
+
+        func mediaFrame(
+            in containerFrame: CGRect,
+            containerView: UIView,
+            storyCardLayout: StoryCardLayout,
+        ) -> CGRect {
+            var maxSize = containerFrame.size
+            maxSize.width -= containerView.safeAreaInsets.totalWidth // leading and trailing are always respected
+
+            switch storyCardLayout {
+            case .pad, .padNarrow:
+                maxSize.height -= containerView.safeAreaInsets.top // top inset is respected, bottom is not
+
+            case .tallPhone, .phone:
+                break
+            }
+
+            var mediaFrame = CGRect()
+            if storyCardLayout == .phone {
+                // Full-screen media card
+                mediaFrame.size = maxSize
+            } else {
+                mediaFrame.size.height = min(maxSize.height, maxSize.width * (16 / 9))
+                mediaFrame.size.width = mediaFrame.height * (9 / 16)
+            }
+
+            // Center horizontally in container view's safe area insets (important for folded Duo).
+            mediaFrame.origin.x = containerView.safeAreaInsets.left + (maxSize.width - mediaFrame.width) / 2
+            switch storyCardLayout {
+            case .pad, .tallPhone:
+                // pinned to top safe area inset
+                mediaFrame.origin.y = containerView.safeAreaInsets.top
+            case .padNarrow:
+                // centered vertically
+                mediaFrame.origin.y = containerView.safeAreaInsets.top + (maxSize.height - mediaFrame.height) / 2
+            case .phone:
+                // pinned to view top
+                break
+            }
+
+            return mediaFrame
+        }
 
         // The thumbnailView uses contentMode scaleAspectFill to center crop the thumbnail,
         // but the storyView uses contentMode scaleAspectFit to letter box the full screen
@@ -63,22 +120,26 @@ class StoryZoomAnimator: NSObject, UIViewControllerAnimatedTransitioning {
         // animating between contentModes. Instead, calculate what the frame of the letter
         // boxed storyView would need to be to exactly line up with the center cropped image,
         // and then crop it ourselves within storyViewContainer.
+        var storyViewDismissedSize = context.thumbnailView.frame.size
         if let storyThumbnailSize = context.storyThumbnailSize {
-            if storyThumbnailSize.height > storyThumbnailSize.width {
+            if storyThumbnailSize.isPortrait {
                 if storyThumbnailSize.aspectRatio > storyViewDismissedSize.aspectRatio {
                     storyViewDismissedSize.width = storyViewDismissedSize.height * storyThumbnailSize.aspectRatio
                 }
-
                 storyViewDismissedSize.height = storyViewDismissedSize.width / storyThumbnailSize.aspectRatio
             }
-
             storyViewDismissedSize.width = storyViewDismissedSize.height * storyThumbnailSize.aspectRatio
         }
 
-        let presentedFrame = mediaFrame(in: transitionContext.finalFrame(for: toVC), containerView: containerView)
+        let presentedFrame = mediaFrame(
+            in: transitionContext.finalFrame(for: toVC),
+            containerView: containerView,
+            storyCardLayout: storyCardLayout,
+        )
 
+        // Black background for the transition container view.
         backgroundView.backgroundColor = .black
-        backgroundView.frame = transitionContext.finalFrame(for: toVC)
+        backgroundView.frame = containerView.bounds
 
         toVC.view.frame = transitionContext.finalFrame(for: toVC)
 
@@ -97,17 +158,21 @@ class StoryZoomAnimator: NSObject, UIViewControllerAnimatedTransitioning {
             backgroundView.alpha = 0
             toVC.view.alpha = 0
 
-            storyViewContainer.layer.cornerRadius = 12
+            if #available(iOS 26, *) {
+                storyViewContainer.cornerConfiguration = Self.storyThumbnailCornerConfiguration
+            } else {
+                storyViewContainer.layer.cornerRadius = Self.storyThumbnailCornerRadius
+            }
             storyViewContainer.alpha = 0
 
             UIView.animateKeyframes(withDuration: totalDuration, delay: 0) {
-                self.animateThumbnailFade()
-                self.animatePresentation(
-                    delay: self.presentationDelay,
+                animateThumbnailFade()
+                animatePresentation(
+                    delay: presentationDelay,
                     endFrame: presentedFrame,
-                    storyViewEndSize: presentedFrame.size,
+                    storyCardLayout: storyCardLayout,
                 )
-                self.animateChromeFade(delay: self.presentationDelay + self.presentationDuration)
+                animateChromeFade(delay: presentationDelay + presentationDuration)
             } completion: { _ in
                 self.storyViewContainer.removeFromSuperview()
                 self.context.storyView.removeFromSuperview()
@@ -119,8 +184,13 @@ class StoryZoomAnimator: NSObject, UIViewControllerAnimatedTransitioning {
             containerView.addSubview(toVC.view)
             containerView.addSubview(context.pageViewController.view)
 
-            storyViewContainer.layer.cornerRadius = 18
             storyViewContainer.frame = presentedFrame
+            if #available(iOS 26, *) {
+                storyViewContainer.cornerConfiguration = storyCardLayout.cornerConfigurationBasedOn(view: containerView)
+            } else {
+                storyViewContainer.layer.cornerRadius = storyCardLayout.cornerRadius()
+            }
+
             context.storyView.frame = context.storyView.convert(presentedFrame, from: containerView)
             if let storyView = context.storyView as? TextAttachmentThumbnailView {
                 storyView.renderSize = presentedFrame.size
@@ -134,9 +204,10 @@ class StoryZoomAnimator: NSObject, UIViewControllerAnimatedTransitioning {
                 storyViewContainer.isHidden = true
 
                 context.coordinator.updateHandler = { percentComplete in
-                    self.storyViewContainer.frame = self.mediaFrame(
+                    self.storyViewContainer.frame = mediaFrame(
                         in: self.context.pageViewController.currentContextViewController.view.frame,
                         containerView: self.context.pageViewController.view,
+                        storyCardLayout: self.storyCardLayout,
                     ).insetBy(
                         dx: presentedFrame.width * (0.1 * percentComplete),
                         dy: presentedFrame.height * (0.1 * percentComplete),
@@ -151,14 +222,22 @@ class StoryZoomAnimator: NSObject, UIViewControllerAnimatedTransitioning {
                     if let storyView = self.context.storyView as? TextAttachmentThumbnailView {
                         storyView.renderSize = TextAttachmentThumbnailView.defaultRenderSize
                     }
-                    self.storyViewContainer.layer.cornerRadius = 12
+                    if #available(iOS 26, *) {
+                        self.storyViewContainer.cornerConfiguration = Self.storyThumbnailCornerConfiguration
+                    } else {
+                        self.storyViewContainer.layer.cornerRadius = Self.storyThumbnailCornerRadius
+                    }
                     self.storyViewContainer.frame = getCenterCroppedDismissedFrame()
                     self.context.storyView.frame = self.storyViewContainer.bounds.centerCropping(fullSize: storyViewDismissedSize)
                     self.context.storyView.layoutIfNeeded()
                 }
 
                 context.coordinator.cancelAnimations = {
-                    self.storyViewContainer.frame = self.mediaFrame(in: self.context.pageViewController.view.frame, containerView: self.context.pageViewController.view)
+                    self.storyViewContainer.frame = mediaFrame(
+                        in: self.context.pageViewController.view.frame,
+                        containerView: self.context.pageViewController.view,
+                        storyCardLayout: self.storyCardLayout,
+                    )
                     self.context.storyView.frame = self.storyViewContainer.bounds
                 }
 
@@ -191,13 +270,13 @@ class StoryZoomAnimator: NSObject, UIViewControllerAnimatedTransitioning {
                 containerView.insertSubview(backgroundView, aboveSubview: toVC.view)
 
                 UIView.animateKeyframes(withDuration: totalDuration, delay: 0) {
-                    self.animateChromeFade()
-                    self.animatePresentation(
-                        delay: self.presentationDelay,
+                    animateChromeFade()
+                    animatePresentation(
+                        delay: presentationDelay,
                         endFrame: getCenterCroppedDismissedFrame(),
-                        storyViewEndSize: storyViewDismissedSize,
+                        storyCardLayout: storyCardLayout,
                     )
-                    self.animateThumbnailFade(delay: self.presentationDuration + self.crossFadeDuration)
+                    animateThumbnailFade(delay: presentationDuration + crossFadeDuration)
                 } completion: { _ in
                     self.storyViewContainer.removeFromSuperview()
                     self.context.storyView.removeFromSuperview()
@@ -217,63 +296,54 @@ class StoryZoomAnimator: NSObject, UIViewControllerAnimatedTransitioning {
         }
     }
 
-    private func mediaFrame(in containerFrame: CGRect, containerView: UIView) -> CGRect {
-        var mediaFrame = containerFrame
-
-        let heightScalar = UIDevice.current.isIPad
-            ? UIDevice.current.orientation.isLandscape ? 0.75 : 0.65
-            : 1
-
-        let maxHeight = mediaFrame.height * heightScalar
-        mediaFrame.size.height = min(maxHeight, mediaFrame.width * (16 / 9))
-        mediaFrame.size.width = mediaFrame.height * (9 / 16)
-
-        if UIDevice.current.isIPad {
-            // Center in view
-            mediaFrame.origin = CGPoint(
-                x: mediaFrame.origin.x + containerView.frame.midX - (mediaFrame.width / 2),
-                y: mediaFrame.origin.y + containerView.frame.midY - (mediaFrame.height / 2),
-            )
-        } else {
-            // Pin to top of view
-            mediaFrame.origin.y += containerView.safeAreaInsets.top
-        }
-
-        return mediaFrame
-    }
-
     /// Cross-fade the thumbnail on the stories list if it doesn't match the presented story
     private func animateThumbnailFade(delay: TimeInterval = 0) {
         let duration = context.thumbnailRepresentsStoryView ? 0 : crossFadeDuration
-        UIView.addKeyframe(withRelativeStartTime: delay / totalDuration, relativeDuration: duration / totalDuration) {
-            self.storyViewContainer.alpha = self.context.isPresenting ? 1 : 0
-            self.context.thumbnailView.alpha = self.context.isPresenting ? 0 : 1
+        UIView.addKeyframe(
+            withRelativeStartTime: delay / totalDuration,
+            relativeDuration: duration / totalDuration,
+        ) {
+            storyViewContainer.alpha = context.isPresenting ? 1 : 0
+            context.thumbnailView.alpha = context.isPresenting ? 0 : 1
         }
     }
 
     /// Move the story to its final location
-    private func animatePresentation(delay: TimeInterval = 0, endFrame: CGRect, storyViewEndSize: CGSize) {
-        UIView.addKeyframe(withRelativeStartTime: delay / totalDuration, relativeDuration: presentationDuration / totalDuration) {
-            if let storyView = self.context.storyView as? TextAttachmentThumbnailView {
-                storyView.renderSize = self.context.isPresenting
-                    ? endFrame.size : TextAttachmentThumbnailView.defaultRenderSize
+    private func animatePresentation(delay: TimeInterval = 0, endFrame: CGRect, storyCardLayout: StoryCardLayout) {
+        UIView.addKeyframe(
+            withRelativeStartTime: delay / totalDuration,
+            relativeDuration: presentationDuration / totalDuration,
+        ) {
+            if let storyView = context.storyView as? TextAttachmentThumbnailView {
+                storyView.renderSize = context.isPresenting ? endFrame.size : TextAttachmentThumbnailView.defaultRenderSize
             }
-            self.storyViewContainer.layer.cornerRadius = self.context.isPresenting ? 18 : 12
-            self.storyViewContainer.frame = endFrame
-            self.context.storyView.frame = self.storyViewContainer.bounds.centerCropping(fullSize: storyViewEndSize)
-            self.context.storyView.layoutIfNeeded()
-            self.backgroundView.alpha = self.context.isPresenting ? 1 : 0
+            if context.isPresenting {
+                if #available(iOS 26, *), let containerView = storyViewContainer.superview {
+                    storyViewContainer.cornerConfiguration = storyCardLayout.cornerConfigurationBasedOn(view: containerView)
+                } else {
+                    storyViewContainer.layer.cornerRadius = storyCardLayout.cornerRadius()
+                }
+            } else {
+                if #available(iOS 26, *) {
+                    storyViewContainer.cornerConfiguration = Self.storyThumbnailCornerConfiguration
+                } else {
+                    storyViewContainer.layer.cornerRadius = Self.storyThumbnailCornerRadius
+                }
+            }
+            storyViewContainer.frame = endFrame
+            context.storyView.frame = storyViewContainer.bounds.centerCropping(fullSize: endFrame.size)
+            context.storyView.layoutIfNeeded()
+            backgroundView.alpha = context.isPresenting ? 1 : 0
         }
-    }
-
-    private func centerCroppedRect(from rect: CGRect, fullSize size: CGSize) -> CGRect {
-        rect.insetBy(dx: rect.width - size.width, dy: rect.height - size.height)
     }
 
     /// Fade the UI chrome
     private func animateChromeFade(delay: TimeInterval = 0) {
-        UIView.addKeyframe(withRelativeStartTime: delay / totalDuration, relativeDuration: crossFadeDuration / totalDuration) {
-            self.context.pageViewController.view.alpha = self.context.isPresenting ? 1 : 0
+        UIView.addKeyframe(
+            withRelativeStartTime: delay / totalDuration,
+            relativeDuration: crossFadeDuration / totalDuration,
+        ) {
+            context.pageViewController.view.alpha = context.isPresenting ? 1 : 0
         }
     }
 }

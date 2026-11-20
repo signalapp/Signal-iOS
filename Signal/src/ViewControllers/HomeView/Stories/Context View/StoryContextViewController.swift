@@ -115,7 +115,8 @@ class StoryContextViewController: OWSViewController, DatabaseChangeDelegate,
         } else {
             // If a specific message was specified to load to, present that first.
             if
-                let loadMessage, let item = items.first(where: {
+                let loadMessage,
+                let item = items.first(where: {
                     $0.message.uniqueId == loadMessage.uniqueId
                 })
             {
@@ -230,7 +231,7 @@ class StoryContextViewController: OWSViewController, DatabaseChangeDelegate,
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        layout = layoutForCurrentViewState()
+        layout = .forView(view)
 
         view.layer.masksToBounds = true
 
@@ -372,7 +373,7 @@ class StoryContextViewController: OWSViewController, DatabaseChangeDelegate,
     override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
         super.viewWillTransition(to: size, with: coordinator)
         coordinator.animate { _ in
-            self.layout = self.layoutForCurrentViewState()
+            self.layout = .forView(self.view)
         }
     }
 
@@ -815,40 +816,11 @@ class StoryContextViewController: OWSViewController, DatabaseChangeDelegate,
 
     // MARK: Layout
 
-    private enum Layout {
-        case pad // Any device having `regular` width and height.
-        case padNarrow // iPad device when height is `regular` and width is `compact`.
-        case tallPhone // Modern phones with a 9:19.5 screen.
-        case phone // Older phones with a 9:16 screen, iPhone Duo's outer screen.
-
-        var requiresPadLayoutGuide: Bool {
-            self == .pad || self == .padNarrow
-        }
-    }
-
     private var isInitialUISetupComplete = false
 
     private let isUsingLiquidGlassUI: Bool = if #available(iOS 26, *) { true } else { false }
 
-    private func layoutForCurrentViewState() -> Layout {
-        guard view.bounds.isEmpty == false else { return .tallPhone }
-        let viewAspectRatio = view.bounds.size.aspectRatio
-
-        if
-            (traitCollection.horizontalSizeClass == .regular && traitCollection.verticalSizeClass == .regular) ||
-            (traitCollection.userInterfaceIdiom == .pad)
-        {
-            return viewAspectRatio > 9 / 16 ? .pad : .padNarrow
-        }
-
-        // Up until iPhone X aspect ratio was 9:16. Modern iPhones are 9:19.5.
-        if viewAspectRatio > 9 / 18 {
-            return .phone
-        }
-        return .tallPhone
-    }
-
-    private var layout: Layout = .tallPhone {
+    private var layout: StoryCardLayout = .tallPhone {
         didSet {
             guard oldValue != layout else { return }
             if isInitialUISetupComplete {
@@ -879,25 +851,12 @@ class StoryContextViewController: OWSViewController, DatabaseChangeDelegate,
     }
 
     private func updateMediaViewContainerCornerRounding() {
-        // Rounded corners if preview view isn't full-screen.
-        // Corner radius is larger on iOS 26+.
         if #available(iOS 26, *) {
-            let cornerRadius: CGFloat = 40
-            let cornerConfig: UICornerConfiguration
-            if layout == .phone {
-                // On iPhone Duo's outer screen only right edge gets rounded corners.
-                if view.safeAreaInsets.right > 0 {
-                    cornerConfig = .uniformRightRadius(.fixed(cornerRadius))
-                } else {
-                    cornerConfig = .uniformCorners(radius: 0)
-                }
-            } else {
-                cornerConfig = .uniformCorners(radius: .fixed(cornerRadius))
-            }
+            let cornerConfig = layout.cornerConfigurationBasedOn(view: view)
             mediaViewContainer.cornerConfiguration = cornerConfig
             onboardingOverlay.cornerConfiguration = cornerConfig
         } else {
-            let cornerRadius: CGFloat = view.safeAreaInsets.totalSize != .zero ? 18 : 0
+            let cornerRadius = layout.cornerRadius()
             mediaViewContainer.layer.cornerRadius = cornerRadius
             onboardingOverlay.layer.cornerRadius = cornerRadius
         }
@@ -1459,5 +1418,11 @@ private extension UIView {
             y: layer.position.y + (newAnchorPoint.y * height) - (layer.anchorPoint.y * height),
         )
         layer.anchorPoint = newAnchorPoint
+    }
+}
+
+private extension StoryCardLayout {
+    var requiresPadLayoutGuide: Bool {
+        self == .pad || self == .padNarrow
     }
 }
