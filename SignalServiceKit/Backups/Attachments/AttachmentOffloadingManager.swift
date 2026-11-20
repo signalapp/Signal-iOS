@@ -244,7 +244,7 @@ public class AttachmentOffloadingManagerImpl: AttachmentOffloadingManager {
                         tx: tx,
                     )
                 else {
-                    return
+                    continue
                 }
                 _ = OrphanedAttachmentRecord.insertRecord(
                     OrphanedAttachmentRecord.InsertableRecord(
