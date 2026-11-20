@@ -290,6 +290,9 @@ message GroupChange {
     }
 
     message TerminateGroupAction {
+      // request-only. Removes all members, pending members, and requesting
+      // members. Always cleared from the signed change.
+      bool shouldClearMembership = 1;
     }
 
     bytes sourceUserId = 1; // Encrypted ServiceId for who made the change

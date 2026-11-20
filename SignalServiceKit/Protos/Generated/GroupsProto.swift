@@ -5292,6 +5292,9 @@ public struct GroupsProtoGroupChangeActionsTerminateGroupAction: Codable, Custom
 
     fileprivate let proto: GroupsProtos_GroupChange.Actions.TerminateGroupAction
 
+    public var shouldClearMembership: Bool {
+        return proto.shouldClearMembership
+    }
     public var hasUnknownFields: Bool {
         return !proto.unknownFields.data.isEmpty
     }
@@ -5340,6 +5343,7 @@ extension GroupsProtoGroupChangeActionsTerminateGroupAction {
     // asBuilder() constructs a builder that reflects the proto's contents.
     public func asBuilder() -> GroupsProtoGroupChangeActionsTerminateGroupActionBuilder {
         var builder = GroupsProtoGroupChangeActionsTerminateGroupActionBuilder()
+        builder.setShouldClearMembership(shouldClearMembership)
         if let _value = unknownFields {
             builder.setUnknownFields(_value)
         }
@@ -5352,6 +5356,10 @@ public struct GroupsProtoGroupChangeActionsTerminateGroupActionBuilder {
     private var proto = GroupsProtos_GroupChange.Actions.TerminateGroupAction()
 
     fileprivate init() {}
+
+    public mutating func setShouldClearMembership(_ valueParam: Bool) {
+        proto.shouldClearMembership = valueParam
+    }
 
     public mutating func setUnknownFields(_ unknownFields: SwiftProtobuf.UnknownStorage) {
         proto.unknownFields = unknownFields
