@@ -466,6 +466,14 @@ public extension TSMessage {
     }
 
     private func markMessageAsRemotelyDeleted(transaction: DBWriteTransaction) {
+        if self is TSOutgoingMessage {
+            Logger.info("Remote-deleting outgoing message \(timestamp)")
+        } else if let selfIncoming = self as? TSIncomingMessage {
+            Logger.info("Remote-deleting incoming message \(timestamp) from \(selfIncoming.authorUUID ?? "nil")")
+        } else {
+            Logger.warn("Removing content for remotely-deleted message \(timestamp) with unexpected type: \(type(of: self))")
+        }
+
         // Delete any past edit revisions.
         processRelatedMessageEdits(
             deleteEditRecords: false,
