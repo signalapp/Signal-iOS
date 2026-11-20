@@ -1792,7 +1792,7 @@ public class GRDBSchemaMigrator {
             }
 
             // Backfill all existing calls as "audio" calls.
-            try transaction.database.execute(sql: "UPDATE model_TSInteraction SET offerType = 0 WHERE recordType IS \(SDSRecordType.call.rawValue)")
+            try transaction.database.execute(sql: "UPDATE model_TSInteraction SET offerType = 0 WHERE recordType IS 20")
             return .success(())
         }
 
@@ -1814,7 +1814,7 @@ public class GRDBSchemaMigrator {
             }
 
             // Backfill all incoming messages with "0" as their timestamp
-            try transaction.database.execute(sql: "UPDATE model_TSInteraction SET serverDeliveryTimestamp = 0 WHERE recordType IS \(SDSRecordType.incomingMessage.rawValue)")
+            try transaction.database.execute(sql: "UPDATE model_TSInteraction SET serverDeliveryTimestamp = 0 WHERE recordType IS 19")
 
             // Backfill all jobs with "0" as their timestamp
             try transaction.database.execute(sql: "UPDATE model_SSKJobRecord SET serverDeliveryTimestamp = 0 WHERE recordType IS 53")
@@ -2318,7 +2318,7 @@ public class GRDBSchemaMigrator {
                 index: "index_model_TSInteraction_on_nonPlaceholders_uniqueThreadId_id",
                 on: "model_TSInteraction",
                 columns: ["uniqueThreadId", "id"],
-                condition: "\(interactionColumn: .recordType) IS NOT \(SDSRecordType.recoverableDecryptionPlaceholder.rawValue)",
+                condition: "recordType IS NOT 70",
             )
             return .success(())
         }
@@ -2342,11 +2342,11 @@ public class GRDBSchemaMigrator {
 
                 CREATE INDEX index_model_TSInteraction_ConversationLoadInteractionCount
                 ON model_TSInteraction(uniqueThreadId, recordType)
-                WHERE recordType IS NOT \(SDSRecordType.recoverableDecryptionPlaceholder.rawValue);
+                WHERE recordType IS NOT 70;
 
                 CREATE INDEX index_model_TSInteraction_ConversationLoadInteractionDistance
                 ON model_TSInteraction(uniqueThreadId, id, recordType, uniqueId)
-                WHERE recordType IS NOT \(SDSRecordType.recoverableDecryptionPlaceholder.rawValue);
+                WHERE recordType IS NOT 70;
             """)
             return .success(())
         }
@@ -2506,7 +2506,7 @@ public class GRDBSchemaMigrator {
 
                 CREATE INDEX index_model_TSInteraction_ConversationLoadInteractionCount
                 ON model_TSInteraction(uniqueThreadId, isGroupStoryReply, recordType)
-                WHERE recordType IS NOT \(SDSRecordType.recoverableDecryptionPlaceholder.rawValue);
+                WHERE recordType IS NOT 70;
             """)
             return .success(())
         }
@@ -2521,7 +2521,7 @@ public class GRDBSchemaMigrator {
 
                 CREATE INDEX index_model_TSInteraction_ConversationLoadInteractionDistance
                 ON model_TSInteraction(uniqueThreadId, id, isGroupStoryReply, recordType, uniqueId)
-                WHERE recordType IS NOT \(SDSRecordType.recoverableDecryptionPlaceholder.rawValue);
+                WHERE recordType IS NOT 70;
             """)
             return .success(())
         }
@@ -2771,7 +2771,7 @@ public class GRDBSchemaMigrator {
         }
 
         migrator.registerMigration(.addCancelledGroupRingsTable) { transaction in
-            try transaction.database.create(table: CancelledGroupRing.databaseTableName) { table in
+            try transaction.database.create(table: "cancelledGroupRing") { table in
                 table.column("id", .integer).primaryKey().notNull()
                 table.column("timestamp", .integer).notNull()
             }
@@ -2789,9 +2789,9 @@ public class GRDBSchemaMigrator {
 
             let populateSql = """
                 UPDATE model_SSKJobRecord
-                SET \(JobRecord.columnName(.paymentProcessor)) = 'STRIPE'
-                WHERE \(JobRecord.columnName(.recordType)) = \(SendGiftBadgeJobRecord.recordType)
-                OR \(JobRecord.columnName(.recordType)) = \(DonationReceiptCredentialRedemptionJobRecord.recordType)
+                SET paymentProcessor = 'STRIPE'
+                WHERE recordType = 73
+                OR recordType = 71
             """
             try transaction.database.execute(sql: populateSql)
 
@@ -2840,7 +2840,7 @@ public class GRDBSchemaMigrator {
         }
 
         migrator.registerMigration(.addSpamReportingTokenRecordTable) { transaction in
-            try transaction.database.create(table: SpamReportingTokenRecord.databaseTableName) { table in
+            try transaction.database.create(table: "spamReportingTokenRecords") { table in
                 // This is a BLOB column [by default][0]. We should've been explicit but don't want
                 // to go back and change existing migrations, even if the change should be a no-op.
                 // [0]: https://www.sqlite.org/datatype3.html#determination_of_column_affinity
@@ -2859,7 +2859,7 @@ public class GRDBSchemaMigrator {
         }
 
         migrator.registerMigration(.addUsernameLookupRecordsTable) { transaction in
-            try transaction.database.create(table: UsernameLookupRecord.databaseTableName) { table in
+            try transaction.database.create(table: "UsernameLookupRecord") { table in
                 table.column("aci", .blob).primaryKey().notNull()
                 table.column("username", .text).notNull()
             }
@@ -2945,7 +2945,7 @@ public class GRDBSchemaMigrator {
 
             try tx.database.create(
                 index: "index_model_TSInteraction_UnreadMessages",
-                on: "\(InteractionRecord.databaseTableName)",
+                on: "model_TSInteraction",
                 columns: [
                     "read",
                     "uniqueThreadId",
@@ -2971,7 +2971,7 @@ public class GRDBSchemaMigrator {
         }
 
         migrator.registerMigration(.addHiddenRecipientsTable) { transaction in
-            try transaction.database.create(table: HiddenRecipient.databaseTableName) { table in
+            try transaction.database.create(table: "HiddenRecipient") { table in
                 table.column("recipientId", .integer)
                     .primaryKey()
                     .notNull()
@@ -3303,7 +3303,7 @@ public class GRDBSchemaMigrator {
             try tx.database.alter(table: "CallRecord") { table in
                 table.add(column: "unreadStatus", .integer)
                     .notNull()
-                    .defaults(to: CallRecord.CallUnreadStatus.read.rawValue)
+                    .defaults(to: 0)
             }
 
             try tx.database.create(
@@ -3376,7 +3376,7 @@ public class GRDBSchemaMigrator {
             try tx.database.execute(sql: """
                 UPDATE model_TSInteraction
                 SET read = 1
-                WHERE recordType = \(SDSRecordType.groupCallMessage.rawValue)
+                WHERE recordType = 65
             """)
 
             return .success(())
@@ -5755,7 +5755,7 @@ public class GRDBSchemaMigrator {
         }
 
         migrator.registerMigration(.addFavoriteStickerTable) { tx in
-            try tx.database.create(table: FavoriteStickerRecord.databaseTableName) { table in
+            try tx.database.create(table: "FavoriteStickerRecord") { table in
                 table.autoIncrementedPrimaryKey("id")
                 table.column("emojiString", .text)
                 table.column("contentType", .text)
@@ -5770,14 +5770,14 @@ public class GRDBSchemaMigrator {
 
             try tx.database.create(
                 index: "FavoriteStickerRecord_packId_stickerId",
-                on: FavoriteStickerRecord.databaseTableName,
+                on: "FavoriteStickerRecord",
                 columns: ["packId", "stickerId"],
                 unique: true,
             )
 
             try tx.database.create(
                 index: "FavoriteStickerRecord_unfavoritedAt",
-                on: FavoriteStickerRecord.databaseTableName,
+                on: "FavoriteStickerRecord",
                 columns: ["unfavoritedAt"],
             )
             return .success(())
@@ -6356,32 +6356,32 @@ public class GRDBSchemaMigrator {
     }
 
     static func createStoryContextAssociatedData(tx transaction: DBWriteTransaction) throws {
-        try transaction.database.create(table: StoryContextAssociatedData.databaseTableName) { table in
-            table.autoIncrementedPrimaryKey(StoryContextAssociatedData.columnName(.id))
+        try transaction.database.create(table: "model_StoryContextAssociatedData") { table in
+            table.autoIncrementedPrimaryKey("id")
                 .notNull()
-            table.column(StoryContextAssociatedData.columnName(.recordType), .integer)
+            table.column("recordType", .integer)
                 .notNull()
-            table.column(StoryContextAssociatedData.columnName(.uniqueId))
+            table.column("uniqueId")
                 .notNull()
                 .unique(onConflict: .fail)
-            table.column(StoryContextAssociatedData.columnName(.contactAci), .text)
-            table.column(StoryContextAssociatedData.columnName(.groupId), .blob)
-            table.column(StoryContextAssociatedData.columnName(.isHidden), .boolean)
+            table.column("contactUuid", .text)
+            table.column("groupId", .blob)
+            table.column("isHidden", .boolean)
                 .notNull()
                 .defaults(to: false)
-            table.column(StoryContextAssociatedData.columnName(.latestUnexpiredTimestamp), .integer)
-            table.column(StoryContextAssociatedData.columnName(.lastReceivedTimestamp), .integer)
-            table.column(StoryContextAssociatedData.columnName(.lastViewedTimestamp), .integer)
+            table.column("latestUnexpiredTimestamp", .integer)
+            table.column("lastReceivedTimestamp", .integer)
+            table.column("lastViewedTimestamp", .integer)
         }
         try transaction.database.create(
             index: "index_story_context_associated_data_contact_on_contact_uuid",
-            on: StoryContextAssociatedData.databaseTableName,
-            columns: [StoryContextAssociatedData.columnName(.contactAci)],
+            on: "model_StoryContextAssociatedData",
+            columns: ["contactUuid"],
         )
         try transaction.database.create(
             index: "index_story_context_associated_data_contact_on_group_id",
-            on: StoryContextAssociatedData.databaseTableName,
-            columns: [StoryContextAssociatedData.columnName(.groupId)],
+            on: "model_StoryContextAssociatedData",
+            columns: ["groupId"],
         )
     }
 
@@ -6633,7 +6633,7 @@ public class GRDBSchemaMigrator {
     }
 
     static func migrateEditRecordTable(tx: DBWriteTransaction) throws {
-        let finalTableName = EditRecord.databaseTableName
+        let finalTableName = "EditRecord"
         let tempTableName = "\(finalTableName)_temp"
 
         // Create a temporary EditRecord with correct constraints/types
