@@ -506,8 +506,9 @@ class HomeTabBarController: UITabBarController, UINavigationControllerDelegate, 
             selectedConversationVC.thread.uniqueId == threadUniqueId,
             let navigationController = selectedConversationVC.navigationController
         {
-            // This thread is already selected, so pop to it.
-            navigationController.popToViewController(selectedConversationVC, animated: animated)
+            if navigationController.topViewController !== selectedConversationVC {
+                navigationController.popToViewController(selectedConversationVC, animated: animated)
+            }
 
             if let focusMessageId {
                 selectedConversationVC.ensureInteractionLoadedThenScrollToInteraction(
@@ -517,6 +518,7 @@ class HomeTabBarController: UITabBarController, UINavigationControllerDelegate, 
                 )
             }
 
+            selectedConversationVC.performConversationActionWhenVisible(action)
             return
         }
 

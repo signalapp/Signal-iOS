@@ -386,6 +386,45 @@ final class ConversationViewController: OWSViewController, OWSNavigationChildCon
 
     private var groupAndProfileRefresherTask: Task<Void, any Error>?
 
+    func performConversationActionWhenVisible(_ action: ConversationViewAction) {
+        if case .none = action {
+            return
+        }
+        if isViewCompletelyAppeared {
+            performConversationAction(action)
+        } else {
+            actionOnOpen = action
+        }
+    }
+
+    private func performConversationAction(_ action: ConversationViewAction) {
+        switch action {
+        case .none:
+            break
+        case .compose:
+            // Don't pop the keyboard if we have a pending message request, since
+            // the user can't currently send a message until acting on this
+            if nil == requestView {
+                popKeyBoard()
+            }
+        case .voiceCall:
+            startIndividualAudioCall()
+        case .videoCall:
+            startIndividualVideoCall()
+        case .groupCallLobby:
+            showGroupLobbyOrActiveCall()
+        case .newGroupActionSheet:
+            DispatchQueue.main.async { [weak self] in
+                self?.showGroupLinkPromotionActionSheet()
+            }
+        case .updateDraft:
+            if viewHasEverAppeared {
+                popKeyBoard()
+                reloadDraft()
+            }
+        }
+    }
+
     override func viewDidAppear(_ animated: Bool) {
         viewDidAppearDidBegin()
 
@@ -431,37 +470,14 @@ final class ConversationViewController: OWSViewController, OWSNavigationChildCon
         isViewCompletelyAppeared = true
         shouldAnimateKeyboardChanges = true
 
-        switch self.actionOnOpen {
-        case .none:
-            break
-        case .compose:
-            // Don't pop the keyboard if we have a pending message request, since
-            // the user can't currently send a message until acting on this
-            if nil == requestView {
-                popKeyBoard()
-            }
-        case .voiceCall:
-            startIndividualAudioCall()
-        case .videoCall:
-            startIndividualVideoCall()
-        case .groupCallLobby:
-            showGroupLobbyOrActiveCall()
-        case .newGroupActionSheet:
-            DispatchQueue.main.async { [weak self] in
-                self?.showGroupLinkPromotionActionSheet()
-            }
-        case .updateDraft:
-            // Do nothing input toolbar was just created with the latest draft.
-            break
-        }
+        let action = actionOnOpen
+        actionOnOpen = .none
+        performConversationAction(action)
 
         scrollToInitialPosition(animated: false)
         if viewState.hasAppliedFirstLoad {
             clearInitialScrollState()
         }
-
-        // Clear the "on open" state after the view has been presented.
-        actionOnOpen = .none
 
         configureScrollDownButtons()
         inputToolbar?.viewDidAppear()

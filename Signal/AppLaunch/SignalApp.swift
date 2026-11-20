@@ -198,18 +198,6 @@ public class SignalApp {
         Logger.info("")
 
         DispatchMainThreadSafe {
-            if
-                focusMessageId == nil,
-                let visibleThread = homeTabBarController.visibleThread,
-                visibleThread.uniqueId == threadUniqueId,
-                let conversationViewController = homeTabBarController.selectedConversationViewController
-            {
-                conversationViewController.popKeyBoard()
-                if case .updateDraft = action {
-                    conversationViewController.reloadDraft()
-                }
-                return
-            }
             homeTabBarController.presentThread(
                 threadUniqueId: threadUniqueId,
                 action: action,
