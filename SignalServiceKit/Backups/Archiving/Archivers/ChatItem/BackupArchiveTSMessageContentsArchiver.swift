@@ -572,6 +572,17 @@ class BackupArchiveTSMessageContentsArchiver {
         var quote = BackupProto_Quote()
         quote.authorID = authorId.value
 
+        if quotedMessage.isPrivateReply {
+            if
+                let groupId = quotedMessage.privateReplyGroupId,
+                let recipientId = context[.group(BackupArchive.GroupId(groupId: groupId))]
+            {
+                quote.privateReplyGroupRecipientID = recipientId.value
+            } else {
+                quote.unknownPrivateReply = true
+            }
+        }
+
         let targetSentTimestamp: UInt64? = {
             switch quotedMessage.bodySource {
             case .local, .unknown:
@@ -1644,6 +1655,25 @@ class BackupArchiveTSMessageContentsArchiver {
 
         var partialErrors = [RestoreFrameError]()
 
+        var privateReplyGroupId: Data?
+        var isPrivateReplyWithUnknownGroup = false
+        switch quote.privateReplyDescriptor {
+        case .privateReplyGroupRecipientID(let rawRecipientId):
+            let recipientId = BackupArchive.RecipientId(value: rawRecipientId)
+            switch context.recipientContext[recipientId] {
+            case .group(let group):
+                privateReplyGroupId = group.value
+            case nil:
+                partialErrors.append(.restoreFrameError(.invalidProtoData(.recipientIdNotFound(recipientId))))
+            default:
+                partialErrors.append(.restoreFrameError(.invalidProtoData(.quotedMessagePrivateReplyRecipientNotGroup)))
+            }
+        case .unknownPrivateReply(true):
+            isPrivateReplyWithUnknownGroup = true
+        case .unknownPrivateReply(false), nil:
+            break
+        }
+
         let targetMessageTimestamp: NSNumber?
         let bodySource: TSQuotedMessageContentSource
         if
@@ -1752,6 +1782,8 @@ class BackupArchiveTSMessageContentsArchiver {
             isGiftBadge: isGiftBadge,
             isTargetMessageViewOnce: isTargetMessageViewOnce,
             isPoll: isPoll,
+            privateReplyGroupId: privateReplyGroupId,
+            isPrivateReplyWithUnknownGroup: isPrivateReplyWithUnknownGroup,
         )
 
         if partialErrors.isEmpty {

@@ -22,7 +22,7 @@ public class QuotedReplyModel {
     public let isOriginalMessageAuthorLocalUser: Bool
 
     public struct PrivateReplyGroup: Equatable {
-        public let groupId: Data
+        public let groupId: Data?
         public let groupName: String?
     }
 
@@ -400,11 +400,15 @@ public class QuotedReplyModel {
         memberLabel: String?,
         transaction: DBReadTransaction,
     ) -> QuotedReplyModel {
-        let privateReplyGroup = quotedMessage.privateReplyGroupId.map { groupId in
+        let privateReplyGroup: PrivateReplyGroup? = if quotedMessage.isPrivateReply {
             PrivateReplyGroup(
-                groupId: groupId,
-                groupName: TSGroupThread.fetchThread(forGroupIdData: groupId, tx: transaction)?.groupNameOrDefault,
+                groupId: quotedMessage.privateReplyGroupId,
+                groupName: quotedMessage.privateReplyGroupId.flatMap {
+                    TSGroupThread.fetchThread(forGroupIdData: $0, tx: transaction)?.groupNameOrDefault
+                },
             )
+        } else {
+            nil
         }
 
         func buildQuotedReplyModel(

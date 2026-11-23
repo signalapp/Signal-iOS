@@ -4128,7 +4128,37 @@ public nonisolated struct BackupProto_Quote: Sendable {
 
   public var type: BackupProto_Quote.TypeEnum = .unknown
 
+  /// We don't always know the group for a private reply in cases where groups were fully deleted after
+  /// receiving the message. Always prefer setting the [privateReplyGroupRecipientId] if available, falling back to
+  /// [unknownPrivateReply] only when it isn't.
+  public var privateReplyDescriptor: BackupProto_Quote.OneOf_PrivateReplyDescriptor? = nil
+
+  public var unknownPrivateReply: Bool {
+    get {
+      if case .unknownPrivateReply(let v)? = privateReplyDescriptor {return v}
+      return false
+    }
+    set {privateReplyDescriptor = .unknownPrivateReply(newValue)}
+  }
+
+  public var privateReplyGroupRecipientID: UInt64 {
+    get {
+      if case .privateReplyGroupRecipientID(let v)? = privateReplyDescriptor {return v}
+      return 0
+    }
+    set {privateReplyDescriptor = .privateReplyGroupRecipientID(newValue)}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  /// We don't always know the group for a private reply in cases where groups were fully deleted after
+  /// receiving the message. Always prefer setting the [privateReplyGroupRecipientId] if available, falling back to
+  /// [unknownPrivateReply] only when it isn't.
+  public nonisolated enum OneOf_PrivateReplyDescriptor: Equatable, Sendable {
+    case unknownPrivateReply(Bool)
+    case privateReplyGroupRecipientID(UInt64)
+
+  }
 
   public nonisolated enum TypeEnum: SwiftProtobuf.Enum, Swift.CaseIterable {
     public typealias RawValue = Int
@@ -11488,7 +11518,7 @@ nonisolated extension BackupProto_FilePointer.LocatorInfo: SwiftProtobuf.Message
 
 nonisolated extension BackupProto_Quote: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Quote"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}targetSentTimestamp\0\u{1}authorId\0\u{1}text\0\u{1}attachments\0\u{1}type\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}targetSentTimestamp\0\u{1}authorId\0\u{1}text\0\u{1}attachments\0\u{1}type\0\u{1}unknownPrivateReply\0\u{1}privateReplyGroupRecipientId\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -11501,6 +11531,22 @@ nonisolated extension BackupProto_Quote: SwiftProtobuf.Message, SwiftProtobuf._M
       case 3: try { try decoder.decodeSingularMessageField(value: &self._text) }()
       case 4: try { try decoder.decodeRepeatedMessageField(value: &self.attachments) }()
       case 5: try { try decoder.decodeSingularEnumField(value: &self.type) }()
+      case 6: try {
+        var v: Bool?
+        try decoder.decodeSingularBoolField(value: &v)
+        if let v = v {
+          if self.privateReplyDescriptor != nil {try decoder.handleConflictingOneOf()}
+          self.privateReplyDescriptor = .unknownPrivateReply(v)
+        }
+      }()
+      case 7: try {
+        var v: UInt64?
+        try decoder.decodeSingularUInt64Field(value: &v)
+        if let v = v {
+          if self.privateReplyDescriptor != nil {try decoder.handleConflictingOneOf()}
+          self.privateReplyDescriptor = .privateReplyGroupRecipientID(v)
+        }
+      }()
       default: break
       }
     }
@@ -11526,6 +11572,17 @@ nonisolated extension BackupProto_Quote: SwiftProtobuf.Message, SwiftProtobuf._M
     if self.type != .unknown {
       try visitor.visitSingularEnumField(value: self.type, fieldNumber: 5)
     }
+    switch self.privateReplyDescriptor {
+    case .unknownPrivateReply?: try {
+      guard case .unknownPrivateReply(let v)? = self.privateReplyDescriptor else { preconditionFailure() }
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 6)
+    }()
+    case .privateReplyGroupRecipientID?: try {
+      guard case .privateReplyGroupRecipientID(let v)? = self.privateReplyDescriptor else { preconditionFailure() }
+      try visitor.visitSingularUInt64Field(value: v, fieldNumber: 7)
+    }()
+    case nil: break
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -11535,6 +11592,7 @@ nonisolated extension BackupProto_Quote: SwiftProtobuf.Message, SwiftProtobuf._M
     if lhs._text != rhs._text {return false}
     if lhs.attachments != rhs.attachments {return false}
     if lhs.type != rhs.type {return false}
+    if lhs.privateReplyDescriptor != rhs.privateReplyDescriptor {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

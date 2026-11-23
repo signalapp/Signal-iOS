@@ -639,6 +639,7 @@ extension BackupArchive {
                 /// The text body in a quoted message was too long (as enforced by standard message sending).
                 /// Oversized text in quotes is unsupported on all platforms.
                 case quotedMessageOversizeText
+                case quotedMessagePrivateReplyRecipientNotGroup
 
                 /// A link preview with an empty string for the url
                 case linkPreviewEmptyUrl
@@ -922,6 +923,7 @@ extension BackupArchive {
                     .longTextStandardMessageMissingBody,
                     .quotedMessageEmptyContent,
                     .quotedMessageOversizeText,
+                    .quotedMessagePrivateReplyRecipientNotGroup,
                     .linkPreviewEmptyUrl,
                     .linkPreviewUrlNotInBody,
                     .contactMessageMissingContactAttachment,
@@ -1043,6 +1045,7 @@ extension BackupArchive {
                     .longTextStandardMessageWithOversizeBody,
                     .longTextStandardMessageMissingBody,
                     .quotedMessageOversizeText,
+                    .quotedMessagePrivateReplyRecipientNotGroup,
                     .linkPreviewEmptyUrl,
                     .contactMessageMissingContactAttachment,
                     .contactAttachmentPhoneNumberMissingValue,

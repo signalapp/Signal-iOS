@@ -322,9 +322,9 @@ extension ConversationViewController {
         }
     }
 
-    func openPrivateReplyOriginal(_ quotedReply: QuotedReplyModel, groupId: Data) {
+    func openPrivateReplyOriginal(_ quotedReply: QuotedReplyModel, groupId: Data?) {
         let originalMessage: QuotedReplyOriginalMessage? = self.context.db.read { tx in
-            guard let groupThread = TSGroupThread.fetchThread(forGroupIdData: groupId, tx: tx) else {
+            guard let groupId, let groupThread = TSGroupThread.fetchThread(forGroupIdData: groupId, tx: tx) else {
                 return nil
             }
             let quotedReplyManager = DependenciesBridge.shared.quotedReplyManager
