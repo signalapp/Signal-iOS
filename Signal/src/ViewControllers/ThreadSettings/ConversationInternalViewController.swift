@@ -180,7 +180,7 @@ public class ConversationInternalViewController: OWSTableViewController2 {
         let databaseStorage = SSKEnvironment.shared.databaseStorageRef
         let fetched: (groupModel: TSGroupModelV2, removableMembers: [(aci: Aci, name: String)])? = databaseStorage.read { tx in
             guard
-                let groupThread = TSGroupThread.fetchViaCache(uniqueId: thread.uniqueId, transaction: tx),
+                let groupThread = TSThread.fetchViaCache(uniqueId: thread.uniqueId, transaction: tx) as? TSGroupThread,
                 let groupModel = groupThread.groupModel as? TSGroupModelV2,
                 groupModel.groupMembership.isLocalUserFullMemberAndAdministrator,
                 !groupModel.isTerminated
