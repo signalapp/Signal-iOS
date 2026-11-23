@@ -397,8 +397,28 @@ class AccountSettingsViewController: OWSTableViewController2 {
         }))
 
         switch mfaState {
-        case .loading, .failed: // TODO[#less]: Add error screen for failed load
-            break
+        case .loading:
+            section.add(OWSTableItem(customCellBlock: {
+                let cell = OWSTableItem.newCell()
+                let activityIndicatorView = UIActivityIndicatorView(style: .medium)
+                cell.contentView.addSubview(activityIndicatorView)
+                activityIndicatorView.startAnimating()
+                activityIndicatorView.autoCenterInSuperview()
+                cell.selectionStyle = .none
+                return cell
+            }))
+        case .failed:
+            section.add(OWSTableItem(customCellBlock: {
+                let cell = OWSTableItem.buildCell(
+                    itemName: "",
+                    subtitle: OWSLocalizedString(
+                        "SETTINGS_TWO_FACTOR_AUTH_LOADING_ERROR_MESSAGE",
+                        comment: "Error shown in the two-factor authentication table when it fails to load.",
+                    ),
+                )
+                cell.selectionStyle = .none
+                return cell
+            }))
         case .loaded(let methods):
             for method in methods {
                 section.add(OWSTableItem(customCellBlock: { [weak self] in
@@ -416,21 +436,33 @@ class AccountSettingsViewController: OWSTableViewController2 {
     }
 
     private func loadMfaState() {
+        @MainActor
+        func updateState(state: MfaLoadState) {
+            mfaState = state
+            updateTableContents()
+        }
         loadTask?.cancel()
-        loadTask = Task { [weak self] in
-            guard let self else { return }
-            let newState: MfaLoadState
+        loadTask = Task {
             do {
-                let methods = try await self.serviceProvider.withAuthService(.accounts) {
-                    try await $0.listMfaKeys(svrKey: self.getAccountEntropyPool().getMasterKey().asSvrKey)
+                let loadingTask = Task {
+                    try? await Task.sleep(nanoseconds: (0.25).clampedNanoseconds)
+                    if !Task.isCancelled {
+                        updateState(state: .loading)
+                    }
                 }
-                newState = .loaded(methods)
+
+                guard !Task.isCancelled else {
+                    loadingTask.cancel()
+                    return
+                }
+
+                let methods = try await self.serviceProvider.withAuthService(.accounts) {
+                    return try await $0.listMfaKeys(svrKey: self.getAccountEntropyPool().getMasterKey().asSvrKey)
+                }
+                loadingTask.cancel()
+                updateState(state: .loaded(methods))
             } catch {
-                newState = .failed
-            }
-            if !Task.isCancelled {
-                self.mfaState = newState
-                self.updateTableContents()
+                updateState(state: .failed)
             }
         }
     }
@@ -826,11 +858,14 @@ class AccountSettingsViewController: OWSTableViewController2 {
     // MARK: - Two-Factor Authentication
 
     private func didSelectSetUpAuthenticatorApp() async throws {
-        let totp = try await TOTP.generatePendingKey(
-            accountEntropyPool: getAccountEntropyPool(),
-            dateProvider: dateProvider,
-            serviceProvider: serviceProvider,
-        )
+        let totp = try await ModalActivityIndicatorViewController.presentAndPropagateResult(from: self) {
+            return try await TOTP.generatePendingKey(
+                accountEntropyPool: self.getAccountEntropyPool(),
+                dateProvider: self.dateProvider,
+                serviceProvider: self.serviceProvider,
+            )
+        }
+
         let navigationController = OWSNavigationController()
         navigationController.viewControllers = [AuthenticatorAppNameViewController(
             onContinue: { [weak self, weak navigationController] name in
@@ -868,8 +903,10 @@ class AccountSettingsViewController: OWSTableViewController2 {
                 guard let self, let navigationController else { return }
                 let codeViewController = AuthenticatorAppCodeViewController(
                     digitCount: totp.digitCount,
-                    validateCode: {
-                        try await totp.confirmKey(name: name, code: Int($0))
+                    validateCode: { code in
+                        return try await ModalActivityIndicatorViewController.presentAndPropagateResult(from: navigationController) {
+                            return try await totp.confirmKey(name: name, code: Int(code))
+                        }
                     },
                     onVerified: { [weak self] method in
                         self?.didFinishAuthenticatorAppSetup(method: method)
@@ -900,26 +937,31 @@ class AccountSettingsViewController: OWSTableViewController2 {
                 serviceProvider: serviceProvider,
             )
             do {
-                // Initiate the system passkey flow
-                let method = try await webAuthn.setup()
+                let method = try await ModalActivityIndicatorViewController.presentAndPropagateResult(from: navigationController) {
+                    // Initiate the system passkey flow
+                    return try await webAuthn.setup()
+                }
+
                 loadMfaState()
 
                 // Succeeded in setting up passkey, continue to rename
                 let vc = AuthenticatorAppNameViewController(
                     initialName: method.metadata?.name,
                     onContinue: { [weak self, weak navigationController] name in
+                        guard let navigationController else { return }
                         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
                         do {
                             try await self?.rename(
                                 method: method,
                                 accountEntropyPool: accountEntropyPool,
                                 newName: name,
+                                from: navigationController,
                             )
                             self?.loadMfaState()
                         } catch {
                             // TODO[#less]: Display the error to the user.
                         }
-                        navigationController?.dismiss(animated: true)
+                        navigationController.dismiss(animated: true)
                     },
                     onCancel: { [weak navigationController] in
                         navigationController?.dismiss(animated: true)
@@ -945,17 +987,19 @@ class AccountSettingsViewController: OWSTableViewController2 {
         navigationController.viewControllers = [AuthenticatorAppNameViewController(
             initialName: method.metadata?.name,
             onContinue: { [weak self, weak navigationController] name in
+                guard let navigationController else { return }
                 let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
                 do {
                     try await self?.rename(
                         method: method,
                         accountEntropyPool: accountEntropyPool,
                         newName: name,
+                        from: navigationController,
                     )
                 } catch {
                     // TODO[#less]: Display the error to the user.
                 }
-                navigationController?.dismiss(animated: true)
+                navigationController.dismiss(animated: true)
             },
             onCancel: { [weak navigationController] in
                 navigationController?.dismiss(animated: true)
@@ -968,19 +1012,22 @@ class AccountSettingsViewController: OWSTableViewController2 {
         method: ConfirmedMfaKey,
         accountEntropyPool: SignalServiceKit.AccountEntropyPool,
         newName: String,
+        from viewController: UIViewController,
     ) async throws {
         guard newName != method.metadata?.name else { return }
-        try await serviceProvider.withAuthService(.accounts) {
-            try await $0.setMfaKeyMetadata(
-                for: method.id,
-                metadata: MfaMetadata(
-                    name: newName,
-                    createdAt: method.metadata?.createdAt ?? Date(),
-                ),
-                svrKey: accountEntropyPool.getMasterKey().asSvrKey,
-            )
+        try await ModalActivityIndicatorViewController.presentAndPropagateResult(from: viewController) {
+            try await self.serviceProvider.withAuthService(.accounts) {
+                try await $0.setMfaKeyMetadata(
+                    for: method.id,
+                    metadata: MfaMetadata(
+                        name: newName,
+                        createdAt: method.metadata?.createdAt ?? Date(),
+                    ),
+                    svrKey: accountEntropyPool.getMasterKey().asSvrKey,
+                )
+            }
+            self.loadMfaState()
         }
-        loadMfaState()
     }
 
     private func showRemoveTwoFactorMethod(_ method: ConfirmedMfaKey) {

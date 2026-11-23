@@ -13,6 +13,7 @@ class AuthenticatorAppNameViewController: OWSTableViewController2 {
     private let initialName: String?
     private let onContinue: (String) async -> Void
     private let onCancel: () -> Void
+    private var didSubmit: Bool = false
 
     init(
         initialName: String? = nil,
@@ -51,7 +52,9 @@ class AuthenticatorAppNameViewController: OWSTableViewController2 {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        nameTextField.becomeFirstResponder()
+        if !didSubmit {
+            nameTextField.becomeFirstResponder()
+        }
     }
 
     // MARK: Views
@@ -108,13 +111,18 @@ class AuthenticatorAppNameViewController: OWSTableViewController2 {
     }
 
     private func updateContinueButton() {
+        didSubmit = false
         continueButton.isEnabled = !trimmedName.isEmpty
     }
 
     private func didTapContinue() {
         let name = trimmedName
-        guard !name.isEmpty else { return }
-        // TODO[#less]: Show spinner
+        guard
+            !name.isEmpty,
+            !didSubmit
+        else { return }
+        nameTextField.resignFirstResponder()
+        didSubmit = true
         Task {
             await onContinue(name)
         }

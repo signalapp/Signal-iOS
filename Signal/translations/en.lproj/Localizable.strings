@@ -10459,6 +10459,9 @@
 /* Title for the 'Signal Login' section of the account settings. */
 "SETTINGS_SIGNAL_LOGIN_TITLE" = "Signal Login";
 
+/* Error shown in the two-factor authentication table when it fails to load. */
+"SETTINGS_TWO_FACTOR_AUTH_LOADING_ERROR_MESSAGE" = "Couldn’t load your two-factor authentication methods. Check your connection and try again.";
+
 /* Label for the 'enable registration lock' switch of the privacy settings. */
 "SETTINGS_TWO_FACTOR_AUTH_SWITCH_LABEL" = "Registration Lock";
 
