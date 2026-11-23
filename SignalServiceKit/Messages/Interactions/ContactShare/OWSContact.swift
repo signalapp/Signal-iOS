@@ -173,9 +173,9 @@ public final class OWSContact: NSObject, NSSecureCoding, NSCopying {
     }
 
     public func phoneNumberPartition(tx: DBReadTransaction) -> PhoneNumberPartition {
-        let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
+        let recipientStore = RecipientStore()
         let phoneNumberStatuses = e164PhoneNumbers().map { phoneNumber in
-            let recipient = recipientDatabaseTable.fetchRecipient(phoneNumber: phoneNumber, transaction: tx)
+            let recipient = recipientStore.fetchRecipient(phoneNumber: phoneNumber, transaction: tx)
             return PhoneNumberStatus(
                 phoneNumber: phoneNumber,
                 isSystemContact: SSKEnvironment.shared.contactManagerRef.cnContactId(for: phoneNumber) != nil,

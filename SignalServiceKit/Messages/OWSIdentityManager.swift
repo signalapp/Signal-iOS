@@ -218,7 +218,7 @@ public class OWSIdentityManagerImpl: OWSIdentityManager {
     private let pniProtocolStore: SignalProtocolStore
     private let profileManager: ProfileManager
     private let queuedVerificationStateSyncMessagesKeyValueStore: KeyValueStore
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let recipientFetcher: RecipientFetcher
     private let recipientIdFinder: RecipientIdFinder
     private let sessionStore: SessionStore
@@ -234,7 +234,7 @@ public class OWSIdentityManagerImpl: OWSIdentityManager {
         notificationPresenter: any NotificationPresenter,
         pniProtocolStore: SignalProtocolStore,
         profileManager: ProfileManager,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         recipientFetcher: RecipientFetcher,
         recipientIdFinder: RecipientIdFinder,
         sessionStore: SessionStore,
@@ -254,7 +254,7 @@ public class OWSIdentityManagerImpl: OWSIdentityManager {
         self.queuedVerificationStateSyncMessagesKeyValueStore = KeyValueStore(
             collection: "OWSIdentityManager_QueuedVerificationStateSyncMessages",
         )
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.recipientFetcher = recipientFetcher
         self.recipientIdFinder = recipientIdFinder
         self.sessionStore = sessionStore
@@ -721,7 +721,7 @@ public class OWSIdentityManagerImpl: OWSIdentityManager {
             return nil
         }
 
-        guard let recipient = recipientDatabaseTable.fetchRecipient(uniqueId: recipientUniqueId, tx: tx) else {
+        guard let recipient = recipientStore.fetchRecipient(uniqueId: recipientUniqueId, tx: tx) else {
             return nil
         }
 
@@ -769,7 +769,7 @@ public class OWSIdentityManagerImpl: OWSIdentityManager {
     ) -> ChangeVerificationStateResult {
         owsAssertDebug(identityKey.count == Constants.storedIdentityKeyLength)
 
-        guard var recipient = recipientDatabaseTable.fetchRecipient(address: address, tx: tx) else {
+        guard var recipient = recipientStore.fetchRecipient(address: address, tx: tx) else {
             owsFailDebug("Missing SignalRecipient")
             return .error
         }

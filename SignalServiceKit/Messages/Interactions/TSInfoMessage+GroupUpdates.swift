@@ -94,7 +94,7 @@ public extension TSInfoMessage {
     private static var groupUpdateItemBuilder: GroupUpdateItemBuilder {
         return GroupUpdateItemBuilderImpl(
             contactsManager: SSKEnvironment.shared.contactManagerRef,
-            recipientDatabaseTable: DependenciesBridge.shared.recipientDatabaseTable,
+            recipientStore: RecipientStore(),
         )
     }
 

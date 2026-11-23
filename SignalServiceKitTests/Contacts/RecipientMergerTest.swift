@@ -40,7 +40,7 @@ private class TestDependencies {
     let identityManager: MockIdentityManager
     let mockDB = InMemoryDB()
     let recipientMerger: RecipientMerger
-    let recipientDatabaseTable = RecipientDatabaseTable()
+    let recipientStore = RecipientStore()
     let recipientFetcher: RecipientFetcher
     let recipientIdFinder: RecipientIdFinder
     let sessionStore: SignalServiceKit.SessionStore
@@ -51,10 +51,10 @@ private class TestDependencies {
     init(observers: [RecipientMergeObserver] = []) {
         let searchableNameIndexer = MockSearchableNameIndexer()
         recipientFetcher = RecipientFetcher(
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             searchableNameIndexer: searchableNameIndexer,
         )
-        recipientIdFinder = RecipientIdFinder(recipientDatabaseTable: recipientDatabaseTable, recipientFetcher: recipientFetcher)
+        recipientIdFinder = RecipientIdFinder(recipientStore: recipientStore, recipientFetcher: recipientFetcher)
         identityManager = MockIdentityManager(recipientIdFinder: recipientIdFinder)
         identityManager.recipientIdentities = [:]
         identityManager.sessionSwitchoverMessages = []
@@ -66,7 +66,7 @@ private class TestDependencies {
         chatFolderManager = ChatFolderManager(
             chatFolderStore: chatFolderStore,
             dateProvider: Date.provider,
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             recipientFetcher: recipientFetcher,
             storageServiceManager: storageServiceManager,
             threadStore: threadStore,
@@ -84,7 +84,7 @@ private class TestDependencies {
                 threadMerger: threadMerger,
                 postThreadMerger: observers,
             ),
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             recipientFetcher: recipientFetcher,
             searchableNameIndexer: searchableNameIndexer,
             sessionStore: sessionStore,
@@ -170,7 +170,7 @@ class RecipientMergerTest: XCTestCase {
                 }
 
                 var recipientTable = [SignalRecipient.RowId: SignalRecipient]()
-                d.recipientDatabaseTable.enumerateAll(tx: transaction) {
+                d.recipientStore.enumerateAll(tx: transaction) {
                     recipientTable[$0.id] = $0
                 }
 
@@ -352,7 +352,7 @@ class RecipientMergerTest: XCTestCase {
 
             var recipientTable = [SignalRecipient.RowId: SignalRecipient]()
             d.mockDB.read { tx in
-                d.recipientDatabaseTable.enumerateAll(tx: tx) {
+                d.recipientStore.enumerateAll(tx: tx) {
                     recipientTable[$0.id] = $0
                 }
             }
@@ -496,7 +496,7 @@ class RecipientMergerTest: XCTestCase {
 
         var recipientTable = [SignalRecipient.RowId: SignalRecipient]()
         d.mockDB.read { tx in
-            d.recipientDatabaseTable.enumerateAll(tx: tx) {
+            d.recipientStore.enumerateAll(tx: tx) {
                 recipientTable[$0.id] = $0
             }
         }
@@ -590,7 +590,7 @@ class RecipientMergerTest: XCTestCase {
             _ = d.recipientMerger.applyMergeFromContactDiscovery(localIdentifiers: .forUnitTests, phoneNumber: phone1, pni: pni1, aci: nil, tx: tx)
         }
 
-        let member = d.mockDB.read { d.recipientDatabaseTable.fetchRecipient(phoneNumber: phone2.stringValue, transaction: $0) }
+        let member = d.mockDB.read { d.recipientStore.fetchRecipient(phoneNumber: phone2.stringValue, transaction: $0) }
         XCTAssertNil(member?.pni)
         XCTAssertEqual(d.storageServiceManager.chatFolderIds, [folder.chatFolderId])
     }
@@ -762,7 +762,7 @@ class RecipientMergerTest: XCTestCase {
 
             var recipientTable = [SignalRecipient.RowId: SignalRecipient]()
             d.mockDB.read { tx in
-                d.recipientDatabaseTable.enumerateAll(tx: tx) {
+                d.recipientStore.enumerateAll(tx: tx) {
                     recipientTable[$0.id] = $0
                 }
             }

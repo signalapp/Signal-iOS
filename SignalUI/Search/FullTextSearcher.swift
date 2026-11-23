@@ -258,7 +258,7 @@ public class FullTextSearcher {
             contactManager: SSKEnvironment.shared.contactManagerRef,
             searchableNameIndexer: DependenciesBridge.shared.searchableNameIndexer,
             phoneNumberVisibilityFetcher: DependenciesBridge.shared.phoneNumberVisibilityFetcher,
-            recipientDatabaseTable: DependenciesBridge.shared.recipientDatabaseTable,
+            recipientStore: RecipientStore(),
         ).searchNames(
             for: searchText,
             maxResults: maxResults,
@@ -520,7 +520,7 @@ public class FullTextSearcher {
             contactManager: SSKEnvironment.shared.contactManagerRef,
             searchableNameIndexer: DependenciesBridge.shared.searchableNameIndexer,
             phoneNumberVisibilityFetcher: DependenciesBridge.shared.phoneNumberVisibilityFetcher,
-            recipientDatabaseTable: DependenciesBridge.shared.recipientDatabaseTable,
+            recipientStore: RecipientStore(),
         ).searchNames(
             for: searchText,
             maxResults: remainingResultCount(),
@@ -681,7 +681,7 @@ public class FullTextSearcher {
                 contactManager: SSKEnvironment.shared.contactManagerRef,
                 searchableNameIndexer: DependenciesBridge.shared.searchableNameIndexer,
                 phoneNumberVisibilityFetcher: DependenciesBridge.shared.phoneNumberVisibilityFetcher,
-                recipientDatabaseTable: DependenciesBridge.shared.recipientDatabaseTable,
+                recipientStore: RecipientStore(),
             ).searchNames(
                 for: searchText,
                 maxResults: maxResults - messages.count,

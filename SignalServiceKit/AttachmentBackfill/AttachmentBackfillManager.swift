@@ -28,7 +28,7 @@ public class AttachmentBackfillManager {
     private let interactionStore: InteractionStore
     private let logger: PrefixedLogger
     private let notificationPresenter: NotificationPresenter
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let syncMessageSender: AttachmentBackfillSyncMessageSender
     private let taskQueue: SerialTaskQueue
     private let threadStore: ThreadStore
@@ -39,7 +39,7 @@ public class AttachmentBackfillManager {
         db: DB,
         interactionStore: InteractionStore,
         notificationPresenter: NotificationPresenter,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         syncMessageSender: AttachmentBackfillSyncMessageSender,
         threadStore: ThreadStore,
     ) {
@@ -49,7 +49,7 @@ public class AttachmentBackfillManager {
         self.interactionStore = interactionStore
         self.logger = PrefixedLogger(prefix: "[Backfill]")
         self.notificationPresenter = notificationPresenter
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.syncMessageSender = syncMessageSender
         self.taskQueue = SerialTaskQueue()
         self.threadStore = threadStore
@@ -592,7 +592,7 @@ public class AttachmentBackfillManager {
         switch backfillTarget.conversationIdentifier {
         case .serviceId(let serviceId):
             guard
-                let recipient = recipientDatabaseTable.fetchRecipient(serviceId: serviceId, transaction: tx),
+                let recipient = recipientStore.fetchRecipient(serviceId: serviceId, transaction: tx),
                 let contactThread = threadStore.fetchContactThread(recipient: recipient, tx: tx)
             else {
                 return nil
@@ -601,7 +601,7 @@ public class AttachmentBackfillManager {
             thread = contactThread
         case .e164(let e164):
             guard
-                let recipient = recipientDatabaseTable.fetchRecipient(phoneNumber: e164.stringValue, transaction: tx),
+                let recipient = recipientStore.fetchRecipient(phoneNumber: e164.stringValue, transaction: tx),
                 let contactThread = threadStore.fetchContactThread(recipient: recipient, tx: tx)
             else {
                 return nil

@@ -13,13 +13,13 @@ class ContactAboutSheet: StackSheetViewController {
     struct Context {
         let contactManager: any ContactManager
         let identityManager: any OWSIdentityManager
-        let recipientDatabaseTable: RecipientDatabaseTable
+        let recipientStore: RecipientStore
         let nicknameManager: any NicknameManager
 
         static let `default` = Context(
             contactManager: SSKEnvironment.shared.contactManagerRef,
             identityManager: DependenciesBridge.shared.identityManager,
-            recipientDatabaseTable: DependenciesBridge.shared.recipientDatabaseTable,
+            recipientStore: RecipientStore(),
             nicknameManager: DependenciesBridge.shared.nicknameManager,
         )
     }
@@ -298,7 +298,7 @@ class ContactAboutSheet: StackSheetViewController {
                 thread: thread,
                 context: .init(
                     db: DependenciesBridge.shared.db,
-                    recipientDatabaseTable: self.context.recipientDatabaseTable,
+                    recipientStore: self.context.recipientStore,
                     nicknameManager: self.context.nicknameManager,
                 ),
             )
@@ -379,7 +379,7 @@ class ContactAboutSheet: StackSheetViewController {
     private var note: String?
     private func updateNote(tx: DBReadTransaction) {
         guard
-            let recipient = context.recipientDatabaseTable.fetchRecipient(
+            let recipient = context.recipientStore.fetchRecipient(
                 address: thread.contactAddress,
                 tx: tx,
             )

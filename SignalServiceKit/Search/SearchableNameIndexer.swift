@@ -55,7 +55,7 @@ class SearchableNameIndexerImpl: SearchableNameIndexer {
     private let threadStore: any ThreadStore
     private let signalAccountStore: any SignalAccountStore
     private let userProfileStore: any UserProfileStore
-    private let signalRecipientStore: RecipientDatabaseTable
+    private let signalRecipientStore: RecipientStore
     private let usernameLookupRecordStore: UsernameLookupRecordStore
     private let nicknameRecordStore: any NicknameRecordStore
     private let aciContactShareNameStore: AciContactShareNameStore
@@ -69,7 +69,7 @@ class SearchableNameIndexerImpl: SearchableNameIndexer {
         threadStore: any ThreadStore,
         signalAccountStore: any SignalAccountStore,
         userProfileStore: any UserProfileStore,
-        signalRecipientStore: RecipientDatabaseTable,
+        signalRecipientStore: RecipientStore,
         usernameLookupRecordStore: UsernameLookupRecordStore,
         nicknameRecordStore: any NicknameRecordStore,
         aciContactShareNameStore: AciContactShareNameStore,

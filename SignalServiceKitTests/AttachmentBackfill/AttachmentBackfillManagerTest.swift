@@ -17,7 +17,7 @@ class AttachmentBackfillManagerTest: SSKBaseTest {
     private var mockSyncMessageSender: MockSyncMessageSender!
     private var mockUploadManager: MockAttachmentUploadManager!
     private var mockNotificationPresenter: NoopNotificationPresenterImpl!
-    private var recipientDatabaseTable: RecipientDatabaseTable!
+    private var recipientStore: RecipientStore!
     private var threadStore: ThreadStoreImpl!
 
     private var manager: AttachmentBackfillManager!
@@ -36,7 +36,7 @@ class AttachmentBackfillManagerTest: SSKBaseTest {
         mockSyncMessageSender = MockSyncMessageSender()
         mockUploadManager = MockAttachmentUploadManager()
         mockNotificationPresenter = NoopNotificationPresenterImpl()
-        recipientDatabaseTable = RecipientDatabaseTable()
+        recipientStore = RecipientStore()
         threadStore = ThreadStoreImpl()
 
         manager = AttachmentBackfillManager(
@@ -45,7 +45,7 @@ class AttachmentBackfillManagerTest: SSKBaseTest {
             db: db,
             interactionStore: interactionStore,
             notificationPresenter: mockNotificationPresenter,
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             syncMessageSender: mockSyncMessageSender,
             threadStore: threadStore,
         )

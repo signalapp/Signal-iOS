@@ -11,18 +11,18 @@ public class SearchableNameFinder {
     private let contactManager: any ContactManager
     private let searchableNameIndexer: any SearchableNameIndexer
     private let phoneNumberVisibilityFetcher: any PhoneNumberVisibilityFetcher
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
 
     public init(
         contactManager: any ContactManager,
         searchableNameIndexer: any SearchableNameIndexer,
         phoneNumberVisibilityFetcher: any PhoneNumberVisibilityFetcher,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
     ) {
         self.contactManager = contactManager
         self.searchableNameIndexer = searchableNameIndexer
         self.phoneNumberVisibilityFetcher = phoneNumberVisibilityFetcher
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
     }
 
     public func searchNames(
@@ -63,14 +63,14 @@ public class SearchableNameFinder {
             case let aciContactShareName as AciContactShareName:
                 contactMatches.addResult(
                     for: aciContactShareName,
-                    recipientDatabaseTable: self.recipientDatabaseTable,
+                    recipientStore: self.recipientStore,
                     tx: tx,
                 )
 
             case let nicknameRecord as NicknameRecord:
                 contactMatches.addResult(
                     for: nicknameRecord,
-                    recipientDatabaseTable: self.recipientDatabaseTable,
+                    recipientStore: self.recipientStore,
                     tx: tx,
                 )
 
@@ -107,10 +107,10 @@ private struct ContactMatches {
 
     mutating func addResult(
         for nickname: NicknameRecord,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         tx: DBReadTransaction,
     ) {
-        guard let recipient = recipientDatabaseTable.fetchRecipient(rowId: nickname.recipientRowID, tx: tx) else { return }
+        guard let recipient = recipientStore.fetchRecipient(rowId: nickname.recipientRowID, tx: tx) else { return }
         let address = recipient.address
         withUnsafeMutablePointer(to: &rawValue[address, default: ContactMatch()]) {
             $0.pointee.nickname = nickname
@@ -119,10 +119,10 @@ private struct ContactMatches {
 
     mutating func addResult(
         for aciContactShareName: AciContactShareName,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         tx: DBReadTransaction,
     ) {
-        guard let recipient = recipientDatabaseTable.fetchRecipient(rowId: aciContactShareName.recipientRowID, tx: tx) else { return }
+        guard let recipient = recipientStore.fetchRecipient(rowId: aciContactShareName.recipientRowID, tx: tx) else { return }
         let address = recipient.address
         withUnsafeMutablePointer(to: &rawValue[address, default: ContactMatch()]) {
             $0.pointee.aciContactShareName = aciContactShareName

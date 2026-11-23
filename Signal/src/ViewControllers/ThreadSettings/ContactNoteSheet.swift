@@ -9,7 +9,7 @@ import SignalUI
 class ContactNoteSheet: OWSTableSheetViewController {
     struct Context {
         let db: any DB
-        let recipientDatabaseTable: RecipientDatabaseTable
+        let recipientStore: RecipientStore
         let nicknameManager: any NicknameManager
     }
 
@@ -142,7 +142,7 @@ private class ContactNoteTableViewController: OWSTableViewController2, TextViewW
 
         let note: String? = self.context.db.read { tx in
             guard
-                let recipient = self.context.recipientDatabaseTable.fetchRecipient(
+                let recipient = self.context.recipientStore.fetchRecipient(
                     address: self.thread.contactAddress,
                     tx: tx,
                 ),

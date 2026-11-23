@@ -33,7 +33,7 @@ class EmojiReactorsTableView: UITableView, UITableViewDataSource {
 
     func configure(for reactions: [ReactionRecord], tx: DBReadTransaction) {
         let contactManager = SSKEnvironment.shared.contactManagerRef
-        let recipientStore = DependenciesBridge.shared.recipientDatabaseTable
+        let recipientStore = RecipientStore()
         reactorItems = reactions.map { reaction in
             let recipient = recipientStore.fetchRecipient(rowId: reaction.reactorId, tx: tx).owsFailUnwrap("must exist")
             let displayName = contactManager.displayName(for: recipient.address, tx: tx).resolvedValue()

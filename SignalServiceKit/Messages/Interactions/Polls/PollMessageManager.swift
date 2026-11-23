@@ -16,7 +16,7 @@ public class PollMessageManager {
     static let pollEmoji = "📊"
 
     private let pollStore: PollStore
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let remoteConfigProvider: RemoteConfigProvider
     private let interactionStore: InteractionStore
     private let db: DB
@@ -27,7 +27,7 @@ public class PollMessageManager {
 
     init(
         pollStore: PollStore,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         remoteConfigProvider: RemoteConfigProvider,
         interactionStore: InteractionStore,
         accountManager: TSAccountManager,
@@ -37,7 +37,7 @@ public class PollMessageManager {
         db: DB,
     ) {
         self.pollStore = pollStore
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.remoteConfigProvider = remoteConfigProvider
         self.interactionStore = interactionStore
         self.accountManager = accountManager
@@ -161,7 +161,7 @@ public class PollMessageManager {
             return nil
         }
 
-        let signalRecipient = recipientDatabaseTable.fetchRecipient(serviceId: voteAuthor, transaction: transaction)
+        let signalRecipient = recipientStore.fetchRecipient(serviceId: voteAuthor, transaction: transaction)
 
         guard let voteAuthorId = signalRecipient?.id else {
             Logger.error("Can't find voter in recipient table")
@@ -340,7 +340,7 @@ public class PollMessageManager {
         }
 
         guard
-            let localAuthorRecipientId = recipientDatabaseTable.fetchRecipient(
+            let localAuthorRecipientId = recipientStore.fetchRecipient(
                 serviceId: localAci,
                 transaction: tx,
             )?.id
@@ -413,7 +413,7 @@ public class PollMessageManager {
         }
 
         guard
-            let localRecipientId = recipientDatabaseTable.fetchRecipient(
+            let localRecipientId = recipientStore.fetchRecipient(
                 serviceId: localAci,
                 transaction: tx,
             )?.id

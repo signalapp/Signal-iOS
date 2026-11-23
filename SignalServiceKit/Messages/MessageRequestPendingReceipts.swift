@@ -163,8 +163,8 @@ public class MessageRequestPendingReceipts: PendingReceiptRecorder {
         if let aciString, let aci = Aci.parseFrom(aciString: aciString) {
             return aci
         }
-        let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
-        if let phoneNumber, let aci = recipientDatabaseTable.fetchRecipient(phoneNumber: phoneNumber, transaction: tx)?.aci {
+        let recipientStore = RecipientStore()
+        if let phoneNumber, let aci = recipientStore.fetchRecipient(phoneNumber: phoneNumber, transaction: tx)?.aci {
             return aci
         }
         return nil

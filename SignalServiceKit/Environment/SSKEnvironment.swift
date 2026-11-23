@@ -279,7 +279,7 @@ public class SSKEnvironment: NSObject {
     private func fixLocalRecipientIfNeeded(dependenciesBridge: DependenciesBridge) {
         let databaseStorage = self.databaseStorageRef
         let recipientMerger = dependenciesBridge.recipientMerger
-        let recipientStore = dependenciesBridge.recipientDatabaseTable
+        let recipientStore = RecipientStore()
         let tsAccountManager = dependenciesBridge.tsAccountManager
 
         databaseStorage.write { tx in

@@ -83,7 +83,7 @@ public class OWSProfileManager: ProfileManagerProtocol {
         tx: DBWriteTransaction,
     ) {
         let hidingManager = DependenciesBridge.shared.recipientHidingManager
-        let recipientStore = DependenciesBridge.shared.recipientDatabaseTable
+        let recipientStore = RecipientStore()
 
         if hidingManager.isHiddenRecipient(recipientId: recipient.id, tx: tx) {
             return
@@ -104,7 +104,7 @@ public class OWSProfileManager: ProfileManagerProtocol {
         userProfileWriter: UserProfileWriter,
         tx: DBWriteTransaction,
     ) -> Bool {
-        let recipientStore = DependenciesBridge.shared.recipientDatabaseTable
+        let recipientStore = RecipientStore()
         switch recipient.status {
         case .unspecified, .blocked:
             return false
@@ -447,7 +447,7 @@ extension OWSProfileManager: ProfileManager {
     // MARK: -
 
     public func allWhitelistedRegisteredAddresses(tx: DBReadTransaction) -> [SignalServiceAddress] {
-        let recipientStore = DependenciesBridge.shared.recipientDatabaseTable
+        let recipientStore = RecipientStore()
         return recipientStore.fetchWhitelistedRecipients(tx: tx).lazy.filter(\.isRegistered).map(\.address)
     }
 

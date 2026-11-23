@@ -19,13 +19,13 @@ final class ChatFolderManagerTest {
     private static let now = Date(millisecondsSince1970: 1_700_000_000_000)
 
     init() {
-        let recipientDatabaseTable = RecipientDatabaseTable()
+        let recipientStore = RecipientStore()
         manager = ChatFolderManager(
             chatFolderStore: store,
             dateProvider: { Self.now },
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             recipientFetcher: RecipientFetcher(
-                recipientDatabaseTable: recipientDatabaseTable,
+                recipientStore: recipientStore,
                 searchableNameIndexer: MockSearchableNameIndexer(),
             ),
             storageServiceManager: storageServiceManager,
@@ -195,7 +195,7 @@ final class ChatFolderManagerTest {
             manager.setMembership(.included, thread: contactThread, folderRowId: folder.id, tx: tx)
         }
 
-        let recipient = try #require(inMemoryDB.read { RecipientDatabaseTable().fetchRecipient(serviceId: aci, transaction: $0) })
+        let recipient = try #require(inMemoryDB.read { RecipientStore().fetchRecipient(serviceId: aci, transaction: $0) })
         #expect(memberships(folder) == [.contact(recipientRowId: recipient.id): .included])
     }
 
@@ -307,7 +307,7 @@ final class ChatFolderManagerTest {
             )
         }
 
-        #expect(inMemoryDB.read { RecipientDatabaseTable().fetchRecipient(serviceId: aci, transaction: $0) } == nil)
+        #expect(inMemoryDB.read { RecipientStore().fetchRecipient(serviceId: aci, transaction: $0) } == nil)
     }
 
     // MARK: - Editing

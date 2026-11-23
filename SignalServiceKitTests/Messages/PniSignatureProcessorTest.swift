@@ -44,7 +44,7 @@ final class PniSignatureProcessorTest: XCTestCase {
     private var mockDB: InMemoryDB!
     private var pniSignatureProcessor: PniSignatureProcessor!
     private var recipientMerger: MockRecipientMerger!
-    private var recipientDatabaseTable: RecipientDatabaseTable!
+    private var recipientStore: RecipientStore!
 
     private var aci: Aci!
     private var aciRecipient: SignalRecipient!
@@ -58,18 +58,18 @@ final class PniSignatureProcessorTest: XCTestCase {
     override func setUp() {
         super.setUp()
 
-        recipientDatabaseTable = RecipientDatabaseTable()
+        recipientStore = RecipientStore()
         let recipientFetcher = RecipientFetcher(
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             searchableNameIndexer: MockSearchableNameIndexer(),
         )
-        let recipientIdFinder = RecipientIdFinder(recipientDatabaseTable: recipientDatabaseTable, recipientFetcher: recipientFetcher)
+        let recipientIdFinder = RecipientIdFinder(recipientStore: recipientStore, recipientFetcher: recipientFetcher)
         identityManager = MockIdentityManager(recipientIdFinder: recipientIdFinder)
         mockDB = InMemoryDB()
         recipientMerger = MockRecipientMerger()
         pniSignatureProcessor = PniSignatureProcessorImpl(
             identityManager: identityManager,
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             recipientMerger: recipientMerger,
         )
 
@@ -147,7 +147,7 @@ final class PniSignatureProcessorTest: XCTestCase {
         let otherAci = Aci.constantForTesting("00000000-0000-4000-8000-0000000000a2")
         mockDB.write { tx in
             pniRecipient.aci = otherAci
-            recipientDatabaseTable.updateRecipient(pniRecipient, transaction: tx)
+            recipientStore.updateRecipient(pniRecipient, transaction: tx)
         }
         let signature = pniIdentityKeyPair.signAlternateIdentity(aciIdentityKeyPair.identityKey)
         XCTAssertThrowsError(

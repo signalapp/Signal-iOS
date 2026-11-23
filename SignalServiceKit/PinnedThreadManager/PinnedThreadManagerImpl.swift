@@ -13,7 +13,7 @@ public class PinnedThreadManagerImpl: PinnedThreadManager {
     private let db: any DB
     private let pinnedThreadStore: PinnedThreadStore
     private let recipientFetcher: RecipientFetcher
-    private let recipientStore: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let storageServiceManager: StorageServiceManager
     private let threadStore: ThreadStore
 
@@ -21,7 +21,7 @@ public class PinnedThreadManagerImpl: PinnedThreadManager {
         db: any DB,
         pinnedThreadStore: PinnedThreadStore,
         recipientFetcher: RecipientFetcher,
-        recipientStore: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         storageServiceManager: StorageServiceManager,
         threadStore: ThreadStore,
     ) {

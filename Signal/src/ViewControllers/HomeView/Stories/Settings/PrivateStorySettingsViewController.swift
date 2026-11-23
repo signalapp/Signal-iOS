@@ -307,11 +307,11 @@ final class PrivateStorySettingsViewController: OWSTableViewController2 {
         ), style: .destructive, handler: { [unowned self] _ in
             let databaseStorage = SSKEnvironment.shared.databaseStorageRef
             databaseStorage.write { transaction in
-                let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
+                let recipientStore = RecipientStore()
                 guard
                     let storyThread = TSPrivateStoryThread.fetchPrivateStoryThreadViaCache(uniqueId: self.thread.uniqueId, transaction: transaction),
                     storyThread.storyViewMode == .explicit,
-                    let recipientId = recipientDatabaseTable.fetchRecipient(address: address, tx: transaction)?.id
+                    let recipientId = recipientStore.fetchRecipient(address: address, tx: transaction)?.id
                 else {
                     return
                 }

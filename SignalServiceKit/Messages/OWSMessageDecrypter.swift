@@ -695,7 +695,7 @@ class OWSMessageDecrypter {
         do {
             try PniSignatureProcessorImpl(
                 identityManager: DependenciesBridge.shared.identityManager,
-                recipientDatabaseTable: DependenciesBridge.shared.recipientDatabaseTable,
+                recipientStore: RecipientStore(),
                 recipientMerger: DependenciesBridge.shared.recipientMerger,
             ).handlePniSignature(
                 pniSignatureMessage,

@@ -24,7 +24,7 @@ public struct ReactionFinder {
     /// Returns the given users reaction if it exists, otherwise nil
     public func reaction(
         for aci: Aci,
-        recipientStore: RecipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable,
+        recipientStore: RecipientStore = RecipientStore(),
         tx: DBReadTransaction,
     ) -> ReactionRecord? {
         // If there's no recipient, there can't be any reactions.

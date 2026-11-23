@@ -27,7 +27,7 @@ final class IncomingCallEventSyncMessageManagerImpl: IncomingCallEventSyncMessag
     private let interactionDeleteManager: InteractionDeleteManager
     private let interactionStore: InteractionStore
     private let markAsReadShims: Shims.MarkAsRead
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let threadStore: ThreadStore
 
     init(
@@ -41,7 +41,7 @@ final class IncomingCallEventSyncMessageManagerImpl: IncomingCallEventSyncMessag
         interactionDeleteManager: InteractionDeleteManager,
         interactionStore: InteractionStore,
         markAsReadShims: Shims.MarkAsRead,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         threadStore: ThreadStore,
     ) {
         self.adHocCallRecordManager = adHocCallRecordManager
@@ -54,7 +54,7 @@ final class IncomingCallEventSyncMessageManagerImpl: IncomingCallEventSyncMessag
         self.interactionDeleteManager = interactionDeleteManager
         self.interactionStore = interactionStore
         self.markAsReadShims = markAsReadShims
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.threadStore = threadStore
     }
 
@@ -581,7 +581,7 @@ private extension IncomingCallEventSyncMessageManagerImpl {
         tx: DBReadTransaction,
     ) -> TSContactThread? {
         guard
-            let contactRecipient = recipientDatabaseTable.fetchRecipient(
+            let contactRecipient = recipientStore.fetchRecipient(
                 serviceId: contactServiceId,
                 transaction: tx,
             ),

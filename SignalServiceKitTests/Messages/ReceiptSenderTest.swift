@@ -11,16 +11,16 @@ import XCTest
 class ReceiptSenderTest: XCTestCase {
     private var mockDb: InMemoryDB!
     private var receiptSender: ReceiptSender!
-    private var recipientDatabaseTable: RecipientDatabaseTable!
+    private var recipientStore: RecipientStore!
 
     override func setUp() {
         super.setUp()
 
         mockDb = InMemoryDB()
-        recipientDatabaseTable = RecipientDatabaseTable()
+        recipientStore = RecipientStore()
         receiptSender = ReceiptSender(
             appReadiness: AppReadinessMock(),
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
         )
     }
 

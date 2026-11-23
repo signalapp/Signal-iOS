@@ -136,7 +136,7 @@ class ContactShareViewHelper: NSObject, CNContactViewControllerDelegate {
         }
 
         if
-            let recipient = DependenciesBridge.shared.recipientDatabaseTable.fetchRecipient(serviceId: aci, transaction: tx),
+            let recipient = RecipientStore().fetchRecipient(serviceId: aci, transaction: tx),
             DependenciesBridge.shared.aciContactShareNameManager.fetchName(recipient: recipient, tx: tx) != nil
         {
             return nil

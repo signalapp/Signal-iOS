@@ -8,11 +8,11 @@ import XCTest
 
 @testable import SignalServiceKit
 
-final class RecipientDatabaseTableTest: XCTestCase {
+final class RecipientStoreTest: XCTestCase {
     func testFetchServiceIdForContactThread() {
         let mockDB = InMemoryDB()
 
-        let s = RecipientDatabaseTable()
+        let s = RecipientStore()
         let aci1 = Aci.constantForTesting("00000000-0000-4000-8000-0000000000a1")
         let aci2 = Aci.constantForTesting("00000000-0000-4000-8000-0000000000a2")
         let phoneNumber1 = E164("+16505550101")!

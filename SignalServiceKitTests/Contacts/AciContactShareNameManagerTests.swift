@@ -20,7 +20,7 @@ struct AciContactShareNameManagerTests {
             threadStore: ThreadStoreImpl(),
             signalAccountStore: SignalAccountStoreImpl(),
             userProfileStore: UserProfileStoreImpl(),
-            signalRecipientStore: RecipientDatabaseTable(),
+            signalRecipientStore: RecipientStore(),
             usernameLookupRecordStore: UsernameLookupRecordStore(),
             nicknameRecordStore: NicknameRecordStoreImpl(),
             aciContactShareNameStore: aciContactShareNameStore,

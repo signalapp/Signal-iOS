@@ -62,7 +62,7 @@ final class ThreadDeletionManagerImpl: ThreadDeletionManager {
     private let interactionDeleteManager: InteractionDeleteManager
     private let notificationPresenter: any NotificationPresenter
     private let pinnedThreadManager: any PinnedThreadManager
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let storyManager: Shims.StoryManager
     private let threadRemover: any ThreadRemover
     private let threadReplyInfoStore: ThreadReplyInfoStore
@@ -77,7 +77,7 @@ final class ThreadDeletionManagerImpl: ThreadDeletionManager {
         interactionDeleteManager: InteractionDeleteManager,
         notificationPresenter: any NotificationPresenter,
         pinnedThreadManager: any PinnedThreadManager,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         storyManager: Shims.StoryManager,
         threadRemover: any ThreadRemover,
         threadReplyInfoStore: ThreadReplyInfoStore,
@@ -89,7 +89,7 @@ final class ThreadDeletionManagerImpl: ThreadDeletionManager {
         self.interactionDeleteManager = interactionDeleteManager
         self.notificationPresenter = notificationPresenter
         self.pinnedThreadManager = pinnedThreadManager
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.storyManager = storyManager
         self.threadRemover = threadRemover
         self.threadReplyInfoStore = threadReplyInfoStore
@@ -181,7 +181,7 @@ final class ThreadDeletionManagerImpl: ThreadDeletionManager {
     ) {
         if
             let contactThread = thread as? TSContactThread,
-            let contactAci = recipientDatabaseTable.fetchServiceId(contactThread: contactThread, tx: tx)
+            let contactAci = recipientStore.fetchServiceId(contactThread: contactThread, tx: tx)
                 .flatMap({ $0 as? Aci }),
             !localIdentifiers.contains(serviceId: contactAci)
         {

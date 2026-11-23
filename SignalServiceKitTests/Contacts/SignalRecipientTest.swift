@@ -112,7 +112,7 @@ class SignalRecipientTest: SSKBaseTest {
     }
 
     func testHighTrustMergeWithInvestedPhoneNumber() {
-        let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
+        let recipientStore = RecipientStore()
 
         // If there is a UUID-only contact and a phone number-only contact, and if
         // we later find out they are the same user, we must merge them.
@@ -126,7 +126,7 @@ class SignalRecipientTest: SSKBaseTest {
             let mergedRecipient = mergeHighTrust(aci: aci, phoneNumber: phoneNumber, transaction: tx)
 
             XCTAssertEqual(mergedRecipient.uniqueId, uuidRecipient.uniqueId)
-            XCTAssertNil(recipientDatabaseTable.fetchRecipient(uniqueId: phoneNumberRecipient.uniqueId, tx: tx))
+            XCTAssertNil(recipientStore.fetchRecipient(uniqueId: phoneNumberRecipient.uniqueId, tx: tx))
         }
     }
 
@@ -626,13 +626,11 @@ class SignalRecipientTest: SSKBaseTest {
     }
 
     private func fetchRecipient(aci: Aci, transaction tx: DBReadTransaction) -> SignalRecipient? {
-        return DependenciesBridge.shared.recipientDatabaseTable
-            .fetchRecipient(serviceId: aci, transaction: tx)
+        return RecipientStore().fetchRecipient(serviceId: aci, transaction: tx)
     }
 
     private func fetchRecipient(phoneNumber: E164, transaction tx: DBReadTransaction) -> SignalRecipient? {
-        return DependenciesBridge.shared.recipientDatabaseTable
-            .fetchRecipient(phoneNumber: phoneNumber.stringValue, transaction: tx)
+        return RecipientStore().fetchRecipient(phoneNumber: phoneNumber.stringValue, transaction: tx)
     }
 }
 
@@ -731,14 +729,14 @@ final class SignalRecipient2Test: XCTestCase {
     func testUnregisteredTimestamps() {
         let aci = Aci.randomForTesting()
         let mockDb = InMemoryDB()
-        let recipientTable = RecipientDatabaseTable()
+        let recipientStore = RecipientStore()
         let recipientFetcher = RecipientFetcher(
-            recipientDatabaseTable: recipientTable,
+            recipientStore: recipientStore,
             searchableNameIndexer: MockSearchableNameIndexer(),
         )
         let recipientManager = SignalRecipientManagerImpl(
             phoneNumberVisibilityFetcher: MockPhoneNumberVisibilityFetcher(),
-            recipientDatabaseTable: recipientTable,
+            recipientStore: recipientStore,
             storageServiceManager: FakeStorageServiceManager(),
         )
         mockDb.write { tx in
@@ -746,13 +744,13 @@ final class SignalRecipient2Test: XCTestCase {
             XCTAssertNotNil(recipient.unregisteredAtTimestamp)
 
             recipientManager.markAsRegisteredAndSave(&recipient, shouldUpdateStorageService: false, tx: tx)
-            XCTAssertNil(recipientTable.fetchRecipient(serviceId: aci, transaction: tx)!.unregisteredAtTimestamp)
+            XCTAssertNil(recipientStore.fetchRecipient(serviceId: aci, transaction: tx)!.unregisteredAtTimestamp)
 
             recipientManager.markAsUnregisteredAndSave(&recipient, unregisteredAt: .now, shouldUpdateStorageService: false, tx: tx)
-            XCTAssertGreaterThan(recipientTable.fetchRecipient(serviceId: aci, transaction: tx)!.unregisteredAtTimestamp!, 0)
+            XCTAssertGreaterThan(recipientStore.fetchRecipient(serviceId: aci, transaction: tx)!.unregisteredAtTimestamp!, 0)
 
             recipientManager.markAsRegisteredAndSave(&recipient, shouldUpdateStorageService: false, tx: tx)
-            XCTAssertNil(recipientTable.fetchRecipient(serviceId: aci, transaction: tx)!.unregisteredAtTimestamp)
+            XCTAssertNil(recipientStore.fetchRecipient(serviceId: aci, transaction: tx)!.unregisteredAtTimestamp)
         }
     }
 
@@ -777,14 +775,14 @@ final class SignalRecipient2Test: XCTestCase {
             TestCase(initialDeviceIds: [1, 2, 3], addedDeviceId: 2, expectedDeviceIds: [1, 2, 3]),
         ]
         let mockDb = InMemoryDB()
-        let recipientTable = RecipientDatabaseTable()
+        let recipientStore = RecipientStore()
         let recipientFetcher = RecipientFetcher(
-            recipientDatabaseTable: recipientTable,
+            recipientStore: recipientStore,
             searchableNameIndexer: MockSearchableNameIndexer(),
         )
         let recipientManager = SignalRecipientManagerImpl(
             phoneNumberVisibilityFetcher: MockPhoneNumberVisibilityFetcher(),
-            recipientDatabaseTable: recipientTable,
+            recipientStore: recipientStore,
             storageServiceManager: FakeStorageServiceManager(),
         )
         mockDb.write { tx in

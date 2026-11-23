@@ -30,13 +30,13 @@ final class PreKeyTaskTests: SSKBaseTest {
         let testContext = (CurrentAppContext() as! TestAppContext)
         testContext.shouldProcessIncomingMessages = false
 
-        let recipientDbTable = RecipientDatabaseTable()
+        let recipientStore = RecipientStore()
         let recipientFetcher = RecipientFetcher(
-            recipientDatabaseTable: recipientDbTable,
+            recipientStore: recipientStore,
             searchableNameIndexer: MockSearchableNameIndexer(),
         )
         let recipientIdFinder = RecipientIdFinder(
-            recipientDatabaseTable: recipientDbTable,
+            recipientStore: recipientStore,
             recipientFetcher: recipientFetcher,
         )
         mockIdentityManager = .init(recipientIdFinder: recipientIdFinder)

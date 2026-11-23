@@ -82,8 +82,8 @@ public class BlockingManager {
         guard !address.isLocalAddress else {
             return false
         }
-        let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
-        guard let recipient = recipientDatabaseTable.fetchRecipient(address: address, tx: transaction) else {
+        let recipientStore = RecipientStore()
+        guard let recipient = recipientStore.fetchRecipient(address: address, tx: transaction) else {
             return false
         }
         return recipient.isBlocked
@@ -113,7 +113,7 @@ public class BlockingManager {
     ) {
         let interactionStore = DependenciesBridge.shared.interactionStore
         let profileManager = SSKEnvironment.shared.profileManagerRef
-        let recipientStore = DependenciesBridge.shared.recipientDatabaseTable
+        let recipientStore = RecipientStore()
         let storageServiceManager = SSKEnvironment.shared.storageServiceManagerRef
         let storyRecipientManager = DependenciesBridge.shared.storyRecipientManager
         let threadStore = DependenciesBridge.shared.threadStore
@@ -180,7 +180,7 @@ public class BlockingManager {
         tx: DBWriteTransaction,
     ) {
         let interactionStore = DependenciesBridge.shared.interactionStore
-        let recipientStore = DependenciesBridge.shared.recipientDatabaseTable
+        let recipientStore = RecipientStore()
         let storageServiceManager = SSKEnvironment.shared.storageServiceManagerRef
         let threadStore = DependenciesBridge.shared.threadStore
 
@@ -392,7 +392,7 @@ public class BlockingManager {
         let blockMode = BlockMode.syncMessage
         let profileManager = SSKEnvironment.shared.profileManagerRef
         let recipientFetcher = DependenciesBridge.shared.recipientFetcher
-        let recipientStore = DependenciesBridge.shared.recipientDatabaseTable
+        let recipientStore = RecipientStore()
 
         Logger.info("")
         transaction.addSyncCompletion {
@@ -494,7 +494,7 @@ public class BlockingManager {
 
     public func syncBlockListIfNecessary(force: Bool) async throws {
         let sendResult = try await SSKEnvironment.shared.databaseStorageRef.awaitableWrite { tx -> (sendPromise: Promise<Void>, changeToken: UInt64)? in
-            let recipientStore = DependenciesBridge.shared.recipientDatabaseTable
+            let recipientStore = RecipientStore()
             let tsAccountManager = DependenciesBridge.shared.tsAccountManager
 
             // If we're not forcing a sync, then we only sync if our last synced token is stale

@@ -17,7 +17,7 @@ struct SenderKeyManagerTest {
     let db: InMemoryDB
     let identityStore: any LibSignalClient.IdentityKeyStore
     let recipientManager: SignalRecipientManagerImpl
-    let recipientStore: RecipientDatabaseTable
+    let recipientStore: RecipientStore
     let sessionStore: any LibSignalClient.SessionStore
     let senderKeyManager: SenderKeyManager
     let senderKeySendingManager: SenderKeySendingManager
@@ -31,13 +31,13 @@ struct SenderKeyManagerTest {
         self.db = InMemoryDB()
         self.identityStore = InMemorySignalProtocolStore()
         let sessionStore = SessionStore()
-        self.recipientStore = RecipientDatabaseTable()
+        self.recipientStore = RecipientStore()
         let recipientFetcher = RecipientFetcher(
-            recipientDatabaseTable: self.recipientStore,
+            recipientStore: self.recipientStore,
             searchableNameIndexer: MockSearchableNameIndexer(),
         )
         let recipientIdFinder = RecipientIdFinder(
-            recipientDatabaseTable: self.recipientStore,
+            recipientStore: self.recipientStore,
             recipientFetcher: recipientFetcher,
         )
         self.sessionStore = SessionManagerForIdentity(
@@ -63,7 +63,7 @@ struct SenderKeyManagerTest {
         )
         self.recipientManager = SignalRecipientManagerImpl(
             phoneNumberVisibilityFetcher: MockPhoneNumberVisibilityFetcher(),
-            recipientDatabaseTable: self.recipientStore,
+            recipientStore: self.recipientStore,
             storageServiceManager: MockStorageServiceManager(),
         )
         self._now = now

@@ -12,26 +12,26 @@ import Testing
 struct StorageServiceChatFolderRecordUpdaterTest {
     private let inMemoryDB = InMemoryDB()
     private let store = ChatFolderStore()
-    private let recipientDatabaseTable = RecipientDatabaseTable()
+    private let recipientStore = RecipientStore()
     private let manager: ChatFolderManager
     private let updater: StorageServiceChatFolderRecordUpdater
 
     init() {
         let recipientFetcher = RecipientFetcher(
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             searchableNameIndexer: MockSearchableNameIndexer(),
         )
         self.manager = ChatFolderManager(
             chatFolderStore: store,
             dateProvider: Date.provider,
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             recipientFetcher: recipientFetcher,
             storageServiceManager: FakeStorageServiceManager(),
             threadStore: ThreadStoreImpl(),
         )
         self.updater = StorageServiceChatFolderRecordUpdater(
             chatFolderStore: store,
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             recipientFetcher: recipientFetcher,
         )
         // The app creates this at launch.
@@ -482,7 +482,7 @@ struct StorageServiceChatFolderRecordUpdaterTest {
             return
         }
 
-        let recipient = try #require(inMemoryDB.read { recipientDatabaseTable.fetchRecipient(serviceId: aci, transaction: $0) })
+        let recipient = try #require(inMemoryDB.read { recipientStore.fetchRecipient(serviceId: aci, transaction: $0) })
         #expect(memberships(id) == [.contact(recipientRowId: recipient.id): .included])
     }
 

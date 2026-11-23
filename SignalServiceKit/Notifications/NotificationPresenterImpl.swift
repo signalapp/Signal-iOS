@@ -292,7 +292,7 @@ public class NotificationPresenterImpl: NotificationPresenter {
     private var databaseStorage: SDSDatabaseStorage { SSKEnvironment.shared.databaseStorageRef }
     private var identityManager: any OWSIdentityManager { DependenciesBridge.shared.identityManager }
     private var notificationPreferencesManager: NotificationPreferencesManager { DependenciesBridge.shared.notificationPreferencesManager }
-    private var recipientStore: RecipientDatabaseTable { DependenciesBridge.shared.recipientDatabaseTable }
+    private let recipientStore = RecipientStore()
     private var tsAccountManager: any TSAccountManager { DependenciesBridge.shared.tsAccountManager }
 
     public init() {}

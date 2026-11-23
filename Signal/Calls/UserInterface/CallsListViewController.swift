@@ -79,7 +79,7 @@ class CallsListViewController: OWSViewController, HomeTabViewController, CallSer
             contactManager: SSKEnvironment.shared.contactManagerRef,
             searchableNameIndexer: DependenciesBridge.shared.searchableNameIndexer,
             phoneNumberVisibilityFetcher: DependenciesBridge.shared.phoneNumberVisibilityFetcher,
-            recipientDatabaseTable: DependenciesBridge.shared.recipientDatabaseTable,
+            recipientStore: RecipientStore(),
         ),
         threadStore: DependenciesBridge.shared.threadStore,
         tsAccountManager: DependenciesBridge.shared.tsAccountManager,

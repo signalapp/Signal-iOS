@@ -209,11 +209,11 @@ public class ThreadFinder {
 
         let interactionFinder = InteractionFinder(threadUniqueId: thread.uniqueId)
 
-        let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
+        let recipientStore = RecipientStore()
         let recipientHidingManager = DependenciesBridge.shared.recipientHidingManager
         if
             let contactThread = thread as? TSContactThread,
-            let signalRecipient = recipientDatabaseTable.fetchRecipient(
+            let signalRecipient = recipientStore.fetchRecipient(
                 contactThread: contactThread,
                 tx: transaction,
             ),

@@ -9,18 +9,18 @@ import XCTest
 
 final class DeleteForMeOutgoingSyncMessageManagerTest: XCTestCase {
     private var mockSyncMessageSender: MockSyncMessageSender!
-    private var mockRecipientDatabaseTable: RecipientDatabaseTable!
+    private var mockRecipientStore: RecipientStore!
     private var mockThreadStore: MockThreadStore!
 
     private var outgoingSyncMessageManager: DeleteForMeOutgoingSyncMessageManagerImpl!
 
     override func setUp() {
         mockSyncMessageSender = MockSyncMessageSender()
-        mockRecipientDatabaseTable = RecipientDatabaseTable()
+        mockRecipientStore = RecipientStore()
         mockThreadStore = MockThreadStore()
 
         outgoingSyncMessageManager = DeleteForMeOutgoingSyncMessageManagerImpl(
-            recipientDatabaseTable: mockRecipientDatabaseTable,
+            recipientStore: mockRecipientStore,
             syncMessageSender: mockSyncMessageSender,
             threadStore: mockThreadStore,
         )

@@ -12,7 +12,7 @@ import XCTest
 class BlockingManagerTests: SSKBaseTest {
     // Some tests will use this to simulate the state as seen by another process
     private var blockingManager: BlockingManager { SSKEnvironment.shared.blockingManagerRef }
-    private var recipientStore: RecipientDatabaseTable { DependenciesBridge.shared.recipientDatabaseTable }
+    private let recipientStore = RecipientStore()
 
     override func tearDown() {
         let flushTask = blockingManager.flushSyncQueueTask()

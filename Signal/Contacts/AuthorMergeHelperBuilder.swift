@@ -12,20 +12,20 @@ final class AuthorMergeHelperBuilder {
     private let authorMergeHelper: AuthorMergeHelper
     private let db: any DB
     private let modelReadCaches: Shims.ModelReadCaches
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
 
     init(
         appContext: AppContext,
         authorMergeHelper: AuthorMergeHelper,
         db: any DB,
         modelReadCaches: Shims.ModelReadCaches,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
     ) {
         self.appContext = appContext
         self.authorMergeHelper = authorMergeHelper
         self.db = db
         self.modelReadCaches = modelReadCaches
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
     }
 
     private enum Constants {
@@ -80,7 +80,7 @@ final class AuthorMergeHelperBuilder {
 
         var hasMore = false
         var mostRecentRowId: Int64?
-        let batch = AuthorMergeHelperBuilderBatch(recipientDatabaseTable: recipientDatabaseTable)
+        let batch = AuthorMergeHelperBuilderBatch(recipientStore: recipientStore)
         let cursor = try cursorForBatch(table: table, tx: tx)
         while let row = try cursor.next() {
             let rowId = row[0] as Int64
@@ -154,7 +154,7 @@ final class AuthorMergeHelperBuilder {
 }
 
 private class AuthorMergeHelperBuilderBatch {
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
 
     private var phoneNumberAciStringCache = [String: String?]()
 
@@ -162,8 +162,8 @@ private class AuthorMergeHelperBuilderBatch {
     private(set) var tableUpdates = [(rowId: Int64, aciString: String)]()
     private(set) var phoneNumbersMissingAnAciString = Set<String>()
 
-    init(recipientDatabaseTable: RecipientDatabaseTable) {
-        self.recipientDatabaseTable = recipientDatabaseTable
+    init(recipientStore: RecipientStore) {
+        self.recipientStore = recipientStore
     }
 
     func processRow(rowId: Int64, aciString: String?, phoneNumber: String?, tx: DBReadTransaction) {
@@ -192,7 +192,7 @@ private class AuthorMergeHelperBuilderBatch {
         if let aciString = phoneNumberAciStringCache[phoneNumber] {
             return aciString
         }
-        let phoneNumberRecipient = recipientDatabaseTable.fetchRecipient(phoneNumber: phoneNumber, transaction: tx)
+        let phoneNumberRecipient = recipientStore.fetchRecipient(phoneNumber: phoneNumber, transaction: tx)
         let aciString: String? = phoneNumberRecipient?.aciString
         phoneNumberAciStringCache[phoneNumber] = aciString
         return aciString

@@ -11,7 +11,7 @@ import Testing
 @MainActor
 struct PollManagerTest {
     private let db = InMemoryDB()
-    private let recipientDatabaseTable = RecipientDatabaseTable()
+    private let recipientStore = RecipientStore()
     private let pollMessageManager: PollMessageManager
     private let pollStore = PollStore()
     private var groupThread: TSGroupThread!
@@ -22,7 +22,7 @@ struct PollManagerTest {
     init() throws {
         pollMessageManager = PollMessageManager(
             pollStore: pollStore,
-            recipientDatabaseTable: RecipientDatabaseTable(),
+            recipientStore: RecipientStore(),
             remoteConfigProvider: MockRemoteConfigProvider(),
             interactionStore: InteractionStoreImpl(),
             accountManager: mockTSAccountManager,
@@ -962,7 +962,7 @@ struct PollManagerTest {
         }
 
         let signalRecipient = db.read { tx in
-            recipientDatabaseTable.fetchRecipient(serviceId: pollAuthorAci, transaction: tx)
+            recipientStore.fetchRecipient(serviceId: pollAuthorAci, transaction: tx)
         }
 
         var voteCount = try db.write { tx in
@@ -1060,7 +1060,7 @@ struct PollManagerTest {
         }
 
         let signalRecipient = db.read { tx in
-            recipientDatabaseTable.fetchRecipient(serviceId: pollAuthorAci, transaction: tx)
+            recipientStore.fetchRecipient(serviceId: pollAuthorAci, transaction: tx)
         }
 
         var voteCount = try db.write { tx in
@@ -1193,7 +1193,7 @@ struct PollManagerTest {
         }
 
         let signalRecipient = db.read { tx in
-            recipientDatabaseTable.fetchRecipient(serviceId: pollAuthorAci, transaction: tx)
+            recipientStore.fetchRecipient(serviceId: pollAuthorAci, transaction: tx)
         }
 
         let voteCount1 = try db.write { tx in
@@ -1275,7 +1275,7 @@ struct PollManagerTest {
         }
 
         let signalRecipient = db.read { tx in
-            recipientDatabaseTable.fetchRecipient(serviceId: pollAuthorAci, transaction: tx)
+            recipientStore.fetchRecipient(serviceId: pollAuthorAci, transaction: tx)
         }
 
         let voteCount1 = try db.write { tx in
@@ -1374,7 +1374,7 @@ struct PollManagerTest {
         }
 
         let signalRecipient = db.read { tx in
-            recipientDatabaseTable.fetchRecipient(serviceId: voteAuthorAci, transaction: tx)
+            recipientStore.fetchRecipient(serviceId: voteAuthorAci, transaction: tx)
         }
 
         let voteCount1 = try db.write { tx in
@@ -1508,7 +1508,7 @@ struct PollManagerTest {
         }
 
         let signalRecipient = db.read { tx in
-            recipientDatabaseTable.fetchRecipient(serviceId: voteAuthorAci, transaction: tx)
+            recipientStore.fetchRecipient(serviceId: voteAuthorAci, transaction: tx)
         }
 
         let voteCount1 = try db.write { tx in
@@ -1639,7 +1639,7 @@ struct PollManagerTest {
         }
 
         let signalRecipient = db.read { tx in
-            recipientDatabaseTable.fetchRecipient(serviceId: pollAuthorAci, transaction: tx)
+            recipientStore.fetchRecipient(serviceId: pollAuthorAci, transaction: tx)
         }
 
         // Pending vote count 1
@@ -1721,7 +1721,7 @@ struct PollManagerTest {
         }
 
         let signalRecipient = db.read { tx in
-            recipientDatabaseTable.fetchRecipient(serviceId: voteAuthorAci, transaction: tx)
+            recipientStore.fetchRecipient(serviceId: voteAuthorAci, transaction: tx)
         }
 
         let voteCount1 = try db.write { tx in

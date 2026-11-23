@@ -19,13 +19,13 @@ final class IdentityKeyCheckerTest: XCTestCase {
 
     override func setUp() {
         db = InMemoryDB()
-        let recipientDbTable = RecipientDatabaseTable()
+        let recipientStore = RecipientStore()
         let recipientFetcher = RecipientFetcher(
-            recipientDatabaseTable: recipientDbTable,
+            recipientStore: recipientStore,
             searchableNameIndexer: MockSearchableNameIndexer(),
         )
         let recipientIdFinder = RecipientIdFinder(
-            recipientDatabaseTable: recipientDbTable,
+            recipientStore: recipientStore,
             recipientFetcher: recipientFetcher,
         )
         identityManagerMock = .init(recipientIdFinder: recipientIdFinder)

@@ -13,7 +13,7 @@ protocol ContactDiscoveryTaskQueue {
 
 final class ContactDiscoveryTaskQueueImpl: ContactDiscoveryTaskQueue {
     private let db: any DB
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let recipientFetcher: RecipientFetcher
     private let recipientManager: any SignalRecipientManager
     private let recipientMerger: RecipientMerger
@@ -24,7 +24,7 @@ final class ContactDiscoveryTaskQueueImpl: ContactDiscoveryTaskQueue {
 
     init(
         db: any DB,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         recipientFetcher: RecipientFetcher,
         recipientManager: any SignalRecipientManager,
         recipientMerger: RecipientMerger,
@@ -34,7 +34,7 @@ final class ContactDiscoveryTaskQueueImpl: ContactDiscoveryTaskQueue {
         libsignalNet: Net,
     ) {
         self.db = db
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.recipientFetcher = recipientFetcher
         self.recipientManager = recipientManager
         self.recipientMerger = recipientMerger
@@ -110,7 +110,7 @@ final class ContactDiscoveryTaskQueueImpl: ContactDiscoveryTaskQueue {
             // *only* mark the addresses without any UUIDs as unregistered. Everything
             // else we ignore; we will identify their current registration status
             // either when attempting to send a message or when fetching their profile.
-            let recipient = recipientDatabaseTable.fetchRecipient(phoneNumber: phoneNumber.stringValue, transaction: tx)
+            let recipient = recipientStore.fetchRecipient(phoneNumber: phoneNumber.stringValue, transaction: tx)
             guard var recipient else {
                 return
             }
@@ -133,6 +133,6 @@ final class ContactDiscoveryTaskQueueImpl: ContactDiscoveryTaskQueue {
             return
         }
         recipient.phoneNumber?.isDiscoverable = isPhoneNumberDiscoverable
-        recipientDatabaseTable.updateRecipient(recipient, transaction: tx)
+        recipientStore.updateRecipient(recipient, transaction: tx)
     }
 }

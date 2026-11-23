@@ -21,7 +21,7 @@ struct ContactSharingPickerViewModelTests {
     private let notificationCenter = NotificationCenter()
     private let phoneNumberVisibilityFetcher = MockPhoneNumberVisibilityFetcher()
     private let providers = StubbedProviders()
-    private let recipientDatabaseTable = RecipientDatabaseTable()
+    private let recipientStore = RecipientStore()
     private let recipientHidingManager = MockRecipientHidingManager()
     private let localAci = LocalIdentifiers.forUnitTests.aci
 
@@ -977,7 +977,7 @@ struct ContactSharingPickerViewModelTests {
             phoneNumberVisibilityFetcher: phoneNumberVisibilityFetcher,
             preferContactAvatarsProvider: { _ in true },
             profileManager: OWSFakeProfileManager(),
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             recipientHidingManager: recipientHidingManager,
             searchDebounceInterval: .zero,
             signalAvatarDataProvider: { providers.signalAvatarData[$0.uniqueId] },
@@ -1037,7 +1037,7 @@ struct ContactSharingPickerViewModelTests {
 
     private func shareableAci(of row: ContactSharingPickerViewModel.Row) -> Aci? {
         db.read { tx in
-            row.shareableAci(recipientDatabaseTable: recipientDatabaseTable, transaction: tx)
+            row.shareableAci(recipientStore: recipientStore, transaction: tx)
         }
     }
 

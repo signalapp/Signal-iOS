@@ -194,7 +194,7 @@ class StorageServiceContactRecordUpdater: StorageServiceRecordUpdater {
     private let nicknameManager: NicknameManager
     private let profileFetcher: any ProfileFetcher
     private let profileManager: OWSProfileManager
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let recipientManager: any SignalRecipientManager
     private let recipientMerger: RecipientMerger
     private let recipientHidingManager: RecipientHidingManager
@@ -217,7 +217,7 @@ class StorageServiceContactRecordUpdater: StorageServiceRecordUpdater {
         nicknameManager: NicknameManager,
         profileFetcher: ProfileFetcher,
         profileManager: OWSProfileManager,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         recipientManager: any SignalRecipientManager,
         recipientMerger: RecipientMerger,
         recipientHidingManager: RecipientHidingManager,
@@ -240,7 +240,7 @@ class StorageServiceContactRecordUpdater: StorageServiceRecordUpdater {
         self.nicknameManager = nicknameManager
         self.profileFetcher = profileFetcher
         self.profileManager = profileManager
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.recipientManager = recipientManager
         self.recipientMerger = recipientMerger
         self.recipientHidingManager = recipientHidingManager
@@ -259,7 +259,7 @@ class StorageServiceContactRecordUpdater: StorageServiceRecordUpdater {
         unknownFields: UnknownStorage?,
         transaction tx: DBReadTransaction,
     ) -> StorageServiceProtoContactRecord? {
-        guard let recipient = recipientDatabaseTable.fetchRecipient(uniqueId: recipientUniqueId, tx: tx) else {
+        guard let recipient = recipientStore.fetchRecipient(uniqueId: recipientUniqueId, tx: tx) else {
             return nil
         }
 
@@ -1353,7 +1353,7 @@ class StorageServiceAccountRecordUpdater: StorageServiceRecordUpdater {
     private let preferences: Preferences
     private let profileManager: OWSProfileManager
     private let receiptManager: OWSReceiptManager
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let recipientFetcher: RecipientFetcher
     private let registrationStateChangeManager: RegistrationStateChangeManager
     private let storageServiceManager: StorageServiceManager
@@ -1388,7 +1388,7 @@ class StorageServiceAccountRecordUpdater: StorageServiceRecordUpdater {
         preferences: Preferences,
         profileManager: OWSProfileManager,
         receiptManager: OWSReceiptManager,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         recipientFetcher: RecipientFetcher,
         registrationStateChangeManager: RegistrationStateChangeManager,
         storageServiceManager: StorageServiceManager,
@@ -1423,7 +1423,7 @@ class StorageServiceAccountRecordUpdater: StorageServiceRecordUpdater {
         self.preferences = preferences
         self.profileManager = profileManager
         self.receiptManager = receiptManager
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.recipientFetcher = recipientFetcher
         self.registrationStateChangeManager = registrationStateChangeManager
         self.storageServiceManager = storageServiceManager
@@ -1604,7 +1604,7 @@ class StorageServiceAccountRecordUpdater: StorageServiceRecordUpdater {
         builder.setIncludeMutedChatsInBadge(StorageServiceProtoOptionalBool(notificationPreferencesManager.includeMutedThreadsInBadgeCount(tx: tx)))
 
         if
-            let localRecipient = recipientDatabaseTable.fetchRecipient(
+            let localRecipient = recipientStore.fetchRecipient(
                 serviceId: localIdentifiers.aci,
                 transaction: transaction,
             )
@@ -2179,7 +2179,7 @@ class StorageServiceAccountRecordUpdater: StorageServiceRecordUpdater {
         tx: DBWriteTransaction,
     ) -> Bool {
         guard
-            let localRecipient = recipientDatabaseTable.fetchRecipient(
+            let localRecipient = recipientStore.fetchRecipient(
                 serviceId: localIdentifiers.aci,
                 transaction: tx,
             )
@@ -2325,7 +2325,7 @@ extension StorageServiceAccountRecordUpdater {
                     pinnedConversationBuilder.setIdentifier(.legacyGroupID(_groupId))
                 }
             case .recipientId(let recipientId):
-                let recipient = recipientDatabaseTable.fetchRecipient(rowId: recipientId, tx: tx)
+                let recipient = recipientStore.fetchRecipient(rowId: recipientId, tx: tx)
                 var contactBuilder = StorageServiceProtoAccountRecordPinnedConversationContact.builder()
                 if let aci = recipient?.aci {
                     contactBuilder.setServiceIDBinary(aci.serviceIdBinary)
@@ -2358,7 +2358,7 @@ class StorageServiceStoryDistributionListRecordUpdater: StorageServiceRecordUpda
     private let localIdentifiers: LocalIdentifiers
 
     private let privateStoryThreadDeletionManager: any PrivateStoryThreadDeletionManager
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let recipientFetcher: RecipientFetcher
     private let storyRecipientManager: StoryRecipientManager
     private let storyRecipientStore: StoryRecipientStore
@@ -2367,7 +2367,7 @@ class StorageServiceStoryDistributionListRecordUpdater: StorageServiceRecordUpda
     init(
         localIdentifiers: LocalIdentifiers,
         privateStoryThreadDeletionManager: any PrivateStoryThreadDeletionManager,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         recipientFetcher: RecipientFetcher,
         storyRecipientManager: StoryRecipientManager,
         storyRecipientStore: StoryRecipientStore,
@@ -2375,7 +2375,7 @@ class StorageServiceStoryDistributionListRecordUpdater: StorageServiceRecordUpda
     ) {
         self.localIdentifiers = localIdentifiers
         self.privateStoryThreadDeletionManager = privateStoryThreadDeletionManager
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.recipientFetcher = recipientFetcher
         self.storyRecipientManager = storyRecipientManager
         self.storyRecipientStore = storyRecipientStore
@@ -2631,16 +2631,16 @@ class StorageServiceChatFolderRecordUpdater: StorageServiceRecordUpdater {
 
     let chatFolderStore: ChatFolderStore
     private let groupStore = GroupStore()
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let recipientFetcher: RecipientFetcher
 
     init(
         chatFolderStore: ChatFolderStore,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         recipientFetcher: RecipientFetcher,
     ) {
         self.chatFolderStore = chatFolderStore
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.recipientFetcher = recipientFetcher
     }
 
@@ -2723,7 +2723,7 @@ class StorageServiceChatFolderRecordUpdater: StorageServiceRecordUpdater {
         tx: DBReadTransaction,
     ) -> StorageServiceProtoRecipientContact? {
         guard
-            let recipient = recipientDatabaseTable.fetchRecipient(rowId: recipientRowId, tx: tx),
+            let recipient = recipientStore.fetchRecipient(rowId: recipientRowId, tx: tx),
             let address = NormalizedDatabaseRecordAddress(
                 aci: recipient.aci,
                 phoneNumber: recipient.phoneNumber?.stringValue,

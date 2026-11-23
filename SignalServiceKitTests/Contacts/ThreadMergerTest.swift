@@ -51,7 +51,7 @@ final class ThreadMergerTest: XCTestCase {
             wallpaperStore: wallpaperStore,
         )
         recipientFetcher = RecipientFetcher(
-            recipientDatabaseTable: RecipientDatabaseTable(),
+            recipientStore: RecipientStore(),
             searchableNameIndexer: MockSearchableNameIndexer(),
         )
         threadRemover = ThreadRemoverImpl(

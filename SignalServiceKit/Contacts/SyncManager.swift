@@ -547,13 +547,13 @@ public class SyncManagerImpl: SyncManager {
             return
         }
 
-        let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
+        let recipientStore = RecipientStore()
         let tsAccountManager = DependenciesBridge.shared.tsAccountManager
 
         let (localIdentifiers, hasAnyLinkedDevice) = try SSKEnvironment.shared.databaseStorageRef.read { tx in
             let registeredState = try tsAccountManager.registeredState(tx: tx)
             let localIdentifiers = registeredState.localIdentifiers
-            let localRecipient = recipientDatabaseTable.fetchRecipient(serviceId: localIdentifiers.aci, transaction: tx)
+            let localRecipient = recipientStore.fetchRecipient(serviceId: localIdentifiers.aci, transaction: tx)
             return (localIdentifiers, (localRecipient?.deviceIds ?? []).count >= 2)
         }
 

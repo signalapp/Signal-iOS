@@ -153,7 +153,7 @@ public class OutgoingPollVoteMessage: TransientOutgoingMessage {
 
         guard
             let localAci = DependenciesBridge.shared.tsAccountManager.localIdentifiers(tx: tx)?.aci,
-            let localRecipientId = DependenciesBridge.shared.recipientDatabaseTable.fetchRecipient(
+            let localRecipientId = RecipientStore().fetchRecipient(
                 serviceId: localAci,
                 transaction: tx,
             )?.id

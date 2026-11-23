@@ -228,7 +228,7 @@ extension AppSetup.GlobalsContinuation {
             db: databaseStorage,
         )
 
-        let recipientDatabaseTable = RecipientDatabaseTable()
+        let recipientStore = RecipientStore()
         let signalAccountStore = SignalAccountStoreImpl()
         let threadStore = ThreadStoreImpl()
         let userProfileStore = UserProfileStoreImpl()
@@ -239,16 +239,16 @@ extension AppSetup.GlobalsContinuation {
             threadStore: threadStore,
             signalAccountStore: signalAccountStore,
             userProfileStore: userProfileStore,
-            signalRecipientStore: recipientDatabaseTable,
+            signalRecipientStore: recipientStore,
             usernameLookupRecordStore: usernameLookupRecordStore,
             nicknameRecordStore: nicknameRecordStore,
             aciContactShareNameStore: aciContactShareNameStore,
         )
         let recipientFetcher = RecipientFetcher(
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             searchableNameIndexer: searchableNameIndexer,
         )
-        let recipientIdFinder = RecipientIdFinder(recipientDatabaseTable: recipientDatabaseTable, recipientFetcher: recipientFetcher)
+        let recipientIdFinder = RecipientIdFinder(recipientStore: recipientStore, recipientFetcher: recipientFetcher)
 
         let dateProviderMonotonic = MonotonicDate.provider
 
@@ -362,7 +362,7 @@ extension AppSetup.GlobalsContinuation {
             appReadiness: appReadiness,
             nicknameManager: nicknameManager,
             notificationPreferencesManager: notificationPreferencesManager,
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             usernameLookupManager: usernameLookupManager,
         )
 
@@ -773,7 +773,7 @@ extension AppSetup.GlobalsContinuation {
 
         let recipientManager = SignalRecipientManagerImpl(
             phoneNumberVisibilityFetcher: phoneNumberVisibilityFetcher,
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             storageServiceManager: storageServiceManager,
         )
 
@@ -785,7 +785,7 @@ extension AppSetup.GlobalsContinuation {
             notificationPresenter: notificationPresenter,
             pniProtocolStore: pniProtocolStore,
             profileManager: profileManager,
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             recipientFetcher: recipientFetcher,
             recipientIdFinder: recipientIdFinder,
             sessionStore: sessionStore,
@@ -824,7 +824,7 @@ extension AppSetup.GlobalsContinuation {
 
         let groupUpdateItemBuilder = GroupUpdateItemBuilderImpl(
             contactsManager: contactManager,
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
         )
 
         let groupMemberStore = GroupMemberStoreImpl()
@@ -868,7 +868,7 @@ extension AppSetup.GlobalsContinuation {
         let callRecordSyncMessageConversationIdAdapater = CallRecordSyncMessageConversationIdAdapterImpl(
             callLinkStore: callLinkStore,
             callRecordStore: callRecordStore,
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             threadStore: threadStore,
         )
         let outgoingCallEventSyncMessageManager = OutgoingCallEventSyncMessageManagerImpl(
@@ -910,7 +910,7 @@ extension AppSetup.GlobalsContinuation {
         )
 
         let deleteForMeOutgoingSyncMessageManager = DeleteForMeOutgoingSyncMessageManagerImpl(
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             syncMessageSender: DeleteForMeOutgoingSyncMessageManagerImpl.Wrappers.SyncMessageSender(messageSenderJobQueue),
             threadStore: threadStore,
         )
@@ -960,7 +960,7 @@ extension AppSetup.GlobalsContinuation {
             markAsReadShims: IncomingCallEventSyncMessageManagerImpl.ShimsImpl.MarkAsRead(
                 notificationPresenter: notificationPresenter,
             ),
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             threadStore: threadStore,
         )
         let incomingCallLogEventSyncMessageManager = IncomingCallLogEventSyncMessageManagerImpl(
@@ -976,7 +976,7 @@ extension AppSetup.GlobalsContinuation {
             db: db,
             pinnedThreadStore: pinnedThreadStore,
             recipientFetcher: recipientFetcher,
-            recipientStore: recipientDatabaseTable,
+            recipientStore: recipientStore,
             storageServiceManager: storageServiceManager,
             threadStore: threadStore,
         )
@@ -985,7 +985,7 @@ extension AppSetup.GlobalsContinuation {
         let senderKeyManager = SenderKeyManager(
             oldSenderKeyStore: OldSenderKeyStore(),
             recipientFetcher: recipientFetcher,
-            recipientStore: recipientDatabaseTable,
+            recipientStore: recipientStore,
             senderKeyStore: senderKeyStore,
             sessionStore: sessionStore,
         )
@@ -1023,7 +1023,7 @@ extension AppSetup.GlobalsContinuation {
             interactionDeleteManager: interactionDeleteManager,
             notificationPresenter: notificationPresenter,
             pinnedThreadManager: pinnedThreadManager,
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             storyManager: ThreadDeletionManagerImpl.Wrappers.StoryManager(),
             threadRemover: threadRemover,
             threadReplyInfoStore: threadReplyInfoStore,
@@ -1057,7 +1057,7 @@ extension AppSetup.GlobalsContinuation {
             bulkDeleteInteractionJobQueue: bulkDeleteInteractionJobQueue,
             db: db,
             interactionDeleteManager: interactionDeleteManager,
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             threadDeletionManager: threadDeletionManager,
             threadStore: threadStore,
         )
@@ -1066,7 +1066,7 @@ extension AppSetup.GlobalsContinuation {
         let chatFolderManager = ChatFolderManager(
             chatFolderStore: chatFolderStore,
             dateProvider: dateProvider,
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             recipientFetcher: recipientFetcher,
             storageServiceManager: storageServiceManager,
             threadStore: threadStore,
@@ -1094,7 +1094,7 @@ extension AppSetup.GlobalsContinuation {
 
         let storyRecipientStore = StoryRecipientStore()
         let storyRecipientManager = StoryRecipientManager(
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             storyRecipientStore: storyRecipientStore,
             storageServiceManager: storageServiceManager,
             threadStore: threadStore,
@@ -1134,7 +1134,7 @@ extension AppSetup.GlobalsContinuation {
                 wallpaperImageStore: wallpaperImageStore,
                 wallpaperStore: wallpaperStore,
             ),
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             recipientFetcher: recipientFetcher,
             searchableNameIndexer: searchableNameIndexer,
             sessionStore: sessionStore,
@@ -1173,7 +1173,7 @@ extension AppSetup.GlobalsContinuation {
             paymentsEvents: paymentsEvents,
             recipientManager: recipientManager,
             recipientMerger: recipientMerger,
-            recipientStore: recipientDatabaseTable,
+            recipientStore: recipientStore,
             senderKeyManager: senderKeyManager,
             signalProtocolStoreManager: signalProtocolStoreManager,
             storageServiceManager: storageServiceManager,
@@ -1284,7 +1284,7 @@ extension AppSetup.GlobalsContinuation {
             db: db,
             interactionStore: interactionStore,
             notificationPresenter: notificationPresenter,
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             syncMessageSender: messageSenderJobQueue,
             threadStore: threadStore,
         )
@@ -1295,7 +1295,7 @@ extension AppSetup.GlobalsContinuation {
             recipientFetcher: recipientFetcher,
             recipientManager: recipientManager,
             recipientMerger: recipientMerger,
-            recipientStore: recipientDatabaseTable,
+            recipientStore: recipientStore,
             tsAccountManager: tsAccountManager,
             chatConnectionManager: chatConnectionManager,
         )
@@ -1413,7 +1413,7 @@ extension AppSetup.GlobalsContinuation {
             keyTransparencyStore: keyTransparencyStore,
             localUsernameManager: localUsernameManager,
             messageProcessor: KeyTransparencyManager.Wrappers.MessageProcessor(messageProcessor),
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             storageServiceManager: storageServiceManager,
             tsAccountManager: tsAccountManager,
             udManager: udManager,
@@ -1439,7 +1439,7 @@ extension AppSetup.GlobalsContinuation {
 
         let pollMessageManager = PollMessageManager(
             pollStore: PollStore(),
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             remoteConfigProvider: remoteConfigManager,
             interactionStore: interactionStore,
             accountManager: tsAccountManager,
@@ -1512,7 +1512,7 @@ extension AppSetup.GlobalsContinuation {
             profileManager: profileManager,
             reachabilityManager: reachabilityManager,
             recipientCapabilityStore: recipientCapabilityStore,
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             recipientFetcher: recipientFetcher,
             syncManager: syncManager,
             threadStore: threadStore,
@@ -1524,7 +1524,7 @@ extension AppSetup.GlobalsContinuation {
         let messagePipelineSupervisor = MessagePipelineSupervisor()
 
         let adminDeleteManager = AdminDeleteManager(
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             tsAccountManager: tsAccountManager,
             storageServiceManager: storageServiceManager,
         )
@@ -1540,7 +1540,7 @@ extension AppSetup.GlobalsContinuation {
 
         let backupInteractionStore = BackupArchiveInteractionStore(interactionStore: interactionStore)
         let backupRecipientStore = BackupArchiveRecipientStore(
-            recipientTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             searchableNameIndexer: searchableNameIndexer,
         )
         let backupStickerPackDownloadStore = BackupStickerPackDownloadStore()
@@ -1601,7 +1601,7 @@ extension AppSetup.GlobalsContinuation {
         let pollArchiver = BackupArchivePollArchiver(
             pollManager: pollMessageManager,
             db: db,
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             reactionArchiver: backupReactionArchiver,
         )
         let localFileBackupAttachmentRestoreProgress = LocalFileBackupAttachmentRestoreProgress()
@@ -1745,7 +1745,7 @@ extension AppSetup.GlobalsContinuation {
                 lastVisibleInteractionStore: lastVisibleInteractionStore,
                 pinnedThreadManager: pinnedThreadManager,
                 preferences: BackupArchive.Wrappers.Preferences(preferences: preferences),
-                recipientDatabaseTable: recipientDatabaseTable,
+                recipientStore: recipientStore,
                 sskPreferences: BackupArchive.Wrappers.SSKPreferences(),
                 threadStore: backupThreadStore,
             ),
@@ -1810,7 +1810,7 @@ extension AppSetup.GlobalsContinuation {
 
         let receiptSender = ReceiptSender(
             appReadiness: appReadiness,
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
         )
 
         let messageFetcherJob = MessageFetcherJob()
@@ -2012,7 +2012,6 @@ extension AppSetup.GlobalsContinuation {
             profileBadgeManager: profileBadgeManager,
             quotedReplyManager: quotedReplyManager,
             recipientCapabilityStore: recipientCapabilityStore,
-            recipientDatabaseTable: recipientDatabaseTable,
             recipientFetcher: recipientFetcher,
             recipientHidingManager: recipientHidingManager,
             recipientIdFinder: recipientIdFinder,
@@ -2078,7 +2077,7 @@ extension AppSetup.GlobalsContinuation {
         let phoneNumberUtil = PhoneNumberUtil()
         let contactDiscoveryManager = ContactDiscoveryManagerImpl(
             db: db,
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             recipientFetcher: recipientFetcher,
             recipientManager: recipientManager,
             recipientMerger: recipientMerger,

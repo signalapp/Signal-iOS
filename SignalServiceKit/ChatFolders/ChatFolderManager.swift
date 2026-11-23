@@ -11,7 +11,7 @@ public struct ChatFolderManager {
     private let chatFolderStore: ChatFolderStore
     private let dateProvider: DateProvider
     private let groupStore = GroupStore()
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let recipientFetcher: RecipientFetcher
     private let storageServiceManager: any StorageServiceManager
     private let threadStore: ThreadStore
@@ -19,14 +19,14 @@ public struct ChatFolderManager {
     init(
         chatFolderStore: ChatFolderStore,
         dateProvider: @escaping DateProvider,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         recipientFetcher: RecipientFetcher,
         storageServiceManager: any StorageServiceManager,
         threadStore: ThreadStore,
     ) {
         self.chatFolderStore = chatFolderStore
         self.dateProvider = dateProvider
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.recipientFetcher = recipientFetcher
         self.storageServiceManager = storageServiceManager
         self.threadStore = threadStore
@@ -76,7 +76,7 @@ public struct ChatFolderManager {
         return memberships.map { membership in
             let threadRowId: Int64? = switch membership.chat {
             case .contact(let recipientRowId):
-                recipientDatabaseTable.fetchRecipient(rowId: recipientRowId, tx: tx).flatMap {
+                recipientStore.fetchRecipient(rowId: recipientRowId, tx: tx).flatMap {
                     threadStore.fetchContactThread(recipient: $0, tx: tx)?.sqliteRowId
                 }
             case .group(let groupRowId):
@@ -228,7 +228,7 @@ public struct ChatFolderManager {
         for thread in fetchThreads(rowIds: removedThreadRowIds, tx: tx) {
             let chat = chat(
                 forThread: thread,
-                recipient: { recipientDatabaseTable.fetchRecipient(contactThread: $0, tx: tx) },
+                recipient: { recipientStore.fetchRecipient(contactThread: $0, tx: tx) },
                 tx: tx,
             )
             if let chat {

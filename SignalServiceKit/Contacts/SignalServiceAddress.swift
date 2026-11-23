@@ -502,8 +502,8 @@ public class SignalServiceAddressCache: NSObject {
                 Logger.warn("Couldn't fetch visible phone numbers. Hiding all of them…")
                 bulkFetcher = nil
             }
-            let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
-            recipientDatabaseTable.enumerateAll(tx: tx) { recipient in
+            let recipientStore = RecipientStore()
+            recipientStore.enumerateAll(tx: tx) { recipient in
                 updateRecipient(
                     recipient,
                     isPhoneNumberVisible: (

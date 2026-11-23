@@ -32,7 +32,7 @@ class BlockListViewController: OWSTableViewController2 {
         let avatarBuilder = SSKEnvironment.shared.avatarBuilderRef
         let contactManager = SSKEnvironment.shared.contactManagerRef
         let databaseStorage = SSKEnvironment.shared.databaseStorageRef
-        let recipientStore = DependenciesBridge.shared.recipientDatabaseTable
+        let recipientStore = RecipientStore()
 
         let contents = OWSTableContents()
 

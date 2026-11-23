@@ -11,7 +11,7 @@ import XCTest
 final class RecipientStateMergerTest: XCTestCase {
     private var mockDB: InMemoryDB!
     private var _signalServiceAddressCache: SignalServiceAddressCache!
-    private var recipientDatabaseTable: RecipientDatabaseTable!
+    private var recipientStore: RecipientStore!
     private var recipientStateMerger: RecipientStateMerger!
 
     override func setUp() {
@@ -19,9 +19,9 @@ final class RecipientStateMergerTest: XCTestCase {
 
         mockDB = InMemoryDB()
         _signalServiceAddressCache = SignalServiceAddressCache()
-        recipientDatabaseTable = RecipientDatabaseTable()
+        recipientStore = RecipientStore()
         recipientStateMerger = RecipientStateMerger(
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             signalServiceAddressCache: _signalServiceAddressCache,
         )
     }

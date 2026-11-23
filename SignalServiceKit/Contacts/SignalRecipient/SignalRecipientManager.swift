@@ -53,21 +53,21 @@ extension SignalRecipientManager {
 
 public class SignalRecipientManagerImpl: SignalRecipientManager {
     private let phoneNumberVisibilityFetcher: any PhoneNumberVisibilityFetcher
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     let storageServiceManager: any StorageServiceManager
 
     public init(
         phoneNumberVisibilityFetcher: any PhoneNumberVisibilityFetcher,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         storageServiceManager: any StorageServiceManager,
     ) {
         self.phoneNumberVisibilityFetcher = phoneNumberVisibilityFetcher
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.storageServiceManager = storageServiceManager
     }
 
     public func fetchRecipientIfPhoneNumberVisible(_ phoneNumber: String, tx: DBReadTransaction) -> SignalRecipient? {
-        let recipient = recipientDatabaseTable.fetchRecipient(phoneNumber: phoneNumber, transaction: tx)
+        let recipient = recipientStore.fetchRecipient(phoneNumber: phoneNumber, transaction: tx)
         guard let recipient else {
             return nil
         }
@@ -118,6 +118,6 @@ public class SignalRecipientManagerImpl: SignalRecipientManager {
         Logger.info("Updating \(recipient.aci?.logString ?? recipient.pni?.logString ?? "<>")'s devices. Added \(newDeviceIds.subtracting(oldDeviceIds).sorted()). Removed \(oldDeviceIds.subtracting(newDeviceIds).sorted()).")
 
         setDeviceIds(newDeviceIds, for: &recipient, shouldUpdateStorageService: shouldUpdateStorageService)
-        recipientDatabaseTable.updateRecipient(recipient, transaction: tx)
+        recipientStore.updateRecipient(recipient, transaction: tx)
     }
 }

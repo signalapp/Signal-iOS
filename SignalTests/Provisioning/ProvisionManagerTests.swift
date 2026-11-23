@@ -21,7 +21,7 @@ public class ProvisioningManagerTests {
     private var mockReceiptManager: ProvisioningManager.Mocks.ReceiptManager!
     private var mockTsAccountManager: MockTSAccountManager!
 
-    let recipientDatabaseTable = RecipientDatabaseTable()
+    let recipientStore = RecipientStore()
     let recipientFetcher: RecipientFetcher
     let recipientIdFinder: RecipientIdFinder
 
@@ -36,10 +36,10 @@ public class ProvisioningManagerTests {
         self.mockTsAccountManager = MockTSAccountManager()
 
         recipientFetcher = RecipientFetcher(
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             searchableNameIndexer: MockSearchableNameIndexer(),
         )
-        recipientIdFinder = RecipientIdFinder(recipientDatabaseTable: recipientDatabaseTable, recipientFetcher: recipientFetcher)
+        recipientIdFinder = RecipientIdFinder(recipientStore: recipientStore, recipientFetcher: recipientFetcher)
         mockIdentityManager = MockIdentityManager(recipientIdFinder: recipientIdFinder)
     }
 

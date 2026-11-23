@@ -169,7 +169,6 @@ public class DependenciesBridge {
     public let profileBadgeManager: ProfileBadgeManager
     public let quotedReplyManager: QuotedReplyManager
     public let recipientCapabilityStore: RecipientCapabilityStore
-    public let recipientDatabaseTable: RecipientDatabaseTable
     public let recipientFetcher: RecipientFetcher
     public let recipientHidingManager: RecipientHidingManager
     public let recipientIdFinder: RecipientIdFinder
@@ -328,7 +327,6 @@ public class DependenciesBridge {
         profileBadgeManager: ProfileBadgeManager,
         quotedReplyManager: QuotedReplyManager,
         recipientCapabilityStore: RecipientCapabilityStore,
-        recipientDatabaseTable: RecipientDatabaseTable,
         recipientFetcher: RecipientFetcher,
         recipientHidingManager: RecipientHidingManager,
         recipientIdFinder: RecipientIdFinder,
@@ -486,7 +484,6 @@ public class DependenciesBridge {
         self.profileBadgeManager = profileBadgeManager
         self.quotedReplyManager = quotedReplyManager
         self.recipientCapabilityStore = recipientCapabilityStore
-        self.recipientDatabaseTable = recipientDatabaseTable
         self.recipientFetcher = recipientFetcher
         self.recipientHidingManager = recipientHidingManager
         self.recipientIdFinder = recipientIdFinder

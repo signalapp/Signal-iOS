@@ -120,7 +120,7 @@ class RecipientMergerImpl: RecipientMerger {
     private let chatFolderManager: ChatFolderManager
     private let identityManager: OWSIdentityManager
     private let observers: Observers
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let recipientFetcher: RecipientFetcher
     private let searchableNameIndexer: any SearchableNameIndexer
     private let sessionStore: SessionStore
@@ -137,7 +137,7 @@ class RecipientMergerImpl: RecipientMerger {
         chatFolderManager: ChatFolderManager,
         identityManager: OWSIdentityManager,
         observers: Observers,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         recipientFetcher: RecipientFetcher,
         searchableNameIndexer: any SearchableNameIndexer,
         sessionStore: SessionStore,
@@ -147,7 +147,7 @@ class RecipientMergerImpl: RecipientMerger {
         self.chatFolderManager = chatFolderManager
         self.identityManager = identityManager
         self.observers = observers
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.recipientFetcher = recipientFetcher
         self.searchableNameIndexer = searchableNameIndexer
         self.sessionStore = sessionStore
@@ -249,7 +249,7 @@ class RecipientMergerImpl: RecipientMerger {
             if aciResult.phoneNumber != nil || aciResult.pni != nil {
                 aciResult.phoneNumber = nil
                 aciResult.pni = nil
-                recipientDatabaseTable.updateRecipient(aciResult, transaction: tx)
+                recipientStore.updateRecipient(aciResult, transaction: tx)
             }
             return aciResult
         }
@@ -370,8 +370,8 @@ class RecipientMergerImpl: RecipientMerger {
         tx: DBWriteTransaction,
     ) {
         guard
-            var aciRecipient = recipientDatabaseTable.fetchRecipient(serviceId: aci, transaction: tx),
-            var pniRecipient = recipientDatabaseTable.fetchRecipient(serviceId: pni, transaction: tx),
+            var aciRecipient = recipientStore.fetchRecipient(serviceId: aci, transaction: tx),
+            var pniRecipient = recipientStore.fetchRecipient(serviceId: pni, transaction: tx),
             pniRecipient.aciString == nil
         else {
             owsFail("Can't apply PNI signature merge with precondition violations")
@@ -523,7 +523,7 @@ class RecipientMergerImpl: RecipientMerger {
         shouldUpdateStorageService: Bool,
         tx: DBWriteTransaction,
     ) -> SignalRecipient {
-        let aciRecipient = recipientDatabaseTable.fetchRecipient(serviceId: aci, transaction: tx)
+        let aciRecipient = recipientStore.fetchRecipient(serviceId: aci, transaction: tx)
 
         // If these values have already been merged, we can return the result
         // without any modifications. This will be the path taken in 99% of cases
@@ -541,7 +541,7 @@ class RecipientMergerImpl: RecipientMerger {
         // would match the the prior `if` check and return early without making any
         // modifications.
 
-        let phoneNumberRecipient = recipientDatabaseTable.fetchRecipient(phoneNumber: phoneNumber.stringValue, transaction: tx)
+        let phoneNumberRecipient = recipientStore.fetchRecipient(phoneNumber: phoneNumber.stringValue, transaction: tx)
         let alreadyKnownPni = phoneNumberRecipient?.pni
 
         return mergeAndNotify(
@@ -624,7 +624,7 @@ class RecipientMergerImpl: RecipientMerger {
         shouldUpdateStorageService: Bool,
         tx: DBWriteTransaction,
     ) -> SignalRecipient {
-        let phoneNumberRecipient = recipientDatabaseTable.fetchRecipient(phoneNumber: phoneNumber.stringValue, transaction: tx)
+        let phoneNumberRecipient = recipientStore.fetchRecipient(phoneNumber: phoneNumber.stringValue, transaction: tx)
 
         // If the phone number & PNI are already associated, do nothing.
         if let phoneNumberRecipient, phoneNumberRecipient.pni == pni {
@@ -633,7 +633,7 @@ class RecipientMergerImpl: RecipientMerger {
 
         Logger.info("Associating \(pni) with a phone number")
 
-        let pniRecipient = recipientDatabaseTable.fetchRecipient(serviceId: pni, transaction: tx)
+        let pniRecipient = recipientStore.fetchRecipient(serviceId: pni, transaction: tx)
 
         return mergeAndNotify(
             existingRecipients: [pniRecipient, phoneNumberRecipient].compacted(),
@@ -710,7 +710,7 @@ class RecipientMergerImpl: RecipientMerger {
         pni: Pni,
         tx: DBWriteTransaction,
     ) -> SignalRecipient {
-        let aciRecipient = recipientDatabaseTable.fetchRecipient(serviceId: aci, transaction: tx)
+        let aciRecipient = recipientStore.fetchRecipient(serviceId: aci, transaction: tx)
 
         // If the ACI & PNI are already associated, do nothing.
         if let aciRecipient, aciRecipient.pni == pni {
@@ -719,7 +719,7 @@ class RecipientMergerImpl: RecipientMerger {
 
         Logger.info("Associating \(aci) with \(pni)")
 
-        let pniRecipient = recipientDatabaseTable.fetchRecipient(serviceId: pni, transaction: tx)
+        let pniRecipient = recipientStore.fetchRecipient(serviceId: pni, transaction: tx)
         owsAssertDebug(pniRecipient?.phoneNumber == nil)
 
         return mergeAndNotify(
@@ -804,11 +804,11 @@ class RecipientMergerImpl: RecipientMerger {
     // MARK: - Helpers
 
     private func fetchPni(for phoneNumber: E164, tx: DBReadTransaction) -> Pni? {
-        return recipientDatabaseTable.fetchRecipient(phoneNumber: phoneNumber.stringValue, transaction: tx)?.pni
+        return recipientStore.fetchRecipient(phoneNumber: phoneNumber.stringValue, transaction: tx)?.pni
     }
 
     private func fetchPhoneNumber(for pni: Pni, tx: DBReadTransaction) -> E164? {
-        return E164(recipientDatabaseTable.fetchRecipient(serviceId: pni, transaction: tx)?.phoneNumber?.stringValue)
+        return E164(recipientStore.fetchRecipient(serviceId: pni, transaction: tx)?.phoneNumber?.stringValue)
     }
 
     // MARK: - Merge Handling
@@ -869,17 +869,17 @@ class RecipientMergerImpl: RecipientMerger {
                         tx: tx,
                     )
                 }
-                recipientDatabaseTable.removeRecipient(affectedRecipient, transaction: tx)
+                recipientStore.removeRecipient(affectedRecipient, transaction: tx)
             } else if oldRecipients.contains(where: { $0.uniqueId == affectedRecipient.uniqueId }) {
-                recipientDatabaseTable.updateRecipient(affectedRecipient, transaction: tx)
+                recipientStore.updateRecipient(affectedRecipient, transaction: tx)
                 searchableNameIndexer.update(affectedRecipient, tx: tx)
             } else {
-                recipientDatabaseTable.updateRecipient(affectedRecipient, transaction: tx)
+                recipientStore.updateRecipient(affectedRecipient, transaction: tx)
                 searchableNameIndexer.insert(affectedRecipient, tx: tx)
             }
         }
 
-        recipientDatabaseTable.updateRecipient(mergedRecipient, transaction: tx)
+        recipientStore.updateRecipient(mergedRecipient, transaction: tx)
         if oldRecipients.contains(where: { $0.uniqueId == mergedRecipient.uniqueId }) {
             searchableNameIndexer.update(mergedRecipient, tx: tx)
         } else {

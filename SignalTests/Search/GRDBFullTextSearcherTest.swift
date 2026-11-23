@@ -36,7 +36,7 @@ class GRDBFullTextSearcherTest: SignalBaseTest {
             appReadiness: AppReadinessMock(),
             nicknameManager: DependenciesBridge.shared.nicknameManager,
             notificationPreferencesManager: DependenciesBridge.shared.notificationPreferencesManager,
-            recipientDatabaseTable: DependenciesBridge.shared.recipientDatabaseTable,
+            recipientStore: RecipientStore(),
             usernameLookupManager: DependenciesBridge.shared.usernameLookupManager,
         ))
 

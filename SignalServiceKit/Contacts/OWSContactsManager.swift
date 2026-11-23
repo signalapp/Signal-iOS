@@ -77,7 +77,7 @@ public class OWSContactsManager: NSObject, ContactsManagerProtocol, ThreadRemove
     private let aciContactShareNameManager: any AciContactShareNameManager
     private let nicknameManager: any NicknameManager
     private let notificationPreferencesManager: NotificationPreferencesManager
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let systemContactsFetcher: SystemContactsFetcher
     private let usernameLookupManager: UsernameLookupManager
 
@@ -156,13 +156,13 @@ public class OWSContactsManager: NSObject, ContactsManagerProtocol, ThreadRemove
         appReadiness: AppReadiness,
         nicknameManager: any NicknameManager,
         notificationPreferencesManager: NotificationPreferencesManager,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         usernameLookupManager: any UsernameLookupManager,
     ) {
         self.aciContactShareNameManager = aciContactShareNameManager
         self.nicknameManager = nicknameManager
         self.notificationPreferencesManager = notificationPreferencesManager
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.systemContactsFetcher = SystemContactsFetcher(appReadiness: appReadiness)
         self.usernameLookupManager = usernameLookupManager
         super.init()
@@ -701,9 +701,9 @@ extension OWSContactsManager: ContactManager {
     }
 
     private func discoverableRecipient(for canonicalPhoneNumber: CanonicalPhoneNumber, tx: DBReadTransaction) -> SignalRecipient? {
-        let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
+        let recipientStore = RecipientStore()
         for phoneNumber in [canonicalPhoneNumber.rawValue] + canonicalPhoneNumber.alternatePhoneNumbers() {
-            let recipient = recipientDatabaseTable.fetchRecipient(phoneNumber: phoneNumber.stringValue, transaction: tx)
+            let recipient = recipientStore.fetchRecipient(phoneNumber: phoneNumber.stringValue, transaction: tx)
             guard let recipient, recipient.isPhoneNumberDiscoverable else {
                 continue
             }
@@ -906,8 +906,8 @@ extension OWSContactsManager: ContactManager {
 
         let updatedRecipientUniqueIds = SSKEnvironment.shared.databaseStorageRef.read { tx in
             return phoneNumbersToUpdateInStorageService.compactMap {
-                let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
-                return recipientDatabaseTable.fetchRecipient(phoneNumber: $0, transaction: tx)?.uniqueId
+                let recipientStore = RecipientStore()
+                return recipientStore.fetchRecipient(phoneNumber: $0, transaction: tx)?.uniqueId
             }
         }
 
@@ -926,7 +926,7 @@ extension OWSContactsManager: ContactManager {
         guard let aciToUpdate else {
             return
         }
-        let recipient = recipientDatabaseTable.fetchRecipient(serviceId: aciToUpdate, transaction: tx)
+        let recipient = recipientStore.fetchRecipient(serviceId: aciToUpdate, transaction: tx)
         guard let recipient else {
             return
         }
@@ -1024,7 +1024,7 @@ extension OWSContactsManager: ContactManager {
 
         let (intersectionMode, signalRecipientPhoneNumbers) = SSKEnvironment.shared.databaseStorageRef.read { tx in
             let intersectionMode = fetchIntersectionMode(isUserRequested: isUserRequested, tx: tx)
-            let signalRecipientPhoneNumbers = recipientDatabaseTable.fetchAllPhoneNumbers(tx: tx)
+            let signalRecipientPhoneNumbers = recipientStore.fetchAllPhoneNumbers(tx: tx)
             return (intersectionMode, signalRecipientPhoneNumbers)
         }
 
@@ -1247,7 +1247,7 @@ extension OWSContactsManager: ContactManager {
         let tx = transaction
         return .init(addresses).refine { addresses -> [DisplayName?] in
             return addresses.map { address -> DisplayName? in
-                recipientDatabaseTable.fetchRecipient(address: address, tx: tx)
+                recipientStore.fetchRecipient(address: address, tx: tx)
                     .flatMap { nicknameManager.fetchNickname(for: $0, tx: tx) }
                     .flatMap(ProfileName.init(nicknameRecord:))
                     .map(DisplayName.nickname(_:))
@@ -1261,7 +1261,7 @@ extension OWSContactsManager: ContactManager {
                 .map { $0?.nameComponents.map { .profileName($0) } }
         }.refine { addresses -> [DisplayName?] in
             return addresses.map { address -> DisplayName? in
-                let sharedName = recipientDatabaseTable.fetchRecipient(address: address, tx: tx)
+                let sharedName = recipientStore.fetchRecipient(address: address, tx: tx)
                     .flatMap { aciContactShareNameManager.fetchName(recipient: $0, tx: tx) }
                     .flatMap(ProfileName.init(aciContactShareName:))
                     .map(DisplayName.sharedName(_:))
@@ -1280,9 +1280,9 @@ extension OWSContactsManager: ContactManager {
                 transaction: transaction,
             ).map { $0.map { .username($0) } }
         }.refine { addresses in
-            let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
+            let recipientStore = RecipientStore()
             return addresses.lazy.map { address -> DisplayName in
-                let signalRecipient = recipientDatabaseTable.fetchRecipient(
+                let signalRecipient = recipientStore.fetchRecipient(
                     address: address,
                     tx: transaction,
                 )

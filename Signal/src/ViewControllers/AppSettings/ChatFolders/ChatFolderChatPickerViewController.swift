@@ -102,13 +102,13 @@ class ChatFolderChatPickerViewController: OWSTableViewController2, NewMembersBar
     private let tsAccountManager = DependenciesBridge.shared.tsAccountManager
     private let searchableNameIndexer = DependenciesBridge.shared.searchableNameIndexer
     private let phoneNumberVisibilityFetcher = DependenciesBridge.shared.phoneNumberVisibilityFetcher
-    private let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
+    private let recipientStore = RecipientStore()
 
     private lazy var searchableNameFinder = SearchableNameFinder(
         contactManager: contactManager,
         searchableNameIndexer: searchableNameIndexer,
         phoneNumberVisibilityFetcher: phoneNumberVisibilityFetcher,
-        recipientDatabaseTable: recipientDatabaseTable,
+        recipientStore: recipientStore,
     )
 
     private let membership: ChatFolder.MembershipType

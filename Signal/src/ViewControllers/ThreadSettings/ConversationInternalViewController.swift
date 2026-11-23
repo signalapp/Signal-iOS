@@ -55,8 +55,8 @@ public class ConversationInternalViewController: OWSTableViewController2 {
             if let contactThread = thread as? TSContactThread {
                 let address = contactThread.contactAddress
 
-                let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
-                let signalRecipient = recipientDatabaseTable.fetchRecipient(address: address, tx: transaction)
+                let recipientStore = RecipientStore()
+                let signalRecipient = recipientStore.fetchRecipient(address: address, tx: transaction)
 
                 section.add(.copyableItem(
                     label: "ACI",

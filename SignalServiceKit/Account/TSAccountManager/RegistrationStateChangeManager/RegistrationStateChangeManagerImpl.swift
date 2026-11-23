@@ -26,7 +26,7 @@ public class RegistrationStateChangeManagerImpl: RegistrationStateChangeManager 
     private let paymentsEvents: PaymentsEvents
     private let recipientManager: any SignalRecipientManager
     private let recipientMerger: RecipientMerger
-    private let recipientStore: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let senderKeyManager: SenderKeyManager
     private let signalProtocolStoreManager: SignalProtocolStoreManager
     private let storageServiceManager: StorageServiceManager
@@ -51,7 +51,7 @@ public class RegistrationStateChangeManagerImpl: RegistrationStateChangeManager 
         paymentsEvents: PaymentsEvents,
         recipientManager: any SignalRecipientManager,
         recipientMerger: RecipientMerger,
-        recipientStore: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         senderKeyManager: SenderKeyManager,
         signalProtocolStoreManager: SignalProtocolStoreManager,
         storageServiceManager: StorageServiceManager,

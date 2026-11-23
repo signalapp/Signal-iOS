@@ -6,18 +6,18 @@
 import Foundation
 
 public class StoryRecipientManager {
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let storyRecipientStore: StoryRecipientStore
     private let storageServiceManager: any StorageServiceManager
     private let threadStore: any ThreadStore
 
     init(
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         storyRecipientStore: StoryRecipientStore,
         storageServiceManager: any StorageServiceManager,
         threadStore: any ThreadStore,
     ) {
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.storyRecipientStore = storyRecipientStore
         self.storageServiceManager = storageServiceManager
         self.threadStore = threadStore
@@ -29,7 +29,7 @@ public class StoryRecipientManager {
     ) -> [SignalRecipient] {
         let recipientIds = storyRecipientStore.fetchRecipientIds(forStoryThreadId: storyThread.sqliteRowId!, tx: tx)
         return recipientIds.map { recipientId in
-            guard let recipient = recipientDatabaseTable.fetchRecipient(rowId: recipientId, tx: tx) else {
+            guard let recipient = recipientStore.fetchRecipient(rowId: recipientId, tx: tx) else {
                 owsFail("can't fetch recipient that must exist")
             }
             return recipient

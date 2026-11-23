@@ -11,18 +11,18 @@ class BackupArchivePollArchiver {
 
     private let pollManager: PollMessageManager
     private let db: DB
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let reactionArchiver: BackupArchiveReactionArchiver
 
     init(
         pollManager: PollMessageManager,
         db: DB,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         reactionArchiver: BackupArchiveReactionArchiver,
     ) {
         self.pollManager = pollManager
         self.db = db
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.reactionArchiver = reactionArchiver
     }
 

@@ -7,7 +7,7 @@ import Foundation
 import GRDB
 public import LibSignalClient
 
-public struct RecipientDatabaseTable {
+public struct RecipientStore {
     public init() {}
 
     func fetchRecipient(contactThread: TSContactThread, tx: DBReadTransaction) -> SignalRecipient? {

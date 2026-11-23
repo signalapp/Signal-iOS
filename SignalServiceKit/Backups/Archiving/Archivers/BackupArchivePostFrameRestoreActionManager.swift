@@ -17,7 +17,7 @@ class BackupArchivePostFrameRestoreActionManager {
     private let lastVisibleInteractionStore: LastVisibleInteractionStore
     private let pinnedThreadManager: any PinnedThreadManager
     private let preferences: BackupArchive.Shims.Preferences
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let sskPreferences: BackupArchive.Shims.SSKPreferences
     private let threadStore: BackupArchiveThreadStore
 
@@ -28,7 +28,7 @@ class BackupArchivePostFrameRestoreActionManager {
         lastVisibleInteractionStore: LastVisibleInteractionStore,
         pinnedThreadManager: any PinnedThreadManager,
         preferences: BackupArchive.Shims.Preferences,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         sskPreferences: BackupArchive.Shims.SSKPreferences,
         threadStore: BackupArchiveThreadStore,
     ) {
@@ -38,7 +38,7 @@ class BackupArchivePostFrameRestoreActionManager {
         self.lastVisibleInteractionStore = lastVisibleInteractionStore
         self.pinnedThreadManager = pinnedThreadManager
         self.preferences = preferences
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.sskPreferences = sskPreferences
         self.threadStore = threadStore
     }

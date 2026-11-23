@@ -120,7 +120,6 @@ extension RecipientHidingManager {
     ///
     /// - Returns: The ``SignalRecipient``.
     private func recipient(from address: SignalServiceAddress, tx: DBReadTransaction) -> SignalRecipient? {
-        return DependenciesBridge.shared.recipientDatabaseTable
-            .fetchRecipient(address: address, tx: tx)
+        return RecipientStore().fetchRecipient(address: address, tx: tx)
     }
 }

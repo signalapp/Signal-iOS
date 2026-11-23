@@ -99,7 +99,7 @@ public final class ContactDiscoveryManagerImpl: ContactDiscoveryManager {
 
     public convenience init(
         db: any DB,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         recipientFetcher: RecipientFetcher,
         recipientManager: any SignalRecipientManager,
         recipientMerger: RecipientMerger,
@@ -111,7 +111,7 @@ public final class ContactDiscoveryManagerImpl: ContactDiscoveryManager {
         self.init(
             contactDiscoveryTaskQueue: ContactDiscoveryTaskQueueImpl(
                 db: db,
-                recipientDatabaseTable: recipientDatabaseTable,
+                recipientStore: recipientStore,
                 recipientFetcher: recipientFetcher,
                 recipientManager: recipientManager,
                 recipientMerger: recipientMerger,

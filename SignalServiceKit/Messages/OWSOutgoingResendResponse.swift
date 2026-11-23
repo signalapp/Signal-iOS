@@ -114,7 +114,7 @@ final class OWSOutgoingResendResponse: TransientOutgoingMessage {
             // We also want to reset the delivery record for the failing address if
             // this was a sender key group. This will be re-marked as delivered on
             // success if we include an SKDM in the resend response
-            let recipientStore = DependenciesBridge.shared.recipientDatabaseTable
+            let recipientStore = RecipientStore()
             let senderKeySendingManager = DependenciesBridge.shared.senderKeySendingManager
             let tsAccountManager = DependenciesBridge.shared.tsAccountManager
             if

@@ -422,7 +422,7 @@ public class BlockListUIUtils {
 
         let blockingManager = SSKEnvironment.shared.blockingManagerRef
         let databaseStorage = SSKEnvironment.shared.databaseStorageRef
-        let recipientStore = DependenciesBridge.shared.recipientDatabaseTable
+        let recipientStore = RecipientStore()
 
         databaseStorage.write { tx in
             if var recipient = recipientStore.fetchRecipient(address: address, tx: tx) {

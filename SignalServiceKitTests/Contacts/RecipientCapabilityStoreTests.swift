@@ -90,7 +90,7 @@ struct RecipientCapabilityStoreTests {
             store.setCapabilities([.adminRemoveAndDelete: true], recipientRowId: recipient.id, tx: tx)
         }
 
-        db.write { tx in RecipientDatabaseTable().removeRecipient(recipient, transaction: tx) }
+        db.write { tx in RecipientStore().removeRecipient(recipient, transaction: tx) }
 
         #expect(isEnabled(recipient) == nil)
     }

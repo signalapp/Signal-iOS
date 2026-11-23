@@ -112,14 +112,14 @@ extension GroupUpdateItemBuilder {
 
 public struct GroupUpdateItemBuilderImpl: GroupUpdateItemBuilder {
     private let contactsManager: ContactManager
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
 
     init(
         contactsManager: ContactManager,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
     ) {
         self.contactsManager = contactsManager
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
     }
 
     public func precomputedUpdateItemsForNewGroup(
@@ -129,7 +129,7 @@ public struct GroupUpdateItemBuilderImpl: GroupUpdateItemBuilder {
         groupUpdateSource: GroupUpdateSource,
         tx: DBReadTransaction,
     ) -> [TSInfoMessage.PersistableGroupUpdateItem] {
-        let groupUpdateSource = groupUpdateSource.sanitize(recipientDatabaseTable: recipientDatabaseTable, tx: tx)
+        let groupUpdateSource = groupUpdateSource.sanitize(recipientStore: recipientStore, tx: tx)
 
         let precomputedItems = NewGroupUpdateItemBuilder(
             contactsManager: contactsManager,
@@ -183,7 +183,7 @@ public struct GroupUpdateItemBuilderImpl: GroupUpdateItemBuilder {
         tx: DBReadTransaction,
     ) -> [TSInfoMessage.PersistableGroupUpdateItem] {
         // Sanitize first so we map e164s to known acis.
-        let groupUpdateSource = groupUpdateSource.sanitize(recipientDatabaseTable: recipientDatabaseTable, tx: tx)
+        let groupUpdateSource = groupUpdateSource.sanitize(recipientStore: recipientStore, tx: tx)
 
         let precomputedItems = DiffingGroupUpdateItemBuilder(
             oldGroupModel: oldGroupModel,
@@ -231,14 +231,14 @@ public struct GroupUpdateItemBuilderImpl: GroupUpdateItemBuilder {
 
 public extension GroupUpdateSource {
 
-    func sanitize(recipientDatabaseTable: RecipientDatabaseTable, tx: DBReadTransaction) -> Self {
+    func sanitize(recipientStore: RecipientStore, tx: DBReadTransaction) -> Self {
         switch self {
         case .legacyE164(let e164):
             // If we can map an e164 to an aci, do that. If we can't,
             // most of the time this becomes "unknown" (which only affects
             // gv1 updates)
             if
-                let recipient = recipientDatabaseTable.fetchRecipient(phoneNumber: e164.stringValue, transaction: tx),
+                let recipient = recipientStore.fetchRecipient(phoneNumber: e164.stringValue, transaction: tx),
                 let aci = recipient.aci
             {
                 return .aci(aci)

@@ -24,13 +24,13 @@ class ChangePhoneNumberPniManagerTest: XCTestCase {
     private var changeNumberPniManager: ChangePhoneNumberPniManager!
 
     override func setUp() {
-        let recipientDbTable = RecipientDatabaseTable()
+        let recipientStore = RecipientStore()
         let recipientFetcher = RecipientFetcher(
-            recipientDatabaseTable: recipientDbTable,
+            recipientStore: recipientStore,
             searchableNameIndexer: MockSearchableNameIndexer(),
         )
         let recipientIdFinder = RecipientIdFinder(
-            recipientDatabaseTable: recipientDbTable,
+            recipientStore: recipientStore,
             recipientFetcher: recipientFetcher,
         )
         identityManagerMock = .init(recipientIdFinder: recipientIdFinder)

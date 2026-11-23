@@ -6092,7 +6092,7 @@ public class GRDBSchemaMigrator {
                     // not been populated yet at this point in time. We want to record
                     // as close to a fully qualified address as we can in the database,
                     // so defer to the address from the signal recipient (if one exists)
-                    let recipient = DependenciesBridge.shared.recipientDatabaseTable
+                    let recipient = RecipientStore()
                         .fetchRecipient(address: address, tx: transaction)
                     let memberAddress = recipient?.address ?? address
 

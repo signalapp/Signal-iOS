@@ -166,7 +166,7 @@ public class GroupV2UpdatesImpl: GroupV2Updates {
         tx: DBWriteTransaction,
     ) -> Bool {
         let blockingManager = SSKEnvironment.shared.blockingManagerRef
-        let recipientStore = DependenciesBridge.shared.recipientDatabaseTable
+        let recipientStore = RecipientStore()
         let storageServiceManager = SSKEnvironment.shared.storageServiceManagerRef
 
         // Keep the record...

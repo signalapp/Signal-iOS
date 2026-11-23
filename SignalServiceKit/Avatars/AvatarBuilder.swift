@@ -306,9 +306,9 @@ public class AvatarBuilder {
         let diameterPixels = CGFloat(diameterPoints).pointsAsPixels
         let theme: AvatarTheme
         if let address {
-            let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
+            let recipientStore = RecipientStore()
             let avatarDefaultColorManager = DependenciesBridge.shared.avatarDefaultColorManager
-            if let recipient = recipientDatabaseTable.fetchRecipient(address: address, tx: transaction) {
+            if let recipient = recipientStore.fetchRecipient(address: address, tx: transaction) {
                 theme = avatarDefaultColorManager.defaultColor(useCase: .contact(recipient: recipient), tx: transaction)
             } else {
                 theme = avatarDefaultColorManager.defaultColor(useCase: .contactWithoutRecipient(address: address), tx: transaction)
@@ -368,12 +368,12 @@ public class AvatarBuilder {
     ) -> UIImage? {
         let requestType: RequestType = {
             let tsAccountManager = DependenciesBridge.shared.tsAccountManager
-            let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
+            let recipientStore = RecipientStore()
             let avatarDefaultColorManager = DependenciesBridge.shared.avatarDefaultColorManager
 
             guard
                 let localIdentifiers = tsAccountManager.localIdentifiers(tx: transaction),
-                let localRecipient = recipientDatabaseTable.fetchRecipient(serviceId: localIdentifiers.aci, transaction: transaction)
+                let localRecipient = recipientStore.fetchRecipient(serviceId: localIdentifiers.aci, transaction: transaction)
             else {
                 return .contactDefaultIcon(theme: .default)
             }
@@ -844,10 +844,10 @@ public class AvatarBuilder {
                     return AvatarContentTypes(contentType: .contactDefaultIcon(theme: .default), failoverContentType: nil)
                 }
 
-                let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
+                let recipientStore = RecipientStore()
                 let avatarDefaultColorManager = DependenciesBridge.shared.avatarDefaultColorManager
                 let theme: AvatarTheme
-                if let recipient = recipientDatabaseTable.fetchRecipient(address: address, tx: transaction) {
+                if let recipient = recipientStore.fetchRecipient(address: address, tx: transaction) {
                     theme = avatarDefaultColorManager.defaultColor(useCase: .contact(recipient: recipient), tx: transaction)
                 } else {
                     theme = avatarDefaultColorManager.defaultColor(useCase: .contactWithoutRecipient(address: address), tx: transaction)

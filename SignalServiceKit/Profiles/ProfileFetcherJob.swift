@@ -31,7 +31,7 @@ public class ProfileFetcherJob {
     private let paymentsHelper: any PaymentsHelper
     private let profileManager: any ProfileManager
     private let recipientCapabilityStore: RecipientCapabilityStore
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let recipientFetcher: RecipientFetcher
     private let syncManager: any SyncManager
     private let threadStore: any ThreadStore
@@ -55,7 +55,7 @@ public class ProfileFetcherJob {
         paymentsHelper: any PaymentsHelper,
         profileManager: any ProfileManager,
         recipientCapabilityStore: RecipientCapabilityStore,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         recipientFetcher: RecipientFetcher,
         syncManager: any SyncManager,
         threadStore: any ThreadStore,
@@ -78,7 +78,7 @@ public class ProfileFetcherJob {
         self.paymentsHelper = paymentsHelper
         self.profileManager = profileManager
         self.recipientCapabilityStore = recipientCapabilityStore
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.recipientFetcher = recipientFetcher
         self.syncManager = syncManager
         self.threadStore = threadStore
@@ -107,7 +107,7 @@ public class ProfileFetcherJob {
             return fetchedProfile
         } catch ProfileRequestError.notFound {
             let isRegistered = db.read { tx in
-                return recipientDatabaseTable.fetchRecipient(serviceId: serviceId, transaction: tx)?.isRegistered == true
+                return recipientStore.fetchRecipient(serviceId: serviceId, transaction: tx)?.isRegistered == true
             }
             if isRegistered {
                 _ = try? await accountChecker.checkIfAccountExists(serviceId: serviceId)
@@ -318,7 +318,7 @@ public class ProfileFetcherJob {
             return nil
         }
         guard
-            let recipient = recipientDatabaseTable.fetchRecipient(serviceId: aci, transaction: tx),
+            let recipient = recipientStore.fetchRecipient(serviceId: aci, transaction: tx),
             let individualEndorsement = groupSendEndorsementStore.fetchIndividualEndorsement(
                 groupRowId: groupRecord.rowId,
                 recipientId: recipient.id,

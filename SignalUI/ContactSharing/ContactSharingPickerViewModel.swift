@@ -36,7 +36,7 @@ final class ContactSharingPickerViewModel {
     private let phoneNumberUtil: PhoneNumberUtil
     private let phoneNumberVisibilityFetcher: any PhoneNumberVisibilityFetcher
     private let preferContactAvatarsProvider: PreferContactAvatarsProvider
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let recipientHidingManager: any RecipientHidingManager
     private let searchDebounceInterval: DispatchQueue.SchedulerTimeType.Stride
     private let signalAvatarDataProvider: SignalAvatarDataProvider
@@ -117,7 +117,7 @@ final class ContactSharingPickerViewModel {
         phoneNumberVisibilityFetcher: any PhoneNumberVisibilityFetcher = DependenciesBridge.shared.phoneNumberVisibilityFetcher,
         preferContactAvatarsProvider: PreferContactAvatarsProvider? = nil,
         profileManager: any ProfileManager = SSKEnvironment.shared.profileManagerRef,
-        recipientDatabaseTable: RecipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable,
+        recipientStore: RecipientStore = RecipientStore(),
         recipientHidingManager: any RecipientHidingManager = DependenciesBridge.shared.recipientHidingManager,
         searchDebounceInterval: DispatchQueue.SchedulerTimeType.Stride = .milliseconds(300),
         signalAvatarDataProvider: SignalAvatarDataProvider? = nil,
@@ -145,7 +145,7 @@ final class ContactSharingPickerViewModel {
         self.preferContactAvatarsProvider = preferContactAvatarsProvider ?? { tx in
             SSKPreferences.preferContactAvatars(transaction: tx)
         }
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.recipientHidingManager = recipientHidingManager
         self.searchDebounceInterval = searchDebounceInterval
         self.signalAvatarDataProvider = signalAvatarDataProvider ?? { userProfile in
@@ -270,12 +270,12 @@ final class ContactSharingPickerViewModel {
                 .owsFailUnwrap("must have been registered at some point")
 
             var recipientsById = [SignalRecipient.RowId: SignalRecipient]()
-            for recipient in recipientDatabaseTable.fetchWhitelistedRecipients(tx: tx) where recipient.isRegistered {
+            for recipient in recipientStore.fetchWhitelistedRecipients(tx: tx) where recipient.isRegistered {
                 recipientsById[recipient.id] = recipient
             }
 
             if
-                let localRecipient = recipientDatabaseTable.fetchRecipient(serviceId: localIdentifiers.aci, transaction: tx),
+                let localRecipient = recipientStore.fetchRecipient(serviceId: localIdentifiers.aci, transaction: tx),
                 localRecipient.isRegistered
             {
                 recipientsById[localRecipient.id] = localRecipient
@@ -288,7 +288,7 @@ final class ContactSharingPickerViewModel {
             let recipients = Array(recipientsById.values)
             let displayNames = displayNamesForRecipientsProvider(recipients, tx)
 
-            let blockedRecipients = recipientDatabaseTable.fetchBlockedRecipients(tx: tx)
+            let blockedRecipients = recipientStore.fetchBlockedRecipients(tx: tx)
             let excludedRecipients = blockedRecipients + hiddenRecipients
 
             return SignalContactsData(
@@ -458,7 +458,7 @@ final class ContactSharingPickerViewModel {
             case .systemContact(let systemContact):
                 draft = contactShareDraft(forSystemContact: systemContact, recipient: nil, tx: tx)
             }
-            draft.aci = row.shareableAci(recipientDatabaseTable: recipientDatabaseTable, transaction: tx)
+            draft.aci = row.shareableAci(recipientStore: recipientStore, transaction: tx)
             if
                 draft.aci != nil,
                 let recipientRowId = row.signalContact?.recipient.id,
@@ -714,12 +714,12 @@ final class ContactSharingPickerViewModel {
             }
         }
 
-        func shareableAci(recipientDatabaseTable: RecipientDatabaseTable, transaction: DBReadTransaction) -> Aci? {
+        func shareableAci(recipientStore: RecipientStore, transaction: DBReadTransaction) -> Aci? {
             guard let rowId = signalContact?.recipient.id else {
                 return nil
             }
             guard
-                let recipient = recipientDatabaseTable.fetchRecipient(rowId: rowId, tx: transaction),
+                let recipient = recipientStore.fetchRecipient(rowId: rowId, tx: transaction),
                 recipient.isRegistered
             else {
                 return nil

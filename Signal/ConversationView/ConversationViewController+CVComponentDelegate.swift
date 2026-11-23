@@ -881,9 +881,9 @@ extension ConversationViewController: CVComponentDelegate {
                 return nil
             }
             // Reload the address from disk if we lack an ACI.
-            let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
+            let recipientStore = RecipientStore()
             return SSKEnvironment.shared.databaseStorageRef.read { tx in
-                return recipientDatabaseTable.fetchRecipient(phoneNumber: phoneNumber, transaction: tx)?.aci
+                return recipientStore.fetchRecipient(phoneNumber: phoneNumber, transaction: tx)?.aci
             }
         }()
 

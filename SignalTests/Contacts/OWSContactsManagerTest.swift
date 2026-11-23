@@ -15,7 +15,7 @@ class OWSContactsManagerTest: SignalBaseTest {
     private let mockUsernameLookupMananger: MockUsernameLookupManager = .init()
     private let mockNicknameManager = MockNicknameManager()
     private let mockAciContactShareNameManager = MockAciContactShareNameManager()
-    private let mockRecipientDatabaseTable = RecipientDatabaseTable()
+    private let mockRecipientStore = RecipientStore()
 
     override func setUp() {
         super.setUp()
@@ -45,7 +45,7 @@ class OWSContactsManagerTest: SignalBaseTest {
             notificationPreferencesManager: NotificationPreferencesManager(
                 storageServiceManager: FakeStorageServiceManager(),
             ),
-            recipientDatabaseTable: mockRecipientDatabaseTable,
+            recipientStore: mockRecipientStore,
             usernameLookupManager: mockUsernameLookupMananger,
         )
     }

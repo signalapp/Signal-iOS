@@ -28,7 +28,7 @@ public protocol ProfileManagerProtocol {
 extension ProfileManagerProtocol {
     public func isUser(inProfileWhitelist address: SignalServiceAddress, transaction: DBReadTransaction) -> Bool {
         owsAssertDebug(address.isValid)
-        let recipientStore = DependenciesBridge.shared.recipientDatabaseTable
+        let recipientStore = RecipientStore()
         guard let recipient = recipientStore.fetchRecipient(address: address, tx: transaction) else {
             return false
         }

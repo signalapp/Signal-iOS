@@ -191,8 +191,8 @@ public class OWSReceiptManager: NSObject {
             return authorAddressAci
         }
         if let authorAddressPhoneNumber = message.authorAddress.phoneNumber {
-            let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
-            return recipientDatabaseTable.fetchRecipient(phoneNumber: authorAddressPhoneNumber, transaction: tx)?.aci
+            let recipientStore = RecipientStore()
+            return recipientStore.fetchRecipient(phoneNumber: authorAddressPhoneNumber, transaction: tx)?.aci
         }
         return nil
     }

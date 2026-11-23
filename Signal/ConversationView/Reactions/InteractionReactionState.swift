@@ -26,7 +26,7 @@ final class InteractionReactionState: Equatable {
             return nil
         }
 
-        let recipientStore = DependenciesBridge.shared.recipientDatabaseTable
+        let recipientStore = RecipientStore()
         let tsAccountManager = DependenciesBridge.shared.tsAccountManager
         guard
             let localIdentifiers = tsAccountManager.localIdentifiers(tx: tx),

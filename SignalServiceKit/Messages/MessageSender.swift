@@ -505,7 +505,7 @@ public class MessageSenderImpl: MessageSender, DeviceMessageBuilder {
             }
             recipientAddresses.formIntersection(currentValidRecipients)
 
-            let recipientStore = DependenciesBridge.shared.recipientDatabaseTable
+            let recipientStore = RecipientStore()
             let blockedAddresses = recipientStore.fetchBlockedRecipients(tx: tx).map(\.address)
             recipientAddresses.subtract(blockedAddresses)
 
@@ -541,7 +541,7 @@ public class MessageSenderImpl: MessageSender, DeviceMessageBuilder {
 
             recipientAddresses.formIntersection(currentValidThreadRecipients)
 
-            let recipientStore = DependenciesBridge.shared.recipientDatabaseTable
+            let recipientStore = RecipientStore()
             let blockedAddresses = recipientStore.fetchBlockedRecipients(tx: tx).map(\.address)
             recipientAddresses.subtract(blockedAddresses)
 
@@ -1027,7 +1027,7 @@ public class MessageSenderImpl: MessageSender, DeviceMessageBuilder {
         var individualEndorsements = [ServiceId: GroupSendEndorsement]()
         for record in groupSendEndorsementStore.fetchIndividualEndorsements(groupRowId: groupRowId, tx: tx) {
             let endorsement = try GroupSendEndorsement(contents: record.endorsement)
-            let recipient = DependenciesBridge.shared.recipientDatabaseTable.fetchRecipient(rowId: record.recipientId, tx: tx)
+            let recipient = RecipientStore().fetchRecipient(rowId: record.recipientId, tx: tx)
             guard let recipient else {
                 throw OWSAssertionError("Missing Recipient that must exist.")
             }
@@ -1126,7 +1126,7 @@ public class MessageSenderImpl: MessageSender, DeviceMessageBuilder {
             return
         }
         let recipientStateMerger = RecipientStateMerger(
-            recipientDatabaseTable: DependenciesBridge.shared.recipientDatabaseTable,
+            recipientStore: RecipientStore(),
             signalServiceAddressCache: SSKEnvironment.shared.signalServiceAddressCacheRef,
         )
         message.anyUpdateOutgoingMessage(transaction: tx) { message in
@@ -1490,12 +1490,12 @@ public class MessageSenderImpl: MessageSender, DeviceMessageBuilder {
         localDeviceId: DeviceId,
     ) async throws -> [DeviceMessage] {
         let databaseStorage = SSKEnvironment.shared.databaseStorageRef
-        let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
+        let recipientStore = RecipientStore()
 
         var deviceMessages: [DeviceMessage]
         let missingSessionPlaintextContent: [DeviceId: Data]
         (deviceMessages, missingSessionPlaintextContent) = try await databaseStorage.awaitableWrite { tx -> ([DeviceMessage], [DeviceId: Data]) in
-            let recipient = recipientDatabaseTable.fetchRecipient(serviceId: serviceId, transaction: tx)
+            let recipient = recipientStore.fetchRecipient(serviceId: serviceId, transaction: tx)
 
             guard let recipient, recipient.isRegistered else {
                 return ([], [:])
@@ -1589,7 +1589,7 @@ public class MessageSenderImpl: MessageSender, DeviceMessageBuilder {
                 // added/removed when fetching pre keys. (We may learn about added/removed
                 // devices when fetching keys for all devices, and we may learn about
                 // removed devices when fetching keys for a specific device.)
-                var deviceIds = recipientDatabaseTable.fetchRecipient(serviceId: serviceId, transaction: tx)?.deviceIds ?? []
+                var deviceIds = recipientStore.fetchRecipient(serviceId: serviceId, transaction: tx)?.deviceIds ?? []
                 if isSelfSend {
                     deviceIds.removeAll(where: { localDeviceId == $0 })
                 }

@@ -19,26 +19,26 @@ public enum RecipientIdError: Error, IsRetryableProvider {
 }
 
 public final class RecipientIdFinder {
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let recipientFetcher: RecipientFetcher
 
     public init(
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         recipientFetcher: RecipientFetcher,
     ) {
         self.recipientFetcher = recipientFetcher
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
     }
 
     public func recipientUniqueId(for serviceId: ServiceId, tx: DBReadTransaction) -> Result<RecipientUniqueId, RecipientIdError>? {
-        guard let recipient = recipientDatabaseTable.fetchRecipient(serviceId: serviceId, transaction: tx) else {
+        guard let recipient = recipientStore.fetchRecipient(serviceId: serviceId, transaction: tx) else {
             return nil
         }
         return validateRecipient(recipient, for: serviceId).map(\.uniqueId)
     }
 
     public func recipientUniqueId(for address: SignalServiceAddress, tx: DBReadTransaction) -> Result<RecipientUniqueId, RecipientIdError>? {
-        guard let recipient = recipientDatabaseTable.fetchRecipient(address: address, tx: tx) else {
+        guard let recipient = recipientStore.fetchRecipient(address: address, tx: tx) else {
             return nil
         }
         return validateRecipient(recipient, for: address.serviceId).map(\.uniqueId)
@@ -49,7 +49,7 @@ public final class RecipientIdFinder {
     }
 
     public func recipientId(for serviceId: ServiceId, tx: DBReadTransaction) -> Result<SignalRecipient.RowId, RecipientIdError>? {
-        guard let recipient = recipientDatabaseTable.fetchRecipient(serviceId: serviceId, transaction: tx) else {
+        guard let recipient = recipientStore.fetchRecipient(serviceId: serviceId, transaction: tx) else {
             return nil
         }
         return validateRecipient(recipient, for: serviceId).map(\.id)

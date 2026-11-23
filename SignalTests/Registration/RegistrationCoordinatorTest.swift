@@ -94,13 +94,13 @@ public class RegistrationCoordinatorTest {
         timeoutProviderMock = RegistrationCoordinatorImpl.TestMocks.TimeoutProvider()
         tsAccountManagerMock = MockTSAccountManager()
 
-        let recipientDbTable = RecipientDatabaseTable()
+        let recipientStore = RecipientStore()
         let recipientFetcher = RecipientFetcher(
-            recipientDatabaseTable: recipientDbTable,
+            recipientStore: recipientStore,
             searchableNameIndexer: MockSearchableNameIndexer(),
         )
         let recipientIdFinder = RecipientIdFinder(
-            recipientDatabaseTable: recipientDbTable,
+            recipientStore: recipientStore,
             recipientFetcher: recipientFetcher,
         )
         mockIdentityManager = MockIdentityManager(recipientIdFinder: recipientIdFinder)

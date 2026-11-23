@@ -48,7 +48,7 @@ class MessageReceiptSet: NSObject, Codable {
 
 @objc
 public class ReceiptSender: NSObject {
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
 
     private let deliveryReceiptStore: NewKeyValueStore
     private let readReceiptStore: NewKeyValueStore
@@ -58,8 +58,8 @@ public class ReceiptSender: NSObject {
     private let pendingTasks = PendingTasks()
     private let sendingState: AtomicValue<SendingState>
 
-    public init(appReadiness: AppReadiness, recipientDatabaseTable: RecipientDatabaseTable) {
-        self.recipientDatabaseTable = recipientDatabaseTable
+    public init(appReadiness: AppReadiness, recipientStore: RecipientStore) {
+        self.recipientStore = recipientStore
         self.deliveryReceiptStore = NewKeyValueStore(collection: "kOutgoingDeliveryReceiptManagerCollection")
         self.readReceiptStore = NewKeyValueStore(collection: "kOutgoingReadReceiptManagerCollection")
         self.viewedReceiptStore = NewKeyValueStore(collection: "kOutgoingViewedReceiptManagerCollection")
@@ -391,7 +391,7 @@ public class ReceiptSender: NSObject {
             return aci
         }
         if let phoneNumber = E164(identifier) {
-            return recipientDatabaseTable.fetchRecipient(phoneNumber: phoneNumber.stringValue, transaction: tx)?.aci
+            return recipientStore.fetchRecipient(phoneNumber: phoneNumber.stringValue, transaction: tx)?.aci
         }
         return nil
     }

@@ -56,7 +56,7 @@ struct AciContactShareNameStoreTests {
             store.insertOne(name, tx: tx)
         }
 
-        db.write { tx in RecipientDatabaseTable().removeRecipient(recipient, transaction: tx) }
+        db.write { tx in RecipientStore().removeRecipient(recipient, transaction: tx) }
 
         #expect(db.read { tx in store.fetchOne(forRecipientRowID: recipient.id, tx: tx) } == nil)
     }

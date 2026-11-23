@@ -32,7 +32,7 @@ class NicknameEditorViewController: OWSTableViewController2, UITextFieldDelegate
 
     static func create(for address: SignalServiceAddress, context: Context, tx: DBReadTransaction) -> NicknameEditorViewController? {
         guard
-            let recipient = DependenciesBridge.shared.recipientDatabaseTable.fetchRecipient(
+            let recipient = RecipientStore().fetchRecipient(
                 address: address,
                 tx: tx,
             )

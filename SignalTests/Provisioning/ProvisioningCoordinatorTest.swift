@@ -36,13 +36,13 @@ public class ProvisioningCoordinatorTest: XCTestCase {
 
         let mockDb = InMemoryDB()
 
-        let recipientDbTable = RecipientDatabaseTable()
+        let recipientStore = RecipientStore()
         let recipientFetcher = RecipientFetcher(
-            recipientDatabaseTable: recipientDbTable,
+            recipientStore: recipientStore,
             searchableNameIndexer: MockSearchableNameIndexer(),
         )
         let recipientIdFinder = RecipientIdFinder(
-            recipientDatabaseTable: recipientDbTable,
+            recipientStore: recipientStore,
             recipientFetcher: recipientFetcher,
         )
         self.identityManagerMock = .init(recipientIdFinder: recipientIdFinder)

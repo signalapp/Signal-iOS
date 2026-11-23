@@ -701,7 +701,7 @@ final class AppLifecycleManager: NSObject, UNUserNotificationCenterDelegate {
                     authorMergeHelper: DependenciesBridge.shared.authorMergeHelper,
                     db: db,
                     modelReadCaches: AuthorMergeHelperBuilder.Wrappers.ModelReadCaches(SSKEnvironment.shared.modelReadCachesRef),
-                    recipientDatabaseTable: DependenciesBridge.shared.recipientDatabaseTable,
+                    recipientStore: RecipientStore(),
                 ).buildTableIfNeeded()
             }
         }
@@ -869,13 +869,13 @@ final class AppLifecycleManager: NSObject, UNUserNotificationCenterDelegate {
             appContext.appUserDefaults().removeObject(forKey: Constants.appLaunchesAttemptedKey)
         }
 
-        let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
+        let recipientStore = RecipientStore()
         let registeredState = try? tsAccountManager.registeredStateWithMaybeSneakyTransaction()
         SSKEnvironment.shared.databaseStorageRef.read { tx in
             if let registeredState {
                 let localIdentifiers = registeredState.localIdentifiers
                 let deviceId = tsAccountManager.storedDeviceId(tx: tx)
-                let localRecipient = recipientDatabaseTable.fetchRecipient(serviceId: localIdentifiers.aci, transaction: tx)
+                let localRecipient = recipientStore.fetchRecipient(serviceId: localIdentifiers.aci, transaction: tx)
                 let deviceCount = localRecipient?.deviceIds.count ?? 0
                 let linkedDeviceMessage = deviceCount > 1 ? "\(deviceCount) devices including the primary" : "no linked devices"
                 Logger.info("localAci: \(localIdentifiers.aci), deviceId: \(deviceId) (\(linkedDeviceMessage))")

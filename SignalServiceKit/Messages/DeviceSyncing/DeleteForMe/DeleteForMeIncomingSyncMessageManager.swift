@@ -90,7 +90,7 @@ final class DeleteForMeIncomingSyncMessageManagerImpl: DeleteForMeIncomingSyncMe
     private let bulkDeleteInteractionJobQueue: BulkDeleteInteractionJobQueue
     private let db: any DB
     private let interactionDeleteManager: any InteractionDeleteManager
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let threadDeletionManager: any ThreadDeletionManager
     private let threadStore: ThreadStore
 
@@ -103,7 +103,7 @@ final class DeleteForMeIncomingSyncMessageManagerImpl: DeleteForMeIncomingSyncMe
         bulkDeleteInteractionJobQueue: BulkDeleteInteractionJobQueue,
         db: any DB,
         interactionDeleteManager: any InteractionDeleteManager,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         threadDeletionManager: any ThreadDeletionManager,
         threadStore: ThreadStore,
     ) {
@@ -113,7 +113,7 @@ final class DeleteForMeIncomingSyncMessageManagerImpl: DeleteForMeIncomingSyncMe
         self.bulkDeleteInteractionJobQueue = bulkDeleteInteractionJobQueue
         self.db = db
         self.interactionDeleteManager = interactionDeleteManager
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.threadDeletionManager = threadDeletionManager
         self.threadStore = threadStore
     }
@@ -333,7 +333,7 @@ final class DeleteForMeIncomingSyncMessageManagerImpl: DeleteForMeIncomingSyncMe
         switch conversationIdentifier {
         case .serviceId(let serviceId):
             guard
-                let recipient = recipientDatabaseTable.fetchRecipient(serviceId: serviceId, transaction: tx),
+                let recipient = recipientStore.fetchRecipient(serviceId: serviceId, transaction: tx),
                 let contactThread = threadStore.fetchContactThread(recipient: recipient, tx: tx)
             else {
                 return nil
@@ -341,7 +341,7 @@ final class DeleteForMeIncomingSyncMessageManagerImpl: DeleteForMeIncomingSyncMe
             return contactThread
         case .e164(let e164):
             guard
-                let recipient = recipientDatabaseTable.fetchRecipient(phoneNumber: e164.stringValue, transaction: tx),
+                let recipient = recipientStore.fetchRecipient(phoneNumber: e164.stringValue, transaction: tx),
                 let contactThread = threadStore.fetchContactThread(recipient: recipient, tx: tx)
             else {
                 return nil

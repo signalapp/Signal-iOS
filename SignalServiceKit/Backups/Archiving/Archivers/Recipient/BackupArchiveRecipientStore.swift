@@ -7,14 +7,14 @@ import GRDB
 
 class BackupArchiveRecipientStore {
 
-    private let recipientTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let searchableNameIndexer: SearchableNameIndexer
 
     init(
-        recipientTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         searchableNameIndexer: SearchableNameIndexer,
     ) {
-        self.recipientTable = recipientTable
+        self.recipientStore = recipientStore
         self.searchableNameIndexer = searchableNameIndexer
     }
 
@@ -35,14 +35,14 @@ class BackupArchiveRecipientStore {
         for address: BackupArchive.ContactAddress,
         tx: DBReadTransaction,
     ) -> SignalRecipient? {
-        return recipientTable.fetchRecipient(address: address.asSignalServiceAddress(), tx: tx)
+        return recipientStore.fetchRecipient(address: address.asSignalServiceAddress(), tx: tx)
     }
 
     func fetchRecipient(
         localIdentifiers: LocalIdentifiers,
         tx: DBReadTransaction,
     ) -> SignalRecipient? {
-        return recipientTable.fetchRecipient(serviceId: localIdentifiers.aci, transaction: tx)
+        return recipientStore.fetchRecipient(serviceId: localIdentifiers.aci, transaction: tx)
     }
 
     // MARK: - Restoring

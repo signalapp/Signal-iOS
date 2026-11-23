@@ -814,7 +814,7 @@ extension TSOutgoingMessage {
         clearMessageSendLogEntry(forRecipient: recipientAddress, deviceId: deviceId, tx: tx)
 
         let recipientStateMerger = RecipientStateMerger(
-            recipientDatabaseTable: DependenciesBridge.shared.recipientDatabaseTable,
+            recipientStore: RecipientStore(),
             signalServiceAddressCache: SSKEnvironment.shared.signalServiceAddressCacheRef,
         )
         context.addUpdate(

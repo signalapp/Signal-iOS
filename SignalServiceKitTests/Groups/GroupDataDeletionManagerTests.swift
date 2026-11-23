@@ -39,7 +39,7 @@ final class GroupDataDeletionManagerTests: SSKBaseTest {
             groupDataDeletionManager: groupDataDeletionManager,
             groupUpdateItemBuilder: GroupUpdateItemBuilderImpl(
                 contactsManager: SSKEnvironment.shared.contactManagerRef,
-                recipientDatabaseTable: DependenciesBridge.shared.recipientDatabaseTable,
+                recipientStore: RecipientStore(),
             ),
             isGroupDataDeletionEnabled: true,
             notificationPresenter: NoopNotificationPresenterImpl(),
@@ -309,7 +309,7 @@ final class GroupDataDeletionManagerTests: SSKBaseTest {
         let updateItems = SSKEnvironment.shared.databaseStorageRef.read { tx in
             GroupUpdateItemBuilderImpl(
                 contactsManager: SSKEnvironment.shared.contactManagerRef,
-                recipientDatabaseTable: DependenciesBridge.shared.recipientDatabaseTable,
+                recipientStore: RecipientStore(),
             ).precomputedUpdateItemsByDiffingModels(
                 oldGroupModel: tombstone,
                 newGroupModel: reAddedGroupModel,

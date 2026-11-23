@@ -15,7 +15,7 @@ final class AuthorMergeHelperBuilderTest: XCTestCase {
         let appContext = TestAppContext()
         let authorMergeHelper = AuthorMergeHelper()
         let inMemoryDb = InMemoryDB()
-        let recipientDatabaseTable = RecipientDatabaseTable()
+        let recipientStore = RecipientStore()
 
         let aci1 = Aci.constantForTesting("00000000-0000-4000-8000-0000000000a1")
         let aci2 = Aci.constantForTesting("00000000-0000-4000-8000-0000000000a2")
@@ -44,7 +44,7 @@ final class AuthorMergeHelperBuilderTest: XCTestCase {
             authorMergeHelper: authorMergeHelper,
             db: inMemoryDb,
             modelReadCaches: AuthorMergeHelperBuilder_MockModelReadCaches(),
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
         ).buildTableIfNeeded()
 
         inMemoryDb.read { tx in

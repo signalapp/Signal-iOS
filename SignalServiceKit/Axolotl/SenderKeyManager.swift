@@ -11,14 +11,14 @@ class SenderKeyManager {
 
     fileprivate let oldSenderKeyStore: OldSenderKeyStore
     fileprivate let recipientFetcher: RecipientFetcher
-    fileprivate let recipientStore: RecipientDatabaseTable
+    fileprivate let recipientStore: RecipientStore
     fileprivate let senderKeyStore: SignalServiceKit.SenderKeyStore
     fileprivate let sessionStore: SignalServiceKit.SessionStore
 
     init(
         oldSenderKeyStore: OldSenderKeyStore,
         recipientFetcher: RecipientFetcher,
-        recipientStore: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         senderKeyStore: SignalServiceKit.SenderKeyStore,
         sessionStore: SignalServiceKit.SessionStore,
     ) {

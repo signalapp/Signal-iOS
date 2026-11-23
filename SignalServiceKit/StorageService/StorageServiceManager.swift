@@ -1385,8 +1385,8 @@ class StorageServiceOperation {
 
             let accountUpdater = buildAccountUpdater()
             let contactUpdater = buildContactUpdater()
-            let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
-            recipientDatabaseTable.enumerateAll(tx: transaction) { recipient in
+            let recipientStore = RecipientStore()
+            recipientStore.enumerateAll(tx: transaction) { recipient in
                 // There's only one recipient that can match our ACI (the column has a
                 // UNIQUE constraint). If, for some reason, our PNI or phone number shows
                 // up elsewhere, we'll try to create a contact record for that identifier,
@@ -1837,12 +1837,12 @@ class StorageServiceOperation {
 
                 var orphanedAccountCount = 0
                 let currentDate = Date()
-                let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
+                let recipientStore = RecipientStore()
                 for (recipientUniqueId, identifier) in state.accountIdToIdentifierMap where !allManifestItems.contains(identifier) {
                     // Only consider registered recipients as orphaned. If another client
                     // removes an unregistered recipient, allow it.
                     guard
-                        let recipient = recipientDatabaseTable.fetchRecipient(uniqueId: recipientUniqueId, tx: transaction),
+                        let recipient = recipientStore.fetchRecipient(uniqueId: recipientUniqueId, tx: transaction),
                         let storageServiceContact = StorageServiceContact(recipient),
                         storageServiceContact.shouldBeInStorageService(currentDate: currentDate, remoteConfig: .current),
                         storageServiceContact.registrationStatus(currentDate: currentDate, remoteConfig: .current) == .registered
@@ -2171,11 +2171,11 @@ class StorageServiceOperation {
         shouldUpdate: (StorageServiceContact?) -> Bool,
     ) async {
         let databaseStorage = SSKEnvironment.shared.databaseStorageRef
-        let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
+        let recipientStore = RecipientStore()
 
         let recipientUniqueIds = databaseStorage.read { tx in
             state.accountIdToIdentifierMap.keys.filter {
-                return shouldUpdate(recipientDatabaseTable.fetchRecipient(uniqueId: $0, tx: tx).flatMap(StorageServiceContact.init(_:)))
+                return shouldUpdate(recipientStore.fetchRecipient(uniqueId: $0, tx: tx).flatMap(StorageServiceContact.init(_:)))
             }
         }
 
@@ -2258,7 +2258,7 @@ class StorageServiceOperation {
                 preferences: SSKEnvironment.shared.preferencesRef,
                 profileManager: SSKEnvironment.shared.profileManagerImplRef,
                 receiptManager: SSKEnvironment.shared.receiptManagerRef,
-                recipientDatabaseTable: DependenciesBridge.shared.recipientDatabaseTable,
+                recipientStore: RecipientStore(),
                 recipientFetcher: DependenciesBridge.shared.recipientFetcher,
                 registrationStateChangeManager: DependenciesBridge.shared.registrationStateChangeManager,
                 storageServiceManager: SSKEnvironment.shared.storageServiceManagerRef,
@@ -2293,7 +2293,7 @@ class StorageServiceOperation {
                 nicknameManager: DependenciesBridge.shared.nicknameManager,
                 profileFetcher: SSKEnvironment.shared.profileFetcherRef,
                 profileManager: SSKEnvironment.shared.profileManagerImplRef,
-                recipientDatabaseTable: DependenciesBridge.shared.recipientDatabaseTable,
+                recipientStore: RecipientStore(),
                 recipientManager: DependenciesBridge.shared.recipientManager,
                 recipientMerger: DependenciesBridge.shared.recipientMerger,
                 recipientHidingManager: DependenciesBridge.shared.recipientHidingManager,
@@ -2342,7 +2342,7 @@ class StorageServiceOperation {
             recordUpdater: StorageServiceStoryDistributionListRecordUpdater(
                 localIdentifiers: localIdentifiers,
                 privateStoryThreadDeletionManager: DependenciesBridge.shared.privateStoryThreadDeletionManager,
-                recipientDatabaseTable: DependenciesBridge.shared.recipientDatabaseTable,
+                recipientStore: RecipientStore(),
                 recipientFetcher: DependenciesBridge.shared.recipientFetcher,
                 storyRecipientManager: DependenciesBridge.shared.storyRecipientManager,
                 storyRecipientStore: DependenciesBridge.shared.storyRecipientStore,
@@ -2371,7 +2371,7 @@ class StorageServiceOperation {
         return MultipleElementStateUpdater(
             recordUpdater: StorageServiceChatFolderRecordUpdater(
                 chatFolderStore: DependenciesBridge.shared.chatFolderStore,
-                recipientDatabaseTable: DependenciesBridge.shared.recipientDatabaseTable,
+                recipientStore: RecipientStore(),
                 recipientFetcher: DependenciesBridge.shared.recipientFetcher,
             ),
             changeState: \.chatFolderChangeMap,

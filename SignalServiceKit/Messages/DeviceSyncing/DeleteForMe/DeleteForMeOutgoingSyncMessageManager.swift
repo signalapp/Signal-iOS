@@ -177,18 +177,18 @@ public extension DeleteForMeOutgoingSyncMessageManager {
 // MARK: -
 
 final class DeleteForMeOutgoingSyncMessageManagerImpl: DeleteForMeOutgoingSyncMessageManager {
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let syncMessageSender: any Shims.SyncMessageSender
     private let threadStore: any ThreadStore
 
     private let logger = PrefixedLogger(prefix: "[DeleteForMe]")
 
     init(
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         syncMessageSender: any Shims.SyncMessageSender,
         threadStore: any ThreadStore,
     ) {
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.syncMessageSender = syncMessageSender
         self.threadStore = threadStore
     }
@@ -345,7 +345,7 @@ final class DeleteForMeOutgoingSyncMessageManagerImpl: DeleteForMeOutgoingSyncMe
     ) -> ConversationIdentifier? {
         if
             let contactThread = thread as? TSContactThread,
-            let contactServiceId = recipientDatabaseTable.fetchServiceId(contactThread: contactThread, tx: tx)
+            let contactServiceId = recipientStore.fetchServiceId(contactThread: contactThread, tx: tx)
         {
             return .serviceId(contactServiceId)
         } else if

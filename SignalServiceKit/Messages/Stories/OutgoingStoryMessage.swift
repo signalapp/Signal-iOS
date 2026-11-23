@@ -245,7 +245,7 @@ public class OutgoingStoryMessage: TransientOutgoingMessage {
             }
         }
 
-        let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
+        let recipientStore = RecipientStore()
         let storyRecipientStore = DependenciesBridge.shared.storyRecipientStore
 
         var messageBuilders = [OutgoingMessageBuilder]()
@@ -289,7 +289,7 @@ public class OutgoingStoryMessage: TransientOutgoingMessage {
                 transaction: tx,
             )
             let skippedRecipients = builder.skippedRecipientIds.map {
-                return recipientDatabaseTable.fetchRecipient(rowId: $0, tx: tx)!.address
+                return recipientStore.fetchRecipient(rowId: $0, tx: tx)!.address
             }
             message.updateWithSkippedRecipients(skippedRecipients, tx: tx)
             return message

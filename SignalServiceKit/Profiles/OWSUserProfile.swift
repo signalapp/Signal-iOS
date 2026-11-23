@@ -1298,11 +1298,11 @@ extension OWSUserProfile {
 
         let aciContactShareNameManager = DependenciesBridge.shared.aciContactShareNameManager
         let usernameLookupManager = DependenciesBridge.shared.usernameLookupManager
-        let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
+        let recipientStore = RecipientStore()
 
         if
             let aci = signalServiceAddress.serviceId as? Aci,
-            let recipient = recipientDatabaseTable.fetchRecipient(serviceId: aci, transaction: tx),
+            let recipient = recipientStore.fetchRecipient(serviceId: aci, transaction: tx),
             let sharedName = ProfileName(aciContactShareName: aciContactShareNameManager.fetchName(recipient: recipient, tx: tx))
         {
             /// A name someone else shared outranks usernames and phone numbers
@@ -1324,7 +1324,7 @@ extension OWSUserProfile {
             )
         } else if
             let serviceId = signalServiceAddress.serviceId,
-            let recipient = recipientDatabaseTable.fetchRecipient(serviceId: serviceId, transaction: tx),
+            let recipient = recipientStore.fetchRecipient(serviceId: serviceId, transaction: tx),
             let phoneNumber = recipient.phoneNumber
         {
             /// We'll get here if this profile maps to one of your system
@@ -1354,7 +1354,7 @@ extension OWSUserProfile {
             // a name the merge is about to restore.
             userProfileWriter != .storageService,
             case .otherUser(let address) = internalAddress,
-            let recipient = DependenciesBridge.shared.recipientDatabaseTable.fetchRecipient(address: address, tx: tx)
+            let recipient = RecipientStore().fetchRecipient(address: address, tx: tx)
         else {
             return
         }
@@ -1409,8 +1409,8 @@ extension OWSUserProfile {
         guard case .otherUser(let address) = internalAddress, let aci = address.aci else {
             return
         }
-        let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
-        let recipient = recipientDatabaseTable.fetchRecipient(serviceId: aci, transaction: tx)
+        let recipientStore = RecipientStore()
+        let recipient = recipientStore.fetchRecipient(serviceId: aci, transaction: tx)
         guard let recipient else {
             return
         }

@@ -26,18 +26,18 @@ class CallRecordSyncMessageConversationIdAdapterImpl: CallRecordSyncMessageConve
 
     private let callLinkStore: CallLinkRecordStore
     private let callRecordStore: CallRecordStore
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let threadStore: ThreadStore
 
     init(
         callLinkStore: CallLinkRecordStore,
         callRecordStore: CallRecordStore,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         threadStore: ThreadStore,
     ) {
         self.callLinkStore = callLinkStore
         self.callRecordStore = callRecordStore
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.threadStore = threadStore
     }
 
@@ -56,7 +56,7 @@ class CallRecordSyncMessageConversationIdAdapterImpl: CallRecordSyncMessageConve
     private func parse(conversationId: Data, tx: DBReadTransaction) -> CallRecord.ConversationID? {
         if let serviceId = try? ServiceId.parseFrom(serviceIdBinary: conversationId) {
             guard
-                let recipient = recipientDatabaseTable.fetchRecipient(serviceId: serviceId, transaction: tx),
+                let recipient = recipientStore.fetchRecipient(serviceId: serviceId, transaction: tx),
                 let contactThread = threadStore.fetchContactThread(recipient: recipient, tx: tx)
             else {
                 return nil
@@ -83,7 +83,7 @@ class CallRecordSyncMessageConversationIdAdapterImpl: CallRecordSyncMessageConve
         case .thread(let threadRowId):
             switch threadStore.fetchThread(rowId: threadRowId, tx: tx) {
             case let thread as TSContactThread:
-                if let serviceId = recipientDatabaseTable.fetchServiceId(contactThread: thread, tx: tx) {
+                if let serviceId = recipientStore.fetchServiceId(contactThread: thread, tx: tx) {
                     return serviceId.serviceIdBinary
                 }
                 throw OWSAssertionError("Missing contact service ID - how did we get here?")

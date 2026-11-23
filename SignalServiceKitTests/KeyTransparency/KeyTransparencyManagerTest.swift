@@ -22,7 +22,7 @@ struct KeyTransparencyManagerTest {
     /// a failure. The cadence tests below assume this value.
     private let keyTransparencyStore = KeyTransparencyStore(selfCheckCronInterval: .week)
     private let localUsernameManager = MockLocalUsernameManager()
-    private let recipientDatabaseTable = RecipientDatabaseTable()
+    private let recipientStore = RecipientStore()
     private let tsAccountManager = MockTSAccountManager()
     private let udManager = OWSMockUDManager()
 
@@ -30,11 +30,11 @@ struct KeyTransparencyManagerTest {
 
     init() {
         let recipientFetcher = RecipientFetcher(
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             searchableNameIndexer: MockSearchableNameIndexer(),
         )
         let identityManager = MockIdentityManager(recipientIdFinder: RecipientIdFinder(
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             recipientFetcher: recipientFetcher,
         ))
         identityManager.recipientIdentities = [:]
@@ -64,7 +64,7 @@ struct KeyTransparencyManagerTest {
             keyTransparencyStore: keyTransparencyStore,
             localUsernameManager: localUsernameManager,
             messageProcessor: MockMessageProcessor(),
-            recipientDatabaseTable: recipientDatabaseTable,
+            recipientStore: recipientStore,
             storageServiceManager: MockStorageServiceManager(),
             tsAccountManager: tsAccountManager,
             udManager: udManager,

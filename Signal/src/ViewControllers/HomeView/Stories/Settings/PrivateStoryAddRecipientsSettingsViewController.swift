@@ -94,8 +94,8 @@ extension PrivateStoryAddRecipientsSettingsViewController: MemberViewDelegate {
         guard let address = recipient.address else {
             return false
         }
-        let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
-        guard let recipient = recipientDatabaseTable.fetchRecipient(address: address, tx: transaction) else {
+        let recipientStore = RecipientStore()
+        guard let recipient = recipientStore.fetchRecipient(address: address, tx: transaction) else {
             return false
         }
         let storyRecipientStore = DependenciesBridge.shared.storyRecipientStore

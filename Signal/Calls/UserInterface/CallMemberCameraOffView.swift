@@ -290,7 +290,7 @@ class BlurredAvatarBackgroundView: UIView {
         let avatarDefaultColorManager = DependenciesBridge.shared.avatarDefaultColorManager
         let contactManagerImpl = SSKEnvironment.shared.contactManagerImplRef
         let databaseStorage = SSKEnvironment.shared.databaseStorageRef
-        let recipientDatabaseTable = DependenciesBridge.shared.recipientDatabaseTable
+        let recipientStore = RecipientStore()
 
         let (
             profileImage,
@@ -298,7 +298,7 @@ class BlurredAvatarBackgroundView: UIView {
         ): (UIImage?, AvatarTheme) = databaseStorage.read { tx in
             let avatarImage = contactManagerImpl.avatarImage(forAddress: address, transaction: tx)
 
-            if let recipient = recipientDatabaseTable.fetchRecipient(address: address, tx: tx) {
+            if let recipient = recipientStore.fetchRecipient(address: address, tx: tx) {
                 return (
                     avatarImage,
                     avatarDefaultColorManager.defaultColor(useCase: .contact(recipient: recipient), tx: tx),

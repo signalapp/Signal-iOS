@@ -17,7 +17,7 @@ final class IncomingCallEventSyncMessageManagerTest: XCTestCase {
     private var mockInteractionDeleteManager: MockInteractionDeleteManager!
     private var mockInteractionStore: MockInteractionStore!
     private var mockMarkAsReadShims: MockMarkAsReadShims!
-    private var mockRecipientDatabaseTable: RecipientDatabaseTable!
+    private var mockRecipientStore: RecipientStore!
     private var mockThreadStore: MockThreadStore!
 
     private var mockDB = InMemoryDB()
@@ -32,7 +32,7 @@ final class IncomingCallEventSyncMessageManagerTest: XCTestCase {
         mockInteractionDeleteManager = MockInteractionDeleteManager()
         mockInteractionStore = MockInteractionStore()
         mockMarkAsReadShims = MockMarkAsReadShims()
-        mockRecipientDatabaseTable = RecipientDatabaseTable()
+        mockRecipientStore = RecipientStore()
         mockThreadStore = MockThreadStore()
 
         mockCallRecordDeleteManager.markCallAsDeletedMock = { _, _ in
@@ -53,7 +53,7 @@ final class IncomingCallEventSyncMessageManagerTest: XCTestCase {
             interactionDeleteManager: mockInteractionDeleteManager,
             interactionStore: mockInteractionStore,
             markAsReadShims: mockMarkAsReadShims,
-            recipientDatabaseTable: mockRecipientDatabaseTable,
+            recipientStore: mockRecipientStore,
             threadStore: mockThreadStore,
         )
     }

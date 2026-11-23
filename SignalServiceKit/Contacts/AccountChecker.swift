@@ -12,7 +12,7 @@ public class AccountChecker {
     private let recipientFetcher: RecipientFetcher
     private let recipientManager: any SignalRecipientManager
     private let recipientMerger: any RecipientMerger
-    private let recipientStore: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let tsAccountManager: any TSAccountManager
     private let chatConnectionManager: ChatConnectionManager
 
@@ -29,7 +29,7 @@ public class AccountChecker {
         recipientFetcher: RecipientFetcher,
         recipientManager: any SignalRecipientManager,
         recipientMerger: any RecipientMerger,
-        recipientStore: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         tsAccountManager: any TSAccountManager,
         chatConnectionManager: ChatConnectionManager,
     ) {

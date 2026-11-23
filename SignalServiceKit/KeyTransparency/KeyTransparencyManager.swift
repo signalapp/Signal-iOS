@@ -18,7 +18,7 @@ public final class KeyTransparencyManager {
     private let keyTransparencyStore: KeyTransparencyStore
     private let localUsernameManager: LocalUsernameManager
     private let messageProcessor: Shims.MessageProcessor
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let storageServiceManager: StorageServiceManager
     private let tsAccountManager: TSAccountManager
     private let udManager: OWSUDManager
@@ -34,7 +34,7 @@ public final class KeyTransparencyManager {
         keyTransparencyStore: KeyTransparencyStore,
         localUsernameManager: LocalUsernameManager,
         messageProcessor: Shims.MessageProcessor,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         storageServiceManager: StorageServiceManager,
         tsAccountManager: TSAccountManager,
         udManager: OWSUDManager,
@@ -47,7 +47,7 @@ public final class KeyTransparencyManager {
         self.keyTransparencyStore = keyTransparencyStore
         self.localUsernameManager = localUsernameManager
         self.messageProcessor = messageProcessor
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.storageServiceManager = storageServiceManager
         self.tsAccountManager = tsAccountManager
         self.udManager = udManager
@@ -127,7 +127,7 @@ public final class KeyTransparencyManager {
 
         let e164Info: KeyTransparency.E164Info
         if
-            let recipient = recipientDatabaseTable.fetchRecipient(
+            let recipient = recipientStore.fetchRecipient(
                 serviceId: aci,
                 transaction: tx,
             ),

@@ -23,16 +23,16 @@ enum PniSignatureProcessorError: Error {
 
 final class PniSignatureProcessorImpl: PniSignatureProcessor {
     private let identityManager: OWSIdentityManager
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let recipientMerger: RecipientMerger
 
     init(
         identityManager: OWSIdentityManager,
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         recipientMerger: RecipientMerger,
     ) {
         self.identityManager = identityManager
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.recipientMerger = recipientMerger
     }
 

@@ -15,7 +15,7 @@ public enum RemoteDeleteAuthor: Equatable {
 public class AdminDeleteManager {
     public typealias RecipientAddressStates = [SignalServiceAddress: TSOutgoingMessageRecipientState]
 
-    private let recipientDatabaseTable: RecipientDatabaseTable
+    private let recipientStore: RecipientStore
     private let tsAccountManager: TSAccountManager
     private let kvStore: NewKeyValueStore
     private let storageServiceManager: StorageServiceManager
@@ -25,11 +25,11 @@ public class AdminDeleteManager {
     private let logger = PrefixedLogger(prefix: "AdminDelete")
 
     init(
-        recipientDatabaseTable: RecipientDatabaseTable,
+        recipientStore: RecipientStore,
         tsAccountManager: TSAccountManager,
         storageServiceManager: StorageServiceManager,
     ) {
-        self.recipientDatabaseTable = recipientDatabaseTable
+        self.recipientStore = recipientStore
         self.tsAccountManager = tsAccountManager
         self.kvStore = NewKeyValueStore(collection: "AdminDeleteManager")
         self.storageServiceManager = storageServiceManager
@@ -42,7 +42,7 @@ public class AdminDeleteManager {
         tx: DBWriteTransaction,
     ) throws(TSMessage.RemoteDeleteError) {
         guard
-            let deleteAuthorId = recipientDatabaseTable.fetchRecipient(
+            let deleteAuthorId = recipientStore.fetchRecipient(
                 serviceId: deleteAuthor,
                 transaction: tx,
             )?.id
@@ -120,7 +120,7 @@ public class AdminDeleteManager {
                 return nil
             }
 
-            let signalRecipient = recipientDatabaseTable.fetchRecipient(
+            let signalRecipient = recipientStore.fetchRecipient(
                 rowId: adminDeleteRecord.deleteAuthorId,
                 tx: tx,
             )
