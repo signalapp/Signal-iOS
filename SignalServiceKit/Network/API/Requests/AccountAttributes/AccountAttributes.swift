@@ -106,6 +106,7 @@ public struct AccountAttributes: Codable {
         public let attachmentBackfill = true
         public let optionalPhoneNumber = BuildFlags.phoneNumberlessCanBeLinkedDevice
         public let adminRemoveAndDelete = BuildFlags.groupDataDeletionReceive
+        public let replyPrivately = true
 
         public enum CodingKeys: String, CodingKey {
             case transfer
@@ -114,6 +115,7 @@ public struct AccountAttributes: Codable {
             case attachmentBackfill
             case optionalPhoneNumber
             case adminRemoveAndDelete
+            case replyPrivately
         }
 
         public init(hasSVRBackups: Bool) {
