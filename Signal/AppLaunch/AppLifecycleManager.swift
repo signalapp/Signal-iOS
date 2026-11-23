@@ -1862,13 +1862,11 @@ final class AppLifecycleManager: NSObject, UNUserNotificationCenterDelegate {
     }
 
     private func clearAppropriateNotificationsAndRestoreBadgeCount() {
-        AssertIsOnMainThread()
-
-        guard RemoteConfig.current.clearNotificationsOnAppActivate else {
-            return
-        }
-
         appReadiness.runNowOrWhenAppDidBecomeReadySync {
+            guard RemoteConfig.current.clearNotificationsOnAppActivate else {
+                return
+            }
+
             let oldBadgeValue = UIApplication.shared.applicationIconBadgeNumber
             SSKEnvironment.shared.notificationPresenterRef.clearNotificationsForAppActivate()
             UIApplication.shared.applicationIconBadgeNumber = oldBadgeValue
