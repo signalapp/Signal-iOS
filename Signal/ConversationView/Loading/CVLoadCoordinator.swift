@@ -107,6 +107,7 @@ class CVLoadCoordinator: NSObject {
         self.messageLoader = MessageLoader(
             cursorFactory: ConversationViewCursorFactory(interactionFinder: InteractionFinder(threadUniqueId: thread.uniqueId)),
             interactionFetchers: [SSKEnvironment.shared.modelReadCachesRef.interactionReadCache, SDSInteractionFetcherImpl()],
+            editMessageStore: DependenciesBridge.shared.editMessageStore,
         )
         super.init()
     }

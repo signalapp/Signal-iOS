@@ -73,6 +73,7 @@ class MessageLoaderTest: XCTestCase {
         messageLoader = MessageLoader(
             cursorFactory: cursorFactory,
             interactionFetchers: [interactionFetcher],
+            editMessageStore: EditMessageStore(),
         )
         mockDB = InMemoryDB()
     }
@@ -599,8 +600,16 @@ class MessageLoaderTest: XCTestCase {
         let initialMessages = createInteractions(200, threadUniqueId: threadUniqueId)
         setInteractions(initialMessages)
 
-        let newestLoader = MessageLoader(cursorFactory: cursorFactory, interactionFetchers: [interactionFetcher])
-        let focusLoader = MessageLoader(cursorFactory: cursorFactory, interactionFetchers: [interactionFetcher])
+        let newestLoader = MessageLoader(
+            cursorFactory: cursorFactory,
+            interactionFetchers: [interactionFetcher],
+            editMessageStore: EditMessageStore(),
+        )
+        let focusLoader = MessageLoader(
+            cursorFactory: cursorFactory,
+            interactionFetchers: [interactionFetcher],
+            editMessageStore: EditMessageStore(),
+        )
         try mockDB.read { tx in
             try newestLoader.loadInitialMessagePage(
                 focusMessageId: nil,
@@ -641,7 +650,11 @@ class MessageLoaderTest: XCTestCase {
         // to jump earlier in the history.)
         for idx in stride(from: initialMessages.startIndex, to: initialMessages.endIndex, by: 10) {
             let message = initialMessages[idx]
-            let messageLoader = MessageLoader(cursorFactory: cursorFactory, interactionFetchers: [interactionFetcher])
+            let messageLoader = MessageLoader(
+                cursorFactory: cursorFactory,
+                interactionFetchers: [interactionFetcher],
+                editMessageStore: EditMessageStore(),
+            )
             try mockDB.read { tx in
                 try messageLoader.loadInitialMessagePage(
                     focusMessageId: nil,

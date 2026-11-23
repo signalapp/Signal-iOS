@@ -502,10 +502,10 @@ class CVComponentFooter: CVComponentBase, CVComponent {
                 case .original:
                     let editMessageStore = DependenciesBridge.shared.editMessageStore
                     if
-                        let originalMessage = editMessageStore.findEditHistory(
+                        let originalMessage = editMessageStore.findOriginalRevision(
                             forMostRecentRevision: message,
                             tx: tx,
-                        ).lazy.compactMap(\.message).last
+                        )
                     {
                         originalTimestamp = originalMessage.timestamp
                     }

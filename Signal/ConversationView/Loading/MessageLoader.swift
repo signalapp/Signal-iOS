@@ -59,6 +59,7 @@ struct MessageLoaderPreprocessingContext {
 class MessageLoader {
     private let cursorFactory: MessageLoaderCursorFactory
     private let interactionFetchers: [MessageLoaderInteractionFetcher]
+    private let editMessageStore: EditMessageStore
 
     private(set) var loadedInteractions: [TSInteraction] = []
     private(set) var loadedDisplayableInteractions: [TSInteraction] = []
@@ -85,9 +86,11 @@ class MessageLoader {
     init(
         cursorFactory: MessageLoaderCursorFactory,
         interactionFetchers: [MessageLoaderInteractionFetcher],
+        editMessageStore: EditMessageStore,
     ) {
         self.cursorFactory = cursorFactory
         self.interactionFetchers = interactionFetchers
+        self.editMessageStore = editMessageStore
     }
 
     // The smaller this number is, the faster the conversation can display.
@@ -578,7 +581,7 @@ class MessageLoader {
                 case .newer:
                     (olderInteraction, newerInteraction) = (previousInteraction, interaction)
                 }
-                continuesUnit = Self.belongsToSameCollapseRun(
+                continuesUnit = belongsToSameCollapseRun(
                     older: olderInteraction,
                     newer: newerInteraction,
                     preprocessingContext: preprocessingContext,
@@ -625,7 +628,7 @@ class MessageLoader {
     /// only form when collapsing is enabled, never include interactions at or
     /// past the unread indicator, never mix collapse set types, and never
     /// cross date boundaries.
-    private static func belongsToSameCollapseRun(
+    private func belongsToSameCollapseRun(
         older: TSInteraction,
         newer: TSInteraction,
         preprocessingContext: MessageLoaderPreprocessingContext,
@@ -684,9 +687,10 @@ class MessageLoader {
             tx: tx,
         )
         return LoadedPage(
-            segments: Self.preprocessInteractions(
+            segments: preprocessInteractions(
                 rawInteractions,
                 preprocessingContext: preprocessingContext,
+                tx: tx,
             ),
         )
     }
@@ -720,9 +724,10 @@ class MessageLoader {
     /// Converts interactions into displayable "segments", which consist of
     /// dynamic items (date headers, unread indicators, collapse-set anchors)
     /// followed by one or more of the given interactions.
-    private static func preprocessInteractions(
+    private func preprocessInteractions(
         _ interactions: [TSInteraction],
         preprocessingContext: MessageLoaderPreprocessingContext,
+        tx: DBReadTransaction,
     ) -> [LoadedSegment] {
         let threadUniqueId = preprocessingContext.threadUniqueId
         let oldestUnreadSortId = preprocessingContext.oldestUnreadSortId
@@ -772,7 +777,7 @@ class MessageLoader {
         }
 
         for interaction in interactions {
-            let timestamp = interaction.timestamp
+            let timestamp = originalTimestamp(interaction: interaction, tx: tx)
             let daysBeforeToday = DateUtil.daysFrom(
                 firstDate: Date(millisecondsSince1970: timestamp),
                 toSecondDate: todayDate,
@@ -836,7 +841,29 @@ class MessageLoader {
         return result
     }
 
-    private static func canShowDateHeader(before interaction: TSInteraction) -> Bool {
+    /// - Returns: The timestamp of the original message, if this message has been edited.
+    /// Otherwise, the message's own timestamp.
+    private func originalTimestamp(interaction: TSInteraction, tx: DBReadTransaction) -> UInt64 {
+        guard let message = interaction as? TSMessage else {
+            return interaction.timestamp
+        }
+        switch message.editState {
+        case .none, .pastRevision:
+            return message.timestamp
+        case .latestRevisionRead, .latestRevisionUnread:
+            if
+                let originalMessage = editMessageStore.findOriginalRevision(
+                    forMostRecentRevision: message,
+                    tx: tx,
+                )
+            {
+                return originalMessage.timestamp
+            }
+            return message.timestamp
+        }
+    }
+
+    private func canShowDateHeader(before interaction: TSInteraction) -> Bool {
         switch interaction.interactionType {
         case .unknown, .typingIndicator, .threadDetails, .dateHeader, .unknownThreadWarning, .defaultDisappearingMessageTimer, .collapseSet:
             return false
@@ -852,7 +879,7 @@ class MessageLoader {
         }
     }
 
-    private static func collapseSetType(
+    private func collapseSetType(
         for interaction: TSInteraction,
     ) -> CollapseSetInteraction.MessagesType? {
         switch interaction.interactionType {

@@ -59,6 +59,7 @@ class StoryGroupReplyLoader {
         self.messageLoader = MessageLoader(
             cursorFactory: messageCursorFactory,
             interactionFetchers: [SSKEnvironment.shared.modelReadCachesRef.interactionReadCache, SDSInteractionFetcherImpl()],
+            editMessageStore: DependenciesBridge.shared.editMessageStore,
         )
 
         // Load the first page synchronously.
