@@ -143,16 +143,13 @@ enum OWSOrphanDataCleaner {
                 throw error.grdbErrorForLogging
             }
 
-            TSMention.anyEnumerate(transaction: transaction, batchingPreference: .batched()) { mention, stop in
-                if Task.isCancelled {
-                    stop = true
-                    return
-                }
+            var mentionCursor = TSMention.fetchCursor(tx: transaction)
+            while let mention = mentionCursor.next() {
+                try Task.checkCancellation()
                 if !allInteractionIds.contains(mention.uniqueMessageId) {
                     orphanMentionIds.insert(mention.uniqueId)
                 }
             }
-            try Task.checkCancellation()
 
             activeStickerFilePaths.formUnion(stickerManager.filePathsForAllInstalledStickers(transaction: transaction))
             activeStickerFilePaths.formUnion(stickerManager.filePathsForAllFavoritedStickers(transaction: transaction))

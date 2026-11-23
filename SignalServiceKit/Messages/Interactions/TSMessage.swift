@@ -123,8 +123,12 @@ public extension TSMessage {
         // message.
         let uniqueMentionedAcis = Set(bodyRanges.orderedMentions.map(\.value))
         for mentionedAci in uniqueMentionedAcis {
-            let mention = TSMention(uniqueMessageId: message.uniqueId, uniqueThreadId: message.uniqueThreadId, aci: mentionedAci)
-            mention.anyInsert(transaction: tx)
+            var mention = TSMention(
+                uniqueMessageId: message.uniqueId,
+                uniqueThreadId: message.uniqueThreadId,
+                aci: mentionedAci,
+            )
+            mention.insert(tx: tx)
         }
     }
 

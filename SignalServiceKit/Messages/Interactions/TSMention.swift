@@ -7,9 +7,12 @@ import Foundation
 public import GRDB
 public import LibSignalClient
 
-@objc
-public final class TSMention: NSObject, SDSCodableModel, Decodable {
+public struct TSMention: Codable, FetchableRecord, MutablePersistableRecord {
     public static let databaseTableName = "model_TSMention"
+    public static let databaseDateEncodingStrategy: DatabaseDateEncodingStrategy = .timeIntervalSince1970
+    public static let databaseDateDecodingStrategy: DatabaseDateDecodingStrategy = .timeIntervalSince1970
+
+    public typealias RowId = RowIdType<TSMention>
 
     public enum CodingKeys: String, CodingKey, ColumnExpression {
         case id
@@ -21,11 +24,9 @@ public final class TSMention: NSObject, SDSCodableModel, Decodable {
         case creationTimestamp
     }
 
-    public var id: Int64?
+    public private(set) var id: RowId?
 
-    @objc
     public let uniqueId: String
-    @objc
     public let uniqueMessageId: String
 
     public let uniqueThreadId: String
@@ -65,5 +66,25 @@ public final class TSMention: NSObject, SDSCodableModel, Decodable {
         try container.encode(uniqueThreadId, forKey: .uniqueThreadId)
         try container.encode(aciString, forKey: .aciString)
         try container.encode(creationDate, forKey: .creationTimestamp)
+    }
+
+    public mutating func didInsert(with rowID: Int64, for column: String?) {
+        id = RowId(rawValue: rowID)
+    }
+
+    // MARK: -
+
+    public static func fetchCursor(tx: DBReadTransaction) -> FailIfThrowsRecordCursor<TSMention> {
+        return FailIfThrowsRecordCursor {
+            return try TSMention.fetchCursor(tx.database)
+        }
+    }
+
+    mutating func insert(tx: DBWriteTransaction) {
+        failIfThrows { try self.insert(tx.database) }
+    }
+
+    func delete(tx: DBWriteTransaction) {
+        failIfThrows { try self.delete(tx.database) }
     }
 }

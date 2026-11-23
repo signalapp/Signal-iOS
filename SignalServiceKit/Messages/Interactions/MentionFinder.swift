@@ -39,7 +39,7 @@ public class MentionFinder {
             // fast. (The alternative index is one which scans all the messages in the
             // conversation, and that's much slower.)
             if includeReadMessages {
-                filters.append("mention.\(TSMention.columnName(.uniqueThreadId)) = ?")
+                filters.append("mention.\(TSMention.CodingKeys.uniqueThreadId.rawValue) = ?")
                 arguments.append(threadUniqueId)
             } else {
                 filters.append("interaction.\(interactionColumn: .threadUniqueId) = ?")
@@ -62,8 +62,8 @@ public class MentionFinder {
         \(isIndexedByUnreadIndex ? DEBUG_INDEXED_BY("index_model_TSInteraction_UnreadMessages") : "")
         INNER JOIN \(TSMention.databaseTableName) as mention
             \(!isIndexedByUnreadIndex ? DEBUG_INDEXED_BY("index_model_TSMention_on_uuidString_and_uniqueThreadId") : "")
-            ON mention.\(TSMention.columnName(.uniqueMessageId)) = interaction.\(interactionColumn: .uniqueId)
-            AND mention.\(TSMention.columnName(.aciString)) = ?
+            ON mention.\(TSMention.CodingKeys.uniqueMessageId.rawValue) = interaction.\(interactionColumn: .uniqueId)
+            AND mention.\(TSMention.CodingKeys.aciString.rawValue) = ?
         WHERE \(filters.joined(separator: " AND "))
         ORDER BY \(interactionColumn: .id)
         """
@@ -86,7 +86,7 @@ public class MentionFinder {
     public class func deleteAllMentions(for message: TSMessage, transaction tx: DBWriteTransaction) {
         let sql = """
             DELETE FROM \(TSMention.databaseTableName)
-            WHERE \(TSMention.columnName(.uniqueMessageId)) = ?
+            WHERE \(TSMention.CodingKeys.uniqueMessageId.rawValue) = ?
         """
         failIfThrows {
             try tx.database.execute(sql: sql, arguments: [message.uniqueId])
@@ -95,9 +95,9 @@ public class MentionFinder {
 
     public class func mentionedAcis(for message: TSMessage, tx: DBReadTransaction) -> [Aci] {
         let sql = """
-            SELECT \(TSMention.columnName(.aciString))
+            SELECT \(TSMention.CodingKeys.aciString.rawValue)
             FROM \(TSMention.databaseTableName)
-            WHERE \(TSMention.columnName(.uniqueMessageId)) = ?
+            WHERE \(TSMention.CodingKeys.uniqueMessageId.rawValue) = ?
         """
 
         let aciStrings: [String]
@@ -117,7 +117,12 @@ public class MentionFinder {
         shouldPerformRemove: Bool,
         transaction: DBWriteTransaction,
     ) -> Bool {
-        guard let mention = TSMention.anyFetch(uniqueId: uniqueId, transaction: transaction) else {
+        let mention = failIfThrows {
+            try TSMention
+                .filter(TSMention.CodingKeys.uniqueId == uniqueId)
+                .fetchOne(transaction.database)
+        }
+        guard let mention else {
             // This could just be a race condition, but it should be very unlikely.
             Logger.warn("Could not load mention: \(uniqueId)")
             return false
@@ -132,7 +137,7 @@ public class MentionFinder {
 
         // Sometimes we cleanup orphaned data as an audit and don't actually
         // perform the remove operation.
-        if shouldPerformRemove { mention.anyRemove(transaction: transaction) }
+        if shouldPerformRemove { mention.delete(tx: transaction) }
 
         return true
     }

@@ -174,10 +174,12 @@ class BackupArchiveFullTextSearchIndexerImpl: BackupArchiveFullTextSearchIndexer
         if let bodyRanges = message.bodyRanges {
             let uniqueMentionedAcis = Set(bodyRanges.orderedMentions.map(\.value))
             for mentionedAci in uniqueMentionedAcis {
-                let mention = TSMention(uniqueMessageId: message.uniqueId, uniqueThreadId: message.uniqueThreadId, aci: mentionedAci)
-                failIfThrows {
-                    try mention.save(tx.database)
-                }
+                var mention = TSMention(
+                    uniqueMessageId: message.uniqueId,
+                    uniqueThreadId: message.uniqueThreadId,
+                    aci: mentionedAci,
+                )
+                mention.insert(tx: tx)
             }
         }
     }
