@@ -421,6 +421,24 @@ public class RemoteConfig {
         return BuildFlags.accountIdentifierSharingSend || isEnabled(.contactSharingV2)
     }
 
+    // MARK: -
+
+    public var maxMfaKeys: Int {
+        let value = getUInt32Value(
+            forFlag: .maxMfaKeys,
+            defaultValue: 10,
+        )
+        return Int(value)
+    }
+
+    public var maxTotpApps: Int {
+        let value = getUInt32Value(
+            forFlag: .maxTotpApps,
+            defaultValue: 2,
+        )
+        return Int(value)
+    }
+
     // MARK: - RingRTC
 
     /// How many successful calls per million should show a call quality survey for the user's region
@@ -811,11 +829,13 @@ private enum ValueFlag: String, FlagType {
     case maxIncrementalMacsPerEnvelope = "global.maxIncrementalMacsPerEnvelope"
     case maxGroupSizeHardLimit = "global.groupsv2.groupSizeHardLimit"
     case maxGroupSizeRecommended = "global.groupsv2.maxGroupSize"
+    case maxMfaKeys = "global.maxMfaKeys"
     case maxNicknameLength = "global.nicknames.max"
     case maxPollOptionReceiveCount = "ios.polls.maxReceiveOptionCount"
     case maxPollOptionSendCount = "ios.polls.maxSendOptionCount"
     case maxSenderKeyAge = "ios.maxSenderKeyAge"
     case maxThumbnailFileSizeBytes = "global.backups.maxThumbnailFileSizeBytes"
+    case maxTotpApps = "global.maxTotpApps"
     case mediaTierFallbackCdnNumber = "global.backups.mediaTierFallbackCdnNumber"
     case messageQueueTimeInSeconds = "global.messageQueueTimeInSeconds"
     case messageSendLogEntryLifetime = "ios.messageSendLogEntryLifetime"
@@ -864,11 +884,13 @@ private enum ValueFlag: String, FlagType {
         case .maxGroupSizeHardLimit: true
         case .maxGroupSizeRecommended: true
         case .maxIncrementalMacsPerEnvelope: true
+        case .maxMfaKeys: true
         case .maxNicknameLength: false
         case .maxPollOptionReceiveCount: true
         case .maxPollOptionSendCount: true
         case .maxSenderKeyAge: true
         case .maxThumbnailFileSizeBytes: true
+        case .maxTotpApps: true
         case .mediaTierFallbackCdnNumber: true
         case .messageQueueTimeInSeconds: false
         case .messageSendLogEntryLifetime: false

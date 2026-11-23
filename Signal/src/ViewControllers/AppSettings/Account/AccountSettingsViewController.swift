@@ -16,11 +16,22 @@ class AccountSettingsViewController: OWSTableViewController2 {
     }
 
     private var mfaState: MfaLoadState = .loading
+    private var mfaKeyCount: (total: Int, totp: Int)? {
+        switch mfaState {
+        case .failed, .loading: return nil
+        case .loaded(let keys): return (
+                keys.count,
+                keys.filter({ $0.kind == .totp }).count,
+            )
+        }
+    }
+
     private var loadTask: Task<Void, Never>?
     private let context: ViewControllerContext
 
     private var tsAccountManager: TSAccountManager { DependenciesBridge.shared.tsAccountManager }
     private var serviceProvider: any ServiceProvider { DependenciesBridge.shared.chatConnectionManager }
+    private var remoteConfig: RemoteConfig { RemoteConfig.current }
     private let dateProvider = { Date() }
 
     private static let twoFactorDateAddedFormatter: DateFormatter = {
@@ -450,9 +461,29 @@ class AccountSettingsViewController: OWSTableViewController2 {
                 ),
                 image: .devicePhone,
             ) { [weak self] _ in
+                guard let self else { return }
+                if
+                    let totpCount = self.mfaKeyCount?.totp,
+                    totpCount >= self.remoteConfig.maxTotpApps
+                {
+                    showMfaError(error: .tooManyTotpConfigured, from: self)
+                    return
+                }
+                if
+                    let totalMfaKeys = self.mfaKeyCount?.total,
+                    totalMfaKeys >= self.remoteConfig.maxMfaKeys
+                {
+                    showMfaError(error: .tooManyMfaConfigured, from: self)
+                    return
+                }
+
                 Task {
                     do {
-                        try await self?.didSelectSetUpAuthenticatorApp()
+                        try await self.didSelectSetUpAuthenticatorApp()
+                    } catch SignalError.tooManyMfaKeys {
+                        self.showMfaError(error: .tooManyMfaConfigured, from: self)
+                    } catch SignalError.tooManyTotpKeys {
+                        self.showMfaError(error: .tooManyTotpConfigured, from: self)
                     } catch {
                         // TODO[#less]: Surface this error to the user
                         Logger.error("Error setting up authenticator app: \(error)")
@@ -470,7 +501,15 @@ class AccountSettingsViewController: OWSTableViewController2 {
                 ),
                 image: .key,
             ) { [weak self] _ in
-                self?.didSelectSetUpWebAuthn()
+                guard let self else { return }
+                if
+                    let totalMfaKeys = self.mfaKeyCount?.total,
+                    totalMfaKeys >= self.remoteConfig.maxMfaKeys
+                {
+                    showMfaError(error: .tooManyMfaConfigured, from: self)
+                    return
+                }
+                self.didSelectSetUpWebAuthn()
             },
         ])
         menuButton.showsMenuAsPrimaryAction = true
@@ -479,6 +518,61 @@ class AccountSettingsViewController: OWSTableViewController2 {
         menuButton.autoPinEdgesToSuperviewEdges()
 
         return cell
+    }
+
+    private enum MfaError: Error {
+        case tooManyMfaConfigured
+        case tooManyTotpConfigured
+    }
+
+    private func showMfaError(
+        error: MfaError,
+        from viewController: UIViewController,
+    ) {
+        let (title, message) = switch error {
+        case .tooManyMfaConfigured:
+            (
+                OWSLocalizedString(
+                    "SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_MFA_TITLE",
+                    comment: "Title for an error when the limit of two-factor authentication methods has been reached.",
+                ),
+                String.localizedStringWithFormat(
+                    OWSLocalizedString(
+                        "SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_MFA_MESSAGE",
+                        tableName: "PluralAware",
+                        comment: "Message for an error when the max number of two-factor authentication methods has been reached. Embeds {{max # of methods}}",
+                    ),
+                    remoteConfig.maxMfaKeys,
+                ),
+            )
+        case .tooManyTotpConfigured:
+            (
+                OWSLocalizedString(
+                    "SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_TOTP_TITLE",
+                    comment: "Title for an error when the max number of authenticator apps has been reached.",
+                ),
+                String.localizedStringWithFormat(
+                    OWSLocalizedString(
+                        "SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_TOTP_MESSAGE",
+                        tableName: "PluralAware",
+                        comment: "Message for an error when the max number of authenticator apps has been reached. Embeds {{max # of apps}}",
+                    ),
+                    remoteConfig.maxTotpApps,
+                ),
+            )
+        }
+        let actionSheet = ActionSheetController(title: title, message: message)
+        actionSheet.addAction(.ok)
+        actionSheet.addAction(ActionSheetAction(
+            title: CommonStrings.learnMore,
+        ) { _ in
+            // TODO[#less]: Change to the proper support URL when available
+            CurrentAppContext().open(
+                URL.Support.generic,
+                completion: nil,
+            )
+        })
+        viewController.presentActionSheet(actionSheet)
     }
 
     private func twoFactorMethodCell(_ method: ConfirmedMfaKey) -> UITableViewCell? {
@@ -833,6 +927,8 @@ class AccountSettingsViewController: OWSTableViewController2 {
                 )
                 vc.navigationItem.hidesBackButton = true
                 navigationController.pushViewController(vc, animated: true)
+            } catch SignalError.tooManyMfaKeys {
+                self.showMfaError(error: .tooManyMfaConfigured, from: navigationController)
             } catch {
                 Logger.error("Failed! \(error)")
                 // TODO[#less]: Display the error to the user.

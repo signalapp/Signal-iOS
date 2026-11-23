@@ -10462,6 +10462,12 @@
 /* Label for the 'enable registration lock' switch of the privacy settings. */
 "SETTINGS_TWO_FACTOR_AUTH_SWITCH_LABEL" = "Registration Lock";
 
+/* Title for an error when the limit of two-factor authentication methods has been reached. */
+"SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_MFA_TITLE" = "Can’t Set Up Two-Factor Authentication";
+
+/* Title for an error when the max number of authenticator apps has been reached. */
+"SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_TOTP_TITLE" = "Can’t Set Up Authenticator App";
+
 /* Shows when a two-factor authentication method was added. Embeds {{date}}. */
 "SETTINGS_TWO_FACTOR_METHODS_ADDED_FORMAT" = "Added %@";
 
