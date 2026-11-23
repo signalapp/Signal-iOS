@@ -95,6 +95,8 @@ public enum DisplayableGroupUpdateItem {
     case otherUserRemovedByLocalUser(userName: String, userAddress: SignalServiceAddress)
     case otherUserRemoved(removerName: String, removerAddress: SignalServiceAddress, userName: String, userAddress: SignalServiceAddress)
     case otherUserRemovedByUnknownUser(userName: String, userAddress: SignalServiceAddress)
+    case otherUserRemovedWithDataDeletionByLocalUser(userName: String, userAddress: SignalServiceAddress)
+    case otherUserRemovedWithDataDeletion(removerName: String, removerAddress: SignalServiceAddress, userName: String, userAddress: SignalServiceAddress)
 
     case localUserWasInvitedByLocalUser
     case localUserWasInvitedByOtherUser(updaterName: String, updaterAddress: SignalServiceAddress)
@@ -638,6 +640,25 @@ public enum DisplayableGroupUpdateItem {
                 fromFormat: OWSLocalizedString(
                     "GROUP_REMOTE_USER_REMOVED_FROM_GROUP_BY_REMOTE_USER_FORMAT",
                     comment: "Message indicating that the remote user was removed from the group. Embeds {{ %1$@ user who removed the user, %2$@ user who was removed}}.",
+                ),
+                groupUpdateFormatArgs: [
+                    .name(removerName, removerAddress),
+                    .name(userName, userAddress),
+                ],
+            )
+        case let .otherUserRemovedWithDataDeletionByLocalUser(userName, userAddress):
+            return NSAttributedString.make(
+                fromFormat: OWSLocalizedString(
+                    "GROUP_REMOTE_USER_REMOVED_WITH_DATA_DELETION_BY_LOCAL_USER_FORMAT",
+                    comment: "Message shown to group admins indicating that the local user removed a remote user from the group and deleted the group's messages from that user's device. Embeds {{remote user name}}.",
+                ),
+                groupUpdateFormatArgs: [.name(userName, userAddress)],
+            )
+        case let .otherUserRemovedWithDataDeletion(removerName, removerAddress, userName, userAddress):
+            return NSAttributedString.make(
+                fromFormat: OWSLocalizedString(
+                    "GROUP_REMOTE_USER_REMOVED_WITH_DATA_DELETION_BY_REMOTE_USER_FORMAT",
+                    comment: "Message shown to group admins indicating that a remote user removed another remote user from the group and deleted the group's messages from that user's device. Embeds {{ %1$@ user who removed the user, %2$@ user who was removed}}.",
                 ),
                 groupUpdateFormatArgs: [
                     .name(removerName, removerAddress),

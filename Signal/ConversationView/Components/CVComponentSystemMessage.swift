@@ -996,7 +996,9 @@ extension CVComponentSystemMessage {
             .localUserRemovedWithDataDeletion,
             .otherUserRemovedByLocalUser,
             .otherUserRemoved,
-            .otherUserRemovedByUnknownUser:
+            .otherUserRemovedByUnknownUser,
+            .otherUserRemovedWithDataDeletionByLocalUser,
+            .otherUserRemovedWithDataDeletion:
             return .personMinusWide
         case
             .unnamedUsersWereInvitedByLocalUser,

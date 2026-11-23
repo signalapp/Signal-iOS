@@ -564,6 +564,45 @@ final class GroupDataDeletionManagerTests: SSKBaseTest {
         }
     }
 
+    func testRemovalWithDataDeletionShowsDeletionOnlyToAdmins() {
+        let precomputedUpdateItems: [TSInfoMessage.PersistableGroupUpdateItem] = [
+            .otherUserRemovedWithDataDeletionByLocalUser(userAci: otherAci.codableUuid),
+            .otherUserRemovedWithDataDeletion(removerAci: adminAci.codableUuid, userAci: otherAci.codableUuid),
+        ]
+        let builder = GroupUpdateItemBuilderImpl(
+            contactsManager: SSKEnvironment.shared.contactManagerRef,
+            recipientStore: RecipientStore(),
+        )
+        func displayableUpdateItems(isLocalUserGroupAdmin: Bool) -> [DisplayableGroupUpdateItem] {
+            return SSKEnvironment.shared.databaseStorageRef.read { tx in
+                builder.displayableUpdateItemsForPrecomputed(
+                    precomputedUpdateItems: precomputedUpdateItems,
+                    localIdentifiers: .forUnitTests,
+                    isLocalUserGroupAdmin: isLocalUserGroupAdmin,
+                    tx: tx,
+                )
+            }
+        }
+
+        let adminItems = displayableUpdateItems(isLocalUserGroupAdmin: true)
+        let memberItems = displayableUpdateItems(isLocalUserGroupAdmin: false)
+
+        XCTAssertEqual(adminItems.count, 2)
+        XCTAssertEqual(memberItems.count, 2)
+        switch (adminItems.first, adminItems.last) {
+        case (.otherUserRemovedWithDataDeletionByLocalUser, .otherUserRemovedWithDataDeletion):
+            break
+        default:
+            XCTFail("Expected admins to see the data deletion.")
+        }
+        switch (memberItems.first, memberItems.last) {
+        case (.otherUserRemovedByLocalUser, .otherUserRemoved):
+            break
+        default:
+            XCTFail("Expected other members to see plain removals.")
+        }
+    }
+
     // MARK: - Sending
 
     func testRemovalRequestOnlyNamesMembersTheChangeRemoves() throws {

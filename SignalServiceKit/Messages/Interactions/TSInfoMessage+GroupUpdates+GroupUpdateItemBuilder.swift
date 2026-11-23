@@ -13,9 +13,13 @@ public protocol GroupUpdateItemBuilder {
     /// - Important
     /// If there are precomputed update items available, this method should be
     /// preferred over all others.
+    ///
+    /// - Parameter isLocalUserGroupAdmin: Whether the local user is currently an
+    /// admin of the group. Some updates show admins more detail.
     func displayableUpdateItemsForPrecomputed(
         precomputedUpdateItems: [TSInfoMessage.PersistableGroupUpdateItem],
         localIdentifiers: LocalIdentifiers,
+        isLocalUserGroupAdmin: Bool,
         tx: DBReadTransaction,
     ) -> [DisplayableGroupUpdateItem]
 
@@ -73,6 +77,7 @@ extension GroupUpdateItemBuilder {
         return displayableUpdateItemsForPrecomputed(
             precomputedUpdateItems: precomputedItems,
             localIdentifiers: localIdentifiers,
+            isLocalUserGroupAdmin: newGroupModel.groupMembership.isFullMemberAndAdministrator(localIdentifiers.aci),
             tx: tx,
         )
     }
@@ -105,6 +110,7 @@ extension GroupUpdateItemBuilder {
         return displayableUpdateItemsForPrecomputed(
             precomputedUpdateItems: precomputedItems,
             localIdentifiers: localIdentifiers,
+            isLocalUserGroupAdmin: newGroupModel.groupMembership.isFullMemberAndAdministrator(localIdentifiers.aci),
             tx: tx,
         )
     }
@@ -150,6 +156,7 @@ public struct GroupUpdateItemBuilderImpl: GroupUpdateItemBuilder {
     public func displayableUpdateItemsForPrecomputed(
         precomputedUpdateItems: [TSInfoMessage.PersistableGroupUpdateItem],
         localIdentifiers: LocalIdentifiers,
+        isLocalUserGroupAdmin: Bool,
         tx: DBReadTransaction,
     ) -> [DisplayableGroupUpdateItem] {
         let precomputedUpdateItems = validateUpdateItemsNotEmpty(
@@ -165,6 +172,7 @@ public struct GroupUpdateItemBuilderImpl: GroupUpdateItemBuilder {
             builder.buildGroupUpdateItem(
                 precomputedUpdateItem: $0,
                 localIdentifiers: localIdentifiers,
+                isLocalUserGroupAdmin: isLocalUserGroupAdmin,
                 tx: tx,
             )
         }
@@ -324,6 +332,7 @@ private struct PrecomputedGroupUpdateItemBuilder {
     func buildGroupUpdateItem(
         precomputedUpdateItem: TSInfoMessage.PersistableGroupUpdateItem,
         localIdentifiers: LocalIdentifiers,
+        isLocalUserGroupAdmin: Bool,
         tx: DBReadTransaction,
     ) -> DisplayableGroupUpdateItem {
         func expandAci(_ aci: AciUuid) -> (String, SignalServiceAddress) {
@@ -918,12 +927,20 @@ private struct PrecomputedGroupUpdateItemBuilder {
 
         case .otherUserRemovedWithDataDeletionByLocalUser(let userAci):
             let (userName, userAddress) = expandAci(userAci)
-            return .otherUserRemovedByLocalUser(userName: userName, userAddress: userAddress)
+            if isLocalUserGroupAdmin {
+                return .otherUserRemovedWithDataDeletionByLocalUser(userName: userName, userAddress: userAddress)
+            } else {
+                return .otherUserRemovedByLocalUser(userName: userName, userAddress: userAddress)
+            }
 
         case .otherUserRemovedWithDataDeletion(let removerAci, let userAci):
             let (removerName, removerAddress) = expandAci(removerAci)
             let (userName, userAddress) = expandAci(userAci)
-            return .otherUserRemoved(removerName: removerName, removerAddress: removerAddress, userName: userName, userAddress: userAddress)
+            if isLocalUserGroupAdmin {
+                return .otherUserRemovedWithDataDeletion(removerName: removerName, removerAddress: removerAddress, userName: userName, userAddress: userAddress)
+            } else {
+                return .otherUserRemoved(removerName: removerName, removerAddress: removerAddress, userName: userName, userAddress: userAddress)
+            }
 
         case .groupTerminatedWithDataDeletionByLocalUser:
             return .groupTerminatedWithDataDeletionByLocalUser

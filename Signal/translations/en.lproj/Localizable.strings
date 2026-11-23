@@ -2995,8 +2995,29 @@
 /* Label for 'permissions' action in conversation settings view. */
 "CONVERSATION_SETTINGS_PERMISSIONS" = "Permissions";
 
+/* Button that removes a member from a group and deletes the group's messages from their device. */
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_BUTTON" = "Remove and Delete Messages";
+
+/* Description in the confirmation alert shown before removing a member from a group and deleting the group's messages from their device. Embeds {{ group name }}. */
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_DESCRIPTION_FORMAT" = "This will delete all messages, call logs, stories, and the member list from “%@” on their device. The group name and who removed them will remain.";
+
+/* Title for the confirmation alert shown before removing a member from a group and deleting the group's messages from their device. Embeds {{ member name }}. */
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_TITLE_FORMAT" = "Remove “%@” and delete group messages from their device?";
+
+/* Shown when a group admin tries to remove a member and delete the group's messages from their device, but the member's devices don't support it. */
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE" = "Delete messages is not available for this user.";
+
+/* Button that removes a member from a group without deleting the group's messages from their device, shown when their devices don't support deleting them. */
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE_REMOVE_BUTTON" = "Remove Anyway";
+
 /* Label for 'remove from group' button in conversation settings view. */
 "CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_BUTTON" = "Remove From Group";
+
+/* Description in the 'remove from group' confirmation alert. */
+"CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_DESCRIPTION" = "They will be notified that you removed them from the group.";
+
+/* Button in the 'remove from group' confirmation alert that removes the member without deleting their group messages. */
+"CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_REMOVE_BUTTON" = "Remove";
 
 /* Format for title for 'remove from group' confirmation alert. Embeds {user to remove from the group}. */
 "CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_TITLE_FORMAT" = "Remove %@ from the group?";
@@ -4962,6 +4983,12 @@
 
 /* Message indicating that the remote user was removed from the group. Embeds {{ %1$@ user who removed the user, %2$@ user who was removed}}. */
 "GROUP_REMOTE_USER_REMOVED_FROM_GROUP_BY_REMOTE_USER_FORMAT" = "%1$@ removed %2$@.";
+
+/* Message shown to group admins indicating that the local user removed a remote user from the group and deleted the group's messages from that user's device. Embeds {{remote user name}}. */
+"GROUP_REMOTE_USER_REMOVED_WITH_DATA_DELETION_BY_LOCAL_USER_FORMAT" = "You removed %@ and erased the group messages on their device.";
+
+/* Message shown to group admins indicating that a remote user removed another remote user from the group and deleted the group's messages from that user's device. Embeds {{ %1$@ user who removed the user, %2$@ user who was removed}}. */
+"GROUP_REMOTE_USER_REMOVED_WITH_DATA_DELETION_BY_REMOTE_USER_FORMAT" = "%1$@ removed %2$@ and erased the group messages on their device.";
 
 /* Message indicating that a remote user's request to join the group was approved by the local user. Embeds {{requesting user name}}. */
 "GROUP_REMOTE_USER_REQUEST_APPROVED_BY_LOCAL_USER_FORMAT" = "You approved a request to join the group from %@.";

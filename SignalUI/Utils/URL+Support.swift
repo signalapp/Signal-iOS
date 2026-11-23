@@ -10,6 +10,7 @@ extension URL {
         public static let debugLogs: URL = .supportArticle("360007318591")
         public static let deliveryIssue: URL = .supportArticle("4404859745690")
         public static let generic: URL = URL(string: "https://support.signal.org")!
+        public static let groupDataDeletion: URL = .supportArticle("360050427692#admin_remove")
         public static let groups: URL = .supportArticle("360007319331")
         public static let inactivePrimaryDevice: URL = .supportArticle("9021007554074")
         public static let linkedDevices: URL = .supportArticle("360007320551")
