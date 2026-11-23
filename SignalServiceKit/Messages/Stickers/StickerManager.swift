@@ -222,7 +222,7 @@ public class StickerManager {
     // MARK: - Sticker Packs
 
     public func allStickerPacks(transaction: DBReadTransaction) -> [StickerPackRecord] {
-        return StickerPackRecord.anyFetchAll(transaction: transaction)
+        return StickerPackRecord.fetchAll(tx: transaction)
     }
 
     public func installedStickerPacks(transaction: DBReadTransaction) -> [StickerPackRecord] {
@@ -255,7 +255,7 @@ public class StickerManager {
         transaction: DBWriteTransaction,
     ) {
         let packs: [StickerPackInfo] = stickerPackInfos.compactMap { stickerPackInfo in
-            guard let stickerPack = fetchStickerPack(stickerPackInfo: stickerPackInfo, transaction: transaction) else {
+            guard var stickerPack = fetchStickerPack(stickerPackInfo: stickerPackInfo, transaction: transaction) else {
                 Logger.info("Skipping uninstall; not saved or installed.")
                 return nil
             }
@@ -274,7 +274,7 @@ public class StickerManager {
                     uninstallSticker(stickerInfo: stickerInfo, transaction: transaction)
                 }
 
-                stickerPack.anyRemove(transaction: transaction)
+                stickerPack.delete(tx: transaction)
             } else {
                 stickerPack.updateWith(isInstalled: false, tx: transaction)
             }
@@ -312,7 +312,7 @@ public class StickerManager {
 
     public func fetchStickerPack(stickerPackInfo: StickerPackInfo, transaction: DBReadTransaction) -> StickerPackRecord? {
         let uniqueId = StickerPackRecord.uniqueId(forStickerPackInfo: stickerPackInfo)
-        return StickerPackRecord.anyFetch(uniqueId: uniqueId, transaction: transaction)
+        return StickerPackRecord.fetch(uniqueId: uniqueId, tx: transaction)
     }
 
     private func tryToDownloadAndSaveStickerPack(
@@ -345,7 +345,7 @@ public class StickerManager {
             return stickerPack
         }
 
-        for (index, pack) in packs.enumerated() {
+        for (index, var pack) in packs.enumerated() {
             pack.updateWith(sortOrder: Int64(index), tx: transaction)
         }
 
@@ -363,8 +363,7 @@ public class StickerManager {
     ) {
         // If we re-insert a sticker pack, make sure that it
         // has a new row id.
-        _ = stickerPackParam as NSCopying
-        let stickerPack = stickerPackParam.copy() as! StickerPackRecord
+        var stickerPack = stickerPackParam
         stickerPack.id = nil
 
         let oldCopy = fetchStickerPack(stickerPackInfo: stickerPack.info, transaction: transaction)
@@ -374,7 +373,7 @@ public class StickerManager {
         if let oldCopy {
             stickerPack.updateWith(isInstalled: oldCopy.isInstalled, tx: transaction)
         } else {
-            stickerPack.anyInsert(transaction: transaction)
+            stickerPack.insert(tx: transaction)
         }
 
         if stickerPack.isInstalled, wasLocallyInitiated {
@@ -424,6 +423,7 @@ public class StickerManager {
         wasLocallyInitiated: Bool,
         transaction: DBWriteTransaction,
     ) -> Promise<Void> {
+        var stickerPack = stickerPack
         if stickerPack.isInstalled {
             return .value(())
         }
@@ -1109,7 +1109,7 @@ public class StickerManager {
 
         for stickerPack in packsToRemove {
             owsFailDebug("Removing orphan pack")
-            stickerPack.anyRemove(transaction: tx)
+            stickerPack.delete(tx: tx)
         }
 
         if !stickersToRemove.isEmpty {
@@ -1124,7 +1124,7 @@ public class StickerManager {
         var stickerPacks = [String: StickerPackRecord]()
         var packsToRemove = [StickerPackRecord]()
 
-        for stickerPack in StickerPackRecord.anyFetchAll(transaction: tx) {
+        for stickerPack in StickerPackRecord.fetchAll(tx: tx) {
             if stickerPack.isInstalled || Self.isDefaultStickerPack(packId: stickerPack.info.packId) {
                 stickerPacks[stickerPack.info.asKey] = stickerPack
             } else {

@@ -6,10 +6,12 @@
 import Foundation
 public import GRDB
 
-public final class StickerPackRecord: SDSCodableModel, Decodable, Equatable, NSCopying {
+public struct StickerPackRecord: Codable, FetchableRecord, MutablePersistableRecord, Equatable {
     public static let databaseTableName: String = "model_StickerPack"
 
-    public var id: Int64?
+    public typealias RowId = RowIdType<StickerPackRecord>
+
+    public internal(set) var id: RowId?
     public let uniqueId: String
     public let info: StickerPackInfo
     public let title: String?
@@ -36,16 +38,37 @@ public final class StickerPackRecord: SDSCodableModel, Decodable, Equatable, NSC
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.id = try container.decodeIfPresent(Int64.self, forKey: .id)
+        self.id = try container.decodeIfPresent(RowId.self, forKey: .id)
         self.uniqueId = try container.decode(String.self, forKey: .uniqueId)
         let infoData = try container.decode(Data.self, forKey: .info)
-        self.info = try LegacySDSSerializer().deserializeLegacySDSData(infoData, ofClass: StickerPackInfo.self)
+        guard let info = try NSKeyedUnarchiver.unarchivedObject(ofClass: StickerPackInfo.self, from: infoData) else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .info,
+                in: container,
+                debugDescription: "Missing StickerPackInfo!",
+            )
+        }
+        self.info = info
         self.title = try container.decodeIfPresent(String.self, forKey: .title)
         self.author = try container.decodeIfPresent(String.self, forKey: .author)
         let coverData = try container.decode(Data.self, forKey: .cover)
-        self.cover = try LegacySDSSerializer().deserializeLegacySDSData(coverData, ofClass: StickerPackItem.self)
+        guard let cover = try NSKeyedUnarchiver.unarchivedObject(ofClass: StickerPackItem.self, from: coverData) else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .cover,
+                in: container,
+                debugDescription: "Missing cover StickerPackItem!",
+            )
+        }
+        self.cover = cover
         let itemsData = try container.decode(Data.self, forKey: .items)
-        self.items = try LegacySDSSerializer().deserializeLegacyArchivedArray(itemsData, ofClass: StickerPackItem.self)
+        guard let items = try NSKeyedUnarchiver.unarchivedArrayOfObjects(ofClass: StickerPackItem.self, from: itemsData) else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .items,
+                in: container,
+                debugDescription: "Missing StickerPackItems!",
+            )
+        }
+        self.items = items
         self.dateCreated = Date(timeIntervalSince1970: try container.decode(TimeInterval.self, forKey: .dateCreated))
         self.isInstalled = try container.decode(Bool.self, forKey: .isInstalled)
         self.sortOrder = try container.decode(Int64.self, forKey: .sortOrder)
@@ -56,11 +79,20 @@ public final class StickerPackRecord: SDSCodableModel, Decodable, Equatable, NSC
         try container.encodeIfPresent(self.id, forKey: .id)
         try container.encode(self.uniqueId, forKey: .uniqueId)
         try container.encode(0, forKey: .recordType)
-        try container.encode(LegacySDSSerializer().serializeAsLegacySDSData(self.info), forKey: .info)
+        try container.encode(
+            try NSKeyedArchiver.archivedData(withRootObject: self.info, requiringSecureCoding: true),
+            forKey: .info,
+        )
         try container.encodeIfPresent(self.title, forKey: .title)
         try container.encodeIfPresent(self.author, forKey: .author)
-        try container.encode(LegacySDSSerializer().serializeAsLegacySDSData(self.cover), forKey: .cover)
-        try container.encode(LegacySDSSerializer().serializeAsLegacySDSData(self.items as [NSSecureCoding] as NSArray), forKey: .items)
+        try container.encode(
+            try NSKeyedArchiver.archivedData(withRootObject: self.cover, requiringSecureCoding: true),
+            forKey: .cover,
+        )
+        try container.encode(
+            try NSKeyedArchiver.archivedData(withRootObject: self.items as NSArray, requiringSecureCoding: true),
+            forKey: .items,
+        )
         try container.encode(self.dateCreated.timeIntervalSince1970, forKey: .dateCreated)
         try container.encode(self.isInstalled, forKey: .isInstalled)
         try container.encode(self.sortOrder, forKey: .sortOrder)
@@ -78,7 +110,7 @@ public final class StickerPackRecord: SDSCodableModel, Decodable, Equatable, NSC
         return true
     }
 
-    convenience init(
+    init(
         info: StickerPackInfo,
         title: String?,
         author: String?,
@@ -103,7 +135,7 @@ public final class StickerPackRecord: SDSCodableModel, Decodable, Equatable, NSC
     }
 
     private init(
-        id: Int64?,
+        id: RowId?,
         uniqueId: String,
         info: StickerPackInfo,
         title: String?,
@@ -124,21 +156,6 @@ public final class StickerPackRecord: SDSCodableModel, Decodable, Equatable, NSC
         self.dateCreated = dateCreated
         self.isInstalled = isInstalled
         self.sortOrder = sortOrder
-    }
-
-    public func copy(with zone: NSZone? = nil) -> Any {
-        return Self(
-            id: self.id,
-            uniqueId: self.uniqueId,
-            info: self.info,
-            title: self.title,
-            author: self.author,
-            cover: self.cover,
-            items: self.items,
-            dateCreated: self.dateCreated,
-            isInstalled: self.isInstalled,
-            sortOrder: self.sortOrder,
-        )
     }
 
     public var packId: Data {
@@ -165,21 +182,36 @@ public final class StickerPackRecord: SDSCodableModel, Decodable, Equatable, NSC
         return stickerPackInfo.asKey
     }
 
-    func updateWith(isInstalled: Bool, tx: DBWriteTransaction) {
-        anyUpdate(transaction: tx, block: { $0.isInstalled = isInstalled })
+    mutating func updateWith(isInstalled: Bool, tx: DBWriteTransaction) {
+        self.isInstalled = isInstalled
+        updateColumns([CodingKeys.isInstalled.set(to: isInstalled)], tx: tx)
     }
 
-    func updateWith(sortOrder: Int64, tx: DBWriteTransaction) {
-        anyUpdate(transaction: tx, block: {
-            $0.sortOrder = sortOrder
-        })
+    mutating func updateWith(sortOrder: Int64, tx: DBWriteTransaction) {
+        self.sortOrder = sortOrder
+        updateColumns([CodingKeys.sortOrder.set(to: sortOrder)], tx: tx)
     }
 
-    func updateWith(isInstalled: Bool, sortOrder: Int64, tx: DBWriteTransaction) {
-        anyUpdate(transaction: tx, block: {
-            $0.isInstalled = isInstalled
-            $0.sortOrder = sortOrder
-        })
+    mutating func updateWith(isInstalled: Bool, sortOrder: Int64, tx: DBWriteTransaction) {
+        self.isInstalled = isInstalled
+        self.sortOrder = sortOrder
+        updateColumns(
+            [
+                CodingKeys.isInstalled.set(to: isInstalled),
+                CodingKeys.sortOrder.set(to: sortOrder),
+            ],
+            tx: tx,
+        )
+    }
+
+    /// Updates only the given columns, on the row matching this pack's
+    /// `uniqueId`. A no-op if no such row exists.
+    private func updateColumns(_ assignments: [ColumnAssignment], tx: DBWriteTransaction) {
+        failIfThrows {
+            _ = try StickerPackRecord
+                .filter(CodingKeys.uniqueId == uniqueId)
+                .updateAll(tx.database, assignments)
+        }
     }
 
     func item(forStickerId stickerId: UInt32) -> StickerPackItem? {
@@ -194,5 +226,33 @@ public final class StickerPackRecord: SDSCodableModel, Decodable, Equatable, NSC
                 .select(max(Column(CodingKeys.sortOrder)), as: Int64.self)
                 .fetchOne(tx.database)
         }
+    }
+
+    // MARK: -
+
+    public mutating func didInsert(with rowID: Int64, for column: String?) {
+        id = RowId(rawValue: rowID)
+    }
+
+    static func fetch(uniqueId: String, tx: DBReadTransaction) -> StickerPackRecord? {
+        return failIfThrows {
+            return try StickerPackRecord
+                .filter(CodingKeys.uniqueId == uniqueId)
+                .fetchOne(tx.database)
+        }
+    }
+
+    static func fetchAll(tx: DBReadTransaction) -> [StickerPackRecord] {
+        return failIfThrows {
+            return try StickerPackRecord.fetchAll(tx.database)
+        }
+    }
+
+    mutating func insert(tx: DBWriteTransaction) {
+        failIfThrows { try self.insert(tx.database) }
+    }
+
+    func delete(tx: DBWriteTransaction) {
+        failIfThrows { try self.delete(tx.database) }
     }
 }
