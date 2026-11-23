@@ -77,12 +77,17 @@ class CallControls: UIView {
         viewModel.didPressMore()
     }
 
-    private lazy var logBookmarkButton = createButton(
-        iconName: "error-circle",
-        accessibilityLabel: "Internal: log call issue",
-    ) { [viewModel] _ in
-        viewModel.didPressLogBookmark()
-    }
+    /// Not actually shown as part of the controls stack.
+    private(set) lazy var internalLogBookmarkButton: CallButton = {
+        let button = createButton(
+            iconName: "error-circle",
+            accessibilityLabel: "Internal: log call issue",
+        ) { [viewModel] _ in
+            viewModel.didPressLogBookmark()
+        }
+        button.isSmall = true
+        return button
+    }()
 
     private lazy var joinButtonActivityIndicator = UIActivityIndicatorView(style: .medium)
 
@@ -184,9 +189,6 @@ class CallControls: UIView {
         stackView.addArrangedSubview(videoButton)
         stackView.addArrangedSubview(muteButton)
         stackView.addArrangedSubview(moreButton)
-        if DebugFlags.internalSettings {
-            stackView.addArrangedSubview(logBookmarkButton)
-        }
         stackView.addArrangedSubview(ringButton)
         stackView.addArrangedSubview(hangUpButton)
 

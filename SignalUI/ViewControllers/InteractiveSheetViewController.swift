@@ -109,7 +109,7 @@ open class InteractiveSheetViewController: OWSViewController, UIGestureRecognize
 
     // MARK: -
 
-    public class SheetView: UIView {
+    private class SheetView: UIView {
         weak var interactiveSheetViewController: InteractiveSheetViewController?
 
         private let canInteractWithParent: Bool
@@ -123,7 +123,7 @@ open class InteractiveSheetViewController: OWSViewController, UIGestureRecognize
             super.init(frame: .zero)
         }
 
-        override public func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
             guard self.canInteractWithParent else {
                 return super.hitTest(point, with: event)
             }
@@ -136,11 +136,14 @@ open class InteractiveSheetViewController: OWSViewController, UIGestureRecognize
                 return super.hitTest(point, with: event)
             }
 
-            let sheetContent = interactiveSheetViewController.sheetContainerView
-            let pointInSheet = self.convert(point, to: sheetContent)
-            if sheetContent.bounds.contains(pointInSheet) {
-                // Hit in sheet
-                return super.hitTest(point, with: event)
+            // super.hitTest returns self or one of our descendant subviews. If
+            // it's self then ignore, because we're a passthrough sheet; we only
+            // want to handle our subview hits.
+            if
+                let hitView = super.hitTest(point, with: event),
+                hitView !== self
+            {
+                return hitView
             }
 
             // Hit in parent

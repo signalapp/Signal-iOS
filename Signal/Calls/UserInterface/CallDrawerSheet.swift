@@ -332,6 +332,20 @@ class CallDrawerSheet: InteractiveSheetViewController, UITableViewDelegate, Call
             callControls.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 10),
         ])
 
+        if DebugFlags.internalSettings {
+            // Float above the sheet, over the call view.
+            let button = callControls.internalLogBookmarkButton
+            button.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(button)
+            NSLayoutConstraint.activate([
+                button.leadingAnchor.constraint(
+                    equalTo: view.safeAreaLayoutGuide.leadingAnchor,
+                    constant: 16,
+                ),
+                button.bottomAnchor.constraint(equalTo: contentView.topAnchor, constant: -40),
+            ])
+        }
+
         updateMembers()
     }
 
