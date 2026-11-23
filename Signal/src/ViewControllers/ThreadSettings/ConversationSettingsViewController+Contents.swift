@@ -1329,10 +1329,12 @@ extension ConversationSettingsViewController {
                     return cell
                 },
                 actionBlock: {
-                    SignalApp.shared.presentConversationForThread(
-                        threadUniqueId: groupThread.uniqueId,
-                        animated: true,
-                    )
+                    SignalApp.shared.dismissAllModals(animated: true, completion: {
+                        SignalApp.shared.presentConversationForThread(
+                            threadUniqueId: groupThread.uniqueId,
+                            animated: true,
+                        )
+                    })
                 },
             ))
         }
