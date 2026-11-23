@@ -1864,7 +1864,7 @@ final class AppLifecycleManager: NSObject, UNUserNotificationCenterDelegate {
     private func clearAppropriateNotificationsAndRestoreBadgeCount() {
         AssertIsOnMainThread()
 
-        guard DebugFlags.clearNotificationsOnAppActivate.get() else {
+        guard RemoteConfig.current.clearNotificationsOnAppActivate else {
             return
         }
 

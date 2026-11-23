@@ -319,6 +319,12 @@ public class RemoteConfig {
 
     // MARK: -
 
+    public var clearNotificationsOnAppActivate: Bool {
+        return isEnabled(.clearNotificationsOnAppActivate)
+    }
+
+    // MARK: -
+
     public var shouldCheckForServiceExtensionFailures: Bool {
         return !isEnabled(.serviceExtensionFailureKillSwitch)
     }
@@ -759,6 +765,7 @@ private enum IsEnabledFlag: String, FlagType {
     case cardGiftDonationKillSwitch = "ios.cardGiftDonationKillSwitch"
     case cardMonthlyDonationKillSwitch = "ios.cardMonthlyDonationKillSwitch"
     case cardOneTimeDonationKillSwitch = "ios.cardOneTimeDonationKillSwitch"
+    case clearNotificationsOnAppActivate = "ios.clearNotificationsOnAppActivate"
     case contactSharingV2 = "ios.contactSharingV2.2"
     case enableAutoAPNSRotation = "ios.enableAutoAPNSRotation"
     case enableGifSearch = "global.gifSearch"
@@ -788,6 +795,7 @@ private enum IsEnabledFlag: String, FlagType {
         case .cardGiftDonationKillSwitch: false
         case .cardMonthlyDonationKillSwitch: false
         case .cardOneTimeDonationKillSwitch: false
+        case .clearNotificationsOnAppActivate: true
         case .contactSharingV2: false
         case .enableAutoAPNSRotation: false
         case .enableGifSearch: false
