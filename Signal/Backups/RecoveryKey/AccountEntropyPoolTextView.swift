@@ -33,6 +33,8 @@ class AccountEntropyPoolTextView: UIView, TextViewWithPlaceholderDelegate {
     private let mode: Mode
     private let lineSpacing: CGFloat
 
+    var editorFont: UIFont? { textView.editorFont }
+
     var aepContents: AEPContents {
         switch mode {
         case .display(let displayableAEP):

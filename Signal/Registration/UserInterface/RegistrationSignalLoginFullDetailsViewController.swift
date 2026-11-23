@@ -39,6 +39,33 @@ class RegistrationSignalLoginFullDetailsViewController: OWSViewController {
         static let zeroWidthSpace = "\u{200B}"
     }
 
+    lazy var accountIdLabel: UILabel = {
+        let accountIdLabel = UILabel()
+        accountIdLabel.textColor = .Signal.label
+        accountIdLabel.numberOfLines = 0
+        accountIdLabel.lineBreakMode = .byWordWrapping
+        // Allow line breaks only after the hyphens, so each group of the UUID stays on one line.
+        let accountId = state.aci.serviceIdUppercaseString
+        accountIdLabel.text = accountId.replacingOccurrences(
+            of: "-",
+            with: "-\(Constants.zeroWidthSpace)",
+        )
+        accountIdLabel.accessibilityLabel = accountId
+        return accountIdLabel
+    }()
+
+    lazy var aepTextView: AccountEntropyPoolTextView = {
+        let aepTextView = AccountEntropyPoolTextView(
+            mode: .display(state.aep.forDisplay),
+            lineSpacing: Constants.recoveryKeyLineSpacing,
+        )
+        // The field supplies the background, corners, and insets; the text
+        // view sizes its font to fill whatever width remains.
+        aepTextView.layer.cornerRadius = 0
+        aepTextView.layoutMargins = Constants.recoveryKeyInsets
+        return aepTextView
+    }()
+
     private let state: RegistrationSignalLoginFullDetailsState
 
     init(state: RegistrationSignalLoginFullDetailsState) {
@@ -65,24 +92,6 @@ class RegistrationSignalLoginFullDetailsViewController: OWSViewController {
             self?.dismiss(animated: true)
         }
 
-        // Account ID
-
-        let accountIdLabel = UILabel()
-        accountIdLabel.font = .monospacedSystemFont(
-            ofSize: UIFont.dynamicTypeBodyClamped.pointSize,
-            weight: .regular,
-        )
-        accountIdLabel.textColor = .Signal.label
-        accountIdLabel.numberOfLines = 0
-        accountIdLabel.lineBreakMode = .byWordWrapping
-        // Allow line breaks only after the hyphens, so each group of the UUID stays on one line.
-        let accountId = state.aci.serviceIdUppercaseString
-        accountIdLabel.text = accountId.replacingOccurrences(
-            of: "-",
-            with: "-\(Constants.zeroWidthSpace)",
-        )
-        accountIdLabel.accessibilityLabel = accountId
-
         let accountIdField = buildField(
             contentView: accountIdLabel,
             actionAccessibilityLabel: OWSLocalizedString(
@@ -94,17 +103,6 @@ class RegistrationSignalLoginFullDetailsViewController: OWSViewController {
             },
             actionImage: .copy,
         )
-
-        // Recovery Key
-
-        let aepTextView = AccountEntropyPoolTextView(
-            mode: .display(state.aep.forDisplay),
-            lineSpacing: Constants.recoveryKeyLineSpacing,
-        )
-        // The field supplies the background, corners, and insets; the text
-        // view sizes its font to fill whatever width remains.
-        aepTextView.layer.cornerRadius = 0
-        aepTextView.layoutMargins = Constants.recoveryKeyInsets
 
         let recoveryKeyField = buildField(
             contentView: aepTextView,
@@ -162,6 +160,11 @@ class RegistrationSignalLoginFullDetailsViewController: OWSViewController {
             isScrollable: true,
         )
         stackView.spacing = Constants.sectionSpacing
+    }
+
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+        accountIdLabel.font = aepTextView.editorFont
     }
 
     // MARK: Views
