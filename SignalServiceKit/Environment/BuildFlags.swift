@@ -103,6 +103,7 @@ public enum BuildFlags {
     public static let deleteForMeToast = build <= .internal
 
     public static let groupDataDeletionReceive = build <= .dev
+    public static let groupDataDeletionSend = groupDataDeletionReceive && build <= .dev
 }
 
 // MARK: -

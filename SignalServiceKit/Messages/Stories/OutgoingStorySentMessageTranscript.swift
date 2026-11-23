@@ -182,7 +182,7 @@ public class OutgoingStorySentMessageTranscript: OutgoingSyncMessage {
                 let groupThread = TSGroupThread.fetchThread(forGroupIdData: groupId, tx: transaction),
                 let groupModel = groupThread.groupModel as? TSGroupModelV2
             {
-                builder.setGroup(try GroupsV2Protos.buildGroupContextProto(groupModel: groupModel, groupChangeProtoData: nil))
+                builder.setGroup(try GroupsV2Protos.buildGroupContextProto(groupModel: groupModel, groupChangeProtoData: nil, deleteData: nil))
             }
 
             return try builder.build()

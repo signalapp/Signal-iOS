@@ -436,13 +436,22 @@ public class GroupManager: NSObject {
 
     // MARK: - Remove From Group / Revoke Invite
 
+    /// - Parameter requestDataDeletion: Whether to ask the removed members to delete
+    /// their group data.
     public static func removeFromGroupOrRevokeInviteV2(
         secretParams: GroupSecretParams,
         serviceIds: [ServiceId],
+        requestDataDeletion: Bool,
     ) async throws {
         try await updateGroupV2(secretParams: secretParams, description: "Remove from group or revoke invite") { groupChangeSet in
             for serviceId in serviceIds {
                 groupChangeSet.removeMember(serviceId)
+            }
+            if requestDataDeletion {
+                // Only full members are asked to delete their data. Building the change narrows the
+                // request to the full members it removes, so invited members (by ACI or PNI) are left out.
+                owsAssertDebug(BuildFlags.groupDataDeletionSend)
+                groupChangeSet.setDataDeletionRequest(.membersRemoved(Set(serviceIds.compactMap { $0 as? Aci })))
             }
         }
     }
@@ -580,10 +589,16 @@ public class GroupManager: NSObject {
 
     // MARK: - Group Terminate
 
-    public static func terminateGroup(groupModel: TSGroupModelV2) async throws {
+    /// - Parameter requestDataDeletion: Whether to ask every member, including the
+    /// local user, to delete their group data.
+    public static func terminateGroup(groupModel: TSGroupModelV2, requestDataDeletion: Bool) async throws {
         try await refreshGroupSendEndorsementsIfNeeded(groupModel: groupModel)
         try await updateGroupV2(secretParams: groupModel.secretParams(), description: "Terminate group") { groupChangeSet in
             groupChangeSet.setShouldTerminateGroup()
+            if requestDataDeletion {
+                owsAssertDebug(BuildFlags.groupDataDeletionSend)
+                groupChangeSet.setDataDeletionRequest(.groupTerminated)
+            }
         }
     }
 
@@ -747,6 +762,7 @@ public class GroupManager: NSObject {
         isUrgent: Bool = false,
         isDeletingAccount: Bool = false,
         groupChangeProtoData: Data? = nil,
+        dataDeletionRequest: GroupDataDeletionRequest? = nil,
     ) async -> Promise<Void> {
         return await SSKEnvironment.shared.databaseStorageRef.awaitableWrite { transaction -> Promise<Void> in
             let dmConfigurationStore = DependenciesBridge.shared.disappearingMessagesConfigurationStore
@@ -762,6 +778,7 @@ public class GroupManager: NSObject {
                 additionalRecipients: Self.invitedMembers(in: thread),
                 isUrgent: isUrgent,
                 isDeletingAccount: isDeletingAccount,
+                dataDeletionRequest: dataDeletionRequest,
                 transaction: transaction,
             )
             // "changeActionsProtoData" is _not_ an attachment, it is just put on

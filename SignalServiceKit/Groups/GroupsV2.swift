@@ -187,6 +187,7 @@ public enum GroupChangeActionFetchSource {
 public struct GroupsV2BuiltGroupChange {
     let proto: GroupsProtoGroupChangeActions
     let groupUpdateMessageBehavior: GroupUpdateMessageBehavior
+    let dataDeletionRequest: GroupDataDeletionRequest?
 }
 
 // MARK: -

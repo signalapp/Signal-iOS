@@ -200,7 +200,7 @@ public class OutgoingStoryMessage: TransientOutgoingMessage {
 
         do {
             if let groupThread = thread as? TSGroupThread, let groupModel = groupThread.groupModel as? TSGroupModelV2 {
-                builder.setGroup(try GroupsV2Protos.buildGroupContextProto(groupModel: groupModel, groupChangeProtoData: nil))
+                builder.setGroup(try GroupsV2Protos.buildGroupContextProto(groupModel: groupModel, groupChangeProtoData: nil, deleteData: nil))
             }
 
             return try builder.build()

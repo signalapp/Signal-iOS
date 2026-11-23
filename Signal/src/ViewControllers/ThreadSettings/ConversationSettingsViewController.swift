@@ -711,7 +711,7 @@ class ConversationSettingsViewController: OWSTableViewController2, BadgeCollecti
                                 from: self,
                                 title: CommonStrings.updatingModal,
                             ) {
-                                try await GroupManager.terminateGroup(groupModel: groupModelV2)
+                                try await GroupManager.terminateGroup(groupModel: groupModelV2, requestDataDeletion: false)
                             }
                             self.reloadThreadAndUpdateContent()
                         } catch {

@@ -194,7 +194,7 @@ extension GroupViewHelper {
             actionTitle: actionTitle,
             updateDescription: "Remove user from group",
             updateBlock: { (secretParams, serviceId: ServiceId) in
-                try await GroupManager.removeFromGroupOrRevokeInviteV2(secretParams: secretParams, serviceIds: [serviceId])
+                try await GroupManager.removeFromGroupOrRevokeInviteV2(secretParams: secretParams, serviceIds: [serviceId], requestDataDeletion: false)
             },
         )
     }

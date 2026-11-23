@@ -90,7 +90,7 @@ final class GroupDataDeletionManagerTests: SSKBaseTest {
             _ = self.insertInfoMessage(in: groupThread, tx: tx)
             _ = self.insertInfoMessage(in: groupThread, tx: tx)
             let preservedMessage = self.insertInfoMessage(in: groupThread, tx: tx)
-            self.groupDataDeletionManager.deleteGroupData(
+            self.groupDataDeletionManager.beginDeletingGroupData(
                 groupThread: groupThread,
                 preservedInteraction: preservedMessage,
                 localIdentifiers: .forUnitTests,
@@ -126,7 +126,7 @@ final class GroupDataDeletionManagerTests: SSKBaseTest {
                 transaction: tx,
             )
             let preservedMessage = insertInfoMessage(in: groupThread, tx: tx)
-            groupDataDeletionManager.deleteGroupData(
+            groupDataDeletionManager.beginDeletingGroupData(
                 groupThread: groupThread,
                 preservedInteraction: preservedMessage,
                 localIdentifiers: .forUnitTests,
@@ -173,20 +173,27 @@ final class GroupDataDeletionManagerTests: SSKBaseTest {
         return groupThread
     }
 
-    private func deleteGroupDataAndFetchGroupModel(groupThread: TSGroupThread, tx: DBWriteTransaction) -> TSGroupModelV2 {
-        groupDataDeletionManager.deleteGroupData(
+    private func deleteGroupDataAndFetchGroupModel(
+        groupThread: TSGroupThread,
+        keepMembers: Bool,
+        tx: DBWriteTransaction,
+    ) -> TSGroupModelV2 {
+        groupDataDeletionManager.beginDeletingGroupData(
             groupThread: groupThread,
             preservedInteraction: insertInfoMessage(in: groupThread, tx: tx),
             localIdentifiers: .forUnitTests,
             tx: tx,
         )
+        if !keepMembers {
+            groupDataDeletionManager.finishDeletingGroupData(groupThread: groupThread, tx: tx)
+        }
         return TSGroupThread.fetchViaCache(uniqueId: groupThread.uniqueId, transaction: tx)!.groupModel as! TSGroupModelV2
     }
 
     func testClearsGroupInfoForRemovedMember() {
         let groupModel = write { tx in
             let groupThread = insertGroupThreadWithInfo(isLocalUserMember: false, isTerminated: false, tx: tx)
-            return deleteGroupDataAndFetchGroupModel(groupThread: groupThread, tx: tx)
+            return deleteGroupDataAndFetchGroupModel(groupThread: groupThread, keepMembers: false, tx: tx)
         }
 
         XCTAssertTrue(groupModel.isDeletedTombstone)
@@ -205,7 +212,7 @@ final class GroupDataDeletionManagerTests: SSKBaseTest {
     func testClearsEveryMemberOfEndedGroup() {
         let groupModel = write { tx in
             let groupThread = insertGroupThreadWithInfo(isLocalUserMember: true, isTerminated: true, tx: tx)
-            return deleteGroupDataAndFetchGroupModel(groupThread: groupThread, tx: tx)
+            return deleteGroupDataAndFetchGroupModel(groupThread: groupThread, keepMembers: false, tx: tx)
         }
 
         XCTAssertTrue(groupModel.isDeletedTombstone)
@@ -214,10 +221,36 @@ final class GroupDataDeletionManagerTests: SSKBaseTest {
         XCTAssertNil(groupModel.descriptionText)
     }
 
+    func testKeepsMembersUntilRemoved() {
+        let (keptGroupModel, removedGroupModel) = write { tx in
+            let groupThread = insertGroupThreadWithInfo(isLocalUserMember: true, isTerminated: true, tx: tx)
+            let keptGroupModel = deleteGroupDataAndFetchGroupModel(groupThread: groupThread, keepMembers: true, tx: tx)
+            groupDataDeletionManager.finishDeletingGroupData(groupThread: groupThread, tx: tx)
+            let removedGroupModel = TSGroupThread.fetchViaCache(uniqueId: groupThread.uniqueId, transaction: tx)!.groupModel
+            return (keptGroupModel, removedGroupModel)
+        }
+
+        XCTAssertTrue(keptGroupModel.isDeletedTombstone)
+        XCTAssertEqual(keptGroupModel.groupMembership.fullMembers.count, 3)
+        XCTAssertNil(keptGroupModel.descriptionText)
+        XCTAssertNil(keptGroupModel.avatarUrlPath)
+        XCTAssertTrue(removedGroupModel.groupMembership.allMembersOfAnyKind.isEmpty)
+    }
+
+    func testRemovingMembersLeavesGroupThatIsNotTombstone() {
+        let groupModel = write { tx in
+            let groupThread = insertGroupThreadWithInfo(isLocalUserMember: true, isTerminated: true, tx: tx)
+            groupDataDeletionManager.finishDeletingGroupData(groupThread: groupThread, tx: tx)
+            return TSGroupThread.fetchViaCache(uniqueId: groupThread.uniqueId, transaction: tx)!.groupModel
+        }
+
+        XCTAssertEqual(groupModel.groupMembership.fullMembers.count, 3)
+    }
+
     func testTombstoneFlagSurvivesLocalUpdatesAndArchiving() throws {
         let tombstone = write { tx in
             let groupThread = insertGroupThreadWithInfo(isLocalUserMember: false, isTerminated: false, tx: tx)
-            return deleteGroupDataAndFetchGroupModel(groupThread: groupThread, tx: tx)
+            return deleteGroupDataAndFetchGroupModel(groupThread: groupThread, keepMembers: false, tx: tx)
         }
 
         let locallyUpdated = try tombstone.asBuilder.buildAsV2()
@@ -236,7 +269,7 @@ final class GroupDataDeletionManagerTests: SSKBaseTest {
             XCTAssertFalse(groupThread.shouldShowAsDeletedTombstone)
             XCTAssertTrue(groupThread.canSaveDraft)
 
-            let tombstone = deleteGroupDataAndFetchGroupModel(groupThread: groupThread, tx: tx)
+            let tombstone = deleteGroupDataAndFetchGroupModel(groupThread: groupThread, keepMembers: false, tx: tx)
 
             func reloadThread(updatingTo groupModel: TSGroupModelV2) -> TSGroupThread {
                 groupThread.update(with: groupModel, transaction: tx)
@@ -268,7 +301,7 @@ final class GroupDataDeletionManagerTests: SSKBaseTest {
     func testTombstoneRejectsChanges() throws {
         try write { tx in
             let groupThread = insertGroupThreadWithInfo(isLocalUserMember: false, isTerminated: false, tx: tx)
-            _ = deleteGroupDataAndFetchGroupModel(groupThread: groupThread, tx: tx)
+            _ = deleteGroupDataAndFetchGroupModel(groupThread: groupThread, keepMembers: false, tx: tx)
             let tombstoneThread = TSGroupThread.fetchViaCache(uniqueId: groupThread.uniqueId, transaction: tx)!
 
             XCTAssertThrowsError(try GroupsV2IncomingChanges.applyChangesToGroupModel(
@@ -292,7 +325,7 @@ final class GroupDataDeletionManagerTests: SSKBaseTest {
     func testReAddOverTombstoneDescribesOnlyLocalUser() throws {
         let (tombstone, reAddedGroupModel) = write { tx in
             let groupThread = insertGroupThreadWithInfo(isLocalUserMember: false, isTerminated: false, tx: tx)
-            let tombstone = deleteGroupDataAndFetchGroupModel(groupThread: groupThread, tx: tx)
+            let tombstone = deleteGroupDataAndFetchGroupModel(groupThread: groupThread, keepMembers: false, tx: tx)
 
             var membershipBuilder = GroupMembership.Builder()
             membershipBuilder.addFullMember(LocalIdentifiers.forUnitTests.aci, role: .normal)
@@ -530,6 +563,103 @@ final class GroupDataDeletionManagerTests: SSKBaseTest {
             XCTFail("Expected the local user's removal of another user with data deletion.")
         }
     }
+
+    // MARK: - Sending
+
+    func testRemovalRequestOnlyNamesMembersTheChangeRemoves() throws {
+        let formerMemberAci = Aci.constantForTesting("00000000-0000-4000-8000-00000000000C")
+        let groupModel = write { tx in
+            insertGroupThreadWithMembers(tx: tx).groupModel as! TSGroupModelV2
+        }
+
+        let changes = try GroupsV2OutgoingChanges(for: groupModel)
+        changes.removeMember(otherAci)
+        changes.removeMember(formerMemberAci)
+        changes.setDataDeletionRequest(.membersRemoved([otherAci, formerMemberAci]))
+        let builtChange = try XCTUnwrap(changes.buildGroupChangeProto(
+            currentGroupModel: groupModel,
+            currentDisappearingMessageToken: .disabledToken,
+            localIdentifiers: .forUnitTests,
+            profileKeyCredentials: [:],
+            remoteConfig: RemoteConfig(clockSkew: 0, valueFlags: [:]),
+        ))
+
+        XCTAssertEqual(builtChange.proto.deleteMembers.count, 1)
+        XCTAssertEqual(builtChange.dataDeletionRequest, .membersRemoved([otherAci]))
+    }
+
+    func testUpdateMessageCarriesDeleteData() throws {
+        let dataMessage = try write { tx in
+            let groupThread = insertGroupThreadWithMembers(tx: tx)
+            let message = OutgoingGroupUpdateMessage(
+                in: groupThread,
+                additionalRecipients: [],
+                dataDeletionRequest: .membersRemoved([otherAci]),
+                transaction: tx,
+            )
+            return try XCTUnwrap(message.buildDataMessage(groupThread, transaction: tx))
+        }
+
+        XCTAssertEqual(dataMessage.groupV2?.deleteData?.memberAcis, [otherAci.serviceIdBinary])
+    }
+
+    func testUpdateMessageKeepsDataDeletionRequestWhenArchived() throws {
+        let requests: [GroupDataDeletionRequest?] = [.membersRemoved([otherAci]), .groupTerminated, nil]
+        for request in requests {
+            let message = write { tx in
+                OutgoingGroupUpdateMessage(
+                    in: insertGroupThreadWithMembers(tx: tx),
+                    additionalRecipients: [],
+                    dataDeletionRequest: request,
+                    transaction: tx,
+                )
+            }
+
+            let unarchived = try XCTUnwrap(NSKeyedUnarchiver.unarchivedObject(
+                ofClass: OutgoingGroupUpdateMessage.self,
+                from: NSKeyedArchiver.archivedData(withRootObject: message, requiringSecureCoding: true),
+            ))
+            XCTAssertEqual(unarchived.dataDeletionRequest, request)
+        }
+    }
+
+    func testEndingGroupUpdateRemovesKeptMembersWhenSent() {
+        assertKeptMembersAreRemoved { message, tx in
+            message.updateWithSendSuccess(tx: tx)
+        }
+    }
+
+    func testEndingGroupUpdateRemovesKeptMembersWhenSendFails() {
+        assertKeptMembersAreRemoved { message, tx in
+            message.updateWithAllSendingRecipientsMarkedAsFailed(transaction: tx)
+        }
+    }
+
+    private func assertKeptMembersAreRemoved(
+        finishSending: (OutgoingGroupUpdateMessage, DBWriteTransaction) -> Void,
+        file: StaticString = #filePath,
+        line: UInt = #line,
+    ) {
+        let (keptMemberCount, remainingMemberCount) = write { tx in
+            let groupThread = insertGroupThreadWithInfo(isLocalUserMember: true, isTerminated: true, tx: tx)
+            let keptMemberCount = deleteGroupDataAndFetchGroupModel(groupThread: groupThread, keepMembers: true, tx: tx)
+                .groupMembership.fullMembers.count
+
+            let message = OutgoingGroupUpdateMessage(
+                in: groupThread,
+                additionalRecipients: [],
+                dataDeletionRequest: .groupTerminated,
+                transaction: tx,
+            )
+            finishSending(message, tx)
+
+            let groupModel = TSGroupThread.fetchViaCache(uniqueId: groupThread.uniqueId, transaction: tx)!.groupModel
+            return (keptMemberCount, groupModel.groupMembership.fullMembers.count)
+        }
+
+        XCTAssertEqual(keptMemberCount, 3, file: file, line: line)
+        XCTAssertEqual(remainingMemberCount, 0, file: file, line: line)
+    }
 }
 
 // MARK: -
@@ -612,6 +742,30 @@ final class GroupDataDeletionRequestTests: SSKBaseTest {
 
     func testRejectsEmptyRequest() {
         XCTAssertNil(makeRequest(removedAcis: [Self.memberAci]))
+    }
+
+    func testAcceptsRequestsFromLocalUser() {
+        let localAci = LocalIdentifiers.forUnitTests.aci
+        var membershipBuilder = groupMembership.asBuilder
+        membershipBuilder.addFullMember(localAci, role: .administrator)
+        let oldGroupMembership = membershipBuilder.build()
+
+        let cases: [(GroupDataDeletionRequest, removedAcis: Set<Aci>, terminatesGroup: Bool)] = [
+            (.membersRemoved([Self.memberAci]), [Self.memberAci], false),
+            (.groupTerminated, [], true),
+        ]
+        for (request, removedAcis, terminatesGroup) in cases {
+            XCTAssertEqual(
+                GroupDataDeletionRequest(
+                    received: ReceivedGroupDataDeletionRequest(deleteData: request.asProto, senderAci: localAci),
+                    changeAuthorAci: localAci,
+                    oldGroupMembership: oldGroupMembership,
+                    removedAcis: removedAcis,
+                    terminatesGroup: terminatesGroup,
+                ),
+                request,
+            )
+        }
     }
 
     func testAppliedRemovalCarriesValidatedRequest() throws {

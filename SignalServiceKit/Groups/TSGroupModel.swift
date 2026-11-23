@@ -311,23 +311,6 @@ public final class TSGroupModelV2: TSGroupModel {
             requireAdminApproval: requireAdminApproval,
         )
     }
-
-    // MARK: -
-
-    /// A copy of this group with most of its data deleted.
-    func clearedForDataDeletion() throws -> TSGroupModelV2 {
-        var builder = self.asBuilder
-        builder.groupMembership = GroupMembership()
-        builder.groupAccess = .defaultForV2
-        builder.descriptionText = nil
-        builder.avatarDataState = .missing
-        builder.avatarUrlPath = nil
-        builder.inviteLinkPassword = nil
-        builder.isAnnouncementsOnly = false
-        builder.addedByAddress = nil
-        builder.isDeletedTombstone = true
-        return try builder.buildAsV2()
-    }
 }
 
 // MARK: -

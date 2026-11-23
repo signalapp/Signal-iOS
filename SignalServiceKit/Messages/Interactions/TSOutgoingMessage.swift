@@ -562,6 +562,7 @@ extension TSOutgoingMessage {
             let groupContextV2 = try GroupsV2Protos.buildGroupContextProto(
                 groupModel: groupModel,
                 groupChangeProtoData: self.changeActionsProtoData,
+                deleteData: (self as? OutgoingGroupUpdateMessage)?.dataDeletionRequest?.asProto,
             )
             builder.setGroupV2(groupContextV2)
             return .addedWithoutGroupAvatar

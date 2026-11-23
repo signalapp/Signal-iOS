@@ -17,6 +17,8 @@ public protocol GroupUpdateInfoMessageInserter {
         transaction: DBWriteTransaction,
     )
 
+    /// - Parameter dataDeletionRequest: A data deletion request that has already been
+    /// validated, or nil if there is no request to delete data.
     func insertGroupUpdateInfoMessage(
         localIdentifiers: LocalIdentifiers,
         spamReportingMetadata: GroupUpdateSpamReportingMetadata,
@@ -239,7 +241,7 @@ class GroupUpdateInfoMessageInserterImpl: GroupUpdateInfoMessageInserter {
             dataDeletionItem != nil,
             let dataDeletionMessage = insertedMessages.first?.message
         {
-            groupDataDeletionManager.deleteGroupData(
+            groupDataDeletionManager.beginDeletingGroupData(
                 groupThread: groupThread,
                 preservedInteraction: dataDeletionMessage,
                 localIdentifiers: localIdentifiers,

@@ -562,7 +562,7 @@ private extension GroupMemberRequestsAndInvitesViewController {
         GroupViewUtils.updateGroupWithActivityIndicator(
             fromViewController: self,
             updateBlock: {
-                try await GroupManager.removeFromGroupOrRevokeInviteV2(secretParams: groupModelV2.secretParams(), serviceIds: serviceIds)
+                try await GroupManager.removeFromGroupOrRevokeInviteV2(secretParams: groupModelV2.secretParams(), serviceIds: serviceIds, requestDataDeletion: false)
             },
             completion: { [weak self] in
                 self?.reloadContent()

@@ -13,7 +13,7 @@ public struct ReceivedGroupDataDeletionRequest {
 }
 
 /// A request, sent alongside a group change, for members to delete their group data.
-public enum GroupDataDeletionRequest: Equatable {
+public enum GroupDataDeletionRequest: Hashable {
     /// The removed members should delete their group data.
     case membersRemoved(Set<Aci>)
     /// Every member should delete their group data because the group ended.
@@ -63,6 +63,18 @@ public enum GroupDataDeletionRequest: Equatable {
             return nil
         }
     }
+
+    /// The request as sent in `GroupContextV2.deleteData`.
+    var asProto: SSKProtoGroupContextV2DeleteData {
+        let builder = SSKProtoGroupContextV2DeleteData.builder()
+        switch self {
+        case .membersRemoved(let memberAcis):
+            builder.setMemberAcis(memberAcis.map(\.serviceIdBinary))
+        case .groupTerminated:
+            builder.setTerminate(true)
+        }
+        return builder.buildInfallibly()
+    }
 }
 
 /// A manager that can delete group data.
@@ -70,12 +82,23 @@ public protocol GroupDataDeletionManager {
     /// Deletes the group's content on this device from before `preservedInteraction`,
     /// and clears the group's info down to its title. Interactions are deleted
     /// asynchronously as there may be a lot of them.
-    func deleteGroupData(
+    ///
+    /// The members are kept. When an admin ends a group with data deletion,
+    /// the admin needs the member list until the update has been sent to every
+    /// member. `finishDeletingGroupData` removes them and exists
+    /// as a place where other finalization could occur. It is fine to call `finishDeletingGroupData`
+    /// immediately after calling `beginDeletingGroupData` in other scenarios.
+    func beginDeletingGroupData(
         groupThread: TSGroupThread,
         preservedInteraction: TSInteraction,
         localIdentifiers: LocalIdentifiers,
         tx: DBWriteTransaction,
     )
+
+    /// Finalizes group data deletion by deleting the members of the group. Should be called
+    /// after `beginDeletingGroupData`. Group messages that are being deleted in the
+    /// background may still be deleting at this point.
+    func finishDeletingGroupData(groupThread: TSGroupThread, tx: DBWriteTransaction)
 }
 
 final class GroupDataDeletionManagerImpl: GroupDataDeletionManager {
@@ -90,7 +113,7 @@ final class GroupDataDeletionManagerImpl: GroupDataDeletionManager {
         self.threadDeletionManager = threadDeletionManager
     }
 
-    func deleteGroupData(
+    func beginDeletingGroupData(
         groupThread: TSGroupThread,
         preservedInteraction: TSInteraction,
         localIdentifiers: LocalIdentifiers,
@@ -123,6 +146,26 @@ final class GroupDataDeletionManagerImpl: GroupDataDeletionManager {
         clearGroupModel(groupThread: groupThread, tx: tx)
     }
 
+    func finishDeletingGroupData(groupThread: TSGroupThread, tx: DBWriteTransaction) {
+        guard
+            let groupModel = groupThread.groupModel as? TSGroupModelV2,
+            groupModel.isDeletedTombstone,
+            !groupModel.groupMembership.allMembersOfAnyKind.isEmpty
+        else {
+            return
+        }
+
+        Logger.info("Removing the members kept after deleting group data in \(groupThread.logString).")
+
+        do {
+            var builder = groupModel.asBuilder
+            builder.groupMembership = GroupMembership()
+            groupThread.update(with: try builder.buildAsV2(), transaction: tx)
+        } catch {
+            owsFailDebug("Couldn't remove the members of \(groupThread.logString): \(error)")
+        }
+    }
+
     private func clearGroupModel(groupThread: TSGroupThread, tx: DBWriteTransaction) {
         guard let groupModel = groupThread.groupModel as? TSGroupModelV2 else {
             owsFailDebug("Can't clear the group model of \(groupThread.logString).")
@@ -130,8 +173,16 @@ final class GroupDataDeletionManagerImpl: GroupDataDeletionManager {
         }
 
         do {
-            let cleared = try groupModel.clearedForDataDeletion()
-            groupThread.update(with: cleared, transaction: tx)
+            var builder = groupModel.asBuilder
+            builder.groupAccess = .defaultForV2
+            builder.descriptionText = nil
+            builder.avatarDataState = .missing
+            builder.avatarUrlPath = nil
+            builder.inviteLinkPassword = nil
+            builder.isAnnouncementsOnly = false
+            builder.addedByAddress = nil
+            builder.isDeletedTombstone = true
+            groupThread.update(with: try builder.buildAsV2(), transaction: tx)
         } catch {
             owsFailDebug("Couldn't clear the group model of \(groupThread.logString): \(error)")
         }

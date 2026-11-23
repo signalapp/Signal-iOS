@@ -124,6 +124,7 @@ class OutgoingSentMessageTranscript: OutgoingSyncMessage {
                         let groupContextV2 = try GroupsV2Protos.buildGroupContextProto(
                             groupModel: groupModel,
                             groupChangeProtoData: nil,
+                            deleteData: nil,
                         )
                         dataBuilder.setGroupV2(groupContextV2)
                     } catch {

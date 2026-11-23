@@ -87,6 +87,8 @@ public class GroupsV2OutgoingChanges {
 
     private var shouldTerminateGroup = false
 
+    private var dataDeletionRequest: GroupDataDeletionRequest?
+
     public init(groupSecretParams: GroupSecretParams) {
         self.groupSecretParams = groupSecretParams
     }
@@ -206,6 +208,14 @@ public class GroupsV2OutgoingChanges {
         shouldTerminateGroup = true
     }
 
+    /// Asks members to delete their group data: the removed members for
+    /// `GroupDataDeletionRequest.membersRemoved`, or every member
+    /// for `GroupDataDeletionRequest.groupTerminated`.
+    public func setDataDeletionRequest(_ request: GroupDataDeletionRequest) {
+        owsAssertDebug(dataDeletionRequest == nil)
+        dataDeletionRequest = request
+    }
+
     // MARK: - Change Protos
 
     /// Given the current group state, build a change proto that reflects the
@@ -241,6 +251,7 @@ public class GroupsV2OutgoingChanges {
             currentDisappearingMessageToken: currentDisappearingMessageToken,
             localIdentifiers: registeredState.localIdentifiers,
             profileKeyCredentials: profileKeyCredentials,
+            remoteConfig: RemoteConfig.current,
         )
     }
 
@@ -274,11 +285,12 @@ public class GroupsV2OutgoingChanges {
     ///
     /// Essentially, our strategy is to "apply any changes that still make
     /// sense". If no changes do, we return nil.
-    private func buildGroupChangeProto(
+    func buildGroupChangeProto(
         currentGroupModel: TSGroupModelV2,
         currentDisappearingMessageToken: DisappearingMessageToken,
         localIdentifiers: LocalIdentifiers,
         profileKeyCredentials: [Aci: ExpiringProfileKeyCredential],
+        remoteConfig: RemoteConfig,
     ) throws -> GroupsV2BuiltGroupChange? {
         let groupV2Params = try currentGroupModel.groupV2Params()
 
@@ -428,12 +440,13 @@ public class GroupsV2OutgoingChanges {
                     fullOrInvitedMembers.insert(serviceId)
                 }
             }
-            guard fullOrInvitedMembers.count <= RemoteConfig.current.maxGroupSizeHardLimit else {
+            guard fullOrInvitedMembers.count <= remoteConfig.maxGroupSizeHardLimit else {
                 throw GroupsV2Error.cannotBuildGroupChangeProto_tooManyMembers
             }
         }
 
         var membersToBan = [Aci]()
+        var removedFullMembers = Set<Aci>()
 
         for serviceId in self.membersToRemove {
             if let aci = serviceId as? Aci, currentGroupMembership.isFullMember(aci) {
@@ -443,6 +456,7 @@ public class GroupsV2OutgoingChanges {
                 actionsBuilder.addDeleteMembers(actionBuilder.buildInfallibly())
                 didChange = true
                 membersToBan.append(aci)
+                removedFullMembers.insert(aci)
             } else if currentGroupMembership.isInvitedMember(serviceId) {
                 var actionBuilder = GroupsProtoGroupChangeActionsDeletePendingMemberAction.builder()
                 let userId = try groupV2Params.userId(for: serviceId)
@@ -474,7 +488,7 @@ public class GroupsV2OutgoingChanges {
             // If we will overrun the max number of banned members, unban currently
             // banned members until we have enough room, beginning with the
             // least-recently banned.
-            let maxNumBannableIds = RemoteConfig.current.maxGroupSizeBannedMembers
+            let maxNumBannableIds = remoteConfig.maxGroupSizeBannedMembers
             let netNumIdsToBan = acisToBan.count - acisToUnban.count
             let nOldMembersToUnban = currentBannedMembers.count + netNumIdsToBan - Int(clamping: maxNumBannableIds)
 
@@ -763,8 +777,23 @@ public class GroupsV2OutgoingChanges {
             didChange = true
         }
 
+        let builtDataDeletionRequest: GroupDataDeletionRequest?
+        switch dataDeletionRequest {
+        case .membersRemoved(let memberAcis):
+            let removedMemberAcis = memberAcis.intersection(removedFullMembers)
+            builtDataDeletionRequest = removedMemberAcis.isEmpty ? nil : .membersRemoved(removedMemberAcis)
+        case .groupTerminated:
+            builtDataDeletionRequest = shouldTerminateGroup ? .groupTerminated : nil
+        case nil:
+            builtDataDeletionRequest = nil
+        }
+
         if shouldTerminateGroup {
-            actionsBuilder.setTerminateGroup(GroupsProtoGroupChangeActionsTerminateGroupAction.builder().buildInfallibly())
+            var actionBuilder = GroupsProtoGroupChangeActionsTerminateGroupAction.builder()
+            if builtDataDeletionRequest == .groupTerminated {
+                actionBuilder.setShouldClearMembership(true)
+            }
+            actionsBuilder.setTerminateGroup(actionBuilder.buildInfallibly())
             didChange = true
         }
 
@@ -778,6 +807,7 @@ public class GroupsV2OutgoingChanges {
         return GroupsV2BuiltGroupChange(
             proto: actionsBuilder.buildInfallibly(),
             groupUpdateMessageBehavior: groupUpdateMessageBehavior,
+            dataDeletionRequest: builtDataDeletionRequest,
         )
     }
 }

@@ -178,11 +178,13 @@ public class GroupsV2Protos {
     public class func buildGroupContextProto(
         groupModel: TSGroupModelV2,
         groupChangeProtoData: Data?,
+        deleteData: SSKProtoGroupContextV2DeleteData?,
     ) throws -> SSKProtoGroupContextV2 {
         return buildGroupContextProto(
             masterKey: try groupModel.masterKey(),
             revision: groupModel.revision,
             groupChangeProtoData: groupChangeProtoData,
+            deleteData: deleteData,
         )
     }
 
@@ -190,10 +192,14 @@ public class GroupsV2Protos {
         masterKey: GroupMasterKey,
         revision: UInt32,
         groupChangeProtoData: Data?,
+        deleteData: SSKProtoGroupContextV2DeleteData?,
     ) -> SSKProtoGroupContextV2 {
         let builder = SSKProtoGroupContextV2.builder()
         builder.setMasterKey(masterKey.serialize())
         builder.setRevision(revision)
+        if let deleteData {
+            builder.setDeleteData(deleteData)
+        }
 
         if let groupChangeProtoData {
             if groupChangeProtoData.count <= GroupManager.maxEmbeddedChangeProtoLength {
