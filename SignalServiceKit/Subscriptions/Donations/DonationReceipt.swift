@@ -6,7 +6,13 @@
 import Foundation
 public import GRDB
 
-public final class DonationReceipt: SDSCodableModel, Decodable {
+public struct DonationReceipt: Codable, FetchableRecord, MutablePersistableRecord {
+    public static let databaseTableName = "model_DonationReceipt"
+    public static let databaseDateEncodingStrategy = DatabaseDateEncodingStrategy.timeIntervalSince1970
+    public static let databaseDateDecodingStrategy = DatabaseDateDecodingStrategy.timeIntervalSince1970
+
+    public typealias RowId = RowIdType<DonationReceipt>
+
     public enum DonationReceiptType {
         case boost
         case subscription(subscriptionLevel: UInt)
@@ -23,13 +29,11 @@ public final class DonationReceipt: SDSCodableModel, Decodable {
         case amount
     }
 
-    public var id: RowId?
+    public private(set) var id: RowId?
     public let uniqueId: String
     public let receiptType: DonationReceiptType
     public let timestamp: Date
     public let amount: FiatMoney
-
-    public static let databaseTableName = "model_DonationReceipt"
 
     public var localizedName: String {
         switch receiptType {
@@ -115,5 +119,13 @@ public final class DonationReceipt: SDSCodableModel, Decodable {
         case .gift:
             try container.encode(2, forKey: .receiptType)
         }
+    }
+
+    public mutating func didInsert(with rowID: Int64, for column: String?) {
+        id = RowId(rawValue: rowID)
+    }
+
+    mutating func insert(tx: DBWriteTransaction) {
+        failIfThrows { try self.insert(tx.database) }
     }
 }

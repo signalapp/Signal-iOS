@@ -663,11 +663,12 @@ private class DonationReceiptCredentialRedemptionJobRunner: JobRunner {
                 tx: tx,
             )
 
-            DonationReceipt(
+            var donationReceipt = DonationReceipt(
                 receiptType: configuration.paymentType.donationReceiptType,
                 timestamp: Date(),
                 amount: amount,
-            ).anyInsert(transaction: tx)
+            )
+            donationReceipt.insert(tx: tx)
 
             jobRecord.anyRemove(transaction: tx)
             return .finished(.success(()))

@@ -253,7 +253,12 @@ private class SendGiftBadgeJobRunner: JobRunner {
                 receiptCredentialPresentation: receiptCredentialPresentation,
                 tx: tx,
             )
-            DonationReceipt(receiptType: .gift, timestamp: Date(), amount: amount).anyInsert(transaction: tx)
+            var donationReceipt = DonationReceipt(
+                receiptType: .gift,
+                timestamp: Date(),
+                amount: amount,
+            )
+            donationReceipt.insert(tx: tx)
             jobRecord.anyRemove(transaction: tx)
         }
     }

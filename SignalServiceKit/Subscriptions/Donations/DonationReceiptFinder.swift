@@ -24,7 +24,7 @@ public class DonationReceiptFinder {
         let sql = """
             SELECT *
             FROM \(DonationReceipt.databaseTableName)
-            ORDER BY \(DonationReceipt.columnName(.timestamp)) DESC
+            ORDER BY \(DonationReceipt.CodingKeys.timestamp.rawValue) DESC
         """
         return failIfThrows {
             return try DonationReceipt.fetchAll(transaction.database, sql: sql)
