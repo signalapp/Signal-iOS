@@ -7,9 +7,14 @@ import LibSignalClient
 
 final class BackupArchiveThreadStore {
 
+    private let groupMemberStore: GroupMemberStore
     private let threadStore: ThreadStore
 
-    init(threadStore: ThreadStore) {
+    init(
+        groupMemberStore: GroupMemberStore,
+        threadStore: ThreadStore,
+    ) {
+        self.groupMemberStore = groupMemberStore
         self.threadStore = threadStore
     }
 
@@ -85,13 +90,13 @@ final class BackupArchiveThreadStore {
         context: BackupArchive.RestoringContext,
     ) throws {
         for aci in acis {
-            let groupMember = TSGroupMember(
+            var groupMember = TSGroupMember(
                 address: NormalizedDatabaseRecordAddress(aci: aci),
                 threadUniqueId: groupThread.uniqueId,
                 // This gets updated in post frame restore actions.
                 lastInteractionTimestamp: 0,
             )
-            try groupMember.insert(context.tx.database)
+            groupMemberStore.insert(fullGroupMember: &groupMember, tx: context.tx)
         }
     }
 

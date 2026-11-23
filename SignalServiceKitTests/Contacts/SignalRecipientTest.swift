@@ -319,7 +319,7 @@ class SignalRecipientTest: SSKBaseTest {
             // And construct the TSGroupMember members using the specific identifiers
             // that were provided.
             for address in addresses {
-                let groupMember = TSGroupMember(
+                var groupMember = TSGroupMember(
                     address: NormalizedDatabaseRecordAddress(
                         aci: address.aci,
                         phoneNumber: address.phoneNumber?.stringValue,
@@ -328,7 +328,7 @@ class SignalRecipientTest: SSKBaseTest {
                     threadUniqueId: groupThread.uniqueId,
                     lastInteractionTimestamp: NSDate.ows_millisecondTimeStamp(),
                 )
-                groupMember.anyInsert(transaction: tx)
+                GroupMemberStore().insert(fullGroupMember: &groupMember, tx: tx)
 
                 _ = TSContactThread.getOrCreateThread(
                     withContactAddress: SignalServiceAddress(serviceId: address.aci, phoneNumber: address.phoneNumber?.stringValue),
@@ -387,7 +387,7 @@ class SignalRecipientTest: SSKBaseTest {
         }
 
         let finalGroupMembers = SSKEnvironment.shared.databaseStorageRef.read { tx in
-            GroupMemberStoreImpl().sortedFullGroupMembers(in: groupThread.uniqueId, tx: tx)
+            GroupMemberStore().sortedFullGroupMembers(in: groupThread.uniqueId, tx: tx)
         }
 
         // We should still have two group members: (u1, p2) and (u2, nil).
@@ -434,7 +434,7 @@ class SignalRecipientTest: SSKBaseTest {
         }
 
         let finalGroupMembers = SSKEnvironment.shared.databaseStorageRef.read { tx in
-            GroupMemberStoreImpl().sortedFullGroupMembers(in: groupThread.uniqueId, tx: tx)
+            GroupMemberStore().sortedFullGroupMembers(in: groupThread.uniqueId, tx: tx)
         }
 
         // We should now have one group member: (u1, p2).
@@ -481,7 +481,7 @@ class SignalRecipientTest: SSKBaseTest {
         }
 
         let finalGroupMembers = SSKEnvironment.shared.databaseStorageRef.read { tx in
-            GroupMemberStoreImpl().sortedFullGroupMembers(in: groupThread.uniqueId, tx: tx)
+            GroupMemberStore().sortedFullGroupMembers(in: groupThread.uniqueId, tx: tx)
         }
 
         // We should still have two group members: (u2, p1) and (u1, nil).
@@ -528,7 +528,7 @@ class SignalRecipientTest: SSKBaseTest {
         }
 
         let finalGroupMembers = SSKEnvironment.shared.databaseStorageRef.read { tx in
-            GroupMemberStoreImpl().sortedFullGroupMembers(in: groupThread.uniqueId, tx: tx)
+            GroupMemberStore().sortedFullGroupMembers(in: groupThread.uniqueId, tx: tx)
         }
 
         // We should now have two group members: (u2, p1), (u1, nil).
@@ -568,7 +568,7 @@ class SignalRecipientTest: SSKBaseTest {
         }
 
         let finalGroupMembers = SSKEnvironment.shared.databaseStorageRef.read { tx in
-            GroupMemberStoreImpl().sortedFullGroupMembers(in: groupThread.uniqueId, tx: tx)
+            GroupMemberStore().sortedFullGroupMembers(in: groupThread.uniqueId, tx: tx)
         }
 
         assertEqual(groupMembers: finalGroupMembers, expectedAddresses: [
@@ -604,7 +604,7 @@ class SignalRecipientTest: SSKBaseTest {
         }
 
         let finalGroupMembers = SSKEnvironment.shared.databaseStorageRef.read { tx in
-            GroupMemberStoreImpl().sortedFullGroupMembers(in: groupThread.uniqueId, tx: tx)
+            GroupMemberStore().sortedFullGroupMembers(in: groupThread.uniqueId, tx: tx)
         }
 
         assertEqual(groupMembers: finalGroupMembers, expectedAddresses: [

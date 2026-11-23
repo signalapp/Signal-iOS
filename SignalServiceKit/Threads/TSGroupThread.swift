@@ -348,20 +348,22 @@ open class TSGroupThread: TSThread {
 
         guard let senderAddress else { return }
 
+        let groupMemberStore = GroupMemberStore()
         guard
-            let groupMember = TSGroupMember.groupMember(
-                for: senderAddress,
-                in: uniqueId,
-                transaction: tx,
+            var groupMember = groupMemberStore.fetchFullGroupMember(
+                address: senderAddress,
+                groupThreadId: uniqueId,
+                tx: tx,
             )
         else {
             owsFailDebug("Unexpectedly missing group member record!")
             return
         }
 
-        groupMember.anyUpdateWith(
+        groupMemberStore.update(
+            fullGroupMember: &groupMember,
             lastInteractionTimestamp: interaction.timestamp,
-            transaction: tx,
+            tx: tx,
         )
     }
 

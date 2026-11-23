@@ -36,7 +36,7 @@ private class MockGroupMemberUpdaterTemporaryShims: GroupMemberUpdaterTemporaryS
 
 struct GroupMemberUpdaterTest {
     private let mockGroupMemberUpdaterTemporaryShims = MockGroupMemberUpdaterTemporaryShims()
-    private let mockGroupMemberStore = MockGroupMemberStore()
+    private let groupMemberStore = GroupMemberStore()
     private let mockPhoneNumberVisibilityFetcher = MockPhoneNumberVisibilityFetcher()
     private let mockSignalServiceAddressCache: SignalServiceAddressCache
     private let groupMemberUpdater: GroupMemberUpdaterImpl
@@ -45,7 +45,7 @@ struct GroupMemberUpdaterTest {
         self.mockSignalServiceAddressCache = SignalServiceAddressCache(phoneNumberVisibilityFetcher: mockPhoneNumberVisibilityFetcher)
         self.groupMemberUpdater = GroupMemberUpdaterImpl(
             temporaryShims: mockGroupMemberUpdaterTemporaryShims,
-            groupMemberStore: mockGroupMemberStore,
+            groupMemberStore: groupMemberStore,
             signalServiceAddressCache: mockSignalServiceAddressCache,
         )
     }
@@ -150,17 +150,15 @@ struct GroupMemberUpdaterTest {
 
         mockDB.write {
             for oldGroupMember in oldGroupMembers {
-                mockGroupMemberStore.insert(
-                    fullGroupMember: TSGroupMember(
-                        address: NormalizedDatabaseRecordAddress(
-                            serviceId: oldGroupMember.serviceId.map { try! ServiceId.parseFrom(serviceIdString: $0) },
-                            phoneNumber: oldGroupMember.phoneNumber,
-                        )!,
-                        threadUniqueId: groupThread.uniqueId,
-                        lastInteractionTimestamp: oldGroupMember.interactionTimestamp,
-                    ),
-                    tx: $0,
+                var groupMember = TSGroupMember(
+                    address: NormalizedDatabaseRecordAddress(
+                        serviceId: oldGroupMember.serviceId.map { try! ServiceId.parseFrom(serviceIdString: $0) },
+                        phoneNumber: oldGroupMember.phoneNumber,
+                    )!,
+                    threadUniqueId: groupThread.uniqueId,
+                    lastInteractionTimestamp: oldGroupMember.interactionTimestamp,
                 )
+                groupMemberStore.insert(fullGroupMember: &groupMember, tx: $0)
             }
         }
 
@@ -177,7 +175,7 @@ struct GroupMemberUpdaterTest {
         // -- Validate the output. --
 
         let groupMembers = mockDB.read {
-            mockGroupMemberStore.sortedFullGroupMembers(in: groupThread.uniqueId, tx: $0)
+            groupMemberStore.sortedFullGroupMembers(in: groupThread.uniqueId, tx: $0)
         }
 
         #expect(groupMembers.count == newGroupMembers.count)
@@ -213,7 +211,7 @@ struct GroupMemberUpdaterTest {
             )
         }
         let groupMembersAfterRemoving = mockDB.read {
-            return mockGroupMemberStore.sortedFullGroupMembers(in: groupThread.uniqueId, tx: $0)
+            return groupMemberStore.sortedFullGroupMembers(in: groupThread.uniqueId, tx: $0)
         }
         #expect(groupMembersAfterRemoving.count == 0)
         #expect(mockGroupMemberUpdaterTemporaryShims.updatedGroupThreadIds == [groupThread.uniqueId, groupThread.uniqueId])

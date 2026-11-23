@@ -6082,6 +6082,7 @@ public class GRDBSchemaMigrator {
         }
 
         migrator.registerMigration(.dataMigration_populateGroupMember) { transaction in
+            let groupMemberStore = GroupMemberStore()
             TSThread.anyEnumerate(
                 transaction: transaction,
                 sql: """
@@ -6110,10 +6111,10 @@ public class GRDBSchemaMigrator {
                     }
 
                     guard
-                        TSGroupMember.groupMember(
-                            for: memberAddress,
-                            in: groupThreadId,
-                            transaction: transaction,
+                        groupMemberStore.fetchFullGroupMember(
+                            address: memberAddress,
+                            groupThreadId: groupThreadId,
+                            tx: transaction,
                         ) == nil
                     else {
                         // If we already have a group member populated, for
@@ -6126,12 +6127,15 @@ public class GRDBSchemaMigrator {
                         from: memberAddress,
                         transaction: transaction,
                     )
-                    let memberRecord = TSGroupMember(
+                    var memberRecord = TSGroupMember(
                         address: newAddress,
                         threadUniqueId: groupThread.uniqueId,
                         lastInteractionTimestamp: latestInteraction?.timestamp ?? 0,
                     )
-                    memberRecord.anyInsert(transaction: transaction)
+                    groupMemberStore.insert(
+                        fullGroupMember: &memberRecord,
+                        tx: transaction,
+                    )
                 }
             }
             return .success(())

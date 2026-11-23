@@ -130,8 +130,12 @@ class GroupMemberUpdaterImpl: GroupMemberUpdater {
 
         Logger.info("Updating group members with \(groupMembersToRemove.count) deletion(s) and \(groupMembersToInsert.count) insertion(s)")
 
-        groupMembersToRemove.forEach { groupMemberStore.remove(fullGroupMember: $0, tx: transaction) }
-        groupMembersToInsert.forEach { groupMemberStore.insert(fullGroupMember: $0, tx: transaction) }
+        for groupMember in groupMembersToRemove {
+            groupMemberStore.remove(fullGroupMember: groupMember, tx: transaction)
+        }
+        for var groupMember in groupMembersToInsert {
+            groupMemberStore.insert(fullGroupMember: &groupMember, tx: transaction)
+        }
 
         temporaryShims.didUpdateRecords(groupThreadId: groupThreadId, transaction: transaction)
     }

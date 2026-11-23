@@ -1189,7 +1189,7 @@ public class GroupManager: NSObject {
         localAci: Aci,
         tx: DBReadTransaction,
     ) -> some Collection<TSGroupThread> {
-        let groupMemberStore = DependenciesBridge.shared.groupMemberStore
+        let groupMemberStore = GroupMemberStore()
         let uniqueIds = groupMemberStore.groupThreadUniqueIds(withFullMember: otherMember, tx: tx)
         return TSGroupThread.activeGroupThreads(uniqueIds: uniqueIds, tx: tx)
             .lazy

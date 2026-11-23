@@ -47,19 +47,17 @@ class PhoneNumberChangedMessageInserterTest: XCTestCase {
 
         let mockDB = InMemoryDB()
 
-        let groupMemberStore = MockGroupMemberStore()
+        let groupMemberStore = GroupMemberStore()
         mockDB.write { tx in
             // Create group members for all of the full members.
             for thread in [groupWithEveryone, groupWithoutAlice, groupArchived] {
                 for fullMemberAddress in thread.groupMembership.fullMembers {
-                    groupMemberStore.insert(
-                        fullGroupMember: TSGroupMember(
-                            address: NormalizedDatabaseRecordAddress(address: fullMemberAddress)!,
-                            threadUniqueId: thread.uniqueId,
-                            lastInteractionTimestamp: 0,
-                        ),
-                        tx: tx,
+                    var groupMember = TSGroupMember(
+                        address: NormalizedDatabaseRecordAddress(address: fullMemberAddress)!,
+                        threadUniqueId: thread.uniqueId,
+                        lastInteractionTimestamp: 0,
                     )
+                    groupMemberStore.insert(fullGroupMember: &groupMember, tx: tx)
                 }
             }
         }

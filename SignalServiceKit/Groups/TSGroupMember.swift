@@ -27,8 +27,10 @@ public import LibSignalClient
 /// two different full members. However, it **is** possible for the same account
 /// to be both an invited member (by their PNI) and a full member (by their
 /// ACI). Take care if this model is ever extended to include invited members.
-public final class TSGroupMember: NSObject, SDSCodableModel, Decodable {
+public struct TSGroupMember: Codable, FetchableRecord, MutablePersistableRecord {
     public static let databaseTableName = "model_TSGroupMember"
+
+    public typealias RowId = RowIdType<TSGroupMember>
 
     public enum CodingKeys: String, CodingKey, ColumnExpression {
         case id
@@ -40,18 +42,19 @@ public final class TSGroupMember: NSObject, SDSCodableModel, Decodable {
         case lastInteractionTimestamp
     }
 
-    public var id: Int64?
+    public private(set) var id: RowId?
     public let uniqueId: String
     public let serviceId: ServiceId?
     public let phoneNumber: String?
     public let threadUniqueId: String
-    public private(set) var lastInteractionTimestamp: UInt64
+    public internal(set) var lastInteractionTimestamp: UInt64
 
     public init(
         address: NormalizedDatabaseRecordAddress,
         threadUniqueId: String,
         lastInteractionTimestamp: UInt64,
     ) {
+        self.id = nil
         self.uniqueId = UUID().uuidString
         self.serviceId = address.serviceId
         self.phoneNumber = address.phoneNumber
@@ -83,57 +86,10 @@ public final class TSGroupMember: NSObject, SDSCodableModel, Decodable {
         try container.encode(lastInteractionTimestamp, forKey: .lastInteractionTimestamp)
     }
 
-    // MARK: -
+    // MARK: - MutablePersistableRecord
 
-    public func anyUpdateWith(
-        lastInteractionTimestamp: UInt64,
-        transaction: DBWriteTransaction,
-    ) {
-        anyUpdate(transaction: transaction) { groupMember in
-            groupMember.lastInteractionTimestamp = lastInteractionTimestamp
-        }
-    }
-
-    public func updateWith(
-        lastInteractionTimestamp: UInt64,
-        tx: DBWriteTransaction,
-    ) throws {
-        self.lastInteractionTimestamp = lastInteractionTimestamp
-        try self.update(tx.database)
-    }
-
-    public class func groupMember(
-        for address: SignalServiceAddress,
-        in groupThreadId: String,
-        transaction: DBReadTransaction,
-    ) -> TSGroupMember? {
-        let sql = """
-            SELECT * FROM \(databaseTableName)
-            WHERE (\(columnName(.serviceId)) = ? OR \(columnName(.serviceId)) IS NULL)
-            AND (\(columnName(.phoneNumber)) = ? OR \(columnName(.phoneNumber)) IS NULL)
-            AND NOT (\(columnName(.serviceId)) IS NULL AND \(columnName(.phoneNumber)) IS NULL)
-            AND \(columnName(.threadUniqueId)) = ?
-            LIMIT 1
-        """
-
-        return failIfThrows {
-            return try fetchOne(
-                transaction.database,
-                sql: sql,
-                arguments: [address.serviceIdUppercaseString, address.phoneNumber, groupThreadId],
-            )
-        }
-    }
-
-    public class func groupMember(
-        for aci: Aci,
-        in groupThread: TSGroupThread,
-        tx: DBReadTransaction,
-    ) throws -> TSGroupMember? {
-        return try TSGroupMember
-            .filter(Column(CodingKeys.serviceId) == aci.serviceIdUppercaseString)
-            .filter(Column(CodingKeys.threadUniqueId) == groupThread.uniqueId)
-            .fetchOne(tx.database)
+    public mutating func didInsert(with rowID: Int64, for column: String?) {
+        id = RowId(rawValue: rowID)
     }
 }
 
@@ -173,21 +129,10 @@ extension TSGroupThread {
     }
 
     public static func groupThreadUniqueIds(withFullMember address: SignalServiceAddress, tx: DBReadTransaction) -> [String] {
-        let sql = """
-            SELECT \(TSGroupMember.columnName(.threadUniqueId))
-            FROM \(TSGroupMember.databaseTableName)
-            WHERE (\(TSGroupMember.columnName(.serviceId)) = ? OR \(TSGroupMember.columnName(.serviceId)) IS NULL)
-            AND (\(TSGroupMember.columnName(.phoneNumber)) = ? OR \(TSGroupMember.columnName(.phoneNumber)) IS NULL)
-            AND NOT (\(TSGroupMember.columnName(.serviceId)) IS NULL AND \(TSGroupMember.columnName(.phoneNumber)) IS NULL)
-            ORDER BY \(TSGroupMember.columnName(.lastInteractionTimestamp)) DESC
-        """
-        return failIfThrows {
-            try String.fetchAll(
-                tx.database,
-                sql: sql,
-                arguments: [address.serviceIdUppercaseString, address.phoneNumber],
-            )
-        }
+        return GroupMemberStore().sortedGroupThreadUniqueIds(
+            withFullMember: address,
+            tx: tx,
+        )
     }
 
     public static func groupThreads(forUniqueIds uniqueIds: [String], tx: DBReadTransaction) -> [TSGroupThread] {

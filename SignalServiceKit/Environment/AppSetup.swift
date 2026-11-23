@@ -827,7 +827,7 @@ extension AppSetup.GlobalsContinuation {
             recipientStore: recipientStore,
         )
 
-        let groupMemberStore = GroupMemberStoreImpl()
+        let groupMemberStore = GroupMemberStore()
         let threadReplyInfoStore = ThreadReplyInfoStore()
 
         let wallpaperImageStore = WallpaperImageStoreImpl(
@@ -1547,7 +1547,10 @@ extension AppSetup.GlobalsContinuation {
             storyStore: storyStore,
             storyRecipientStore: storyRecipientStore,
         )
-        let backupThreadStore = BackupArchiveThreadStore(threadStore: threadStore)
+        let backupThreadStore = BackupArchiveThreadStore(
+            groupMemberStore: groupMemberStore,
+            threadStore: threadStore,
+        )
 
         let backupArchiveAvatarFetcher = BackupArchiveAvatarFetcher(
             appReadiness: appReadiness,
@@ -1740,6 +1743,7 @@ extension AppSetup.GlobalsContinuation {
             postFrameRestoreActionManager: BackupArchivePostFrameRestoreActionManager(
                 avatarFetcher: backupArchiveAvatarFetcher,
                 dateProvider: dateProvider,
+                groupMemberStore: groupMemberStore,
                 interactionStore: backupInteractionStore,
                 lastVisibleInteractionStore: lastVisibleInteractionStore,
                 pinnedThreadManager: pinnedThreadManager,
@@ -1963,7 +1967,6 @@ extension AppSetup.GlobalsContinuation {
             favoriteStickerExpirationJob: favoriteStickerExpirationJob,
             groupCallRecordManager: groupCallRecordManager,
             groupDataDeletionManager: groupDataDeletionManager,
-            groupMemberStore: groupMemberStore,
             groupMemberUpdater: groupMemberUpdater,
             groupSendEndorsementStore: groupSendEndorsementStore,
             groupUpdateInfoMessageInserter: groupUpdateInfoMessageInserter,

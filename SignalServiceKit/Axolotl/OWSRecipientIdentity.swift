@@ -163,9 +163,9 @@ public final class OWSRecipientIdentity: NSObject, SDSCodableModel, Decodable {
         let recipientIdentity_verificationState = OWSRecipientIdentity.columnName(.verificationState, fullyQualified: true)
         let stateClause = "\(recipientIdentity_verificationState) \(comparisonOperator) \(verificationState.rawValue)"
 
-        let groupMember_phoneNumber = TSGroupMember.columnName(.phoneNumber, fullyQualified: true)
-        let groupMember_groupThreadID = TSGroupMember.columnName(.threadUniqueId, fullyQualified: true)
-        let groupMember_serviceIdString = TSGroupMember.columnName(.serviceId, fullyQualified: true)
+        let groupMember_phoneNumber = "\(TSGroupMember.databaseTableName).\(TSGroupMember.CodingKeys.phoneNumber.rawValue)"
+        let groupMember_groupThreadID = "\(TSGroupMember.databaseTableName).\(TSGroupMember.CodingKeys.threadUniqueId.rawValue)"
+        let groupMember_serviceIdString = "\(TSGroupMember.databaseTableName).\(TSGroupMember.CodingKeys.serviceId.rawValue)"
 
         let recipient_id = "\(signalRecipientColumnFullyQualified: .id)"
         let recipient_phoneNumber = "\(signalRecipientColumnFullyQualified: .phoneNumber)"
