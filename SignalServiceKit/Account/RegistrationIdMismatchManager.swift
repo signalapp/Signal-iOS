@@ -61,7 +61,7 @@ public class RegistrationIdMismatchManagerImpl: RegistrationIdMismatchManager {
                 kvStore.writeValue(true, forKey: Constants.haveRegistrationIdsBeenChecked, tx: $0)
             }
         } catch {
-            owsFailDebug("Failed to validate registration IDs: \(error)")
+            owsFailDebugUnlessNetworkFailure(error)
             return
         }
     }
