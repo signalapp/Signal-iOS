@@ -5,6 +5,7 @@
 
 import AVFoundation
 import AVKit
+import CallKit
 import SignalRingRTC
 import SignalServiceKit
 import SignalUI
@@ -28,6 +29,8 @@ class CallAudioService: IndividualCallObserver, GroupCallObserver {
     private(set) var isSpeakerEnabled = false
 
     private var observers = [NSObjectProtocol]()
+
+    private let callKitObserver = CXCallObserver()
 
     private var interruptionPreventionTimer = Timer()
     private var lastCallPeekCount = 0
@@ -342,6 +345,7 @@ class CallAudioService: IndividualCallObserver, GroupCallObserver {
             handleAnsweredElsewhere(call: call)
 
         case .connected:
+            logAudioState()
             ensureRTCAudioEnabled(call: call)
 
         case .idle, .answering, .reconnecting, .localRinging_Anticipatory, .localRinging_ReadyToAnswer, .accepting:
@@ -365,8 +369,21 @@ class CallAudioService: IndividualCallObserver, GroupCallObserver {
             }
 
             Logger.warn("Enabling audio without a CallKit activation")
+            self.logAudioState()
             self.audioSession.isRTCAudioEnabled = true
         }
+    }
+
+    private func logAudioState() {
+        var state = "volume: \(avAudioSession.outputVolume)"
+        if #available(iOS 17.0, *) {
+            state += ", inputMuted: \(AVAudioApplication.shared.isInputMuted)"
+        }
+        if #available(iOS 26.0, *) {
+            state += ", outputMuted: \(avAudioSession.isOutputMuted)"
+        }
+        let calls = callKitObserver.calls.map { "[outgoing: \($0.isOutgoing), connected: \($0.hasConnected), ended: \($0.hasEnded), onHold: \($0.isOnHold)]" }
+        Logger.info("[\(state)] CallKit calls: \(calls)")
     }
 
     private func handleDialing(call: IndividualCall) {
