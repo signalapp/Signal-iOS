@@ -450,9 +450,8 @@ class AccountSettingsViewController: OWSTableViewController2 {
                         updateState(state: .loading)
                     }
                 }
-
+                defer { loadingTask.cancel() }
                 guard !Task.isCancelled else {
-                    loadingTask.cancel()
                     return
                 }
 

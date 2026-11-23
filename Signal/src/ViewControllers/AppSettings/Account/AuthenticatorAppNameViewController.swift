@@ -55,6 +55,7 @@ class AuthenticatorAppNameViewController: OWSTableViewController2 {
         if !didSubmit {
             nameTextField.becomeFirstResponder()
         }
+        didSubmit = false
     }
 
     // MARK: Views
