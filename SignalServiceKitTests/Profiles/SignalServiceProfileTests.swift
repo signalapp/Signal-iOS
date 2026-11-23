@@ -23,22 +23,18 @@ struct SignalServiceProfileTests {
     @Test(arguments: [true, false])
     func testCapabilityPresent(isEnabled: Bool) throws {
         let profile = try parseProfile(capabilities: [
-            "usernameChangeSyncMessage": true,
             "adminRemoveAndDelete": isEnabled,
         ])
 
-        #expect(profile.capabilities == [
-            .usernameChangeSyncMessage: true,
-            .adminRemoveAndDelete: isEnabled,
-        ])
+        #expect(profile.capabilities == [.adminRemoveAndDelete: isEnabled])
     }
 
     @Test
     func testCapabilityMissingIsOmitted() throws {
         let profile = try parseProfile(capabilities: [
-            "usernameChangeSyncMessage": true,
+            "someUnknownCapability": true,
         ])
 
-        #expect(profile.capabilities == [.usernameChangeSyncMessage: true])
+        #expect(profile.capabilities == [:])
     }
 }

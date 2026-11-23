@@ -104,7 +104,6 @@ public struct AccountAttributes: Codable {
         public let hasSVRBackups: Bool
         public let spqr = true
         public let attachmentBackfill = true
-        public let usernameChangeSyncMessage = true
         public let optionalPhoneNumber = BuildFlags.phoneNumberlessCanBeLinkedDevice
         public let adminRemoveAndDelete = BuildFlags.groupDataDeletionReceive
 
@@ -113,7 +112,6 @@ public struct AccountAttributes: Codable {
             case hasSVRBackups = "storage"
             case spqr
             case attachmentBackfill
-            case usernameChangeSyncMessage
             case optionalPhoneNumber
             case adminRemoveAndDelete
         }

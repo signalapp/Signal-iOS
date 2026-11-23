@@ -381,6 +381,7 @@ public class GRDBSchemaMigrator {
         case migrateSomeKeyValueStores2
         case addRecipientCapabilityTable
         case addReaction
+        case removeUsernameChangeSyncMessageCapableKey
 
         // NOTE: Every time we add a migration id, consider
         // incrementing grdbSchemaVersionLatest.
@@ -5990,6 +5991,14 @@ public class GRDBSchemaMigrator {
             try addReactionUniqueId(tx: tx)
             try migrateReactions(tx: tx)
             try dropOWSReaction(tx: tx)
+            return .success(())
+        }
+
+        migrator.registerMigration(.removeUsernameChangeSyncMessageCapableKey) { tx in
+            try tx.database.execute(
+                sql: "DELETE FROM keyvalue WHERE collection = ? AND key = ?",
+                arguments: ["KeyTransparency", "isUsernameChangeSyncMessageCapable"],
+            )
             return .success(())
         }
 

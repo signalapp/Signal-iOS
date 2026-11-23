@@ -1506,7 +1506,6 @@ extension AppSetup.GlobalsContinuation {
             disappearingMessagesConfigurationStore: disappearingMessagesConfigurationStore,
             groupSendEndorsementStore: groupSendEndorsementStore,
             identityManager: identityManager,
-            keyTransparencyStore: keyTransparencyStore,
             localProfileChecker: localProfileChecker,
             paymentsHelper: paymentsHelper,
             profileManager: profileManager,

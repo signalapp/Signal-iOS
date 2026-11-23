@@ -26,7 +26,6 @@ public class ProfileFetcherJob {
     private let disappearingMessagesConfigurationStore: any DisappearingMessagesConfigurationStore
     private let groupSendEndorsementStore: GroupSendEndorsementStore
     private let identityManager: any OWSIdentityManager
-    private let keyTransparencyStore: KeyTransparencyStore
     private let localProfileChecker: LocalProfileChecker
     private let paymentsHelper: any PaymentsHelper
     private let profileManager: any ProfileManager
@@ -50,7 +49,6 @@ public class ProfileFetcherJob {
         disappearingMessagesConfigurationStore: any DisappearingMessagesConfigurationStore,
         groupSendEndorsementStore: GroupSendEndorsementStore,
         identityManager: any OWSIdentityManager,
-        keyTransparencyStore: KeyTransparencyStore,
         localProfileChecker: LocalProfileChecker,
         paymentsHelper: any PaymentsHelper,
         profileManager: any ProfileManager,
@@ -73,7 +71,6 @@ public class ProfileFetcherJob {
         self.disappearingMessagesConfigurationStore = disappearingMessagesConfigurationStore
         self.groupSendEndorsementStore = groupSendEndorsementStore
         self.identityManager = identityManager
-        self.keyTransparencyStore = keyTransparencyStore
         self.localProfileChecker = localProfileChecker
         self.paymentsHelper = paymentsHelper
         self.profileManager = profileManager
@@ -538,17 +535,6 @@ public class ProfileFetcherJob {
             // See comment on `RecipientCapability.dummy`: it's always false, but lets us
             // keep this code around without the compiler complaining.
             if fetchedCapabilities[.dummy] == true {
-                shouldSendProfileSync = true
-            }
-
-            // If's important that we check isUsernameChangeSyncMessageCapable
-            // before entering this block, lest we end up sending profile syncs
-            // between our devices in a loop as they re-fetch the local profile.
-            if
-                fetchedCapabilities[.usernameChangeSyncMessage] == true,
-                !keyTransparencyStore.isUsernameChangeSyncMessageCapable(tx: tx)
-            {
-                keyTransparencyStore.setIsUsernameChangeSyncMessageCapable(tx: tx)
                 shouldSendProfileSync = true
             }
         }

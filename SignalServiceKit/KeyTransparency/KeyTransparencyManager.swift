@@ -332,7 +332,7 @@ public final class KeyTransparencyManager {
         // the self-check artificially, but we're unlikely to succeed if we
         // attempt. Since username corruption shows a warning banner, hopefully
         // the user resolves it before our next self-check.
-        var username: Username?
+        let username: Username?
         switch localUsernameManager.usernameState(tx: tx) {
         case .unset:
             username = nil
@@ -346,12 +346,6 @@ public final class KeyTransparencyManager {
         case .usernameAndLinkCorrupted:
             logger.warn("Local username corrupted; self-check unavailable.")
             return .selfCheckUnavailable
-        }
-
-        // We can't self-check our own username until all our devices support
-        // UsernameChangeSyncMessage.
-        if !keyTransparencyStore.isUsernameChangeSyncMessageCapable(tx: tx) {
-            username = nil
         }
 
         return .success(CheckParams(
@@ -528,10 +522,6 @@ public struct KeyTransparencyStore {
         /// Keys to a `Bool` representing whether or not we should show
         /// first-time education about KT.
         static let shouldShowFirstTimeEducation = "shouldShowFirstTimeEducation"
-        /// Keys to a `Bool` representing whether or not our account is "KT
-        /// capable", as there are some cross-linked-device communications that
-        /// all our devices must support before we can start using KT.
-        static let isUsernameChangeSyncMessageCapable = "isUsernameChangeSyncMessageCapable"
         /// Keys to an opaque LibSignalClient blob.
         static let distinguishedTreeHead = "distinguishedTreeHead"
     }
@@ -573,18 +563,6 @@ public struct KeyTransparencyStore {
                 try KeyTransparencyRecord.deleteAll(tx.database)
             }
         }
-    }
-
-    // MARK: - Capability
-
-    /// Do all our devices have the `UsernameChangeSyncMessage` capability?
-    public func isUsernameChangeSyncMessageCapable(tx: DBReadTransaction) -> Bool {
-        return kvStore.fetchValue(Bool.self, forKey: KVStoreKeys.isUsernameChangeSyncMessageCapable, tx: tx) ?? false
-    }
-
-    /// Set that all our devices have the `UsernameChangeSyncMessage` capability.
-    public func setIsUsernameChangeSyncMessageCapable(tx: DBWriteTransaction) {
-        kvStore.writeValue(true, forKey: KVStoreKeys.isUsernameChangeSyncMessageCapable, tx: tx)
     }
 
     // MARK: - First-time education

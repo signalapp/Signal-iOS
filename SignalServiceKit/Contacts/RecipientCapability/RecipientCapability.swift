@@ -18,14 +18,11 @@ public enum RecipientCapability: String, CaseIterable {
 
     case adminRemoveAndDelete
 
-    case usernameChangeSyncMessage
-
     /// Whether or not to persist this in the RecipientCapability table.
     var isStoredPerRecipient: Bool {
         switch self {
         case .adminRemoveAndDelete: true
         case .dummy: false
-        case .usernameChangeSyncMessage: false
         }
     }
 }
