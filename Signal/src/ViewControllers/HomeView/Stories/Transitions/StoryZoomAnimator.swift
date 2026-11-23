@@ -170,6 +170,7 @@ class StoryZoomAnimator: NSObject, UIViewControllerAnimatedTransitioning {
                 animatePresentation(
                     delay: presentationDelay,
                     endFrame: presentedFrame,
+                    storyViewEndSize: presentedFrame.size,
                     storyCardLayout: storyCardLayout,
                 )
                 animateChromeFade(delay: presentationDelay + presentationDuration)
@@ -274,6 +275,7 @@ class StoryZoomAnimator: NSObject, UIViewControllerAnimatedTransitioning {
                     animatePresentation(
                         delay: presentationDelay,
                         endFrame: getCenterCroppedDismissedFrame(),
+                        storyViewEndSize: storyViewDismissedSize,
                         storyCardLayout: storyCardLayout,
                     )
                     animateThumbnailFade(delay: presentationDuration + crossFadeDuration)
@@ -309,7 +311,12 @@ class StoryZoomAnimator: NSObject, UIViewControllerAnimatedTransitioning {
     }
 
     /// Move the story to its final location
-    private func animatePresentation(delay: TimeInterval = 0, endFrame: CGRect, storyCardLayout: StoryCardLayout) {
+    private func animatePresentation(
+        delay: TimeInterval = 0,
+        endFrame: CGRect,
+        storyViewEndSize: CGSize,
+        storyCardLayout: StoryCardLayout,
+    ) {
         UIView.addKeyframe(
             withRelativeStartTime: delay / totalDuration,
             relativeDuration: presentationDuration / totalDuration,
@@ -331,7 +338,7 @@ class StoryZoomAnimator: NSObject, UIViewControllerAnimatedTransitioning {
                 }
             }
             storyViewContainer.frame = endFrame
-            context.storyView.frame = storyViewContainer.bounds.centerCropping(fullSize: endFrame.size)
+            context.storyView.frame = storyViewContainer.bounds.centerCropping(fullSize: storyViewEndSize)
             context.storyView.layoutIfNeeded()
             backgroundView.alpha = context.isPresenting ? 1 : 0
         }
