@@ -522,7 +522,7 @@ public class StickerManager {
         var result = [StickerInfo]()
         for stickerInfo in stickerPack.stickerInfos() {
             let uniqueId = StickerManager.uniqueId(for: stickerInfo)
-            guard let installedSticker = InstalledStickerRecord.anyFetch(uniqueId: uniqueId, transaction: transaction) else {
+            guard let installedSticker = InstalledStickerRecord.fetch(uniqueId: uniqueId, tx: transaction) else {
                 continue
             }
             if verifyExists, self.stickerDataUrl(forInstalledSticker: installedSticker, verifyExists: verifyExists) == nil {
@@ -555,7 +555,7 @@ public class StickerManager {
         transaction: DBReadTransaction,
     ) -> (any StickerMetadata)? {
         let uniqueId = StickerManager.uniqueId(for: stickerInfo)
-        guard let installedSticker = InstalledStickerRecord.anyFetch(uniqueId: uniqueId, transaction: transaction) else {
+        guard let installedSticker = InstalledStickerRecord.fetch(uniqueId: uniqueId, tx: transaction) else {
             return nil
         }
         return installedStickerMetadata(installedSticker: installedSticker)
@@ -657,7 +657,8 @@ public class StickerManager {
 
     public func filePathsForAllInstalledStickers(transaction: DBReadTransaction) -> [String] {
         var filePaths = [String]()
-        InstalledStickerRecord.anyEnumerate(transaction: transaction) { installedSticker, _ in
+        var cursor = InstalledStickerRecord.fetchCursor(tx: transaction)
+        while let installedSticker = cursor.next() {
             if let stickerDataUrl = stickerDataUrl(forInstalledSticker: installedSticker, verifyExists: false) {
                 filePaths.append(stickerDataUrl.path)
             }
@@ -682,7 +683,7 @@ public class StickerManager {
             return
         }
 
-        installedSticker.anyRemove(transaction: transaction)
+        installedSticker.delete(tx: transaction)
 
         removeFromRecentStickers(stickerInfo, transaction: transaction)
 
@@ -711,7 +712,7 @@ public class StickerManager {
 
     public func fetchInstalledSticker(stickerInfo: StickerInfo, transaction: DBReadTransaction) -> InstalledStickerRecord? {
         let uniqueId = StickerManager.uniqueId(for: stickerInfo)
-        return InstalledStickerRecord.anyFetch(uniqueId: uniqueId, transaction: transaction)
+        return InstalledStickerRecord.fetch(uniqueId: uniqueId, tx: transaction)
     }
 
     public func fetchInstalledSticker(
@@ -720,7 +721,7 @@ public class StickerManager {
         transaction: DBReadTransaction,
     ) -> InstalledStickerRecord? {
         let uniqueId = StickerInfo.key(packId: packId, stickerId: stickerId)
-        return InstalledStickerRecord.anyFetch(uniqueId: uniqueId, transaction: transaction)
+        return InstalledStickerRecord.fetch(uniqueId: uniqueId, tx: transaction)
     }
 
     private func generateKeyAndWriteToDisk(
@@ -772,7 +773,7 @@ public class StickerManager {
                 // to make sure we always match the local key between the file on disk and DB.
                 Logger.warn("Replacing installed sticker record with missing file.")
                 await db.awaitableWrite { tx in
-                    oldInstalledSticker.anyRemove(transaction: tx)
+                    oldInstalledSticker.delete(tx: tx)
                 }
             }
 
@@ -790,7 +791,7 @@ public class StickerManager {
                 return false
             }
 
-            let installedSticker = InstalledStickerRecord(
+            var installedSticker = InstalledStickerRecord(
                 info: stickerInfo,
                 contentType: contentType,
                 emojiString: emojiString,
@@ -799,7 +800,7 @@ public class StickerManager {
             )
 
             return await db.awaitableWrite { transaction -> Bool in
-                installedSticker.anyInsert(transaction: transaction)
+                installedSticker.insert(tx: transaction)
 
                 // For every attachment referencing this sticker, we can now enqueue a "download"
                 // that's really just a local file clone, from the newly installed sticker.
@@ -892,7 +893,7 @@ public class StickerManager {
     public func suggestedStickers(for emoji: Character, tx: DBReadTransaction) -> [InstalledStickerRecord] {
         let stickerIds = emojiMapStore.orderedUniqueArray(forKey: String(emoji), tx: tx)
         return stickerIds.compactMap { stickerId in
-            guard let installedSticker = InstalledStickerRecord.anyFetch(uniqueId: stickerId, transaction: tx) else {
+            guard let installedSticker = InstalledStickerRecord.fetch(uniqueId: stickerId, tx: tx) else {
                 owsFailDebug("Missing installed sticker.")
                 return nil
             }
@@ -1026,7 +1027,7 @@ public class StickerManager {
         let keys = store.orderedUniqueArray(forKey: Self.kRecentStickersKey, tx: transaction)
         var result = [StickerInfo]()
         for key in keys {
-            guard let installedSticker = InstalledStickerRecord.anyFetch(uniqueId: key, transaction: transaction) else {
+            guard let installedSticker = InstalledStickerRecord.fetch(uniqueId: key, tx: transaction) else {
                 owsFailDebug("Couldn't fetch sticker")
                 continue
             }
@@ -1132,7 +1133,8 @@ public class StickerManager {
         }
 
         var stickersToRemove = [InstalledStickerRecord]()
-        InstalledStickerRecord.anyEnumerate(transaction: tx) { sticker, _ in
+        var cursor = InstalledStickerRecord.fetchCursor(tx: tx)
+        while let sticker = cursor.next() {
             let shouldKeepSticker: Bool = {
                 guard let stickerPack = stickerPacks[sticker.info.packInfo.asKey] else {
                     return false

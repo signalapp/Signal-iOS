@@ -135,18 +135,18 @@ final class StickerMigratorTest {
     }
 
     private func insertUnmigratedRecord() -> InstalledStickerRecord {
-        let mockPlaintextInstalledRecord = InstalledStickerRecord.mockPlaintext(
+        var mockPlaintextInstalledRecord = InstalledStickerRecord.mockPlaintext(
             contentType: MimeType.imagePng.rawValue,
         )
         db.write { tx in
-            mockPlaintextInstalledRecord.anyInsert(transaction: tx)
+            mockPlaintextInstalledRecord.insert(tx: tx)
         }
         return mockPlaintextInstalledRecord
     }
 
-    private func fetchRecord(id: Int64) -> InstalledStickerRecord? {
+    private func fetchRecord(id: InstalledStickerRecord.RowId) -> InstalledStickerRecord? {
         return db.read { tx in
-            InstalledStickerRecord.anyFetch(rowId: id, transaction: tx)
+            failIfThrows { try InstalledStickerRecord.fetchOne(tx.database, key: id) }
         }
     }
 

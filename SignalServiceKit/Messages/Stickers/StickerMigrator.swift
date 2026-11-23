@@ -61,7 +61,7 @@ public struct StickerMigrator {
                     migrate(installedStickerRow, tx: tx)
                 }
 
-                txContext.lastMigratedStickerRowId = installedStickerRow.id.owsFailUnwrap("Fetched record must have rowID")
+                txContext.lastMigratedStickerRowId = installedStickerRow.id.owsFailUnwrap("Fetched record must have rowID").rawValue
                 return .more
             },
             concludeTx: { tx, txContext in

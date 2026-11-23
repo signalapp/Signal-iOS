@@ -6,10 +6,12 @@
 import Foundation
 public import GRDB
 
-public final class InstalledStickerRecord: SDSCodableModel, Decodable {
+public struct InstalledStickerRecord: Codable, FetchableRecord, MutablePersistableRecord {
     public static let databaseTableName: String = "model_InstalledSticker"
 
-    public var id: Int64?
+    public typealias RowId = RowIdType<InstalledStickerRecord>
+
+    public private(set) var id: RowId?
     public let uniqueId: String
     public let info: StickerInfo
     public let emojiString: String?
@@ -30,10 +32,17 @@ public final class InstalledStickerRecord: SDSCodableModel, Decodable {
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.id = try container.decodeIfPresent(Int64.self, forKey: .id)
+        self.id = try container.decodeIfPresent(RowId.self, forKey: .id)
         self.uniqueId = try container.decode(String.self, forKey: .uniqueId)
         let infoData = try container.decode(Data.self, forKey: .info)
-        self.info = try LegacySDSSerializer().deserializeLegacySDSData(infoData, ofClass: StickerInfo.self)
+        guard let info = try NSKeyedUnarchiver.unarchivedObject(ofClass: StickerInfo.self, from: infoData) else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .info,
+                in: container,
+                debugDescription: "Missing StickerInfo!",
+            )
+        }
+        self.info = info
         self.emojiString = try container.decodeIfPresent(String.self, forKey: .emojiString)
         self.contentType = try container.decodeIfPresent(String.self, forKey: .contentType)
         self.localKey = try container.decodeIfPresent(Data.self, forKey: .localKey)
@@ -45,7 +54,10 @@ public final class InstalledStickerRecord: SDSCodableModel, Decodable {
         try container.encodeIfPresent(self.id, forKey: .id)
         try container.encode(self.uniqueId, forKey: .uniqueId)
         try container.encode(0, forKey: .recordType)
-        try container.encode(LegacySDSSerializer().serializeAsLegacySDSData(self.info), forKey: .info)
+        try container.encode(
+            try NSKeyedArchiver.archivedData(withRootObject: self.info, requiringSecureCoding: true),
+            forKey: .info,
+        )
         try container.encodeIfPresent(self.emojiString, forKey: .emojiString)
         try container.encodeIfPresent(self.contentType, forKey: .contentType)
         try container.encodeIfPresent(self.localKey, forKey: .localKey)
@@ -72,7 +84,7 @@ public final class InstalledStickerRecord: SDSCodableModel, Decodable {
     }
 
     private init(
-        id: Int64?,
+        id: RowId?,
         uniqueId: String,
         info: StickerInfo,
         contentType: String?,
@@ -89,18 +101,6 @@ public final class InstalledStickerRecord: SDSCodableModel, Decodable {
         self.plaintextLength = plaintextLength
     }
 
-    func deepCopy() -> Self {
-        return Self(
-            id: self.id,
-            uniqueId: self.uniqueId,
-            info: self.info,
-            contentType: self.contentType,
-            emojiString: self.emojiString,
-            localKey: self.localKey,
-            plaintextLength: self.plaintextLength,
-        )
-    }
-
     var packId: Data {
         return self.info.packId
     }
@@ -111,6 +111,34 @@ public final class InstalledStickerRecord: SDSCodableModel, Decodable {
 
     var stickerId: UInt32 {
         return self.info.stickerId
+    }
+
+    // MARK: -
+
+    public mutating func didInsert(with rowID: Int64, for column: String?) {
+        id = RowId(rawValue: rowID)
+    }
+
+    static func fetch(uniqueId: String, tx: DBReadTransaction) -> InstalledStickerRecord? {
+        return failIfThrows {
+            return try InstalledStickerRecord
+                .filter(CodingKeys.uniqueId == uniqueId)
+                .fetchOne(tx.database)
+        }
+    }
+
+    static func fetchCursor(tx: DBReadTransaction) -> FailIfThrowsRecordCursor<InstalledStickerRecord> {
+        return FailIfThrowsRecordCursor {
+            return try InstalledStickerRecord.fetchCursor(tx.database)
+        }
+    }
+
+    mutating func insert(tx: DBWriteTransaction) {
+        failIfThrows { try self.insert(tx.database) }
+    }
+
+    func delete(tx: DBWriteTransaction) {
+        failIfThrows { try self.delete(tx.database) }
     }
 }
 
