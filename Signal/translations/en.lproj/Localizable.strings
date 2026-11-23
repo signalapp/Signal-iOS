@@ -10465,6 +10465,30 @@
 /* Label for the 'enable registration lock' switch of the privacy settings. */
 "SETTINGS_TWO_FACTOR_AUTH_SWITCH_LABEL" = "Registration Lock";
 
+/* Title for an error when attempting to add an authenticator app. */
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_ADD_TOTP_TITLE" = "Couldn’t Add Authenticator App";
+
+/* Title for an error when attempting to add an unknown two-factor method. */
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_ADD_UNKNOWN_MFA_TITLE" = "Couldn’t Add Two-Factor Authentication";
+
+/* Title for an error when attempting to add a passkey. */
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_ADD_WEBAUTHN_TITLE" = "Couldn’t Add Passkey";
+
+/* Title for an error when attempting to remove an authenticator app. */
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_REMOVE_TOTP_TITLE" = "Couldn’t Remove Authenticator App";
+
+/* Title for an error when attempting to remove an unknown two-factor method. */
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_REMOVE_UNKNOWN_MFA_TITLE" = "Couldn’t Remove Two-Factor Authentication";
+
+/* Title for an error when attempting to remove a passkey. */
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_REMOVE_WEBAUTHN_TITLE" = "Couldn’t Remove Passkey";
+
+/* Title for an error when attempting to rename a two-factor authentication method. */
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_RENAME_MFA_METHOD_TITLE" = "Couldn’t Save Name";
+
+/* Message for an error when attempting a two-factor authentication method operation (add/remove/rename). */
+"SETTINGS_TWO_FACTOR_ERROR_MFA_OPERATION_FAILED_MESSAGE" = "Check your internet connection and try again.";
+
 /* Title for an error when the limit of two-factor authentication methods has been reached. */
 "SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_MFA_TITLE" = "Can’t Set Up Two-Factor Authentication";
 

@@ -179,8 +179,16 @@ public class WebAuthn {
             }
         }
 
-        func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
-            continuation.take()?.resume(throwing: error)
+        func authorizationController(
+            controller: ASAuthorizationController,
+            didCompleteWithError error: Error,
+        ) {
+            switch error {
+            case ASAuthorizationError.canceled:
+                continuation.take()?.resume(throwing: CancellationError())
+            default:
+                continuation.take()?.resume(throwing: error)
+            }
         }
     }
 
@@ -233,7 +241,12 @@ public class WebAuthn {
             controller: ASAuthorizationController,
             didCompleteWithError error: any Error,
         ) {
-            continuation.take()?.resume(throwing: error)
+            switch error {
+            case ASAuthorizationError.canceled:
+                continuation.take()?.resume(throwing: CancellationError())
+            default:
+                continuation.take()?.resume(throwing: error)
+            }
         }
     }
 }

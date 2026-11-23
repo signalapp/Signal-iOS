@@ -516,8 +516,8 @@ class AccountSettingsViewController: OWSTableViewController2 {
                     } catch SignalError.tooManyTotpKeys {
                         self.showMfaError(error: .tooManyTotpConfigured, from: self)
                     } catch {
-                        // TODO[#less]: Surface this error to the user
                         Logger.error("Error setting up authenticator app: \(error)")
+                        self.showMfaError(error: .other(.totp, .add), from: self)
                     }
                 }
             },
@@ -552,15 +552,22 @@ class AccountSettingsViewController: OWSTableViewController2 {
     }
 
     private enum MfaError: Error {
+        enum Operation {
+            case add
+            case rename
+            case delete
+        }
+
         case tooManyMfaConfigured
         case tooManyTotpConfigured
+        case other(MfaKeyKind, Operation)
     }
 
     private func showMfaError(
         error: MfaError,
         from viewController: UIViewController,
     ) {
-        let (title, message) = switch error {
+        let (title, message, showLearnMore) = switch error {
         case .tooManyMfaConfigured:
             (
                 OWSLocalizedString(
@@ -575,6 +582,7 @@ class AccountSettingsViewController: OWSTableViewController2 {
                     ),
                     remoteConfig.maxMfaKeys,
                 ),
+                true,
             )
         case .tooManyTotpConfigured:
             (
@@ -590,19 +598,69 @@ class AccountSettingsViewController: OWSTableViewController2 {
                     ),
                     remoteConfig.maxTotpApps,
                 ),
+                true,
             )
+        case .other(let kind, let operation):
+            {
+                let title = switch operation {
+                case .add:
+                    switch kind {
+                    case .totp: OWSLocalizedString(
+                            "SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_ADD_TOTP_TITLE",
+                            comment: "Title for an error when attempting to add an authenticator app.",
+                        )
+                    case .webAuthn: OWSLocalizedString(
+                            "SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_ADD_WEBAUTHN_TITLE",
+                            comment: "Title for an error when attempting to add a passkey.",
+                        )
+                    case .unknown: OWSLocalizedString(
+                            "SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_ADD_UNKNOWN_MFA_TITLE",
+                            comment: "Title for an error when attempting to add an unknown two-factor method.",
+                        )
+                    }
+                case .delete:
+                    switch kind {
+                    case .totp: OWSLocalizedString(
+                            "SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_REMOVE_TOTP_TITLE",
+                            comment: "Title for an error when attempting to remove an authenticator app.",
+                        )
+                    case .webAuthn: OWSLocalizedString(
+                            "SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_REMOVE_WEBAUTHN_TITLE",
+                            comment: "Title for an error when attempting to remove a passkey.",
+                        )
+                    case .unknown: OWSLocalizedString(
+                            "SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_REMOVE_UNKNOWN_MFA_TITLE",
+                            comment: "Title for an error when attempting to remove an unknown two-factor method.",
+                        )
+                    }
+                case .rename: OWSLocalizedString(
+                        "SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_RENAME_MFA_METHOD_TITLE",
+                        comment: "Title for an error when attempting to rename a two-factor authentication method.",
+                    )
+                }
+                return (
+                    title,
+                    OWSLocalizedString(
+                        "SETTINGS_TWO_FACTOR_ERROR_MFA_OPERATION_FAILED_MESSAGE",
+                        comment: "Message for an error when attempting a two-factor authentication method operation (add/remove/rename).",
+                    ),
+                    false,
+                )
+            }()
         }
         let actionSheet = ActionSheetController(title: title, message: message)
         actionSheet.addAction(.ok)
-        actionSheet.addAction(ActionSheetAction(
-            title: CommonStrings.learnMore,
-        ) { _ in
-            // TODO[#less]: Change to the proper support URL when available
-            CurrentAppContext().open(
-                URL.Support.generic,
-                completion: nil,
-            )
-        })
+        if showLearnMore {
+            actionSheet.addAction(ActionSheetAction(
+                title: CommonStrings.learnMore,
+            ) { _ in
+                // TODO[#less]: Change to the proper support URL when available
+                CurrentAppContext().open(
+                    URL.Support.generic,
+                    completion: nil,
+                )
+            })
+        }
         viewController.presentActionSheet(actionSheet)
     }
 
@@ -891,8 +949,9 @@ class AccountSettingsViewController: OWSTableViewController2 {
         do {
             provisioningURL = try totp.authUrl()
         } catch {
+            Logger.error("Error initializing TOTP: \(error)")
+            showMfaError(error: .other(.totp, .add), from: navigationController)
             return
-                // TODO[#less]: Print an error
         }
 
         let setupViewController = AuthenticatorAppSetupViewController(
@@ -957,10 +1016,14 @@ class AccountSettingsViewController: OWSTableViewController2 {
                                 from: navigationController,
                             )
                             self?.loadMfaState()
+                            navigationController.dismiss(animated: true)
                         } catch {
-                            // TODO[#less]: Display the error to the user.
+                            Logger.error("Failed to rename webAuthn: \(error)")
+                            navigationController.dismiss(animated: true) {
+                                guard let self else { return }
+                                self.showMfaError(error: .other(.webAuthn, .rename), from: self)
+                            }
                         }
-                        navigationController.dismiss(animated: true)
                     },
                     onCancel: { [weak navigationController] in
                         navigationController?.dismiss(animated: true)
@@ -970,9 +1033,11 @@ class AccountSettingsViewController: OWSTableViewController2 {
                 navigationController.pushViewController(vc, animated: true)
             } catch SignalError.tooManyMfaKeys {
                 self.showMfaError(error: .tooManyMfaConfigured, from: navigationController)
+            } catch is CancellationError {
+                navigationController.dismiss(animated: true)
             } catch {
-                Logger.error("Failed! \(error)")
-                // TODO[#less]: Display the error to the user.
+                Logger.error("Failed to add webAuthn: \(error)")
+                showMfaError(error: .other(.webAuthn, .add), from: navigationController)
             }
         }]
         presentFormSheet(navigationController, animated: true)
@@ -995,10 +1060,14 @@ class AccountSettingsViewController: OWSTableViewController2 {
                         newName: name,
                         from: navigationController,
                     )
+                    navigationController.dismiss(animated: true)
                 } catch {
-                    // TODO[#less]: Display the error to the user.
+                    Logger.error("Failed to rename: \(error)")
+                    navigationController.dismiss(animated: true) {
+                        guard let self else { return }
+                        self.showMfaError(error: .other(method.kind, .rename), from: self)
+                    }
                 }
-                navigationController.dismiss(animated: true)
             },
             onCancel: { [weak navigationController] in
                 navigationController?.dismiss(animated: true)
@@ -1102,8 +1171,8 @@ class AccountSettingsViewController: OWSTableViewController2 {
                     let toast = ToastController(text: toastTitle, image: .minusCircle)
                     toast.presentToastView(from: .bottom, of: view, inset: view.safeAreaInsets.bottom + 8)
                 } catch {
-                    Logger.error("Failed to remove MFA method: \(error)")
-                    // TODO[#less]: Report the error to the user
+                    Logger.error("Failed to remove method: \(error)")
+                    self.showMfaError(error: .other(method.kind, .delete), from: self)
                 }
             }
         })
