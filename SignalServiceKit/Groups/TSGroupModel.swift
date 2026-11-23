@@ -494,7 +494,7 @@ extension TSGroupModel {
             return nil
         }
 
-        guard DataImageSource(avatarData).ows_isValidImage else {
+        guard Self.isValidGroupAvatarData(avatarData) else {
             owsFailDebug("Invalid group avatar data.")
             return nil
         }

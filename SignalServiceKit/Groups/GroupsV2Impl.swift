@@ -1627,6 +1627,9 @@ public class GroupsV2Impl: GroupsV2 {
             let avatarData = try? groupV2Params.decryptGroupAvatar(encryptedData),
             !avatarData.isEmpty
         {
+            guard TSGroupModel.isValidGroupAvatarData(avatarData) else {
+                throw OWSGenericError("Invalid group avatar.")
+            }
             return avatarData
         } else {
             throw OWSAssertionError("Failed to decrypt group avatar.")

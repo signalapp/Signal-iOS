@@ -1518,7 +1518,10 @@ extension OWSProfileManager {
                 isAvailableWhileDeviceLocked: true,
             )
             try Self.decryptAvatar(at: response.downloadUrl, to: decryptedFileUrl, profileKey: profileKey)
-            guard (try? DataImageSource.forPath(decryptedFileUrl.path))?.ows_isValidImage ?? false else {
+            guard
+                let imageSource = try? DataImageSource.forPath(decryptedFileUrl.path),
+                OWSUserProfile.isValidAvatar(imageSource: imageSource)
+            else {
                 throw OWSGenericError("Couldn't validate avatar")
             }
             guard UIImage(contentsOfFile: decryptedFileUrl.path) != nil else {

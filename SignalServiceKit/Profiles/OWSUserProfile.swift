@@ -569,11 +569,20 @@ public final class OWSUserProfile: NSObject, SDSCodableModel, Decodable {
             return nil
         }
         let imageSource = try? DataImageSource.forPath(Self.profileAvatarFilePath(for: avatarFileName))
-        guard let imageSource, imageSource.ows_isValidImage else {
+        guard let imageSource, Self.isValidAvatar(imageSource: imageSource) else {
             Logger.warn("Couldn't load or validate avatar image data")
             return nil
         }
         return imageSource.rawValue
+    }
+
+    static func isValidAvatar(imageSource: DataImageSource) -> Bool {
+        guard let imageMetadata = imageSource.imageMetadata() else {
+            return false
+        }
+        let maxDimension = CGFloat(OWSProfileManager.maxAvatarDiameterPixels)
+        return imageMetadata.pixelSize.width <= maxDimension
+            && imageMetadata.pixelSize.height <= maxDimension
     }
 
     public func loadAvatarImage() -> UIImage? {
