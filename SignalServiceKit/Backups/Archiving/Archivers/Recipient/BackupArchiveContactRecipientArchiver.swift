@@ -174,15 +174,10 @@ class BackupArchiveContactRecipientArchiver {
                 }
             }
 
-            let identity: OWSRecipientIdentity?
-            do {
-                identity = try OWSRecipientIdentity
-                    .filter(Column(OWSRecipientIdentity.CodingKeys.uniqueId) == recipient.uniqueId)
-                    .fetchOne(context.tx.database)
-            } catch let error {
-                errors.append(.archiveFrameError(.unableToFetchRecipientIdentity(error)))
-                return true
-            }
+            let identity = OWSRecipientIdentity.fetch(
+                recipientUniqueId: recipient.uniqueId,
+                tx: context.tx,
+            )
 
             let username: String? = recipient.aci
                 .flatMap { aci in
@@ -743,18 +738,14 @@ class BackupArchiveContactRecipientArchiver {
             // Write directly to the OWSRecipientIdentity table, bypassing
             // OWSIdentityManager, as we already are working directly
             // with the SignalRecipient and don't need serviceId-based checks.
-            let identity = OWSRecipientIdentity(
+            var identity = OWSRecipientIdentity(
                 uniqueId: recipient.uniqueId,
                 identityKey: identityKey,
                 isFirstKnownKey: true,
                 createdAt: context.startDate,
                 verificationState: verificationState,
             )
-            do {
-                try identity.insert(context.tx.database)
-            } catch {
-                return .failure([.restoreFrameError(.databaseInsertionFailed(error))])
-            }
+            identity.insert(tx: context.tx)
         }
 
         let nicknameGivenName = contactProto.nickname.given.nilIfEmpty

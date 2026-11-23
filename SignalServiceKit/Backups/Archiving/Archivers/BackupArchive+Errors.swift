@@ -47,9 +47,6 @@ extension BackupArchive {
             /// e.g. we try to archive the chat style of a thread, but there is no ``BackupArchive.CustomChatColorId``.
             case referencedCustomChatColorMissing(CustomChatColor.Key)
 
-            /// We were unable to fetch the OWSRecipientIdentity for a recipient.
-            case unableToFetchRecipientIdentity(RawError)
-
             /// A V2 group *thread* that lacks a master key.
             case groupMasterKeyError(RawError)
 
@@ -308,7 +305,6 @@ extension BackupArchive {
                 .groupMasterKeyError,
                 .groupMasterKeyWarning,
                 .themedCustomChatColor,
-                .unableToFetchRecipientIdentity,
                 .distributionListMissingDistributionId,
                 .distributionListHasDefaultViewMode,
                 .customDistributionListBlocklistViewMode,
@@ -384,7 +380,6 @@ extension BackupArchive {
                 .referencedRecipientIdMissing2,
                 .referencedThreadIdMissing,
                 .referencedCustomChatColorMissing,
-                .unableToFetchRecipientIdentity,
                 .groupMasterKeyError,
                 .themedCustomChatColor,
                 .distributionListMissingDistributionId,

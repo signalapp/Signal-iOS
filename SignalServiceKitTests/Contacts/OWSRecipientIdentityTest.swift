@@ -171,7 +171,7 @@ class OWSRecipientIdentityTest: SSKBaseTest {
 struct RecipientIdentityTest2 {
     @Test
     func testEncoder() throws {
-        let recipientIdentity = OWSRecipientIdentity(
+        var recipientIdentity = OWSRecipientIdentity(
             uniqueId: "00000000-0000-4000-8000-000000000000",
             identityKey: IdentityKeyPair.generate().publicKey.keyBytes,
             isFirstKnownKey: true,

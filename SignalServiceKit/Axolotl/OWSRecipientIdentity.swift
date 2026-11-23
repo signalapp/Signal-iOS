@@ -53,16 +53,20 @@ public enum VerificationState: Equatable {
 }
 
 /// Record for a recipient's identity key and associated fields used to make trust decisions.
-public final class OWSRecipientIdentity: NSObject, SDSCodableModel, Decodable {
+public struct OWSRecipientIdentity: Codable, FetchableRecord, MutablePersistableRecord {
     public static let databaseTableName = "model_OWSRecipientIdentity"
+    public static let databaseDateEncodingStrategy = DatabaseDateEncodingStrategy.timeIntervalSince1970
+    public static let databaseDateDecodingStrategy = DatabaseDateDecodingStrategy.timeIntervalSince1970
 
-    public var id: Int64?
+    public typealias RowId = RowIdType<OWSRecipientIdentity>
+
+    public private(set) var id: RowId?
     public let uniqueId: String
-    public let identityKey: Data
-    public let createdAt: Date
-    public let isFirstKnownKey: Bool
+    public private(set) var identityKey: Data
+    public private(set) var createdAt: Date
+    public private(set) var isFirstKnownKey: Bool
 
-    public internal(set) var verificationState: OWSVerificationState
+    public private(set) var verificationState: OWSVerificationState
 
     public init(
         uniqueId: String,
@@ -71,6 +75,7 @@ public final class OWSRecipientIdentity: NSObject, SDSCodableModel, Decodable {
         createdAt: Date,
         verificationState: OWSVerificationState,
     ) {
+        self.id = nil
         self.uniqueId = uniqueId
         self.identityKey = identityKey
         self.isFirstKnownKey = isFirstKnownKey
@@ -91,7 +96,7 @@ public final class OWSRecipientIdentity: NSObject, SDSCodableModel, Decodable {
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.id = try container.decode(Int64.self, forKey: .id)
+        self.id = try container.decode(RowId.self, forKey: .id)
         self.uniqueId = try container.decode(String.self, forKey: .uniqueId)
         self.identityKey = try container.decode(Data.self, forKey: .identityKey)
         self.createdAt = try container.decode(Date.self, forKey: .createdAt)
@@ -126,7 +131,7 @@ public final class OWSRecipientIdentity: NSObject, SDSCodableModel, Decodable {
         }
     }
 
-    public class func groupContainsUnverifiedMember(
+    public static func groupContainsUnverifiedMember(
         _ threadUniqueId: String,
         transaction: DBReadTransaction,
     ) -> Bool {
@@ -140,14 +145,14 @@ public final class OWSRecipientIdentity: NSObject, SDSCodableModel, Decodable {
         return !identityKeys.isEmpty
     }
 
-    public class func noLongerVerifiedIdentityKeys(
+    public static func noLongerVerifiedIdentityKeys(
         in threadUniqueId: String,
         tx: DBReadTransaction,
     ) -> [SignalServiceAddress: Data] {
         return groupMemberIdentityKeys(in: threadUniqueId, matching: .noLongerVerified, negated: false, tx: tx)
     }
 
-    private class func sqlQueryToFetchIdentityKeys(
+    private static func sqlQueryToFetchIdentityKeys(
         matching verificationState: OWSVerificationState,
         negated: Bool,
         limit: Int,
@@ -160,7 +165,7 @@ public final class OWSRecipientIdentity: NSObject, SDSCodableModel, Decodable {
         }
 
         let comparisonOperator = negated ? "!=" : "="
-        let recipientIdentity_verificationState = OWSRecipientIdentity.columnName(.verificationState, fullyQualified: true)
+        let recipientIdentity_verificationState = "\(OWSRecipientIdentity.databaseTableName).\(OWSRecipientIdentity.CodingKeys.verificationState.rawValue)"
         let stateClause = "\(recipientIdentity_verificationState) \(comparisonOperator) \(verificationState.rawValue)"
 
         let groupMember_phoneNumber = "\(TSGroupMember.databaseTableName).\(TSGroupMember.CodingKeys.phoneNumber.rawValue)"
@@ -173,8 +178,8 @@ public final class OWSRecipientIdentity: NSObject, SDSCodableModel, Decodable {
         let recipient_pniString = "\(signalRecipientColumnFullyQualified: .pni)"
         let recipient_uniqueID = "\(signalRecipientColumnFullyQualified: .uniqueId)"
 
-        let recipientIdentity_uniqueID = OWSRecipientIdentity.columnName(.uniqueId, fullyQualified: true)
-        let recipientIdentity_identityKey = OWSRecipientIdentity.columnName(.identityKey, fullyQualified: true)
+        let recipientIdentity_uniqueID = "\(OWSRecipientIdentity.databaseTableName).\(OWSRecipientIdentity.CodingKeys.uniqueId.rawValue)"
+        let recipientIdentity_identityKey = "\(OWSRecipientIdentity.databaseTableName).\(OWSRecipientIdentity.CodingKeys.identityKey.rawValue)"
         let exceptClause = "\(recipient_aciString) != ?"
         let sql =
             """
@@ -199,7 +204,7 @@ public final class OWSRecipientIdentity: NSObject, SDSCodableModel, Decodable {
         return sql
     }
 
-    private class func groupMemberIdentityKeys(
+    private static func groupMemberIdentityKeys(
         in threadUniqueId: String,
         matching verificationState: OWSVerificationState,
         negated: Bool,
@@ -210,7 +215,7 @@ public final class OWSRecipientIdentity: NSObject, SDSCodableModel, Decodable {
         // affect the results of the query.
         let localRecipientAci = DependenciesBridge.shared.tsAccountManager.localIdentifiers(tx: tx)?.aci
         let sql = sqlQueryToFetchIdentityKeys(matching: verificationState, negated: negated, limit: limit)
-        do {
+        return failIfThrows {
             let args = [threadUniqueId, localRecipientAci?.serviceIdUppercaseString ?? "fake"]
             let cursor = try Row.fetchCursor(tx.database, sql: sql, arguments: StatementArguments(args))
             var result = [SignalServiceAddress: Data]()
@@ -227,13 +232,10 @@ public final class OWSRecipientIdentity: NSObject, SDSCodableModel, Decodable {
                 result[address] = row[3]
             }
             return result
-        } catch {
-            owsFailDebug("error: \(error)")
-            return [:]
         }
     }
 
-    class func buildVerifiedProto(
+    static func buildVerifiedProto(
         destinationAci: Aci,
         identityKey: Data,
         verificationState: OWSVerificationState,
@@ -260,5 +262,85 @@ public final class OWSRecipientIdentity: NSObject, SDSCodableModel, Decodable {
             verifiedBuilder.setNullMessage(Randomness.generateRandomBytes(paddingBytesLength))
         }
         return verifiedBuilder.buildInfallibly()
+    }
+
+    // MARK: - Fetching
+
+    static func fetch(
+        recipientUniqueId: RecipientUniqueId,
+        tx: DBReadTransaction,
+    ) -> OWSRecipientIdentity? {
+        return failIfThrows {
+            try OWSRecipientIdentity
+                .filter(CodingKeys.uniqueId == recipientUniqueId)
+                .fetchOne(tx.database)
+        }
+    }
+
+    // MARK: - Writes
+
+    mutating func insert(tx: DBWriteTransaction) {
+        failIfThrows { try self.insert(tx.database) }
+    }
+
+    func delete(tx: DBWriteTransaction) {
+        failIfThrows { _ = try self.delete(tx.database) }
+    }
+
+    mutating func updateWith(
+        verificationState: OWSVerificationState,
+        tx: DBWriteTransaction,
+    ) {
+        self.verificationState = verificationState
+        updateColumns(
+            [
+                CodingKeys.verificationState
+                    .set(to: Int64(bitPattern: verificationState.rawValue)),
+            ],
+            tx: tx,
+        )
+    }
+
+    /// Replaces the identity key, and resets the fields derived from it.
+    mutating func updateWith(
+        identityKey: Data,
+        isFirstKnownKey: Bool,
+        createdAt: Date,
+        verificationState: OWSVerificationState,
+        tx: DBWriteTransaction,
+    ) {
+        self.identityKey = identityKey
+        self.isFirstKnownKey = isFirstKnownKey
+        self.createdAt = createdAt
+        self.verificationState = verificationState
+        updateColumns(
+            [
+                CodingKeys.identityKey.set(to: identityKey),
+                CodingKeys.isFirstKnownKey.set(to: isFirstKnownKey),
+                CodingKeys.createdAt.set(to: createdAt.timeIntervalSince1970),
+                CodingKeys.verificationState
+                    .set(to: Int64(bitPattern: verificationState.rawValue)),
+            ],
+            tx: tx,
+        )
+    }
+
+    /// Updates only the given columns, on the row matching this identity's
+    /// `uniqueId`.
+    private func updateColumns(
+        _ assignments: [ColumnAssignment],
+        tx: DBWriteTransaction,
+    ) {
+        failIfThrows {
+            _ = try OWSRecipientIdentity
+                .filter(CodingKeys.uniqueId == uniqueId)
+                .updateAll(tx.database, assignments)
+        }
+    }
+
+    // MARK: - MutablePersistableRecord
+
+    public mutating func didInsert(with rowID: Int64, for column: String?) {
+        id = RowId(rawValue: rowID)
     }
 }
