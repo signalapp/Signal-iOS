@@ -118,6 +118,7 @@ public enum ThemeIcon: UInt {
     case contextMenuSave
     case contextMenuDelete
     case contextMenuReply
+    case contextMenuReplyPrivately
     case contextMenuInfo
     case contextMenuCopy
     case contextMenuShare
@@ -434,6 +435,8 @@ public extension Theme {
             return "trash-light"
         case .contextMenuReply:
             return "reply-light"
+        case .contextMenuReplyPrivately:
+            return "person-reply-light"
         case .contextMenuInfo:
             return "info-light"
         case .contextMenuCopy:

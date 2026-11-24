@@ -57,37 +57,7 @@ extension ConversationViewController: MessageActionsDelegate {
                 return
             }
 
-            if let quotedMessage = message.quotedMessage {
-                // [Reply Privately] TODO: Look up the original in its source group once send is supported
-                let sameThreadTimestamp = quotedMessage.isPrivateReply ? nil : quotedMessage.timestampValue?.uint64Value
-                let originalMessage = sameThreadTimestamp.flatMap {
-                    return InteractionFinder.findMessage(
-                        withTimestamp: $0,
-                        threadId: message.uniqueThreadId,
-                        author: quotedMessage.authorAddress,
-                        transaction: transaction,
-                    )
-                }
-                if
-                    let originalMessage,
-                    originalMessage is OWSPaymentMessage
-                {
-                    quotedReplyModel = DraftQuotedReplyModel.forEditingOriginalPaymentMessage(
-                        originalMessage: originalMessage,
-                        replyMessage: message,
-                        quotedReply: quotedMessage,
-                        tx: transaction,
-                    )
-                } else {
-                    quotedReplyModel = DependenciesBridge.shared.quotedReplyManager.buildDraftQuotedReplyForEditing(
-                        quotedReplyMessage: message,
-                        quotedReply: quotedMessage,
-                        originalMessage: originalMessage,
-                        loadNormalizedImage: NormalizedImage.loadImage(imageSource:maxPixelSize:),
-                        tx: transaction,
-                    )
-                }
-            }
+            quotedReplyModel = buildDraftQuotedReplyForEditing(message, tx: transaction)
         }
 
         if let editValidationError {
@@ -177,6 +147,117 @@ extension ConversationViewController: MessageActionsDelegate {
         populateReplyForMessage(itemViewModel)
     }
 
+    // Gets called on the group view controller
+    func messageActionsReplyPrivatelyToItem(_ itemViewModel: CVItemViewModelImpl) {
+        AssertIsOnMainThread()
+
+        enum PrivateReplyResult {
+            case unavailable
+            case blocked(SignalServiceAddress)
+            case ready(ThreadReplyInfo, author: SignalServiceAddress, hasUnsavedEdit: Bool)
+        }
+
+        let db = DependenciesBridge.shared.db
+        let threadFinder = ThreadFinder()
+        let blockingManager = SSKEnvironment.shared.blockingManagerRef
+
+        let result = db.read { tx -> PrivateReplyResult in
+            guard
+                let message = TSIncomingMessage.fetchIncomingMessageViaCache(
+                    uniqueId: itemViewModel.interaction.uniqueId,
+                    transaction: tx,
+                ),
+                let group = message.thread(tx: tx) as? TSGroupThread,
+                MessageActionBuilder.canReplyPrivately(message: message, thread: group),
+                let groupId = try? group.groupIdentifier,
+                let authorAci = message.authorAddress.aci,
+                !threadFinder.hasPendingMessageRequest(thread: group, transaction: tx)
+            else {
+                return .unavailable
+            }
+            let author = message.authorAddress
+            if blockingManager.isAddressBlocked(author, transaction: tx) {
+                return .blocked(author)
+            }
+            let replyInfo = ThreadReplyInfo(
+                timestamp: message.timestamp,
+                author: authorAci,
+                privateReplyGroupId: groupId.serialize(),
+            )
+            let hasUnsavedEdit = TSContactThread.getWithContactAddress(author, transaction: tx).map {
+                Self.hasUnsavedEdit(in: $0, tx: tx)
+            } ?? false
+            return .ready(replyInfo, author: author, hasUnsavedEdit: hasUnsavedEdit)
+        }
+        switch result {
+        case .unavailable:
+            break
+        case .blocked(let address):
+            BlockListUIUtils.showUnblockAddressActionSheet(address, from: self) { [weak self] isBlocked in
+                if !isBlocked {
+                    self?.messageActionsReplyPrivatelyToItem(itemViewModel)
+                }
+            }
+        case .ready(let replyInfo, let author, let hasUnsavedEdit):
+            let saveAndOpen = {
+                Self.saveDraftAndOpenPrivateReply(replyInfo, author: author)
+            }
+            if hasUnsavedEdit {
+                OWSActionSheets.showPendingChangesActionSheet(discardAction: saveAndOpen)
+            } else {
+                saveAndOpen()
+            }
+        }
+    }
+
+    private static func hasUnsavedEdit(in thread: TSThread, tx: DBReadTransaction) -> Bool {
+        guard let editTarget = thread.editTarget(transaction: tx) else {
+            return false
+        }
+        return thread.currentDraft(transaction: tx)?.text != editTarget.body
+    }
+
+    private static func saveDraftAndOpenPrivateReply(_ replyInfo: ThreadReplyInfo, author: SignalServiceAddress) {
+        Task { @MainActor in
+            let thread = await DependenciesBridge.shared.db.awaitableWrite { tx in
+                let thread = TSContactThread.getOrCreateThread(withContactAddress: author, transaction: tx)
+                // A reply replaces a message edit, along with the edit's text.
+                // Otherwise, keep any text being composed.
+                let hasEditTarget = thread.editTargetTimestamp != nil
+                thread.updateWithDraft(
+                    draftMessageBody: hasEditTarget ? nil : thread.currentDraft(transaction: tx),
+                    replyInfo: replyInfo,
+                    editTargetTimestamp: nil,
+                    transaction: tx,
+                )
+                return thread
+            }
+            SignalApp.shared.presentConversationForThread(
+                threadUniqueId: thread.uniqueId,
+                action: .privateReply,
+                animated: true,
+            )
+        }
+    }
+
+    // Gets called on the target 1:1 chat view controller
+    func startPrivateReply() {
+        // With a pending message request, the saved draft appears once the request is accepted.
+        guard requestView == nil, let inputToolbar else {
+            return
+        }
+        uiMode = .normal
+
+        // Reload the draft in case this chat's composer was built before the reply was saved.
+        let replyInfo = SSKEnvironment.shared.databaseStorageRef.read { tx in
+            DependenciesBridge.shared.threadReplyInfoStore.fetch(for: thread.uniqueId, tx: tx)
+        }
+        guard let reply = replyInfo.flatMap(buildDraftQuotedReply(_:)) else {
+            return
+        }
+        Self.applyQuotedReply(reply, to: inputToolbar)
+    }
+
     func populateReplyForMessage(_ itemViewModel: CVItemViewModelImpl) {
         AssertIsOnMainThread()
 
@@ -196,6 +277,7 @@ extension ConversationViewController: MessageActionsDelegate {
                 }
                 return DependenciesBridge.shared.quotedReplyManager.buildDraftQuotedReply(
                     originalMessage: message,
+                    privateReplyGroupId: nil,
                     loadNormalizedImage: NormalizedImage.loadImage(imageSource:maxPixelSize:),
                     tx: transaction,
                 )
@@ -206,8 +288,12 @@ extension ConversationViewController: MessageActionsDelegate {
             return
         }
 
+        Self.applyQuotedReply(quotedReply, to: inputToolbar)
+    }
+
+    private static func applyQuotedReply(_ reply: DraftQuotedReplyModel, to inputToolbar: ConversationInputToolbar) {
         inputToolbar.editTarget = nil
-        inputToolbar.quotedReplyDraft = quotedReply
+        inputToolbar.quotedReplyDraft = reply
         inputToolbar.beginEditingMessage()
     }
 

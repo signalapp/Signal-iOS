@@ -69,6 +69,7 @@ NS_ASSUME_NONNULL_BEGIN
                       isGiftBadge:(BOOL)isGiftBadge
           isTargetMessageViewOnce:(BOOL)isTargetMessageViewOnce
                            isPoll:(BOOL)isPoll
+              privateReplyGroupId:(nullable NSData *)privateReplyGroupId
 {
     OWSAssertDebug(authorAddress.isValid);
 
@@ -86,6 +87,7 @@ NS_ASSUME_NONNULL_BEGIN
     _isGiftBadge = isGiftBadge;
     _isTargetMessageViewOnce = isTargetMessageViewOnce;
     _isPoll = isPoll;
+    _privateReplyGroupId = [privateReplyGroupId copy];
 
     return self;
 }

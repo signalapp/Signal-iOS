@@ -30,6 +30,7 @@ enum ConversationViewAction {
     case groupCallLobby
     case newGroupActionSheet
     case updateDraft
+    case privateReply
 }
 
 final class ConversationViewController: OWSViewController, OWSNavigationChildController,
@@ -417,6 +418,8 @@ final class ConversationViewController: OWSViewController, OWSNavigationChildCon
             DispatchQueue.main.async { [weak self] in
                 self?.showGroupLinkPromotionActionSheet()
             }
+        case .privateReply:
+            startPrivateReply()
         case .updateDraft:
             if viewHasEverAppeared {
                 popKeyBoard()

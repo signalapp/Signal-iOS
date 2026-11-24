@@ -351,7 +351,14 @@ extension ConversationViewController {
 
         let quotedReply: DraftQuotedReplyModel?
         if let draftReply {
-            quotedReply = buildDraftQuotedReply(draftReply)
+            if let editTarget {
+                // An edit keeps its existing quote, so rebuild it from the message being edited.
+                quotedReply = self.context.db.read { tx in
+                    buildDraftQuotedReplyForEditing(editTarget, tx: tx)
+                }
+            } else {
+                quotedReply = buildDraftQuotedReply(draftReply)
+            }
         } else {
             quotedReply = nil
         }
@@ -377,6 +384,30 @@ extension ConversationViewController {
 
     func buildDraftQuotedReply(_ draftReply: ThreadReplyInfo) -> DraftQuotedReplyModel? {
         return SSKEnvironment.shared.databaseStorageRef.read { transaction in
+            if let groupIdData = draftReply.privateReplyGroupId {
+                guard
+                    let contactThread = thread as? TSContactThread,
+                    contactThread.contactAddress.aci == draftReply.author,
+                    let groupId = try? GroupIdentifier(contents: groupIdData),
+                    let group = TSGroupThread.fetchThread(forGroupId: groupId, tx: transaction),
+                    let original = InteractionFinder.findMessage(
+                        withTimestamp: draftReply.timestamp,
+                        threadId: group.uniqueId,
+                        author: SignalServiceAddress(draftReply.author),
+                        transaction: transaction,
+                    ) as? TSIncomingMessage,
+                    MessageActionBuilder.canReplyPrivately(message: original, thread: group)
+                else {
+                    return nil
+                }
+                return DependenciesBridge.shared.quotedReplyManager.buildDraftQuotedReply(
+                    originalMessage: original,
+                    privateReplyGroupId: groupId,
+                    loadNormalizedImage: NormalizedImage.loadImage(imageSource:maxPixelSize:),
+                    tx: transaction,
+                )
+            }
+
             let interaction = try? InteractionFinder.fetchInteractions(
                 timestamp: draftReply.timestamp,
                 transaction: transaction,
@@ -398,11 +429,33 @@ extension ConversationViewController {
             }
             return DependenciesBridge.shared.quotedReplyManager.buildDraftQuotedReply(
                 originalMessage: interaction,
+                privateReplyGroupId: nil,
                 loadNormalizedImage: NormalizedImage.loadImage(imageSource:maxPixelSize:),
                 tx: transaction,
             )
 
         }
+    }
+
+    func buildDraftQuotedReplyForEditing(_ message: TSOutgoingMessage, tx: DBReadTransaction) -> DraftQuotedReplyModel? {
+        guard let quote = message.quotedMessage else { return nil }
+        let manager = DependenciesBridge.shared.quotedReplyManager
+        let original = manager.findOriginalMessage(for: quote, replyThreadId: message.uniqueThreadId, tx: tx)
+        if let original, original is OWSPaymentMessage {
+            return DraftQuotedReplyModel.forEditingOriginalPaymentMessage(
+                originalMessage: original,
+                replyMessage: message,
+                quotedReply: quote,
+                tx: tx,
+            )
+        }
+        return manager.buildDraftQuotedReplyForEditing(
+            quotedReplyMessage: message,
+            quotedReply: quote,
+            originalMessage: original,
+            loadNormalizedImage: NormalizedImage.loadImage(imageSource:maxPixelSize:),
+            tx: tx,
+        )
     }
 
     // MARK: - Keyboard Shortcuts

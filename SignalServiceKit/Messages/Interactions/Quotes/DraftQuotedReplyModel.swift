@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
 
+public import LibSignalClient
 public import UIKit
 
 // View model for a draft which has already fetched any attachments
@@ -12,7 +13,16 @@ public class DraftQuotedReplyModel {
     public let originalMessageTimestamp: UInt64?
     public let originalMessageAuthorAddress: SignalServiceAddress
     public let threadUniqueId: String
+    public let privateReplyGroupId: GroupIdentifier?
     public let isOriginalMessageAuthorLocalUser: Bool
+
+    /// Includes edited private replies whose group is unknown.
+    public var isPrivateReply: Bool {
+        if case .edit(_, let quote, _) = content {
+            return quote.isPrivateReply
+        }
+        return privateReplyGroupId != nil
+    }
 
     // MARK: Attachments
 
@@ -117,12 +127,14 @@ public class DraftQuotedReplyModel {
         originalMessageAuthorAddress: SignalServiceAddress,
         isOriginalMessageAuthorLocalUser: Bool,
         threadUniqueId: String,
+        privateReplyGroupId: GroupIdentifier?,
         content: Content,
     ) {
         self.originalMessageTimestamp = originalMessageTimestamp
         self.originalMessageAuthorAddress = originalMessageAuthorAddress
         self.isOriginalMessageAuthorLocalUser = isOriginalMessageAuthorLocalUser
         self.threadUniqueId = threadUniqueId
+        self.privateReplyGroupId = privateReplyGroupId
         self.content = content
     }
 
@@ -150,6 +162,7 @@ public class DraftQuotedReplyModel {
             originalMessageAuthorAddress: authorAddress,
             isOriginalMessageAuthorLocalUser: originalMessage.isOutgoing,
             threadUniqueId: originalMessage.uniqueThreadId,
+            privateReplyGroupId: nil,
             content: .payment(amountString),
         )
     }
@@ -180,6 +193,7 @@ public class DraftQuotedReplyModel {
             originalMessageAuthorAddress: authorAddress,
             isOriginalMessageAuthorLocalUser: originalMessage.isOutgoing,
             threadUniqueId: originalMessage.uniqueThreadId,
+            privateReplyGroupId: nil,
             content: .edit(replyMessage, quotedReply, content: .payment(amountString)),
         )
     }
@@ -246,6 +260,7 @@ extension DraftQuotedReplyModel: Equatable {
     public static func ==(lhs: DraftQuotedReplyModel, rhs: DraftQuotedReplyModel) -> Bool {
         return lhs.originalMessageTimestamp == rhs.originalMessageTimestamp
             && lhs.originalMessageAuthorAddress.isEqualToAddress(rhs.originalMessageAuthorAddress)
+            && lhs.privateReplyGroupId == rhs.privateReplyGroupId
             && lhs.content == rhs.content
     }
 }

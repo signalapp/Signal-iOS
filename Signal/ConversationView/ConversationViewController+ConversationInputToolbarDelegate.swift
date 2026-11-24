@@ -317,8 +317,8 @@ extension ConversationViewController {
         if !inputToolbar.isHidden {
             let thread = self.thread
             let currentDraft = inputToolbar.messageBodyForSending
-            let quotedReply = inputToolbar.quotedReplyDraft
-            let editTarget = inputToolbar.editTarget
+            let replyInfo = inputToolbar.draftReply
+            let editTargetTimestamp = inputToolbar.editTarget?.timestamp
             SSKEnvironment.shared.databaseStorageRef.asyncWrite { transaction in
                 // Reload a fresh instance of the thread model; our models are not
                 // thread-safe, so it wouldn't be safe to update the model in an
@@ -334,8 +334,8 @@ extension ConversationViewController {
 
                 let didChange = Self.draftHasChanged(
                     currentDraft: currentDraft,
-                    quotedReply: quotedReply,
-                    editTarget: editTarget,
+                    replyInfo: replyInfo,
+                    editTargetTimestamp: editTargetTimestamp,
                     thread: thread,
                     transaction: transaction,
                 )
@@ -344,22 +344,6 @@ extension ConversationViewController {
                 guard didChange else {
                     return
                 }
-
-                let replyInfo: ThreadReplyInfo?
-                if
-                    let quotedReply,
-                    let originalMessageTimestamp = quotedReply.originalMessageTimestamp,
-                    let aci = quotedReply.originalMessageAuthorAddress.aci
-                {
-                    replyInfo = ThreadReplyInfo(
-                        timestamp: originalMessageTimestamp,
-                        author: aci,
-                    )
-                } else {
-                    replyInfo = nil
-                }
-
-                let editTargetTimestamp: UInt64? = inputToolbar.editTarget?.timestamp
 
                 thread.updateWithDraft(
                     draftMessageBody: currentDraft,
@@ -373,8 +357,8 @@ extension ConversationViewController {
 
     private static func draftHasChanged(
         currentDraft: MessageBody?,
-        quotedReply: DraftQuotedReplyModel?,
-        editTarget: TSOutgoingMessage?,
+        replyInfo: ThreadReplyInfo?,
+        editTargetTimestamp: UInt64?,
         thread: TSThread,
         transaction: DBReadTransaction,
     ) -> Bool {
@@ -392,20 +376,14 @@ extension ConversationViewController {
 
         if
             let threadTimestamp = thread.editTargetTimestamp,
-            threadTimestamp != editTarget?.timestamp ?? 0
+            threadTimestamp != (editTargetTimestamp ?? 0)
         {
             return true
         }
 
         let threadReplyInfoStore = DependenciesBridge.shared.threadReplyInfoStore
         let persistedQuotedReply = threadReplyInfoStore.fetch(for: thread.uniqueId, tx: transaction)
-        if quotedReply?.originalMessageTimestamp != persistedQuotedReply?.timestamp {
-            return true
-        }
-        if quotedReply?.originalMessageAuthorAddress.aci != persistedQuotedReply?.author {
-            return true
-        }
-        return false
+        return replyInfo != persistedQuotedReply
     }
 
     @MainActor

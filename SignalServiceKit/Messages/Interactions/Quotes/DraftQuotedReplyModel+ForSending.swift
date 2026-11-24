@@ -4,6 +4,7 @@
 //
 
 import Foundation
+public import LibSignalClient
 
 extension DraftQuotedReplyModel {
 
@@ -14,6 +15,7 @@ extension DraftQuotedReplyModel {
         public let originalMessageIsViewOnce: Bool
         public let originalMessageIsPoll: Bool
         public let threadUniqueId: String
+        public let privateReplyGroupId: GroupIdentifier?
 
         public let quoteBody: MessageBody?
 

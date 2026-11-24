@@ -73,7 +73,8 @@ typedef NS_ENUM(NSUInteger, TSQuotedMessageContentSource) {
        quotedAttachmentForSending:(nullable OWSAttachmentInfo *)attachmentInfo
                       isGiftBadge:(BOOL)isGiftBadge
           isTargetMessageViewOnce:(BOOL)isTargetMessageViewOnce
-                           isPoll:(BOOL)isPoll;
+                           isPoll:(BOOL)isPoll
+              privateReplyGroupId:(nullable NSData *)privateReplyGroupId;
 
 // used when receiving quoted messages. Do not call directly outside AttachmentManager.
 - (instancetype)initWithTimestamp:(uint64_t)timestamp

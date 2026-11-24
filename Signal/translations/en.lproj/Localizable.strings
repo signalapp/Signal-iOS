@@ -2776,6 +2776,9 @@
 /* Context menu button title */
 "CONTEXT_MENU_REPLY" = "Reply";
 
+/* Message menu action that opens a 1:1 chat with the author to reply to their group message. */
+"CONTEXT_MENU_REPLY_PRIVATELY" = "Reply Privately";
+
 /* Context menu button title */
 "CONTEXT_MENU_SAVE_MEDIA" = "Save";
 

@@ -16,6 +16,7 @@ public class MessageAction: NSObject {
 
     public enum MessageActionType: CaseIterable {
         case reply
+        case replyPrivately
         case copy
         case info
         case delete
@@ -35,7 +36,8 @@ public class MessageAction: NSObject {
         /// Lower priority numbers indicate an action should be shown earlier.
         var priority: Int {
             return switch self {
-            case .reply: 0
+            case .reply: -1
+            case .replyPrivately: 0
             case .forward: 1
             case .edit: 2
             case .copy: 3
@@ -79,6 +81,8 @@ public class MessageAction: NSObject {
             switch actionType {
             case .reply:
                 return .contextMenuReply
+            case .replyPrivately:
+                return .contextMenuReplyPrivately
             case .copy:
                 return .contextMenuCopy
             case .info:

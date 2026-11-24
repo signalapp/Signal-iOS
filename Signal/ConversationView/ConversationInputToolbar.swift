@@ -1996,7 +1996,11 @@ class ConversationInputToolbar: UIView, AttachmentKeyboardDelegate, Conversation
         else {
             return nil
         }
-        return ThreadReplyInfo(timestamp: originalMessageTimestamp, author: aci)
+        return ThreadReplyInfo(
+            timestamp: originalMessageTimestamp,
+            author: aci,
+            privateReplyGroupId: quotedReplyDraft.privateReplyGroupId?.serialize(),
+        )
     }
 
     private lazy var quotedReplyWrapper: UIView = {

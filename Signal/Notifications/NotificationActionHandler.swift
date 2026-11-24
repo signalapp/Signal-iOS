@@ -127,6 +127,7 @@ public class NotificationActionHandler {
                 let incomingMessage = notificationMessage.interaction as? TSIncomingMessage,
                 let draftQuotedReplyModel = DependenciesBridge.shared.quotedReplyManager.buildDraftQuotedReply(
                     originalMessage: incomingMessage,
+                    privateReplyGroupId: nil,
                     loadNormalizedImage: NormalizedImage.loadImage(imageSource:maxPixelSize:),
                     tx: transaction,
                 )

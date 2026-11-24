@@ -347,8 +347,10 @@ extension ConversationViewController {
         SSKEnvironment.shared.databaseStorageRef.read { transaction in
             messageDraft = thread.currentDraft(transaction: transaction)
             voiceMemoDraft = VoiceMessageInterruptedDraft.currentDraft(for: thread, transaction: transaction)
-            if messageDraft != nil || voiceMemoDraft != nil {
-                replyDraft = DependenciesBridge.shared.threadReplyInfoStore.fetch(for: thread.uniqueId, tx: transaction)
+            let storedReply = DependenciesBridge.shared.threadReplyInfoStore.fetch(for: thread.uniqueId, tx: transaction)
+            // Restore a private quote before any text is typed, since recreating it requires returning to the group.
+            if messageDraft != nil || voiceMemoDraft != nil || storedReply?.privateReplyGroupId != nil {
+                replyDraft = storedReply
             }
             editTarget = thread.editTarget(transaction: transaction)
         }

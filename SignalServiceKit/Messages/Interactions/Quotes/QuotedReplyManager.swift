@@ -435,6 +435,7 @@ public struct QuotedReplyManager {
 
     public func buildDraftQuotedReply(
         originalMessage: TSMessage,
+        privateReplyGroupId: GroupIdentifier?,
         loadNormalizedImage: (CGImageSource, CGFloat) -> CGImage?,
         tx: DBReadTransaction,
     ) -> DraftQuotedReplyModel? {
@@ -472,6 +473,7 @@ public struct QuotedReplyManager {
                 originalMessageAuthorAddress: authorAddress,
                 isOriginalMessageAuthorLocalUser: originalMessage is TSOutgoingMessage,
                 threadUniqueId: originalMessage.uniqueThreadId,
+                privateReplyGroupId: privateReplyGroupId,
                 content: content,
             )
         }
@@ -623,6 +625,33 @@ public struct QuotedReplyManager {
         return createTextDraftReplyOrNil()
     }
 
+    public func findOriginalMessage(
+        for quote: TSQuotedMessage,
+        replyThreadId: String,
+        tx: DBReadTransaction,
+    ) -> TSMessage? {
+        let originalThreadId: String?
+        if quote.isPrivateReply {
+            originalThreadId = quote.privateReplyGroupId.flatMap {
+                TSGroupThread.fetchThread(forGroupIdData: $0, tx: tx)?.uniqueId
+            }
+        } else {
+            originalThreadId = replyThreadId
+        }
+        guard
+            let originalThreadId,
+            let timestamp = quote.timestampValue?.uint64Value
+        else {
+            return nil
+        }
+        return InteractionFinder.findMessage(
+            withTimestamp: timestamp,
+            threadId: originalThreadId,
+            author: quote.authorAddress,
+            transaction: tx,
+        )
+    }
+
     public func buildDraftQuotedReplyForEditing(
         quotedReplyMessage: TSMessage,
         quotedReply: TSQuotedMessage,
@@ -630,10 +659,12 @@ public struct QuotedReplyManager {
         loadNormalizedImage: (CGImageSource, CGFloat) -> CGImage?,
         tx: DBReadTransaction,
     ) -> DraftQuotedReplyModel {
+        let privateReplyGroupId = quotedReply.privateReplyGroupId.flatMap { try? GroupIdentifier(contents: $0) }
         if
             let originalMessage,
             let innerContent = self.buildDraftQuotedReply(
                 originalMessage: originalMessage,
+                privateReplyGroupId: privateReplyGroupId,
                 loadNormalizedImage: loadNormalizedImage,
                 tx: tx,
             )
@@ -642,7 +673,8 @@ public struct QuotedReplyManager {
                 originalMessageTimestamp: innerContent.originalMessageTimestamp,
                 originalMessageAuthorAddress: innerContent.originalMessageAuthorAddress,
                 isOriginalMessageAuthorLocalUser: innerContent.isOriginalMessageAuthorLocalUser,
-                threadUniqueId: quotedReplyMessage.uniqueThreadId,
+                threadUniqueId: innerContent.threadUniqueId,
+                privateReplyGroupId: privateReplyGroupId,
                 content: .edit(
                     quotedReplyMessage,
                     quotedReply,
@@ -692,6 +724,7 @@ public struct QuotedReplyManager {
                 originalMessageAuthorAddress: quotedReply.authorAddress,
                 isOriginalMessageAuthorLocalUser: isOriginalMessageAuthorLocalUser,
                 threadUniqueId: quotedReplyMessage.uniqueThreadId,
+                privateReplyGroupId: privateReplyGroupId,
                 content: .edit(
                     quotedReplyMessage,
                     quotedReply,
@@ -713,6 +746,7 @@ public struct QuotedReplyManager {
                 originalMessageIsViewOnce: draft.content.isViewOnce,
                 originalMessageIsPoll: draft.content.isPoll,
                 threadUniqueId: draft.threadUniqueId,
+                privateReplyGroupId: tsQuotedMessage.privateReplyGroupId.flatMap { try? GroupIdentifier(contents: $0) },
                 quoteBody: draft.bodyForSending,
                 attachment: nil,
                 quotedMessageFromEdit: tsQuotedMessage,
@@ -795,6 +829,7 @@ public struct QuotedReplyManager {
             originalMessageIsViewOnce: draft.content.isViewOnce,
             originalMessageIsPoll: draft.content.isPoll,
             threadUniqueId: draft.threadUniqueId,
+            privateReplyGroupId: draft.privateReplyGroupId,
             quoteBody: draft.bodyForSending,
             attachment: quoteAttachment,
             quotedMessageFromEdit: nil,
@@ -836,7 +871,7 @@ public struct QuotedReplyManager {
                     isGiftBadge: false,
                     isTargetMessageViewOnce: false,
                     isPoll: false,
-                    privateReplyGroupId: nil,
+                    privateReplyGroupId: draft.privateReplyGroupId?.serialize(),
                 ),
                 thumbnailDataSource: nil,
             )
@@ -854,6 +889,7 @@ public struct QuotedReplyManager {
                 isGiftBadge: draft.originalMessageIsGiftBadge,
                 isTargetMessageViewOnce: draft.originalMessageIsViewOnce,
                 isPoll: draft.originalMessageIsPoll,
+                privateReplyGroupId: draft.privateReplyGroupId?.serialize(),
             )
         }
 
@@ -898,17 +934,36 @@ public struct QuotedReplyManager {
     public func buildProtoForSending(
         _ quote: TSQuotedMessage,
         outgoingMessage: TSOutgoingMessage,
+        replyThread: TSThread,
         tx: DBReadTransaction,
-    ) throws -> SSKProtoDataMessageQuote {
+    ) throws -> SSKProtoDataMessageQuote? {
+        let authorAci = quote.authorAddress.aci
+        let groupId = quote.privateReplyGroupId
+        if quote.isPrivateReply {
+            guard
+                let authorAci,
+                groupId != nil,
+                let contactThread = replyThread as? TSContactThread,
+                contactThread.contactAddress.aci == authorAci
+            else {
+                Logger.warn("Omitting quote that cannot be encoded as a private reply.")
+                return nil
+            }
+        }
+
         guard let timestamp = quote.timestampValue?.uint64Value else {
             throw OWSAssertionError("Missing timestamp")
         }
         let quoteBuilder = SSKProtoDataMessageQuote.builder(id: timestamp)
 
-        guard let authorAci = quote.authorAddress.aci else {
+        guard let authorAci else {
             throw OWSAssertionError("It should be impossible to quote a message without a UUID")
         }
         quoteBuilder.setAuthorAciBinary(authorAci.serviceIdBinary)
+
+        if let groupId {
+            quoteBuilder.setGroupID(groupId)
+        }
 
         var hasQuotedText = false
         var hasQuotedAttachment = false

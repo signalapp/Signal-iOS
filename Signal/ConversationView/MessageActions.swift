@@ -7,8 +7,11 @@ import SignalServiceKit
 import UIKit
 
 protocol MessageActionsDelegate: AnyObject {
+    var hasPendingMessageRequest: Bool { get }
+
     func messageActionsShowDetailsForItem(_ itemViewModel: CVItemViewModelImpl)
     func messageActionsReplyToItem(_ itemViewModel: CVItemViewModelImpl)
+    func messageActionsReplyPrivatelyToItem(_ itemViewModel: CVItemViewModelImpl)
     func messageActionsForwardItem(_ itemViewModel: CVItemViewModelImpl)
     func messageActionsStartedSelect(initialItem itemViewModel: CVItemViewModelImpl)
     func messageActionsDeleteItem(_ itemViewModel: CVItemViewModelImpl)
@@ -36,6 +39,39 @@ enum MessageActionBuilder {
 
             },
         )
+    }
+
+    static func replyPrivately(itemViewModel: CVItemViewModelImpl, delegate: MessageActionsDelegate) -> MessageAction? {
+        guard
+            BuildFlags.replyPrivatelySend,
+            !delegate.hasPendingMessageRequest,
+            let message = itemViewModel.interaction as? TSIncomingMessage,
+            canReplyPrivately(message: message, thread: itemViewModel.thread)
+        else {
+            return nil
+        }
+
+        let title = OWSLocalizedString(
+            "CONTEXT_MENU_REPLY_PRIVATELY",
+            comment: "Message menu action that opens a 1:1 chat with the author to reply to their group message.",
+        )
+        return MessageAction(
+            .replyPrivately,
+            accessibilityLabel: title,
+            accessibilityIdentifier: UIView.accessibilityIdentifier(containerName: "message_action", name: "reply_privately"),
+            contextMenuTitle: title,
+            contextMenuAttributes: [],
+            block: { [weak delegate] _ in
+                delegate?.messageActionsReplyPrivatelyToItem(itemViewModel)
+            },
+        )
+    }
+
+    static func canReplyPrivately(message: TSIncomingMessage, thread: TSThread) -> Bool {
+        return thread.isGroupV2Thread
+            && !message.wasRemotelyDeleted
+            && !message.isSmsMessageRestoredFromBackup
+            && message.authorAddress.aci != nil
     }
 
     static func copyText(itemViewModel: CVItemViewModelImpl, delegate: MessageActionsDelegate) -> MessageAction {
@@ -281,6 +317,10 @@ class MessageActions {
             actions.append(replyAction)
         }
 
+        if let replyPrivatelyAction = MessageActionBuilder.replyPrivately(itemViewModel: itemViewModel, delegate: delegate) {
+            actions.append(replyPrivatelyAction)
+        }
+
         if itemViewModel.canForwardMessage {
             actions.append(MessageActionBuilder.forwardMessage(itemViewModel: itemViewModel, delegate: delegate))
         }
@@ -347,6 +387,10 @@ class MessageActions {
             actions.append(replyAction)
         }
 
+        if let replyPrivatelyAction = MessageActionBuilder.replyPrivately(itemViewModel: itemViewModel, delegate: delegate) {
+            actions.append(replyPrivatelyAction)
+        }
+
         if itemViewModel.canForwardMessage {
             actions.append(MessageActionBuilder.forwardMessage(itemViewModel: itemViewModel, delegate: delegate))
         }
@@ -397,6 +441,10 @@ class MessageActions {
         if shouldAllowMessageSendActions {
             let replyAction = MessageActionBuilder.reply(itemViewModel: itemViewModel, delegate: delegate)
             actions.append(replyAction)
+        }
+
+        if let replyPrivatelyAction = MessageActionBuilder.replyPrivately(itemViewModel: itemViewModel, delegate: delegate) {
+            actions.append(replyPrivatelyAction)
         }
 
         if itemViewModel.canForwardMessage {
@@ -505,6 +553,10 @@ class MessageActions {
         if shouldAllowMessageSendActions {
             let replyAction = MessageActionBuilder.reply(itemViewModel: itemViewModel, delegate: delegate)
             actions.append(replyAction)
+        }
+
+        if let replyPrivatelyAction = MessageActionBuilder.replyPrivately(itemViewModel: itemViewModel, delegate: delegate) {
+            actions.append(replyPrivatelyAction)
         }
 
         let selectAction = MessageActionBuilder.selectMessage(
