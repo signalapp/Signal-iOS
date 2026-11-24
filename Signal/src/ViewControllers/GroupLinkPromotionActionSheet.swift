@@ -66,7 +66,8 @@ public class GroupLinkPromotionActionSheet: UIView {
                 "GROUP_LINK_PROMOTION_ALERT_APPROVE_NEW_MEMBERS_SWITCH",
                 comment: "Label for the 'approve new group members' switch.",
             )
-            switchLabel.setCompressionResistanceHorizontalHigh()
+            switchLabel.numberOfLines = 2
+            switchLabel.lineBreakMode = .byWordWrapping
 
             memberApprovalSwitch.setCompressionResistanceHorizontalHigh()
 
