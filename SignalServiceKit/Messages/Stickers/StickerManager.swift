@@ -90,9 +90,11 @@ public class StickerManager {
     private let messageSenderJobQueue: MessageSenderJobQueue
     private let _cacheDirUrl: URL?
     private let stickerFavoriteStore: StickerFavoriteStore
+    private let stickerPackStore: StickerPackStore
     private let dateProvider: DateProvider
     private let storageServiceManager: StorageServiceManager
     private let stickerDownloader: any StickerDownloader
+    private let stickerPackDownloadStore: StickerPackDownloadStore
 
     private let installStickerOperationQueue = KeyedConcurrentTaskQueue<String>(concurrentLimitPerKey: 1)
     private let favoriteStickerOperationQueue = KeyedConcurrentTaskQueue<String>(concurrentLimitPerKey: 1)
@@ -109,13 +111,15 @@ public class StickerManager {
         interactionStore: InteractionStore,
         cacheDirUrl: URL? = nil,
         stickerFavoriteStore: StickerFavoriteStore,
+        stickerPackStore: StickerPackStore,
         storageServiceManager: StorageServiceManager,
         stickerDownloader: (any StickerDownloader),
         db: DB,
     ) {
+        let stickerPackDownloadStore = StickerPackDownloadStore()
         let runner = StickerPackDownloadTaskRunner(
             store: StickerPackDownloadTaskRecordStore(
-                store: BackupStickerPackDownloadStore(),
+                store: stickerPackDownloadStore,
             ),
             db: db,
             stickerDownloader: stickerDownloader,
@@ -135,9 +139,11 @@ public class StickerManager {
         self._cacheDirUrl = cacheDirUrl
         self.db = db
         self.stickerFavoriteStore = stickerFavoriteStore
+        self.stickerPackStore = stickerPackStore
         self.dateProvider = dateProvider
         self.storageServiceManager = storageServiceManager
         self.stickerDownloader = stickerDownloader
+        self.stickerPackDownloadStore = stickerPackDownloadStore
 
         runner.stickerManager = self
 
@@ -221,42 +227,52 @@ public class StickerManager {
 
     // MARK: - Sticker Packs
 
-    public func allStickerPacks(transaction: DBReadTransaction) -> [StickerPackRecord] {
-        return StickerPackRecord.fetchAll(tx: transaction)
+    public func allVisibleStickerPacks(transaction: DBReadTransaction) -> [StickerPackRecord] {
+        return StickerPackRecord.fetchAll(tx: transaction).filter {
+            $0.isVisible()
+        }
     }
 
     public func installedStickerPacks(transaction: DBReadTransaction) -> [StickerPackRecord] {
-        return allStickerPacks(transaction: transaction).filter {
+        return allVisibleStickerPacks(transaction: transaction).filter {
             $0.isInstalled
         }.sorted {
             if $0.sortOrder != $1.sortOrder {
                 $0.sortOrder < $1.sortOrder
             } else {
-                $0.dateCreated > $1.dateCreated
+                $0.packId.hexadecimalString < $1.packId.hexadecimalString
             }
         }
     }
 
     public func isStickerPackSaved(stickerPackInfo: StickerPackInfo, transaction: DBReadTransaction) -> Bool {
-        return nil != fetchStickerPack(stickerPackInfo: stickerPackInfo, transaction: transaction)
+        return fetchStickerPack(stickerPackInfo: stickerPackInfo, transaction: transaction)?.isVisible() ?? false
     }
 
     public func uninstallStickerPack(
         stickerPackInfo: StickerPackInfo,
         wasLocallyInitiated: Bool,
+        uninstalledAt: UInt64? = nil,
         transaction: DBWriteTransaction,
     ) {
-        uninstallStickerPacks(stickerPackInfos: [stickerPackInfo], wasLocallyInitiated: wasLocallyInitiated, transaction: transaction)
+        uninstallStickerPacks(stickerPackInfos: [stickerPackInfo], wasLocallyInitiated: wasLocallyInitiated, uninstalledAt: uninstalledAt, transaction: transaction)
     }
 
     public func uninstallStickerPacks(
         stickerPackInfos: [StickerPackInfo],
         wasLocallyInitiated: Bool,
+        uninstalledAt: UInt64? = nil,
         transaction: DBWriteTransaction,
     ) {
+        let uninstalledAt = uninstalledAt ?? dateProvider().ows_millisecondsSince1970
         let packs: [StickerPackInfo] = stickerPackInfos.compactMap { stickerPackInfo in
             guard var stickerPack = fetchStickerPack(stickerPackInfo: stickerPackInfo, transaction: transaction) else {
                 Logger.info("Skipping uninstall; not saved or installed.")
+                return nil
+            }
+
+            if !stickerPack.isInstalled {
+                Logger.info("Skipping uninstall; not installed.")
                 return nil
             }
 
@@ -274,9 +290,15 @@ public class StickerManager {
                     uninstallSticker(stickerInfo: stickerInfo, transaction: transaction)
                 }
 
-                stickerPack.delete(tx: transaction)
-            } else {
-                stickerPack.updateWith(isInstalled: false, tx: transaction)
+            }
+
+            stickerPack.updateWith(uninstalledAt: uninstalledAt, tx: transaction)
+            if (wasLocallyInitiated) {
+                transaction.addSyncCompletion {
+                    self.storageServiceManager.recordPendingUpdates(
+                        installedStickerPackIds: [StickerPackId(packId: stickerPack.packId)],
+                    )
+                }
             }
 
             return stickerPackInfo
@@ -311,7 +333,11 @@ public class StickerManager {
     }
 
     public func fetchStickerPack(stickerPackInfo: StickerPackInfo, transaction: DBReadTransaction) -> StickerPackRecord? {
-        let uniqueId = StickerPackRecord.uniqueId(forStickerPackInfo: stickerPackInfo)
+        fetchStickerPack(stickerPackId: stickerPackInfo.packId, transaction: transaction)
+    }
+
+    public func fetchStickerPack(stickerPackId: Data, transaction: DBReadTransaction) -> StickerPackRecord? {
+        let uniqueId = stickerPackId.hexadecimalString
         return StickerPackRecord.fetch(uniqueId: uniqueId, tx: transaction)
     }
 
@@ -353,12 +379,15 @@ public class StickerManager {
             // We only need to notify the sticker keyboard
             self.stickersDidChangeEvent.requestNotify()
         }
+
+        storageServiceManager.recordPendingUpdates(installedStickerPackIds: packs.map { StickerPackId(packId: $0.packId) })
     }
 
     private func upsertStickerPack(
         stickerPack stickerPackParam: StickerPackRecord,
         installMode: InstallMode,
         wasLocallyInitiated: Bool,
+        sortOrder: Int64? = nil,
         transaction: DBWriteTransaction,
     ) {
         // If we re-insert a sticker pack, make sure that it
@@ -369,10 +398,16 @@ public class StickerManager {
         let oldCopy = fetchStickerPack(stickerPackInfo: stickerPack.info, transaction: transaction)
         let wasSaved = oldCopy != nil
 
-        // Preserve old mutable state.
-        if let oldCopy {
-            stickerPack.updateWith(isInstalled: oldCopy.isInstalled, tx: transaction)
-        } else {
+        // Record exists, but is a tombstone (remote deleted with limited information).
+        // For example, a pack is remotely deleted and then you go to install it, we need to fill in all the information and remove the tombstone.
+        if let oldCopy, oldCopy.isTombstone {
+            oldCopy.delete(tx: transaction)
+            stickerPack.insert(tx: transaction)
+            // When [installMode] is .install, this is cleared but default stickers have [installMode] of .installIfUnsaved so we want to make sure they stay uninstalled in storage service
+            stickerPack.updateWith(uninstalledAt: UInt64(clamping: oldCopy.uninstalledAt), tx: transaction)
+        } else if let oldCopy { // Record already exists, eg default / uninstalled locally. We want to reinstall it and put it at the end of the list
+            stickerPack.updateWith(isInstalled: oldCopy.isInstalled, sortOrder: sortOrder ?? oldCopy.sortOrder, tx: transaction)
+        } else { // Record never existed, add it
             stickerPack.insert(tx: transaction)
         }
 
@@ -396,6 +431,7 @@ public class StickerManager {
                 promise = self.markSavedStickerPackAsInstalled(
                     stickerPack: stickerPack,
                     wasLocallyInitiated: wasLocallyInitiated,
+                    sortOrder: sortOrder,
                     transaction: transaction,
                 )
             case .installIfUnsaved:
@@ -403,6 +439,7 @@ public class StickerManager {
                     promise = self.markSavedStickerPackAsInstalled(
                         stickerPack: stickerPack,
                         wasLocallyInitiated: wasLocallyInitiated,
+                        sortOrder: sortOrder,
                         transaction: transaction,
                     )
                 } else {
@@ -421,6 +458,7 @@ public class StickerManager {
     private func markSavedStickerPackAsInstalled(
         stickerPack: StickerPackRecord,
         wasLocallyInitiated: Bool,
+        sortOrder: Int64? = nil,
         transaction: DBWriteTransaction,
     ) -> Promise<Void> {
         var stickerPack = stickerPack
@@ -428,8 +466,8 @@ public class StickerManager {
             return .value(())
         }
 
-        // Put new packs at the end
-        let sortOrder = StickerPackRecord.maxInstalledSortOrder(tx: transaction).map { $0 + 1 } ?? 0
+        // Use given sort order or put it at the end if null
+        let sortOrder = sortOrder ?? StickerPackRecord.maxInstalledSortOrder(tx: transaction).map { $0 + 1 } ?? 0
         stickerPack.updateWith(isInstalled: true, sortOrder: sortOrder, tx: transaction)
 
         let promise = installStickerPackContents(stickerPack: stickerPack, transaction: transaction)
@@ -440,6 +478,8 @@ public class StickerManager {
                 packs: [stickerPack.info],
                 transaction: transaction,
             )
+
+            storageServiceManager.recordPendingUpdates(installedStickerPackIds: [StickerPackId(packId: stickerPack.packId)])
         }
         return promise
     }
@@ -1091,7 +1131,7 @@ public class StickerManager {
     }
 
     private func ensureAllStickerDownloadsAsync(tx: DBReadTransaction) -> [Promise<Void>] {
-        return allStickerPacks(transaction: tx).map { stickerPack -> Promise<Void> in
+        return allVisibleStickerPacks(transaction: tx).map { stickerPack -> Promise<Void> in
             ensureDownloads(forStickerPack: stickerPack, transaction: tx)
         }
     }
@@ -1156,6 +1196,9 @@ public class StickerManager {
         for stickerPack in StickerPackRecord.fetchAll(tx: tx) {
             if stickerPack.isInstalled || Self.isDefaultStickerPack(packId: stickerPack.info.packId) {
                 stickerPacks[stickerPack.info.asKey] = stickerPack
+            } else if stickerPack.uninstalledAt > 0 {
+                // In storage service, will be removed by InstalledStickerPackExpirationJob
+                continue
             } else {
                 packsToRemove.append(stickerPack)
             }
@@ -1261,6 +1304,11 @@ public class StickerManager {
     /// Waits until every favorites sweep scheduled so far has finished. Visible for testing.
     func waitForScheduledFavoritedStickerDownloads() async {
         _ = try? await downloadPendingFavoritedStickersTaskQueue.enqueue {}.value
+    }
+
+    /// Runs the queued sticker pack downloads. Visible for testing.
+    func runQueuedStickerPackDownloads() async throws {
+        try await queueLoader.loadAndRunTasks()
     }
 #endif
 
@@ -1528,6 +1576,93 @@ public class StickerManager {
         return false
     }
 
+    public func mergeInstalledStickerPackFromStorageServiceAndCheckNeedsUpdate(
+        packId: Data,
+        storageServiceRecord: StorageServiceProtoInstalledStickerPackRecord,
+        tx: DBWriteTransaction,
+    ) -> Bool {
+
+        let existingRecord = fetchStickerPack(stickerPackId: packId, transaction: tx)
+
+        if storageServiceRecord.deletedAtTimestamp == 0 {
+            guard
+                let stickerPackInfo = StickerPackInfo.parse(packId: packId, packKey: storageServiceRecord.packKey)
+            else {
+                Logger.info("Invalid remote sticker pack info, updating.")
+                return true
+            }
+
+            let position = Int64(storageServiceRecord.position)
+
+            if var existingRecord, existingRecord.isInstalled {
+                // Existing installed record, update position
+                if existingRecord.sortOrder != position {
+                    existingRecord.updateWith(sortOrder: position, tx: tx)
+                    tx.addSyncCompletion {
+                        self.packsDidChangeEvent.requestNotify()
+                    }
+                }
+                return false
+            }
+
+            if let existingRecord, !existingRecord.isTombstone {
+                // Existing local record, but uninstalled. Can avoid redownloading the manifest
+                // since we have it already. Matches the behavior of .install in [upsertStickerPack]
+                let promise = markSavedStickerPackAsInstalled(
+                    stickerPack: existingRecord,
+                    wasLocallyInitiated: false,
+                    sortOrder: position,
+                    transaction: tx,
+                )
+                tx.addSyncCompletion {
+                    _ = promise.ensure {
+                        self.packsDidChangeEvent.requestNotify()
+                    }
+                }
+                return false
+            }
+
+            // No valid local record (missing or tombstone), queue for installation
+            stickerPackDownloadStore.enqueue(
+                packId: stickerPackInfo.packId,
+                packKey: stickerPackInfo.packKey,
+                sortOrder: position,
+                wasLocallyInitiated: false,
+                tx: tx,
+            )
+            tx.addSyncCompletion {
+                self.downloadPendingStickerPacks()
+            }
+        } else {
+            if
+                let existingRecord,
+                existingRecord.uninstalledAt >= storageServiceRecord.deletedAtTimestamp
+            {
+                // Existing uninstalled record, update remote with uninstalled time
+                return existingRecord.uninstalledAt != storageServiceRecord.deletedAtTimestamp
+            }
+
+            let uninstalledAt = Int64(clamping: storageServiceRecord.deletedAtTimestamp)
+            if let existingRecord, existingRecord.isInstalled {
+                // Existing installed record, uninstall
+                uninstallStickerPack(
+                    stickerPackInfo: existingRecord.info,
+                    wasLocallyInitiated: false,
+                    uninstalledAt: storageServiceRecord.deletedAtTimestamp,
+                    transaction: tx,
+                )
+            } else if var existingRecord {
+                // Existing uninstalled record, update local with uninstalled time
+                existingRecord.updateWith(uninstalledAt: storageServiceRecord.deletedAtTimestamp, tx: tx)
+            } else {
+                // No local record, add uninstalled tombstone
+                var tombstone = StickerPackRecord.tombstone(packId: packId, uninstalledAt: uninstalledAt)
+                tombstone.insert(tx: tx)
+            }
+        }
+        return false
+    }
+
     /// Checks if a db record exists on disk for a favorited (or unfavorited) sticker. If it does, this will reuse the key and other data.
     /// Otherwise, it will re-generate an AttachmentKey and encrypt the bytes into the Favorites/ directory.
     public func addStickerToFavorites(
@@ -1684,13 +1819,19 @@ public class StickerManager {
         try stickerFavoriteStore.enumerateAllStickerFavorites(tx: tx, block: block)
     }
 
+    public func fetchAllInstalledAndUninstalledStickers(tx: DBReadTransaction) -> [StickerPackRecord] {
+        stickerPackStore.installedAndUninstalledStickerPacks(tx: tx)
+    }
+
     // MARK: - StickerPack Download Task Queue
 
     private struct StickerPackDownloadTaskRecord: TaskRecord {
         struct ID: Hashable {
-            let rowId: QueuedBackupStickerPackDownload.RowId
+            let rowId: QueuedStickerPackDownload.RowId
             let packId: Data
             let packKey: Data
+            let sortOrder: Int64?
+            let wasLocallyInitiated: Bool
         }
 
         let id: ID
@@ -1699,8 +1840,8 @@ public class StickerManager {
     private class StickerPackDownloadTaskRecordStore: TaskRecordStore {
         typealias Record = StickerPackDownloadTaskRecord
 
-        private let store: BackupStickerPackDownloadStore
-        init(store: BackupStickerPackDownloadStore) {
+        private let store: StickerPackDownloadStore
+        init(store: StickerPackDownloadStore) {
             self.store = store
         }
 
@@ -1710,6 +1851,8 @@ public class StickerManager {
                     rowId: $0.id!,
                     packId: $0.packId,
                     packKey: $0.packKey,
+                    sortOrder: $0.sortOrder,
+                    wasLocallyInitiated: $0.wasLocallyInitiated,
                 ))
             }
         }
@@ -1759,8 +1902,9 @@ public class StickerManager {
                 await db.awaitableWrite { tx in
                     stickerManager.upsertStickerPack(
                         stickerPack: stickerPack,
-                        installMode: .installIfUnsaved,
-                        wasLocallyInitiated: true,
+                        installMode: .install,
+                        wasLocallyInitiated: recordId.wasLocallyInitiated,
+                        sortOrder: recordId.sortOrder,
                         transaction: tx,
                     )
                 }

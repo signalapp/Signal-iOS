@@ -333,7 +333,7 @@ public enum DatabaseRecovery {
             AttachmentUploadRecord.databaseTableName,
             "AttachmentValidationBackfillQueue",
             QueuedBackupAttachmentUpload.databaseTableName,
-            QueuedBackupStickerPackDownload.databaseTableName,
+            QueuedStickerPackDownload.databaseTableName,
             OrphanedBackupAttachment.databaseTableName,
             "MessageBackupAvatarFetchQueue",
             "AvatarDefaultColor",

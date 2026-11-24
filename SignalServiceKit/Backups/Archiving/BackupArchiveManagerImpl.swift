@@ -37,7 +37,7 @@ public class BackupArchiveManagerImpl: BackupArchiveManager {
     private let backupNonceMetadataStore: BackupNonceMetadataStore
     private let backupRequestManager: BackupRequestManager
     private let backupSettingsStore: BackupSettingsStore
-    private let backupStickerPackDownloadStore: BackupStickerPackDownloadStore
+    private let backupStickerPackDownloadStore: StickerPackDownloadStore
     private let callLinkRecipientArchiver: BackupArchiveCallLinkRecipientArchiver
     private let chatArchiver: BackupArchiveChatArchiver
     private let chatFolderArchiver: BackupArchiveChatFolderArchiver
@@ -82,7 +82,7 @@ public class BackupArchiveManagerImpl: BackupArchiveManager {
         backupNonceMetadataStore: BackupNonceMetadataStore,
         backupRequestManager: BackupRequestManager,
         backupSettingsStore: BackupSettingsStore,
-        backupStickerPackDownloadStore: BackupStickerPackDownloadStore,
+        backupStickerPackDownloadStore: StickerPackDownloadStore,
         callLinkRecipientArchiver: BackupArchiveCallLinkRecipientArchiver,
         chatArchiver: BackupArchiveChatArchiver,
         chatFolderArchiver: BackupArchiveChatFolderArchiver,

@@ -39,6 +39,7 @@ final class StickerFavoritesTest {
             interactionStore: InteractionStoreImpl(),
             cacheDirUrl: URL(fileURLWithPath: self.tempDirPath),
             stickerFavoriteStore: stickerFavoriteStore,
+            stickerPackStore: StickerPackStore(),
             storageServiceManager: storageServiceManager,
             stickerDownloader: stickerDownloader,
             db: db,

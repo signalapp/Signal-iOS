@@ -382,6 +382,7 @@ public class GRDBSchemaMigrator {
         case addRecipientCapabilityTable
         case addReaction
         case removeUsernameChangeSyncMessageCapableKey
+        case addUninstalledToStickerPack
 
         // NOTE: Every time we add a migration id, consider
         // incrementing grdbSchemaVersionLatest.
@@ -424,6 +425,7 @@ public class GRDBSchemaMigrator {
         case dataMigration_clearLaunchScreenCache2
         case dataMigration_resetLinkedDeviceAuthorMergeBuilder
         case dataMigration_scheduleStorageServiceUpdateForLegacyMentionNotifications
+        case dataMigration_populateInstalledStickerPackSortOrder
 
 // We must ensure that we never re-use a MigrationId. It's unlikely that
 // we'll happen to pick the same name twice, but it's possible. We keep old
@@ -516,7 +518,7 @@ public class GRDBSchemaMigrator {
     }
 
     public static let grdbSchemaVersionDefault: UInt = 0
-    public static let grdbSchemaVersionLatest: UInt = 170
+    public static let grdbSchemaVersionLatest: UInt = 171
 
     private class DatabaseMigratorWrapper {
         // Run with immediate (or disabled) foreign key checks so that pre-existing
@@ -6002,6 +6004,17 @@ public class GRDBSchemaMigrator {
             return .success(())
         }
 
+        migrator.registerMigration(.addUninstalledToStickerPack) { tx in
+            try tx.database.alter(table: "model_StickerPack") {
+                $0.add(column: "uninstalledAt", .integer).notNull().defaults(to: 0)
+            }
+            try tx.database.alter(table: "BackupStickerPackDownloadQueue") {
+                $0.add(column: "sortOrder", .integer)
+                $0.add(column: "wasLocallyInitiated", .boolean).notNull().defaults(to: true)
+            }
+            return .success(())
+        }
+
         // MARK: - Schema Migration Insertion Point
     }
 
@@ -6288,6 +6301,26 @@ public class GRDBSchemaMigrator {
 
         migrator.registerMigration(.dataMigration_scheduleStorageServiceUpdateForLegacyMentionNotifications) { tx in
             scheduleStorageServiceUpdateForLegacyMentionNotifications(tx: tx)
+            return .success(())
+        }
+
+        migrator.registerMigration(.dataMigration_populateInstalledStickerPackSortOrder) { tx in
+            let installedPackIds = try Int64.fetchAll(
+                tx.database,
+                sql: """
+                SELECT "id" FROM "model_StickerPack"
+                WHERE "isInstalled" = 1
+                ORDER BY "sortOrder" ASC, "dateCreated" DESC
+                """,
+            )
+            for (index, packId) in installedPackIds.enumerated() {
+                try tx.database.execute(
+                    sql: """
+                    UPDATE "model_StickerPack" SET "sortOrder" = ? WHERE "id" = ?
+                    """,
+                    arguments: [index, packId],
+                )
+            }
             return .success(())
         }
 

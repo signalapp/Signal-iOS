@@ -22,7 +22,8 @@ enum DownloadStickerPackOperation {
         if
             let stickerPack = db.read(block: { tx in
                 stickerManager.fetchStickerPack(stickerPackInfo: stickerPackInfo, transaction: tx)
-            })
+            }),
+            !stickerPack.isTombstone
         {
             return stickerPack
         }

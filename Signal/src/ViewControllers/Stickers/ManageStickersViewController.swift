@@ -358,7 +358,7 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
         var defaultStickerPacks = [StickerPackRecord]()
         var nonDefaultStickerPacks = [DatedStickerPackInfo]()
         db.read { transaction in
-            let allPacks = stickerManager.allStickerPacks(transaction: transaction)
+            let allPacks = stickerManager.allVisibleStickerPacks(transaction: transaction)
             let allPackInfos = allPacks.map { $0.info }
 
             // Only show packs with installed covers.
@@ -410,7 +410,7 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
             if $0.sortOrder != $1.sortOrder {
                 return $0.sortOrder < $1.sortOrder
             }
-            return $0.dateCreated > $1.dateCreated
+            return $0.packId.hexadecimalString < $1.packId.hexadecimalString
         }.map {
             installedSource($0.info)
         }
@@ -911,7 +911,7 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
         _ tableView: UITableView,
         canMoveRowAt indexPath: IndexPath,
     ) -> Bool {
-        return BuildFlags.stickerReorder && currentUIMode == .normal && currentFilterMode == .installed && searchText.isEmpty
+        return currentUIMode == .normal && currentFilterMode == .installed && searchText.isEmpty
     }
 
     func tableView(

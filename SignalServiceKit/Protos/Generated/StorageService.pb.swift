@@ -271,6 +271,7 @@ nonisolated struct StorageServiceProtos_ManifestRecord: Sendable {
       case groupv2 // = 3
       case account // = 4
       case storyDistributionList // = 5
+      case installedStickerPack // = 6
       case callLink // = 7
       case chatFolder // = 8
       case favoriteStickerPack // = 11
@@ -288,6 +289,7 @@ nonisolated struct StorageServiceProtos_ManifestRecord: Sendable {
         case 3: self = .groupv2
         case 4: self = .account
         case 5: self = .storyDistributionList
+        case 6: self = .installedStickerPack
         case 7: self = .callLink
         case 8: self = .chatFolder
         case 11: self = .favoriteStickerPack
@@ -303,6 +305,7 @@ nonisolated struct StorageServiceProtos_ManifestRecord: Sendable {
         case .groupv2: return 3
         case .account: return 4
         case .storyDistributionList: return 5
+        case .installedStickerPack: return 6
         case .callLink: return 7
         case .chatFolder: return 8
         case .favoriteStickerPack: return 11
@@ -318,6 +321,7 @@ nonisolated struct StorageServiceProtos_ManifestRecord: Sendable {
         .groupv2,
         .account,
         .storyDistributionList,
+        .installedStickerPack,
         .callLink,
         .chatFolder,
         .favoriteStickerPack,
@@ -378,6 +382,14 @@ nonisolated struct StorageServiceProtos_StorageRecord: Sendable {
     set {record = .storyDistributionList(newValue)}
   }
 
+  var installedStickerPack: StorageServiceProtos_InstalledStickerPackRecord {
+    get {
+      if case .installedStickerPack(let v)? = record {return v}
+      return StorageServiceProtos_InstalledStickerPackRecord()
+    }
+    set {record = .installedStickerPack(newValue)}
+  }
+
   var callLink: StorageServiceProtos_CallLinkRecord {
     get {
       if case .callLink(let v)? = record {return v}
@@ -410,6 +422,7 @@ nonisolated struct StorageServiceProtos_StorageRecord: Sendable {
     case groupV2(StorageServiceProtos_GroupV2Record)
     case account(StorageServiceProtos_AccountRecord)
     case storyDistributionList(StorageServiceProtos_StoryDistributionListRecord)
+    case installedStickerPack(StorageServiceProtos_InstalledStickerPackRecord)
     case callLink(StorageServiceProtos_CallLinkRecord)
     case chatFolder(StorageServiceProtos_ChatFolderRecord)
     case sticker(StorageServiceProtos_FavoriteStickerRecord)
@@ -1377,6 +1390,38 @@ nonisolated struct StorageServiceProtos_StoryDistributionListRecord: Sendable {
   init() {}
 }
 
+nonisolated struct StorageServiceProtos_InstalledStickerPackRecord: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// 16 bytes
+  var packID: Data = Data()
+
+  /// 32 bytes, used to derive the AES-256 key
+  var packKey: Data = Data()
+
+  /// aesKey = HKDF(
+  ///   input = packKey,
+  ///   salt = 32 zero bytes,
+  ///   info = "Sticker Pack"
+  /// )
+  var position: UInt32 = 0
+
+  /// in ascending order by zero-based `position` and
+  /// then by ascending `packId` (lexicographically,
+  /// packId can be treated as a hex string).
+  /// When installing a sticker pack the client should find
+  /// the maximum `position` among currently known stickers
+  /// and use `max_position + 1` as the value for the new
+  /// `position`.
+  var deletedAtTimestamp: UInt64 = 0
+
+  var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  init() {}
+}
+
 nonisolated struct StorageServiceProtos_CallLinkRecord: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
@@ -1833,12 +1878,12 @@ nonisolated extension StorageServiceProtos_ManifestRecord.Key: SwiftProtobuf.Mes
 }
 
 nonisolated extension StorageServiceProtos_ManifestRecord.Key.TypeEnum: SwiftProtobuf._ProtoNameProviding {
-  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0UNKNOWN\0\u{1}CONTACT\0\u{1}GROUPV1\0\u{1}GROUPV2\0\u{1}ACCOUNT\0\u{1}STORY_DISTRIBUTION_LIST\0\u{2}\u{2}CALL_LINK\0\u{1}CHAT_FOLDER\0\u{2}\u{3}FAVORITE_STICKER_PACK\0")
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0UNKNOWN\0\u{1}CONTACT\0\u{1}GROUPV1\0\u{1}GROUPV2\0\u{1}ACCOUNT\0\u{1}STORY_DISTRIBUTION_LIST\0\u{1}INSTALLED_STICKER_PACK\0\u{1}CALL_LINK\0\u{1}CHAT_FOLDER\0\u{2}\u{3}FAVORITE_STICKER_PACK\0")
 }
 
 nonisolated extension StorageServiceProtos_StorageRecord: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   static let protoMessageName: String = _protobuf_package + ".StorageRecord"
-  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}contact\0\u{1}groupV1\0\u{1}groupV2\0\u{1}account\0\u{1}storyDistributionList\0\u{2}\u{2}callLink\0\u{1}chatFolder\0\u{2}\u{3}sticker\0")
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}contact\0\u{1}groupV1\0\u{1}groupV2\0\u{1}account\0\u{1}storyDistributionList\0\u{1}installedStickerPack\0\u{1}callLink\0\u{1}chatFolder\0\u{2}\u{3}sticker\0")
 
   mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -1911,6 +1956,19 @@ nonisolated extension StorageServiceProtos_StorageRecord: SwiftProtobuf.Message,
           self.record = .storyDistributionList(v)
         }
       }()
+      case 6: try {
+        var v: StorageServiceProtos_InstalledStickerPackRecord?
+        var hadOneofValue = false
+        if let current = self.record {
+          hadOneofValue = true
+          if case .installedStickerPack(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.record = .installedStickerPack(v)
+        }
+      }()
       case 7: try {
         var v: StorageServiceProtos_CallLinkRecord?
         var hadOneofValue = false
@@ -1980,6 +2038,10 @@ nonisolated extension StorageServiceProtos_StorageRecord: SwiftProtobuf.Message,
     case .storyDistributionList?: try {
       guard case .storyDistributionList(let v)? = self.record else { preconditionFailure() }
       try visitor.visitSingularMessageField(value: v, fieldNumber: 5)
+    }()
+    case .installedStickerPack?: try {
+      guard case .installedStickerPack(let v)? = self.record else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 6)
     }()
     case .callLink?: try {
       guard case .callLink(let v)? = self.record else { preconditionFailure() }
@@ -3213,6 +3275,51 @@ nonisolated extension StorageServiceProtos_StoryDistributionListRecord: SwiftPro
     if lhs.allowsReplies != rhs.allowsReplies {return false}
     if lhs.isBlockList != rhs.isBlockList {return false}
     if lhs.recipientServiceIdsBinary != rhs.recipientServiceIdsBinary {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension StorageServiceProtos_InstalledStickerPackRecord: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  static let protoMessageName: String = _protobuf_package + ".InstalledStickerPackRecord"
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}packId\0\u{1}packKey\0\u{1}position\0\u{1}deletedAtTimestamp\0")
+
+  mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularBytesField(value: &self.packID) }()
+      case 2: try { try decoder.decodeSingularBytesField(value: &self.packKey) }()
+      case 3: try { try decoder.decodeSingularUInt32Field(value: &self.position) }()
+      case 4: try { try decoder.decodeSingularUInt64Field(value: &self.deletedAtTimestamp) }()
+      default: break
+      }
+    }
+  }
+
+  func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.packID.isEmpty {
+      try visitor.visitSingularBytesField(value: self.packID, fieldNumber: 1)
+    }
+    if !self.packKey.isEmpty {
+      try visitor.visitSingularBytesField(value: self.packKey, fieldNumber: 2)
+    }
+    if self.position != 0 {
+      try visitor.visitSingularUInt32Field(value: self.position, fieldNumber: 3)
+    }
+    if self.deletedAtTimestamp != 0 {
+      try visitor.visitSingularUInt64Field(value: self.deletedAtTimestamp, fieldNumber: 4)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  static func ==(lhs: StorageServiceProtos_InstalledStickerPackRecord, rhs: StorageServiceProtos_InstalledStickerPackRecord) -> Bool {
+    if lhs.packID != rhs.packID {return false}
+    if lhs.packKey != rhs.packKey {return false}
+    if lhs.position != rhs.position {return false}
+    if lhs.deletedAtTimestamp != rhs.deletedAtTimestamp {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

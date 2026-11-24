@@ -679,6 +679,13 @@ extension AppSetup.GlobalsContinuation {
             localFileBackupStore: localFileBackupStore,
         )
 
+        let stickerPackStore = StickerPackStore()
+        let installedStickerPackExpirationJob = InstalledStickerPackExpirationJob(
+            dateProvider: dateProvider,
+            db: db,
+            stickerPackStore: stickerPackStore,
+            storageServiceManager: storageServiceManager,
+        )
         let stickerFavoriteStore = StickerFavoriteStore()
         let favoriteStickerExpirationJob = FavoriteStickerExpirationJob(
             dateProvider: dateProvider,
@@ -696,6 +703,7 @@ extension AppSetup.GlobalsContinuation {
             messageSenderJobQueue: messageSenderJobQueue,
             interactionStore: interactionStore,
             stickerFavoriteStore: stickerFavoriteStore,
+            stickerPackStore: stickerPackStore,
             storageServiceManager: storageServiceManager,
             stickerDownloader: stickerDownloader,
             db: db,
@@ -1542,7 +1550,7 @@ extension AppSetup.GlobalsContinuation {
             recipientStore: recipientStore,
             searchableNameIndexer: searchableNameIndexer,
         )
-        let backupStickerPackDownloadStore = BackupStickerPackDownloadStore()
+        let backupStickerPackDownloadStore = StickerPackDownloadStore()
         let backupStoryStore = BackupArchiveStoryStore(
             storyStore: storyStore,
             storyRecipientStore: storyRecipientStore,
@@ -1978,6 +1986,7 @@ extension AppSetup.GlobalsContinuation {
             incomingCallLogEventSyncMessageManager: incomingCallLogEventSyncMessageManager,
             incomingPniChangeNumberProcessor: incomingPniChangeNumberProcessor,
             individualCallRecordManager: individualCallRecordManager,
+            installedStickerPackExpirationJob: installedStickerPackExpirationJob,
             interactionDeleteManager: interactionDeleteManager,
             interactionStore: interactionStore,
             keyTransparencyManager: keyTransparencyManager,

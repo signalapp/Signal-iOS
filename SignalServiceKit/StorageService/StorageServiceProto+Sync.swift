@@ -2540,6 +2540,89 @@ class StorageServiceStoryDistributionListRecordUpdater: StorageServiceRecordUpda
     }
 }
 
+// MARK: - Installed Sticker Pack Record
+
+class StorageServiceInstalledStickerPackRecordUpdater: StorageServiceRecordUpdater {
+    typealias IdType = StickerPackId
+    typealias RecordType = StorageServiceProtoInstalledStickerPackRecord
+
+    let stickerManager: StickerManager
+
+    init(stickerManager: StickerManager) {
+        self.stickerManager = stickerManager
+    }
+
+    func unknownFields(for record: StorageServiceProtoInstalledStickerPackRecord) -> UnknownStorage? {
+        record.unknownFields
+    }
+
+    func buildStorageItem(for record: StorageServiceProtoInstalledStickerPackRecord) -> StorageService.StorageItem {
+        return StorageService.StorageItem(identifier: .generate(type: .installedStickerPack), installedStickerPack: record)
+    }
+
+    func buildRecord(
+        for stickerPackId: StickerPackId,
+        unknownFields: SwiftProtobuf.UnknownStorage?,
+        transaction: DBReadTransaction,
+    ) -> StorageServiceProtoInstalledStickerPackRecord? {
+        guard
+            let stickerPackRecord = stickerManager.fetchStickerPack(
+                stickerPackId: stickerPackId.packId,
+                transaction: transaction,
+            )
+        else {
+            return nil
+        }
+
+        var builder = StorageServiceProtoInstalledStickerPackRecord.builder()
+
+        if stickerPackRecord.isInstalled {
+            guard
+                !stickerPackRecord.packKey.isEmpty
+            else {
+                return nil
+            }
+            builder.setPackKey(stickerPackRecord.packKey)
+            builder.setPosition(UInt32(clamping: stickerPackRecord.sortOrder))
+        } else if stickerPackRecord.uninstalledAt > 0 {
+            // If a sticker pack is uninstalled, packKey and position should be unset
+            builder.setDeletedAtTimestamp(UInt64(clamping: stickerPackRecord.uninstalledAt))
+        } else {
+            Logger.warn("Got a local record that is neither installed or uninstalled")
+            return nil
+        }
+
+        builder.setPackID(stickerPackRecord.packId)
+
+        if let unknownFields {
+            builder.setUnknownFields(unknownFields)
+        }
+        return builder.buildInfallibly()
+    }
+
+    func mergeRecord(
+        _ record: StorageServiceProtoInstalledStickerPackRecord,
+        transaction: DBWriteTransaction,
+    ) -> StorageServiceMergeResult<StickerPackId> {
+        guard
+            let packId = record.packID
+        else {
+            owsFailDebug("Missing packId")
+            return .invalid
+        }
+
+        let needsUpdate = stickerManager.mergeInstalledStickerPackFromStorageServiceAndCheckNeedsUpdate(
+            packId: packId,
+            storageServiceRecord: record,
+            tx: transaction,
+        )
+
+        let stickerPackId = StickerPackId(packId: packId)
+
+        return .merged(needsUpdate: needsUpdate, stickerPackId)
+    }
+}
+
 // MARK: - Call Link Record
 
 class StorageServiceCallLinkRecordUpdater: StorageServiceRecordUpdater {

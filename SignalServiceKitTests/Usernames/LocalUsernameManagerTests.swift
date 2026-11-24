@@ -652,6 +652,7 @@ private class MockStorageServiceManager: StorageServiceManager {
     func recordPendingUpdates(updatedGroupV2MasterKeys: [GroupMasterKey]) { owsFail("Not implemented!") }
     func recordPendingInsertions(forGroupMasterKeys groupMasterKeys: [GroupMasterKey]) {}
     func recordPendingUpdates(updatedStoryDistributionListIds: [Data]) { owsFail("Not implemented!") }
+    func recordPendingUpdates(installedStickerPackIds: [StickerPackId]) { owsFail("Not implemented!") }
     func recordPendingUpdates(callLinkRootKeys: [CallLinkRootKey]) { owsFail("Not implemented!") }
     func recordPendingUpdates(chatFolderIds: some Collection<UUID>) { owsFail("Not implemented!") }
     func recordPendingUpdates(favoriteStickerIds: [FavoriteStickerId]) { owsFail("Not implemented!") }

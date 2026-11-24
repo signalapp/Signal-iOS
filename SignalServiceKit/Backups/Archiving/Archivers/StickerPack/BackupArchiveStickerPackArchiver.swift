@@ -24,10 +24,10 @@ class BackupArchiveStickerPackArchiver {
     typealias ArchiveFrameError = BackupArchive.ArchiveFrameError
     typealias RestoreFrameResult = BackupArchive.RestoreFrameResult
 
-    private let backupStickerPackDownloadStore: BackupStickerPackDownloadStore
+    private let backupStickerPackDownloadStore: StickerPackDownloadStore
 
     init(
-        backupStickerPackDownloadStore: BackupStickerPackDownloadStore,
+        backupStickerPackDownloadStore: StickerPackDownloadStore,
     ) {
         self.backupStickerPackDownloadStore = backupStickerPackDownloadStore
     }
@@ -146,6 +146,8 @@ class BackupArchiveStickerPackArchiver {
         backupStickerPackDownloadStore.enqueue(
             packId: stickerPack.packID,
             packKey: stickerPack.packKey,
+            sortOrder: nil,
+            wasLocallyInitiated: true,
             tx: context.tx,
         )
         return .success

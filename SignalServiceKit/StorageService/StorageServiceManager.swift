@@ -28,6 +28,7 @@ public protocol StorageServiceManager {
     func recordPendingUpdates(updatedAddresses: [SignalServiceAddress])
     func recordPendingUpdates(updatedGroupV2MasterKeys: [GroupMasterKey])
     func recordPendingUpdates(updatedStoryDistributionListIds: [Data])
+    func recordPendingUpdates(installedStickerPackIds: [StickerPackId])
     func recordPendingUpdates(callLinkRootKeys: [CallLinkRootKey])
     func recordPendingUpdates(chatFolderIds: some Collection<UUID>)
     func recordPendingUpdates(favoriteStickerIds: [FavoriteStickerId])
@@ -550,6 +551,10 @@ public class StorageServiceManagerImpl: NSObject, StorageServiceManager {
         updatePendingMutations { $0.updatedStoryDistributionListIds.formUnion(updatedStoryDistributionListIds) }
     }
 
+    public func recordPendingUpdates(installedStickerPackIds: [StickerPackId]) {
+        updatePendingMutations { $0.updatedInstalledStickerPackIds.formUnion(installedStickerPackIds) }
+    }
+
     public func recordPendingUpdates(callLinkRootKeys: [CallLinkRootKey]) {
         updatePendingMutations { $0.updatedCallLinkRootKeys.formUnion(callLinkRootKeys.lazy.map(\.bytes)) }
     }
@@ -749,6 +754,7 @@ private struct PendingMutations {
     var updatedGroupV2MasterKeys = Set<Data>()
     var insertedGroupMasterKeys = Set<Data>()
     var updatedStoryDistributionListIds = Set<Data>()
+    var updatedInstalledStickerPackIds = Set<StickerPackId>()
     var updatedCallLinkRootKeys = Set<Data>()
     var updatedChatFolderIds = Set<UUID>()
     var updatedFavoriteStickerIds = Set<FavoriteStickerId>()
@@ -762,6 +768,7 @@ private struct PendingMutations {
                 || !updatedGroupV2MasterKeys.isEmpty
                 || !insertedGroupMasterKeys.isEmpty
                 || !updatedStoryDistributionListIds.isEmpty
+                || !updatedInstalledStickerPackIds.isEmpty
                 || !updatedCallLinkRootKeys.isEmpty
                 || !updatedChatFolderIds.isEmpty
                 || !updatedFavoriteStickerIds.isEmpty
@@ -961,6 +968,7 @@ class StorageServiceOperation {
             Contacts: \(allRecipientUniqueIds.count); \
             GV2: \(pendingMutations.updatedGroupV2MasterKeys.count) + \(pendingMutations.insertedGroupMasterKeys.count); \
             DLists: \(pendingMutations.updatedStoryDistributionListIds.count); \
+            InstalledPacks: \(pendingMutations.updatedInstalledStickerPackIds.count); \
             CLinks: \(pendingMutations.updatedCallLinkRootKeys.count); \
             Folders: \(pendingMutations.updatedChatFolderIds.count); \
             FavStickers: \(pendingMutations.updatedFavoriteStickerIds.count))
@@ -988,6 +996,10 @@ class StorageServiceOperation {
 
         pendingMutations.updatedStoryDistributionListIds.forEach {
             state.storyDistributionListChangeMap[$0] = .updated
+        }
+
+        pendingMutations.updatedInstalledStickerPackIds.forEach {
+            state.installedStickerPackChangeMap[$0] = .updated
         }
 
         pendingMutations.updatedCallLinkRootKeys.forEach {
@@ -1125,6 +1137,11 @@ class StorageServiceOperation {
             updateRecords(
                 state: &state,
                 stateUpdater: buildStoryDistributionListUpdater(),
+                transaction: transaction,
+            )
+            updateRecords(
+                state: &state,
+                stateUpdater: buildInstalledStickerPackUpdater(),
                 transaction: transaction,
             )
             updateRecords(
@@ -1428,6 +1445,13 @@ class StorageServiceOperation {
                     )
                 }
 
+            let installedStickerPackUpdater = buildInstalledStickerPackUpdater()
+            let packStickerManager = installedStickerPackUpdater.recordUpdater.stickerManager
+            packStickerManager.fetchAllInstalledAndUninstalledStickers(tx: transaction).forEach {
+                let stickerPackId = StickerPackId(packId: $0.packId)
+                createRecord(localId: stickerPackId, stateUpdater: installedStickerPackUpdater)
+            }
+
             let callLinkUpdater = buildCallLinkUpdater()
             let callLinkStore = callLinkUpdater.recordUpdater.callLinkStore
             callLinkStore.fetchAll(tx: transaction).forEach {
@@ -1443,8 +1467,8 @@ class StorageServiceOperation {
             }
 
             let favoriteStickerUpdater = buildFavoriteStickerRecordUpdater()
-            let stickerManager = favoriteStickerUpdater.recordUpdater.stickerManager
-            stickerManager.fetchAllFavoritedAndUnfavoritedStickers(tx: transaction).forEach {
+            let favoriteStickerManager = favoriteStickerUpdater.recordUpdater.stickerManager
+            favoriteStickerManager.fetchAllFavoritedAndUnfavoritedStickers(tx: transaction).forEach {
                 let favoriteStickerId = FavoriteStickerId(packId: $0.packId, stickerId: $0.stickerId)
                 createRecord(localId: favoriteStickerId, stateUpdater: favoriteStickerUpdater)
             }
@@ -1786,6 +1810,23 @@ class StorageServiceOperation {
                     orphanedStoryDistributionListCount += 1
                 }
 
+                var orphanedInstalledStickerPackCount = 0
+                for (stickerPackId, storageIdentifier) in state.installedStickerPackToStorageIdentifierMap where !allManifestItems.contains(storageIdentifier) {
+                    // If another client removes an uninstalled pack, allow it.
+                    let stickerManager = DependenciesBridge.shared.stickerManager
+                    guard
+                        let stickerPack = stickerManager.fetchStickerPack(
+                            stickerPackId: stickerPackId.packId,
+                            transaction: transaction,
+                        ),
+                        stickerPack.isInstalled
+                    else {
+                        continue
+                    }
+                    state.installedStickerPackChangeMap[stickerPackId] = .updated
+                    orphanedInstalledStickerPackCount += 1
+                }
+
                 var orphanedCallLinkRootKeyCount = 0
                 for (callLinkRootKeyData, storageIdentifier) in state.callLinkRootKeyToStorageIdentifierMap where !allManifestItems.contains(storageIdentifier) {
                     // If another client removes a deleted call link, allow it.
@@ -1857,6 +1898,7 @@ class StorageServiceOperation {
                     state.accountIdChangeMap.count
                         + state.groupV2ChangeMap.count
                         + state.storyDistributionListChangeMap.count
+                        + state.installedStickerPackChangeMap.count
                         + state.callLinkRootKeyChangeMap.count
                         + state.chatFolderChangeMap.count
                         + state.favoriteStickerChangeMap.count,
@@ -1870,6 +1912,7 @@ class StorageServiceOperation {
                     \(orphanedAccountCount) orphaned accounts; \
                     \(orphanedGroupV2Count) orphaned gv2; \
                     \(orphanedStoryDistributionListCount) orphaned dlists; \
+                    \(orphanedInstalledStickerPackCount) orphaned installed packs; \
                     \(orphanedCallLinkRootKeyCount) orphaned clinks; \
                     \(orphanedChatFolderCount) orphaned folders; \
                     \(orphanedFavoriteStickerCount) orphaned favorite stickers
@@ -1967,6 +2010,7 @@ class StorageServiceOperation {
         let groupV1Updater = buildGroupV1Updater()
         let groupV2Updater = buildGroupV2Updater()
         let storyDistributionListUpdater = buildStoryDistributionListUpdater()
+        let installedStickerPackUpdater = buildInstalledStickerPackUpdater()
         let callLinkUpdater = buildCallLinkUpdater()
         let chatFolderUpdater = buildChatFolderUpdater()
         let favoriteStickerUpdater = buildFavoriteStickerRecordUpdater()
@@ -1992,6 +2036,8 @@ class StorageServiceOperation {
                 _mergeRecord(groupV2Record, stateUpdater: groupV2Updater)
             } else if let storyDistributionListRecord = item.storyDistributionListRecord {
                 _mergeRecord(storyDistributionListRecord, stateUpdater: storyDistributionListUpdater)
+            } else if let installedStickerPackRecord = item.installedStickerPackRecord {
+                _mergeRecord(installedStickerPackRecord, stateUpdater: installedStickerPackUpdater)
             } else if let callLinkRecord = item.callLinkRecord {
                 _mergeRecord(callLinkRecord, stateUpdater: callLinkUpdater)
             } else if BuildFlags.chatFolders, let chatFolderRecord = item.chatFolderRecord {
@@ -2039,6 +2085,22 @@ class StorageServiceOperation {
                 Self.migrationStore.setInt(1, key: Self.versionKey, transaction: tx)
             }
             fallthrough
+        case 1:
+            // Handle all unknown installed sticker packs first.
+            do {
+                try await restoreOrCreateManifestIfNecessary()
+            } catch {
+                Logger.warn("Failed to create manifest during migration: \(error)")
+                break
+            }
+
+            // Pulls the state again in case the manifest was changed above
+            state = SSKEnvironment.shared.databaseStorageRef.read { State.current(transaction: $0) }
+
+            await self.recordPendingMutationsForInstalledPacks(in: &state)
+            await SSKEnvironment.shared.databaseStorageRef.awaitableWrite { tx in
+                Self.migrationStore.setInt(2, key: Self.versionKey, transaction: tx)
+            }
         default:
             break
         }
@@ -2055,6 +2117,8 @@ class StorageServiceOperation {
         case .account:
             return true
         case .storyDistributionList:
+            return true
+        case .installedStickerPack:
             return true
         case .callLink:
             return true
@@ -2138,6 +2202,7 @@ class StorageServiceOperation {
                 buildContactUpdater(),
                 buildGroupV2Updater(),
                 buildStoryDistributionListUpdater(),
+                buildInstalledStickerPackUpdater(),
                 buildCallLinkUpdater(),
             ] + (BuildFlags.chatFolders ? [buildChatFolderUpdater()] : [])
             stateUpdaters.forEach { mergeRecordsWithUnknownFields(stateUpdater: $0, tx: tx) }
@@ -2188,6 +2253,36 @@ class StorageServiceOperation {
         await SSKEnvironment.shared.databaseStorageRef.awaitableWrite { tx in
             var pendingMutations = PendingMutations()
             pendingMutations.updatedRecipientUniqueIds.formUnion(recipientUniqueIds)
+            Self.recordPendingMutations(pendingMutations, in: &state, transaction: tx)
+            state.save(transaction: tx)
+        }
+    }
+
+    private func recordPendingMutationsForInstalledPacks(in state: inout State) async {
+        let databaseStorage = SSKEnvironment.shared.databaseStorageRef
+        let stickerManager = DependenciesBridge.shared.stickerManager
+
+        // Get all installed packs that are not currently in storage service.
+        let missingInstalledPacks = databaseStorage.read { tx in
+            stickerManager.fetchAllInstalledAndUninstalledStickers(tx: tx)
+                .filter { $0.isInstalled }
+                .map {
+                    StickerPackId(packId: $0.packId)
+                }
+                .filter {
+                    state.installedStickerPackToStorageIdentifierMap[$0] == nil
+                }
+        }
+
+        if (missingInstalledPacks.isEmpty) {
+            return
+        }
+
+        Logger.info("Found \(missingInstalledPacks.count) installed sticker packs that weren't in storage service, backfilling.)")
+
+        await SSKEnvironment.shared.databaseStorageRef.awaitableWrite { tx in
+            var pendingMutations = PendingMutations()
+            pendingMutations.updatedInstalledStickerPackIds.formUnion(missingInstalledPacks)
             Self.recordPendingMutations(pendingMutations, in: &state, transaction: tx)
             state.save(transaction: tx)
         }
@@ -2354,6 +2449,17 @@ class StorageServiceOperation {
         )
     }
 
+    private func buildInstalledStickerPackUpdater() -> MultipleElementStateUpdater<StorageServiceInstalledStickerPackRecordUpdater> {
+        return MultipleElementStateUpdater(
+            recordUpdater: StorageServiceInstalledStickerPackRecordUpdater(
+                stickerManager: DependenciesBridge.shared.stickerManager,
+            ),
+            changeState: \.installedStickerPackChangeMap,
+            storageIdentifier: \.installedStickerPackToStorageIdentifierMap,
+            recordWithUnknownFields: \.installedStickerPackToRecordWithUnknownFields,
+        )
+    }
+
     private func buildCallLinkUpdater() -> MultipleElementStateUpdater<StorageServiceCallLinkRecordUpdater> {
         return MultipleElementStateUpdater(
             recordUpdater: StorageServiceCallLinkRecordUpdater(
@@ -2486,6 +2592,24 @@ class StorageServiceOperation {
             set { _storyDistributionListChangeMap = newValue }
         }
 
+        private var _installedStickerPackChangeMap: [StickerPackId: ChangeState]?
+        fileprivate var installedStickerPackChangeMap: [StickerPackId: ChangeState] {
+            get { _installedStickerPackChangeMap ?? [:] }
+            set { _installedStickerPackChangeMap = newValue }
+        }
+
+        private var _installedStickerPackToStorageIdentifierMap: [StickerPackId: StorageService.StorageIdentifier]?
+        fileprivate var installedStickerPackToStorageIdentifierMap: [StickerPackId: StorageService.StorageIdentifier] {
+            get { _installedStickerPackToStorageIdentifierMap ?? [:] }
+            set { _installedStickerPackToStorageIdentifierMap = newValue }
+        }
+
+        private var _installedStickerPackToRecordWithUnknownFields: [StickerPackId: StorageServiceProtoInstalledStickerPackRecord]?
+        fileprivate var installedStickerPackToRecordWithUnknownFields: [StickerPackId: StorageServiceProtoInstalledStickerPackRecord] {
+            get { _installedStickerPackToRecordWithUnknownFields ?? [:] }
+            set { _installedStickerPackToRecordWithUnknownFields = newValue }
+        }
+
         private var _callLinkRootKeyChangeMap: [Data: ChangeState]?
         fileprivate var callLinkRootKeyChangeMap: [Data: ChangeState] {
             get { _callLinkRootKeyChangeMap ?? [:] }
@@ -2550,6 +2674,7 @@ class StorageServiceOperation {
             allIdentifiers += groupV1IdToIdentifierMap.values
             allIdentifiers += groupV2MasterKeyToIdentifierMap.values
             allIdentifiers += storyDistributionListIdentifierToStorageIdentifierMap.values
+            allIdentifiers += installedStickerPackToStorageIdentifierMap.values
             allIdentifiers += callLinkRootKeyToStorageIdentifierMap.values
             allIdentifiers += chatFolderIdToStorageIdentifierMap.values
             allIdentifiers += favoriteStickerToStorageIdentifierMap.values

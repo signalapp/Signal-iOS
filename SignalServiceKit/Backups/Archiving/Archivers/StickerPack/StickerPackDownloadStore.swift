@@ -5,29 +5,34 @@
 
 import GRDB
 
-/// This store holds a record of sticker packs that have been restored from
-/// a backup, but whose full data has not been downloaded.
-/// Post-restore, items listed here will be asynchronously passed to
+/// This store holds a record of sticker packs that have either been restored from
+/// a backup or remotely inserted from storage service, but whose full data has not been downloaded.
+/// Post-restore or storage service merge, items listed here will be asynchronously passed to
 /// StickerManager, downloaded, and persisted as usable StickerPack objects.
-struct BackupStickerPackDownloadStore {
+struct StickerPackDownloadStore {
 
-    private typealias Record = QueuedBackupStickerPackDownload
+    private typealias Record = QueuedStickerPackDownload
 
-    /// "Enqueue" a sticker pack from a backup for download.
+    /// "Enqueue" a sticker pack from a backup or storage service for download.
     /// Doesn't actually trigger a download; this is delegated to the TaskQueueLoader
     /// in StickerManager
-    func enqueue(packId: Data, packKey: Data, tx: DBWriteTransaction) {
+    func enqueue(packId: Data, packKey: Data, sortOrder: Int64?, wasLocallyInitiated: Bool, tx: DBWriteTransaction) {
         failIfThrows {
-            // If this record is already in the queue, don't insert a second copy
+            // If this record is already in the queue, don't insert a second copy unless it has a different sortOrder.
             if
-                let _ = try QueuedAttachmentDownloadRecord
+                let existing = try Record
                     .filter(Column(Record.CodingKeys.packId) == packId)
                     .fetchOne(tx.database)
             {
+                if let sortOrder, existing.sortOrder != sortOrder {
+                    try Record
+                        .filter(Column(Record.CodingKeys.packId) == packId)
+                        .updateAll(tx.database, Column(Record.CodingKeys.sortOrder).set(to: sortOrder))
+                }
                 return
             }
 
-            var record = Record(packId: packId, packKey: packKey)
+            var record = Record(packId: packId, packKey: packKey, sortOrder: sortOrder, wasLocallyInitiated: wasLocallyInitiated)
             try record.insert(tx.database)
         }
     }
@@ -38,7 +43,7 @@ struct BackupStickerPackDownloadStore {
     /// enumeration should continue, and `false` otherwise.
     func iterateAllEnqueued(
         tx: DBReadTransaction,
-        block: (QueuedBackupStickerPackDownload) throws(CancellationError) -> Bool,
+        block: (QueuedStickerPackDownload) throws(CancellationError) -> Bool,
     ) throws(CancellationError) {
         var cursor = FailIfThrowsRecordCursor {
             try Record
@@ -53,7 +58,7 @@ struct BackupStickerPackDownloadStore {
     func peek(
         count: UInt,
         tx: DBReadTransaction,
-    ) -> [QueuedBackupStickerPackDownload] {
+    ) -> [QueuedStickerPackDownload] {
         return failIfThrows {
             try Record
                 .order([Column(Record.CodingKeys.id).asc])
@@ -64,7 +69,7 @@ struct BackupStickerPackDownloadStore {
 
     /// Remove the record from the download queue.
     func removeRecordFromQueue(
-        recordId: QueuedBackupStickerPackDownload.RowId,
+        recordId: QueuedStickerPackDownload.RowId,
         tx: DBWriteTransaction,
     ) {
         failIfThrows {

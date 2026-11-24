@@ -812,6 +812,7 @@ public enum StorageServiceProtoManifestRecordKeyType: SwiftProtobuf.Enum {
     case groupv2 // 3
     case account // 4
     case storyDistributionList // 5
+    case installedStickerPack // 6
     case callLink // 7
     case chatFolder // 8
     case favoriteStickerPack // 11
@@ -829,6 +830,7 @@ public enum StorageServiceProtoManifestRecordKeyType: SwiftProtobuf.Enum {
             case 3: self = .groupv2
             case 4: self = .account
             case 5: self = .storyDistributionList
+            case 6: self = .installedStickerPack
             case 7: self = .callLink
             case 8: self = .chatFolder
             case 11: self = .favoriteStickerPack
@@ -844,6 +846,7 @@ public enum StorageServiceProtoManifestRecordKeyType: SwiftProtobuf.Enum {
             case .groupv2: return 3
             case .account: return 4
             case .storyDistributionList: return 5
+            case .installedStickerPack: return 6
             case .callLink: return 7
             case .chatFolder: return 8
             case .favoriteStickerPack: return 11
@@ -860,6 +863,7 @@ private func StorageServiceProtoManifestRecordKeyTypeWrap(_ value: StorageServic
     case .groupv2: return .groupv2
     case .account: return .account
     case .storyDistributionList: return .storyDistributionList
+    case .installedStickerPack: return .installedStickerPack
     case .callLink: return .callLink
     case .chatFolder: return .chatFolder
     case .favoriteStickerPack: return .favoriteStickerPack
@@ -875,6 +879,7 @@ private func StorageServiceProtoManifestRecordKeyTypeUnwrap(_ value: StorageServ
     case .groupv2: return .groupv2
     case .account: return .account
     case .storyDistributionList: return .storyDistributionList
+    case .installedStickerPack: return .installedStickerPack
     case .callLink: return .callLink
     case .chatFolder: return .chatFolder
     case .favoriteStickerPack: return .favoriteStickerPack
@@ -1180,6 +1185,7 @@ public enum StorageServiceProtoStorageRecordOneOfRecord {
     case groupV2(StorageServiceProtoGroupV2Record)
     case account(StorageServiceProtoAccountRecord)
     case storyDistributionList(StorageServiceProtoStoryDistributionListRecord)
+    case installedStickerPack(StorageServiceProtoInstalledStickerPackRecord)
     case callLink(StorageServiceProtoCallLinkRecord)
     case chatFolder(StorageServiceProtoChatFolderRecord)
     case sticker(StorageServiceProtoFavoriteStickerRecord)
@@ -1192,6 +1198,7 @@ private func StorageServiceProtoStorageRecordOneOfRecordWrap(_ value: StorageSer
     case .groupV2(let value): return .groupV2(StorageServiceProtoGroupV2Record(value))
     case .account(let value): return .account(StorageServiceProtoAccountRecord(value))
     case .storyDistributionList(let value): return .storyDistributionList(StorageServiceProtoStoryDistributionListRecord(value))
+    case .installedStickerPack(let value): return .installedStickerPack(StorageServiceProtoInstalledStickerPackRecord(value))
     case .callLink(let value): return .callLink(StorageServiceProtoCallLinkRecord(value))
     case .chatFolder(let value): return .chatFolder(StorageServiceProtoChatFolderRecord(value))
     case .sticker(let value): return .sticker(StorageServiceProtoFavoriteStickerRecord(value))
@@ -1205,6 +1212,7 @@ private func StorageServiceProtoStorageRecordOneOfRecordUnwrap(_ value: StorageS
     case .groupV2(let value): return .groupV2(value.proto)
     case .account(let value): return .account(value.proto)
     case .storyDistributionList(let value): return .storyDistributionList(value.proto)
+    case .installedStickerPack(let value): return .installedStickerPack(value.proto)
     case .callLink(let value): return .callLink(value.proto)
     case .chatFolder(let value): return .chatFolder(value.proto)
     case .sticker(let value): return .sticker(value.proto)
@@ -4475,6 +4483,164 @@ extension StorageServiceProtoStoryDistributionListRecord {
 
 extension StorageServiceProtoStoryDistributionListRecordBuilder {
     public func buildIgnoringErrors() -> StorageServiceProtoStoryDistributionListRecord? {
+        return self.buildInfallibly()
+    }
+}
+
+#endif
+
+// MARK: - StorageServiceProtoInstalledStickerPackRecord
+
+public struct StorageServiceProtoInstalledStickerPackRecord: Codable, CustomDebugStringConvertible {
+
+    fileprivate let proto: StorageServiceProtos_InstalledStickerPackRecord
+
+    public var packID: Data? {
+        guard hasPackID else {
+            return nil
+        }
+        return proto.packID
+    }
+    public var hasPackID: Bool {
+        return !proto.packID.isEmpty
+    }
+
+    public var packKey: Data? {
+        guard hasPackKey else {
+            return nil
+        }
+        return proto.packKey
+    }
+    public var hasPackKey: Bool {
+        return !proto.packKey.isEmpty
+    }
+
+    public var position: UInt32 {
+        return proto.position
+    }
+    public var deletedAtTimestamp: UInt64 {
+        return proto.deletedAtTimestamp
+    }
+    public var hasUnknownFields: Bool {
+        return !proto.unknownFields.data.isEmpty
+    }
+    public var unknownFields: SwiftProtobuf.UnknownStorage? {
+        guard hasUnknownFields else { return nil }
+        return proto.unknownFields
+    }
+
+    private init(proto: StorageServiceProtos_InstalledStickerPackRecord) {
+        self.proto = proto
+    }
+
+    public func serializedData() throws -> Data {
+        return try self.proto.serializedData()
+    }
+
+    public init(serializedData: Data) throws {
+        let proto = try StorageServiceProtos_InstalledStickerPackRecord(serializedBytes: serializedData)
+        self.init(proto)
+    }
+
+    fileprivate init(_ proto: StorageServiceProtos_InstalledStickerPackRecord) {
+        self.init(proto: proto)
+    }
+
+    public init(from decoder: Swift.Decoder) throws {
+        let singleValueContainer = try decoder.singleValueContainer()
+        let serializedData = try singleValueContainer.decode(Data.self)
+        try self.init(serializedData: serializedData)
+    }
+    public func encode(to encoder: Swift.Encoder) throws {
+        var singleValueContainer = encoder.singleValueContainer()
+        try singleValueContainer.encode(try serializedData())
+    }
+
+    public var debugDescription: String {
+        return "\(proto)"
+    }
+}
+
+extension StorageServiceProtoInstalledStickerPackRecord {
+    public static func builder() -> StorageServiceProtoInstalledStickerPackRecordBuilder {
+        return StorageServiceProtoInstalledStickerPackRecordBuilder()
+    }
+
+    // asBuilder() constructs a builder that reflects the proto's contents.
+    public func asBuilder() -> StorageServiceProtoInstalledStickerPackRecordBuilder {
+        var builder = StorageServiceProtoInstalledStickerPackRecordBuilder()
+        if let _value = packID {
+            builder.setPackID(_value)
+        }
+        if let _value = packKey {
+            builder.setPackKey(_value)
+        }
+        builder.setPosition(position)
+        builder.setDeletedAtTimestamp(deletedAtTimestamp)
+        if let _value = unknownFields {
+            builder.setUnknownFields(_value)
+        }
+        return builder
+    }
+}
+
+public struct StorageServiceProtoInstalledStickerPackRecordBuilder {
+
+    private var proto = StorageServiceProtos_InstalledStickerPackRecord()
+
+    fileprivate init() {}
+
+    @available(swift, obsoleted: 1.0)
+    public mutating func setPackID(_ valueParam: Data?) {
+        guard let valueParam = valueParam else { return }
+        proto.packID = valueParam
+    }
+
+    public mutating func setPackID(_ valueParam: Data) {
+        proto.packID = valueParam
+    }
+
+    @available(swift, obsoleted: 1.0)
+    public mutating func setPackKey(_ valueParam: Data?) {
+        guard let valueParam = valueParam else { return }
+        proto.packKey = valueParam
+    }
+
+    public mutating func setPackKey(_ valueParam: Data) {
+        proto.packKey = valueParam
+    }
+
+    public mutating func setPosition(_ valueParam: UInt32) {
+        proto.position = valueParam
+    }
+
+    public mutating func setDeletedAtTimestamp(_ valueParam: UInt64) {
+        proto.deletedAtTimestamp = valueParam
+    }
+
+    public mutating func setUnknownFields(_ unknownFields: SwiftProtobuf.UnknownStorage) {
+        proto.unknownFields = unknownFields
+    }
+
+    public func buildInfallibly() -> StorageServiceProtoInstalledStickerPackRecord {
+        return StorageServiceProtoInstalledStickerPackRecord(proto)
+    }
+
+    public func buildSerializedData() throws -> Data {
+        return try StorageServiceProtoInstalledStickerPackRecord(proto).serializedData()
+    }
+}
+
+#if TESTABLE_BUILD
+
+extension StorageServiceProtoInstalledStickerPackRecord {
+    public func serializedDataIgnoringErrors() -> Data? {
+        return try! self.serializedData()
+    }
+}
+
+extension StorageServiceProtoInstalledStickerPackRecordBuilder {
+    public func buildIgnoringErrors() -> StorageServiceProtoInstalledStickerPackRecord? {
         return self.buildInfallibly()
     }
 }

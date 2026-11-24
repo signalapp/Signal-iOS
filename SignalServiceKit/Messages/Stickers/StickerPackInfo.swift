@@ -56,6 +56,15 @@ public final class StickerPackInfo: NSObject, NSSecureCoding, NSCopying {
         super.init()
     }
 
+    // Only use for tombstoning sticker packs (eg saving remote deleted packs)
+    init(tombstonePackId packId: Data) {
+        owsPrecondition(!packId.isEmpty)
+        self.packId = packId
+        self.packKey = Data()
+
+        super.init()
+    }
+
     @objc
     public var asKey: String { packId.hexadecimalString }
 

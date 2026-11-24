@@ -131,6 +131,7 @@ class StickerManagerTest2: SSKBaseTest {
             messageSenderJobQueue: MessageSenderJobQueue(appReadiness: appReadiness),
             interactionStore: InteractionStoreImpl(),
             stickerFavoriteStore: StickerFavoriteStore(),
+            stickerPackStore: StickerPackStore(),
             storageServiceManager: FakeStorageServiceManager(),
             stickerDownloader: MockStickerDownloader(stickerData: UIImage(systemName: "circle")!.pngData()!),
             db: SSKEnvironment.shared.databaseStorageRef,

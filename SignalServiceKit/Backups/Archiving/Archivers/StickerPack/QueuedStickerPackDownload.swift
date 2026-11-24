@@ -5,15 +5,18 @@
 
 import GRDB
 
-struct QueuedBackupStickerPackDownload: Codable, FetchableRecord, MutablePersistableRecord {
+/// Queue table used to track pending sticker pack downloads. Used in backup restore and storage service.
+struct QueuedStickerPackDownload: Codable, FetchableRecord, MutablePersistableRecord {
 
-    typealias RowId = RowIdType<QueuedBackupStickerPackDownload>
+    typealias RowId = RowIdType<QueuedStickerPackDownload>
 
     /// Sqlite row id
     private(set) var id: RowId?
 
     let packId: Data
     let packKey: Data
+    let sortOrder: Int64?
+    let wasLocallyInitiated: Bool
 
     // MARK: FetchableRecord
 
@@ -29,5 +32,7 @@ struct QueuedBackupStickerPackDownload: Codable, FetchableRecord, MutablePersist
         case id
         case packId
         case packKey
+        case sortOrder
+        case wasLocallyInitiated
     }
 }

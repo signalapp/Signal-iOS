@@ -132,6 +132,7 @@ public class DependenciesBridge {
     let incomingCallLogEventSyncMessageManager: IncomingCallLogEventSyncMessageManager
     public let incomingPniChangeNumberProcessor: IncomingPniChangeNumberProcessor
     public let individualCallRecordManager: IndividualCallRecordManager
+    public let installedStickerPackExpirationJob: InstalledStickerPackExpirationJob
     public let interactionDeleteManager: InteractionDeleteManager
     public let interactionStore: InteractionStore
     public let keyTransparencyManager: KeyTransparencyManager
@@ -289,6 +290,7 @@ public class DependenciesBridge {
         incomingCallLogEventSyncMessageManager: IncomingCallLogEventSyncMessageManager,
         incomingPniChangeNumberProcessor: IncomingPniChangeNumberProcessor,
         individualCallRecordManager: IndividualCallRecordManager,
+        installedStickerPackExpirationJob: InstalledStickerPackExpirationJob,
         interactionDeleteManager: InteractionDeleteManager,
         interactionStore: InteractionStore,
         keyTransparencyManager: KeyTransparencyManager,
@@ -445,6 +447,7 @@ public class DependenciesBridge {
         self.incomingCallLogEventSyncMessageManager = incomingCallLogEventSyncMessageManager
         self.incomingPniChangeNumberProcessor = incomingPniChangeNumberProcessor
         self.individualCallRecordManager = individualCallRecordManager
+        self.installedStickerPackExpirationJob = installedStickerPackExpirationJob
         self.interactionDeleteManager = interactionDeleteManager
         self.interactionStore = interactionStore
         self.keyTransparencyManager = keyTransparencyManager
