@@ -1,5 +1,5 @@
 {
-  "originHash" : "5e8c9cc0b9f7595a813f2f4f1d71ed25b1ffea57e0fb489d0496b3656c220aff",
+  "originHash" : "e42b5895a3e24a97948b29d712c9a698ec58a1cd3bc21550adb0be4ee5bc3187",
   "pins" : [
     {
       "identity" : "bonmot",
@@ -87,8 +87,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/signalapp/ringrtc",
       "state" : {
-        "revision" : "1c386d798525564b273bc300d84088de567b8b3f",
-        "version" : "2.75.0"
+        "revision" : "a9c4d571d4f962b69ae33af27df0077c14ee6d8a",
+        "version" : "2.76.0"
       }
     },
     {

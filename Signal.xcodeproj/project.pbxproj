@@ -3609,7 +3609,7 @@
 			repositoryURL = "https://github.com/signalapp/ringrtc";
 			requirement = {
 				kind = exactVersion;
-				version = 2.75.0;
+				version = 2.76.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

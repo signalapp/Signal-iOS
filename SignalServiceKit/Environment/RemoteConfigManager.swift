@@ -474,6 +474,10 @@ public class RemoteConfig {
         return value(.ringrtcSmartFlushing)
     }
 
+    public var ringrtcH265Enabled: Bool {
+        return isEnabled(.ringrtcH265Enabled, defaultValue: false)
+    }
+
     public var ringrtcVp9Enabled: Bool {
         return isEnabled(.ringrtcVp9Enabled, defaultValue: false)
     }
@@ -777,6 +781,7 @@ private enum IsEnabledFlag: String, FlagType {
     case paypalOneTimeDonationKillSwitch = "ios.paypalOneTimeDonationKillSwitch"
     case ringrtcNwPathMonitorTrialKillSwitch = "ios.ringrtcNwPathMonitorTrialKillSwitch"
     case ringrtcSvcEnabled = "ios.ringrtcSvcEnabled"
+    case ringrtcH265Enabled = "ios.ringrtcH265Enabled"
     case ringrtcVp9Enabled = "ios.ringrtcVp9Enabled.2"
     case serviceExtensionFailureKillSwitch = "ios.serviceExtensionFailureKillSwitch"
     case wifiAwareDeviceTransferKillSwitch = "ios.wifiAwareDeviceTransferKillSwitch"
@@ -808,6 +813,7 @@ private enum IsEnabledFlag: String, FlagType {
         case .ringrtcNwPathMonitorTrialKillSwitch: true // cached during launch, so not hot-swapped in practice
         case .ringrtcSvcEnabled: false
         case .ringrtcVp9Enabled: true
+        case .ringrtcH265Enabled: true
         case .serviceExtensionFailureKillSwitch: true
         case .wifiAwareDeviceTransferKillSwitch: true
 #if TESTABLE_BUILD

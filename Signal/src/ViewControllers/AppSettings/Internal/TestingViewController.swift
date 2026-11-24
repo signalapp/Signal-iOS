@@ -44,6 +44,21 @@ class TestingViewController: OWSTableViewController2 {
         }
         contents.add(callingSection)
 
+        let callingCodecsSection = OWSTableSection(title: "Calling Codecs")
+        addSwitchItem(
+            toSection: callingCodecsSection,
+            boolFlag: DebugFlags.callingOverrideCodecs,
+        )
+        let codecOverridesEnabled = DebugFlags.callingOverrideCodecs.get()
+        for codecFlag in DebugFlags.callingCodecOverrideFlags {
+            addSwitchItem(
+                toSection: callingCodecsSection,
+                boolFlag: codecFlag,
+                isEnabled: codecOverridesEnabled,
+            )
+        }
+        contents.add(callingCodecsSection)
+
         let messagingSection = OWSTableSection(title: "Messaging")
         for messagingFlag in DebugFlags.messagingTestableFlags {
             addTestableFlag(
@@ -111,13 +126,18 @@ class TestingViewController: OWSTableViewController2 {
     private func addSwitchItem(
         toSection section: OWSTableSection,
         boolFlag: TestableFlag<Bool>,
+        isEnabled: Bool = true,
     ) {
         section.add(OWSTableItem.switch(
             withText: boolFlag.title,
             subtitle: boolFlag.details,
+            textColor: isEnabled ? nil : UIColor.Signal.secondaryLabel,
             isOn: { boolFlag.get() },
-            actionBlock: { uiSwitch in
+            isEnabled: { isEnabled },
+            actionBlock: { [weak self] uiSwitch in
                 boolFlag.set(uiSwitch.isOn)
+                // Reload table, since a flag can enable or disable others.
+                self?.updateTableContents()
             },
         ))
     }

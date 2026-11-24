@@ -12,8 +12,8 @@ let ringRTCFfi: Target = if let path = Context.environment["SIGNAL_RINGRTC_FFI_X
 } else {
     .binaryTarget(
         name: "LibRingRTCFfi",
-        url: "https://build-artifacts.signal.org/libraries/ringrtc-ios-build-v2.75.0.xcframework.zip",
-        checksum: "937d04db640cb86ffbfdfe8b92ada32d22469c2b5f451ab071ff8dd32518ed19",
+        url: "https://build-artifacts.signal.org/libraries/ringrtc-ios-build-v2.76.0.xcframework.zip",
+        checksum: "f815a69703f1e131a147ecf1877849636aefd1a69ec202208269f98f1880f8b4",
     )
 }
 
