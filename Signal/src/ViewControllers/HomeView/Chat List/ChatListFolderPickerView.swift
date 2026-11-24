@@ -40,6 +40,8 @@ final class ChatListFolderPickerView: UIView {
     private let containerView = UIView()
     private let scrollView = TabScrollView()
     private let stackView = UIStackView()
+    private let selectionPill = CircleView(frame: .zero)
+    private var selectionPillConstraints: [NSLayoutConstraint] = []
 
     private var tabs = [ChatListFolderPickerState.Tab]()
     private var selectedChatFolderId: UUID?
@@ -83,6 +85,11 @@ final class ChatListFolderPickerView: UIView {
         stackView.autoMatch(.height, to: .height, of: scrollView)
         // Fill width of picker if they don't scroll
         stackView.autoMatch(.width, to: .width, of: scrollView, withOffset: 0, relation: .greaterThanOrEqual)
+
+        selectionPill.backgroundColor = .Signal.secondaryFill
+        selectionPill.isUserInteractionEnabled = false
+        selectionPill.isHidden = true
+        stackView.insertSubview(selectionPill, at: 0)
     }
 
     required init?(coder: NSCoder) {
@@ -139,7 +146,9 @@ final class ChatListFolderPickerView: UIView {
         selectedChatFolderId = state.selectedChatFolderId
 
         if tabsChanged {
-            stackView.removeAllSubviews()
+            for button in folderButtons {
+                button.removeFromSuperview()
+            }
             for tab in tabs {
                 let button = FolderButton(tab: tab) { [weak self] in
                     self?.didSelectFolder?(tab.chatFolderId)
@@ -166,7 +175,7 @@ final class ChatListFolderPickerView: UIView {
         }
 
         if tabsChanged || selectionChanged {
-            scrollSelectedTabToCenter(animated: !tabsChanged)
+            updateSelection(animated: !tabsChanged)
         } else if countsChanged, wasSelectedTabVisible {
             // Counts changing can update the width of the buttons
             layoutIfNeeded()
@@ -184,27 +193,52 @@ final class ChatListFolderPickerView: UIView {
         folderButtons.first { $0.chatFolderId == selectedChatFolderId }
     }
 
-    private func scrollSelectedTabToCenter(animated: Bool) {
-        guard let selectedTab = selectedTabView else { return }
+    private func updateSelection(animated: Bool) {
         layoutIfNeeded()
-        let visibleWidth = scrollView.bounds.width
-        let maxContentOffsetX = max(0, scrollView.contentSize.width - visibleWidth)
-        let selectedTabMidX = stackView.convert(selectedTab.frame, to: scrollView).midX
-        let contentOffsetX = (selectedTabMidX - visibleWidth / 2).clamp(0, maxContentOffsetX)
-        let contentOffset = CGPoint(x: contentOffsetX, y: 0)
+        NSLayoutConstraint.deactivate(selectionPillConstraints)
 
-        if !animated || UIAccessibility.isReduceMotionEnabled {
-            scrollView.setContentOffset(contentOffset, animated: false)
+        guard let selectedTab = selectedTabView else {
+            selectionPillConstraints = []
+            selectionPill.isHidden = true
             return
         }
 
-        let animator = UIViewPropertyAnimator(duration: 0.3, springDamping: 1, springResponse: 0.3)
-        animator.isUserInteractionEnabled = true
-        animator.isInterruptible = true
-        animator.addAnimations {
-            self.scrollView.contentOffset = contentOffset
+        let shouldAnimate = animated && !selectionPill.isHidden
+        selectionPillConstraints = selectionPill.autoPinEdges(toEdgesOf: selectedTab)
+        selectionPill.isHidden = false
+
+        let updateLayout = {
+            self.scrollView.layoutIfNeeded()
+            self.scrollView.contentOffset = self.centeredContentOffset(for: selectedTab)
         }
-        animator.startAnimation()
+
+        if shouldAnimate, !UIAccessibility.isReduceMotionEnabled {
+            UIView.animate(
+                withDuration: 0.3,
+                delay: 0,
+                usingSpringWithDamping: 1,
+                initialSpringVelocity: 0,
+                options: [.beginFromCurrentState, .allowUserInteraction],
+                animations: updateLayout,
+            )
+        } else {
+            UIView.performWithoutAnimation(updateLayout)
+            if shouldAnimate {
+                // With Reduce Motion, fade the pill in at its new position instead of sliding it
+                selectionPill.alpha = 0
+                UIView.animate(withDuration: 0.2, delay: 0, options: [.allowUserInteraction]) {
+                    self.selectionPill.alpha = 1
+                }
+            }
+        }
+    }
+
+    private func centeredContentOffset(for tab: UIView) -> CGPoint {
+        let visibleWidth = scrollView.bounds.width
+        let maxContentOffsetX = max(0, scrollView.contentSize.width - visibleWidth)
+        let tabMidX = stackView.convert(tab.frame, to: scrollView).midX
+        let contentOffsetX = (tabMidX - visibleWidth / 2).clamp(0, maxContentOffsetX)
+        return CGPoint(x: contentOffsetX, y: 0)
     }
 
     private func updateButtons() {
@@ -274,8 +308,7 @@ private final class FolderButton: UIButton {
         configuration.titleLineBreakMode = .byTruncatingTail
         configuration.titleTextAttributesTransformer = .defaultFont(.dynamicTypeSubheadlineClamped.semibold())
         configuration.baseForegroundColor = .Signal.label
-        configuration.cornerStyle = .capsule
-        configuration.background.backgroundColor = isSelectedFolder ? .Signal.secondaryFill : .clear
+        configuration.background.backgroundColor = .clear
         configuration.contentInsets = NSDirectionalEdgeInsets(
             top: 6,
             leading: 16,
