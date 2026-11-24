@@ -8002,6 +8002,9 @@
 /* Button that lets user mark another user's identity as verified. */
 "PRIVACY_VERIFY_BUTTON" = "Mark as Verified";
 
+/* Toast shown in a group chat when the author of a message does not support receiving private replies. */
+"PRIVATE_REPLY_RECIPIENT_UNSUPPORTED" = "This person is on a version of Signal that does not support private replies";
+
 /* Button to add a new viewer on the 'private story settings' view */
 "PRIVATE_STORY_SETTINGS_ADD_VIEWER_BUTTON" = "Add Viewers";
 

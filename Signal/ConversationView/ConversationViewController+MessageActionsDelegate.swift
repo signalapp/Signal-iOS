@@ -154,12 +154,15 @@ extension ConversationViewController: MessageActionsDelegate {
         enum PrivateReplyResult {
             case unavailable
             case blocked(SignalServiceAddress)
+            case unsupported
             case ready(ThreadReplyInfo, author: SignalServiceAddress, hasUnsavedEdit: Bool)
         }
 
         let db = DependenciesBridge.shared.db
         let threadFinder = ThreadFinder()
         let blockingManager = SSKEnvironment.shared.blockingManagerRef
+        let recipientStore = RecipientStore()
+        let recipientCapabilityStore = DependenciesBridge.shared.recipientCapabilityStore
 
         let result = db.read { tx -> PrivateReplyResult in
             guard
@@ -179,6 +182,19 @@ extension ConversationViewController: MessageActionsDelegate {
             if blockingManager.isAddressBlocked(author, transaction: tx) {
                 return .blocked(author)
             }
+
+            // Check recipient's capability
+            guard
+                let recipient = recipientStore.fetchRecipient(serviceId: authorAci, transaction: tx),
+                recipientCapabilityStore.isEnabled(
+                    capability: .replyPrivately,
+                    recipientRowId: recipient.id,
+                    tx: tx,
+                ) == true
+            else {
+                return .unsupported
+            }
+
             let replyInfo = ThreadReplyInfo(
                 timestamp: message.timestamp,
                 author: authorAci,
@@ -198,6 +214,11 @@ extension ConversationViewController: MessageActionsDelegate {
                     self?.messageActionsReplyPrivatelyToItem(itemViewModel)
                 }
             }
+        case .unsupported:
+            presentToastCVC(OWSLocalizedString(
+                "PRIVATE_REPLY_RECIPIENT_UNSUPPORTED",
+                comment: "Toast shown in a group chat when the author of a message does not support receiving private replies.",
+            ))
         case .ready(let replyInfo, let author, let hasUnsavedEdit):
             let saveAndOpen = {
                 Self.saveDraftAndOpenPrivateReply(replyInfo, author: author)

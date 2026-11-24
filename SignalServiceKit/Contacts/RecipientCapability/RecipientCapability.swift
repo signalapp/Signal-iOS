@@ -17,11 +17,12 @@ public enum RecipientCapability: String, CaseIterable {
     case dummy
 
     case adminRemoveAndDelete
+    case replyPrivately
 
     /// Whether or not to persist this in the RecipientCapability table.
     var isStoredPerRecipient: Bool {
         switch self {
-        case .adminRemoveAndDelete: true
+        case .adminRemoveAndDelete, .replyPrivately: true
         case .dummy: false
         }
     }

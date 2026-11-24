@@ -31,15 +31,18 @@ struct RecipientCapabilityStoreTests {
         #expect(isEnabled(recipient) == nil)
     }
 
-    @Test(arguments: [true, false])
-    func testRoundTrip(isEnabled: Bool) {
+    @Test(arguments: [RecipientCapability.adminRemoveAndDelete, .replyPrivately], [true, false])
+    func testRoundTrip(capability: RecipientCapability, isEnabled: Bool) {
         let recipient = insertRecipient()
 
         db.write { tx in
-            store.setCapabilities([.adminRemoveAndDelete: isEnabled], recipientRowId: recipient.id, tx: tx)
+            store.setCapabilities([capability: isEnabled], recipientRowId: recipient.id, tx: tx)
         }
 
-        #expect(self.isEnabled(recipient) == isEnabled)
+        let storedValue = db.read { tx in
+            store.isEnabled(capability: capability, recipientRowId: recipient.id, tx: tx)
+        }
+        #expect(storedValue == isEnabled)
     }
 
     @Test

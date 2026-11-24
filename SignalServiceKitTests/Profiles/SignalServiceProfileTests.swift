@@ -21,12 +21,16 @@ struct SignalServiceProfileTests {
     }
 
     @Test(arguments: [true, false])
-    func testCapabilityPresent(isEnabled: Bool) throws {
+    func testCapabilitiesPresent(isEnabled: Bool) throws {
         let profile = try parseProfile(capabilities: [
             "adminRemoveAndDelete": isEnabled,
+            "replyPrivately": isEnabled,
         ])
 
-        #expect(profile.capabilities == [.adminRemoveAndDelete: isEnabled])
+        #expect(profile.capabilities == [
+            .adminRemoveAndDelete: isEnabled,
+            .replyPrivately: isEnabled,
+        ])
     }
 
     @Test
