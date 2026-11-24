@@ -533,6 +533,35 @@ public class StickerManager {
         return result
     }
 
+    public func matchingEmojiForInstalledAndFavoritedStickers(
+        tx: DBReadTransaction,
+    ) -> [StickerInfo: String] {
+        var results = [StickerInfo: String]()
+        let favoriteRecords = stickerFavoriteStore.downloadedFavoritedStickers(tx: tx)
+        for favoriteRecord in favoriteRecords {
+            guard let packKey = favoriteRecord.packKey else {
+                owsFailDebug("Favorited sticker should always have packKey")
+                continue
+            }
+            let stickerInfo = StickerInfo(packId: favoriteRecord.packId, packKey: packKey, stickerId: favoriteRecord.stickerId)
+
+            if let emojiString = favoriteRecord.emojiString {
+                results[stickerInfo] = emojiString
+            }
+        }
+
+        let installedRecords = failIfThrows { try InstalledStickerRecord.fetchAll(tx.database)
+        }
+
+        for installedRecord in installedRecords {
+            if let emojiString = installedRecord.emojiString {
+                results[installedRecord.info] = emojiString
+            }
+        }
+
+        return results
+    }
+
     public class func isDefaultStickerPack(packId: Data) -> Bool {
         return DefaultStickerPack.isDefaultStickerPack(packId: packId)
     }
@@ -625,7 +654,7 @@ public class StickerManager {
         )
     }
 
-    static func uniqueId(for stickerInfo: StickerInfo) -> String {
+    public static func uniqueId(for stickerInfo: StickerInfo) -> String {
         return stickerInfo.asKey()
     }
 

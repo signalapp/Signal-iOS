@@ -980,6 +980,7 @@ extension StickerPackCollectionView: UIContextMenuInteractionDelegate {
         animator: UIContextMenuInteractionAnimating?,
     ) {
         showContextMenuBlur()
+        stickerDelegate?.stickerContextMenuWillDisplay()
     }
 
     public func contextMenuInteraction(
@@ -988,5 +989,6 @@ extension StickerPackCollectionView: UIContextMenuInteractionDelegate {
         animator: UIContextMenuInteractionAnimating?,
     ) {
         hideContextMenuBlur()
+        stickerDelegate?.stickerContextMenuWillEnd()
     }
 }

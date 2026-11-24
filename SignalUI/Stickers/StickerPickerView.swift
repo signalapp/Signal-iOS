@@ -20,6 +20,10 @@ public class StickerPickerView: UIView {
         stickerPageView.stickerPackCollectionViews
     }
 
+    public var currentCollectionIsScrolledToTop: Bool {
+        stickerPageView.currentCollectionIsScrolledToTop
+    }
+
     public init(
         delegate: StickerPickerViewDelegate,
         storyStickerConfiguration: StoryStickerConfiguration = .hide,
@@ -196,6 +200,14 @@ extension StickerPickerView: StickerPickerPageViewDelegate {
 
     public func queueStickerPackForSending(_ stickerPackInfo: StickerPackInfo) {
         delegate?.queueStickerPackForSending(stickerPackInfo)
+    }
+
+    public func stickerContextMenuWillDisplay() {
+        delegate?.stickerContextMenuWillDisplay()
+    }
+
+    public func stickerContextMenuWillEnd() {
+        delegate?.stickerContextMenuWillEnd()
     }
 
     func setHasInstalledStickerPacks(_ hasInstalledStickerPacks: Bool) {
@@ -767,6 +779,10 @@ private class StickerPickerPageView: UIView {
         return stickerPackCollectionViews[1]
     }
 
+    var currentCollectionIsScrolledToTop: Bool {
+        currentPageCollectionView.contentOffset.y <= -currentPageCollectionView.adjustedContentInset.top
+    }
+
     private var nextPageCollectionView: StickerPackCollectionView {
         return stickerPackCollectionViews[2]
     }
@@ -1103,5 +1119,13 @@ extension StickerPickerPageView: StickerPackCollectionViewDelegate {
 
     public func queueStickerPackForSending(_ stickerPackInfo: StickerPackInfo) {
         delegate?.queueStickerPackForSending(stickerPackInfo)
+    }
+
+    public func stickerContextMenuWillDisplay() {
+        delegate?.stickerContextMenuWillDisplay()
+    }
+
+    public func stickerContextMenuWillEnd() {
+        delegate?.stickerContextMenuWillEnd()
     }
 }

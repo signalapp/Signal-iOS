@@ -82,7 +82,7 @@ class CustomKeyboard: UIInputView {
         return cachedKeyboardHeights[key] != nil
     }
 
-    private lazy var heightConstraint = heightAnchor.constraint(equalToConstant: 0)
+    lazy var heightConstraint = heightAnchor.constraint(equalToConstant: 0)
 
     private struct SizeClassKey: Hashable {
         let horizontal: UIUserInterfaceSizeClass
@@ -208,12 +208,18 @@ class CustomKeyboard: UIInputView {
 
     private static var cachedKeyboardHeights = [SizeClassKey: CGFloat]()
 
-    private func updateHeightConstraint() {
+    var regularHeight: CGFloat? {
         guard
             let window = CurrentAppContext().mainWindow,
-            let key = SizeClassKey(window: window),
-            let keyboardHeight = CustomKeyboard.cachedKeyboardHeights[key] ?? key.estimatedKeyboardHeight()
+            let key = SizeClassKey(window: window)
         else {
+            return nil
+        }
+        return CustomKeyboard.cachedKeyboardHeights[key] ?? key.estimatedKeyboardHeight()
+    }
+
+    private func updateHeightConstraint() {
+        guard let keyboardHeight = regularHeight else {
             // We don't have a cached height for this orientation,
             // let the auto sizing do its best guess at what the
             // system keyboard height might be.

@@ -672,7 +672,6 @@ class SendMediaNavigationController: OWSNavigationController, AttachmentApproval
         let navigationController = OWSNavigationController(rootViewController: stickerPackViewController)
         return navigationController
     }
-
 }
 
 private struct PendingAttachment {

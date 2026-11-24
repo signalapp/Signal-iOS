@@ -19,6 +19,16 @@ public protocol StickerPickerContextMenuDelegate: AnyObject {
     func sendSticker(_ stickerMetadata: any StickerMetadata)
 
     func queueStickerPackForSending(_ stickerPackInfo: StickerPackInfo)
+
+    func stickerContextMenuWillDisplay()
+
+    func stickerContextMenuWillEnd()
+}
+
+extension StickerPickerContextMenuDelegate {
+    public func stickerContextMenuWillDisplay() {}
+
+    public func stickerContextMenuWillEnd() {}
 }
 
 public protocol StoryStickerPickerDelegate: AnyObject {

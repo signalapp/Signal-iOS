@@ -15,6 +15,8 @@ protocol ConversationInputToolbarDelegate: AnyObject {
 
     func presentManageStickersView()
 
+    func didTapSearchStickerKeyboard()
+
     func didTapStickerPack(_ stickerPackInfo: StickerPackInfo)
 
     func openStickerKeyboard(
@@ -3443,6 +3445,14 @@ class ConversationInputToolbar: UIView, AttachmentKeyboardDelegate, Conversation
     func stickerKeyboardDidRequestPresentManageStickersView(_ stickerKeyboard: StickerKeyboard) {
         AssertIsOnMainThread()
         inputToolbarDelegate?.presentManageStickersView()
+    }
+
+    func stickerKeyboardDidChangeHeight() {
+        inputTextView.reloadInputViews()
+    }
+
+    func didTapSearchStickerKeyboard() {
+        inputToolbarDelegate?.didTapSearchStickerKeyboard()
     }
 
     // MARK: - StickerPickerContextMenuDelegate

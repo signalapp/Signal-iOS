@@ -44,7 +44,7 @@ final class ConversationViewController: OWSViewController, OWSNavigationChildCon
     MediaPresentationContextProvider, MemberLabelViewControllerPresenter, MessageActionsToolbarDelegate, MessageDetailViewDelegate,
     MessageEditHistoryViewDelegate, MessageRequestDelegate, NameCollisionResolutionDelegate, PinnedMessageInteractionManagerDelegate,
     PollDetailsViewControllerDelegate, PollSendDelegate, SendMediaNavDataSource, SendMediaNavDelegate, SendPaymentViewDelegate,
-    SingleOrDoubleTapGestureDelegate, StickerPickerSheetDelegate
+    SingleOrDoubleTapGestureDelegate, StickerPickerSheetDelegate, StickerPickerDelegate
 {
 
     let context: ViewControllerContext

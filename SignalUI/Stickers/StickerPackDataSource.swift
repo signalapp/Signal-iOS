@@ -778,6 +778,39 @@ public class FavoritesStickerPackDataSource: BaseStickerPackDataSource, StickerP
     }
 }
 
+final class SearchStickerPackDataSource: StickerPackDataSource {
+    private let stickerManager: StickerManager
+    private let db: DB
+
+    let installedStickerInfos: [SignalServiceKit.StickerInfo]
+
+    init(
+        stickerInfos: [StickerInfo],
+        stickerManager: StickerManager,
+        db: DB,
+    ) {
+        self.installedStickerInfos = stickerInfos
+        self.stickerManager = stickerManager
+        self.db = db
+    }
+
+    // The results never change, so there's nothing to notify.
+    func add(delegate: StickerPackDataSourceDelegate) {}
+
+    var info: StickerPackInfo? { nil }
+    var title: String? { nil }
+    var author: String? { nil }
+    func getStickerPack() -> StickerPackRecord? { nil }
+    var installedCoverInfo: StickerInfo? { nil }
+
+    func metadata(forSticker stickerInfo: StickerInfo) -> (any StickerMetadata)? {
+        db.read { tx in
+            stickerManager.installedStickerMetadata(stickerInfo: stickerInfo, transaction: tx)
+                ?? stickerManager.favoriteStickerMetadata(stickerInfo: stickerInfo, transaction: tx)
+        }
+    }
+}
+
 // MARK: -
 
 extension StickerPackRecord {

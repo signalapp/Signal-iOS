@@ -741,7 +741,12 @@ class ImageEditorViewController: OWSViewController, UIGestureRecognizerDelegate,
     }
 
     private func didTapAddSticker() {
-        let stickerPicker = StickerPickerSheet(pickerDelegate: self)
+        let stickerPicker = StickerPickerSheet(
+            pickerDelegate: self,
+            storyStickerConfiguration: .showWithDelegate(self),
+            overrideUserInterfaceToDarkMode: true,
+            focusSearchBar: false,
+        )
         stickerPicker.sheetDelegate = stickerSheetDelegate
         present(stickerPicker, animated: true)
     }

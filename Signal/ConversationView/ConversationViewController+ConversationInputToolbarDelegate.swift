@@ -218,6 +218,28 @@ extension ConversationViewController {
         presentFormSheet(navigationController, animated: true)
     }
 
+    func didTapSearchStickerKeyboard() {
+        AssertIsOnMainThread()
+
+        dismissKeyboard()
+
+        let fullscreenStickerSheet = StickerPickerSheet(
+            pickerDelegate: self,
+            storyStickerConfiguration: .hide,
+            overrideUserInterfaceToDarkMode: false,
+            focusSearchBar: true,
+            stickerManager: DependenciesBridge.shared.stickerManager,
+            db: DependenciesBridge.shared.db,
+        )
+        fullscreenStickerSheet.sheetDelegate = self
+
+        // Sheet can only be full height.
+        fullscreenStickerSheet.maximizeHeight(animated: false)
+        fullscreenStickerSheet.minimizedHeight = .greatestFiniteMagnitude
+
+        present(fullscreenStickerSheet, animated: true)
+    }
+
     func updateToolbarHeight() {
         guard hasViewWillAppearEverBegun else {
             owsFailDebug("InputToolbar not yet ready.")
@@ -1004,6 +1026,15 @@ extension ConversationViewController {
         let stickerPackViewController = StickerPackViewController(stickerPackInfo: stickerPack)
         let navigationController = OWSNavigationController(rootViewController: stickerPackViewController)
         return navigationController
+    }
+
+    // MARK: - StickerPickerDelegate
+
+    func didSelectSticker(_ stickerMetadata: any StickerMetadata) {
+        if let stickerSheet = presentedViewController as? StickerPickerSheet {
+            stickerSheet.dismiss(animated: true)
+        }
+        sendSticker(stickerMetadata)
     }
 
     // MARK: - PollSendDelegate

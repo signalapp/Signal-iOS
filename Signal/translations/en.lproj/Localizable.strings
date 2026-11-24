@@ -10786,6 +10786,9 @@
 /* Toast shown when user tries to tap Recents in sticker keyboard but has none */
 "STICKER_KEYBOARD_NO_RECENTS_TOAST" = "No recent stickers";
 
+/* Placeholder text for search bar for the sticker keyboard. */
+"STICKER_KEYBOARD_SEARCHBAR_PLACEHOLDER" = "Search by name or emoji";
+
 /* Section header for favorites in the sticker keyboard */
 "STICKER_KEYBOARD_SECTION_HEADER_LABEL_FAVORITES" = "Favorites";
 
