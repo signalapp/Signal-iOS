@@ -1135,15 +1135,15 @@ class AccountSettingsViewController: OWSTableViewController2 {
             (
                 OWSLocalizedString(
                     "SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_TITLE",
-                    comment: "Toast indicating that the user has removed a unknown two-factor method.",
-                ),
-                OWSLocalizedString(
-                    "SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_MESSAGE",
                     comment: "Title for the sheet confirming removal of an unknown two-factor method.",
                 ),
                 OWSLocalizedString(
-                    "SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_SUCCESS_TOAST",
+                    "SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_MESSAGE",
                     comment: "Message for the sheet confirming removal of an unknown two-factor method.",
+                ),
+                OWSLocalizedString(
+                    "SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_SUCCESS_TOAST",
+                    comment: "Toast indicating that the user has removed a unknown two-factor method.",
                 ),
             )
         }
