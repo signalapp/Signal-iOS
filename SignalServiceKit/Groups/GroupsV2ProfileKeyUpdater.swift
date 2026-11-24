@@ -62,25 +62,41 @@ class GroupsV2ProfileKeyUpdater {
         // but it helps in the common case.
     }
 
-    private func tryToScheduleGroupForProfileKeyUpdate(groupThread: TSGroupThread, transaction: DBWriteTransaction) -> Bool {
+    private func tryToScheduleGroupForProfileKeyUpdate(groupThread: TSGroupThread, transaction tx: DBWriteTransaction) -> Bool {
         let tsAccountManager = DependenciesBridge.shared.tsAccountManager
+
+        let groupMembership = groupThread.groupMembership
+        let groupId = groupThread.groupId
+
         guard
-            let registeredState = try? tsAccountManager.registeredState(tx: transaction),
+            let registeredState = try? tsAccountManager.registeredState(tx: tx),
             registeredState.isPrimary
         else {
             return false
         }
-        let localAddress = registeredState.localIdentifiers.aciAddress
 
-        let groupMembership = groupThread.groupModel.groupMembership
-        // We only need to update v2 groups of which we are a full member.
-        guard groupThread.isGroupV2Thread, groupMembership.isFullMember(localAddress), !groupThread.isTerminatedGroup else {
+        guard
+            groupThread.isGroupV2Thread,
+            groupMembership.isFullMember(registeredState.localIdentifiers.aci),
+            !groupThread.isTerminatedGroup
+        else {
             return false
         }
-        let groupId = groupThread.groupModel.groupId
+
+        guard isSharingProfile(groupId: groupId, tx: tx) else {
+            return false
+        }
+
         let key = self.key(for: groupId)
-        self.keyValueStore.writeValue(groupId, forKey: key, tx: transaction)
+        self.keyValueStore.writeValue(groupId, forKey: key, tx: tx)
         return true
+    }
+
+    /// Only groups we've explicitly agreed to share our profile with (which
+    /// also excludes blocked groups) should learn our current profile key.
+    private func isSharingProfile(groupId: Data, tx: DBReadTransaction) -> Bool {
+        let profileManager = SSKEnvironment.shared.profileManagerRef
+        return profileManager.isGroupId(inProfileWhitelist: groupId, transaction: tx)
     }
 
     private let taskQueue = ConcurrentTaskQueue(concurrentLimit: 1)
@@ -183,8 +199,15 @@ class GroupsV2ProfileKeyUpdater {
         }
         try await messageProcessor.waitForFetchingAndProcessing()
 
-        let groupModel = databaseStorage.read { tx in
-            return TSGroupThread.fetchThread(forGroupId: groupId, tx: tx)?.groupModel as? TSGroupModelV2
+        let (groupModel, isSharingProfile) = databaseStorage.read { tx in
+            return (
+                TSGroupThread.fetchThread(forGroupId: groupId, tx: tx)?.groupModel as? TSGroupModelV2,
+                self.isSharingProfile(groupId: groupId.serialize(), tx: tx),
+            )
+        }
+        guard isSharingProfile else {
+            Logger.info("Not updating profile key for group we're not sharing our profile with.")
+            return []
         }
         guard let groupModel, let secretParams = try? groupModel.secretParams() else {
             throw OWSGenericError("missing secret params")

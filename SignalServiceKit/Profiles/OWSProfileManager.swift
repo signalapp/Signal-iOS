@@ -191,21 +191,47 @@ public class OWSProfileManager: ProfileManagerProtocol {
         didUpdateGroupWhitelist(groupRecord: groupRecord, userProfileWriter: userProfileWriter, tx: tx)
     }
 
-    private func didUpdateGroupWhitelist(groupRecord: GroupRecord, userProfileWriter: UserProfileWriter, tx transaction: DBWriteTransaction) {
+    private func didUpdateGroupWhitelist(
+        groupRecord: GroupRecord,
+        userProfileWriter: UserProfileWriter,
+        tx transaction: DBWriteTransaction,
+    ) {
+        let db = DependenciesBridge.shared.db
+        let groupsV2 = SSKEnvironment.shared.groupsV2Ref
+        let storageServiceManager = SSKEnvironment.shared.storageServiceManagerRef
+
         let groupId = groupRecord.groupId
+        let groupIdentifier = try? GroupIdentifier(contents: groupId)
 
         if
             let threadId = groupRecord.threadId,
             let threadUniqueId = TSGroupThread.threadUniqueId(forThreadId: threadId, tx: transaction),
             let groupThread = TSGroupThread.fetchViaCache(uniqueId: threadUniqueId, transaction: transaction)
         {
-            SSKEnvironment.shared.databaseStorageRef.touch(thread: groupThread, shouldReindex: false, tx: transaction)
+            db.touch(
+                thread: groupThread,
+                shouldReindex: false,
+                shouldUpdateChatListUi: true,
+                tx: transaction,
+            )
+
+            // We don't update our profile key in non-whitelisted groups, so if
+            // we've just whitelisted the group make sure we do so now.
+            if
+                let groupIdentifier,
+                groupRecord.status == .whitelisted
+            {
+                groupsV2.updateLocalProfileKeyInGroup(
+                    groupId: groupIdentifier,
+                    tx: transaction,
+                )
+            }
         }
 
         let masterKeyForStorageServiceUpdate: GroupMasterKey?
         if
             OWSUserProfile.shouldUpdateStorageServiceForUserProfileWriter(userProfileWriter),
-            (try? GroupIdentifier(contents: groupId)) != nil
+            groupIdentifier != nil
         {
             masterKeyForStorageServiceUpdate = groupRecord.masterKey
             owsAssertDebug(masterKeyForStorageServiceUpdate != nil, "missing master key for group whitelist update")
@@ -215,7 +241,7 @@ public class OWSProfileManager: ProfileManagerProtocol {
 
         transaction.addSyncCompletion {
             if let masterKeyForStorageServiceUpdate {
-                SSKEnvironment.shared.storageServiceManagerRef.recordPendingUpdates(updatedGroupV2MasterKeys: [masterKeyForStorageServiceUpdate])
+                storageServiceManager.recordPendingUpdates(updatedGroupV2MasterKeys: [masterKeyForStorageServiceUpdate])
             }
 
             NotificationCenter.default.postOnMainThread(name: UserProfileNotifications.profileWhitelistDidChange, object: nil, userInfo: [

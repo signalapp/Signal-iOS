@@ -1103,9 +1103,9 @@ public class GroupManager: NSObject {
                             tx: transaction,
                         )
 
-                        // If there is exactly one group, it's the one we are leaving! We should
-                        // rotate, as it's the last group we have in common.
-                        if groupThreads.count == 1 {
+                        // If there are no other such groups we should rotate, as the one we're
+                        // leaving was the last group we had in common.
+                        if !groupThreads.contains(where: { $0.uniqueId != groupThread.uniqueId }) {
                             shouldRotateProfileKey = true
                             break
                         }
@@ -1184,16 +1184,21 @@ public class GroupManager: NSObject {
         }
     }
 
+    /// Groups with `otherMember` in which they can see our current profile key. We only
+    /// update our profile key in groups we're sharing our profile with, so other groups
+    /// may hold a stale one.
     private static func groupThreadsWithProfileKey(
         otherMember: ServiceId,
         localAci: Aci,
         tx: DBReadTransaction,
     ) -> some Collection<TSGroupThread> {
         let groupMemberStore = GroupMemberStore()
+        let profileManager = SSKEnvironment.shared.profileManagerRef
         let uniqueIds = groupMemberStore.groupThreadUniqueIds(withFullMember: otherMember, tx: tx)
         return TSGroupThread.activeGroupThreads(uniqueIds: uniqueIds, tx: tx)
             .lazy
             .filter { $0.groupMembership.hasProfileKeyInGroup(serviceId: localAci) }
+            .filter { profileManager.isGroupId(inProfileWhitelist: $0.groupId, transaction: tx) }
     }
 
     public static func hasGroupThreadWithProfileKey(
