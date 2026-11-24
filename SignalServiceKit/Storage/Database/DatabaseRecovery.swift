@@ -36,6 +36,7 @@ public enum DatabaseRecoveryError: Error {
 public enum DatabaseRecovery {
 
     private static let logger = PrefixedLogger(prefix: "[DatabaseRecovery]")
+    private static let rowIdColumnAlias = "signalRecoveryRowId"
 
     // MARK: - Reindex
 
@@ -385,6 +386,7 @@ public enum DatabaseRecovery {
                 tableName: tableName,
                 from: oldDatabaseStorage,
                 to: newDatabaseStorage,
+                skipUnreadableRows: true,
             )
             switch result {
             case let .totalFailure(error):
@@ -454,6 +456,7 @@ public enum DatabaseRecovery {
                 tableName: tableName,
                 from: oldDatabaseStorage,
                 to: newDatabaseStorage,
+                skipUnreadableRows: false,
             )
             switch result {
             case .totalFailure:
@@ -586,30 +589,93 @@ public enum DatabaseRecovery {
             tableName: String,
             from: SDSDatabaseStorage,
             to: SDSDatabaseStorage,
+            skipUnreadableRows: Bool,
         ) -> TableCopyResult {
             owsPrecondition(SqliteUtil.isSafe(sqlName: tableName))
 
+            var startRowId: Int64? = skipUnreadableRows ? 0 : nil
+            var rowsCopied: UInt = 0
+            var reportedError: Error?
+
+            while true {
+                let copyRowsResult = copyRows(tableName: tableName, startingAtRowId: startRowId, from: from, to: to)
+                rowsCopied += copyRowsResult.rowsCopied
+                if let error = copyRowsResult.error {
+                    reportedError = moreActionableError(reportedError, error)
+                    if error.isSqliteFullError {
+                        break
+                    }
+                }
+
+                guard
+                    skipUnreadableRows,
+                    copyRowsResult.iterationFailed,
+                    let lastRowIdBeforeFailure = copyRowsResult.lastRowIdRead ?? startRowId,
+                    let nextRowId = firstReadableRowId(tableName: tableName, after: lastRowIdBeforeFailure, databaseStorage: from)
+                else {
+                    break
+                }
+                logger.warn("Read error in \(tableName) after rowid \(lastRowIdBeforeFailure); resuming at rowid \(nextRowId)")
+                startRowId = nextRowId
+            }
+
+            guard let reportedError else {
+                return .wentFlawlessly(rowsCopied: rowsCopied)
+            }
+            if rowsCopied == 0 {
+                return .totalFailure(error: reportedError)
+            }
+            return .copiedSomeButHadTrouble(error: reportedError, rowsCopied: rowsCopied)
+        }
+
+        private struct CopyRowsResult {
+            var rowsCopied: UInt = 0
+            var error: Error?
+            var iterationFailed = false
+            var lastRowIdRead: Int64?
+        }
+
+        /// Copy rows until one can't be read.
+        ///
+        /// - Parameter startRowId: Copy rows with this rowid or greater, in rowid
+        ///   order. If nil, copy the whole table in one pass.
+        private static func copyRows(
+            tableName: String,
+            startingAtRowId startRowId: Int64?,
+            from: SDSDatabaseStorage,
+            to: SDSDatabaseStorage,
+        ) -> CopyRowsResult {
+            var pass = CopyRowsResult()
+
             do {
-                return try from.readThrows(
+                try from.readThrows(
                     file: #file,
                     function: #function,
                     line: #line,
-                ) { fromTransaction -> TableCopyResult in
+                ) { fromTransaction in
                     let fromDb = fromTransaction.database
-
                     let columnNames: [String]
                     let cursor: RowCursor
                     do {
                         columnNames = try getColumnNames(db: fromDb, tableName: tableName)
-                        cursor = try Row.fetchCursor(fromDb, sql: "SELECT * FROM \(tableName)")
+                        if let startRowId {
+                            cursor = try Row.fetchCursor(
+                                fromDb,
+                                sql: selectRowsWithRowIdSql(tableName: tableName),
+                                arguments: [startRowId],
+                            )
+                        } else {
+                            cursor = try Row.fetchCursor(fromDb, sql: "SELECT * FROM \(tableName)")
+                        }
                     } catch {
                         logger.warn("Could not create cursor for table \(tableName) with error: \(error)")
-                        return .totalFailure(error: error)
+                        pass.error = error
+                        return
                     }
 
                     let insertSql = insertSql(tableName: tableName, columnNames: columnNames)
 
-                    return to.write { toTransaction in
+                    to.write { toTransaction in
                         let toDb = toTransaction.database
 
                         let insertStatement: Statement
@@ -617,37 +683,122 @@ public enum DatabaseRecovery {
                             insertStatement = try toDb.makeStatement(sql: insertSql)
                         } catch {
                             logger.warn("Could not create prepared insert statement. \(error)")
-                            return .totalFailure(error: error)
+                            pass.error = error
+                            return
                         }
-
-                        var rowsCopied: UInt = 0
-                        var latestError: Error?
 
                         do {
                             try cursor.forEach { row in
-                                let statementArguments = StatementArguments(row.asDictionary)
+                                var values = row.asDictionary
+                                if let startRowId {
+                                    let rowId: Int64 = row[rowIdColumnAlias]
+                                    // A corrupted b-tree can return rowids out of order. Stop,
+                                    // so that we don't copy rows twice or loop forever.
+                                    guard rowId >= startRowId, rowId > pass.lastRowIdRead ?? .min else {
+                                        throw DatabaseError(resultCode: .SQLITE_CORRUPT, message: "Rowid out of order")
+                                    }
+                                    pass.lastRowIdRead = rowId
+                                    values.removeValue(forKey: rowIdColumnAlias)
+                                }
                                 do {
-                                    try insertStatement.execute(arguments: statementArguments)
-                                    rowsCopied += 1
+                                    try insertStatement.execute(arguments: StatementArguments(values))
+                                    pass.rowsCopied += 1
                                 } catch {
-                                    latestError = error
+                                    pass.error = moreActionableError(pass.error, error)
                                 }
                             }
                         } catch {
                             logger.warn("Error while iterating: \(error)")
-                            latestError = error
-                        }
-
-                        if let latestError {
-                            return .copiedSomeButHadTrouble(error: latestError, rowsCopied: rowsCopied)
-                        } else {
-                            return .wentFlawlessly(rowsCopied: rowsCopied)
+                            pass.error = moreActionableError(pass.error, error)
+                            pass.iterationFailed = true
                         }
                     }
                 }
             } catch {
                 logger.warn("Error when reading: \(error)")
-                return .totalFailure(error: error)
+                pass.error = moreActionableError(pass.error, error)
+            }
+            return pass
+        }
+
+        /// Keeps the first error, unless a later one is running out of disk space,
+        /// which is worth reporting since the user can do something about it.
+        static func moreActionableError(_ existingError: Error?, _ newError: Error) -> Error {
+            guard let existingError else {
+                return newError
+            }
+            return newError.isSqliteFullError ? newError : existingError
+        }
+
+        /// Find the first readable row after `rowId`
+        ///
+        /// Probes exponentially further ahead until a probe succeeds, then binary
+        /// searches back for the earliest one that does. This assumes probes fail
+        /// up to some rowid and succeed after it, so readable rows between two
+        /// nearby corrupted ranges may be skipped.
+        private static func firstReadableRowId(
+            tableName: String,
+            after rowId: Int64,
+            databaseStorage: SDSDatabaseStorage,
+        ) -> Int64? {
+            enum ProbeResult: Equatable {
+                case readable(rowId: Int64)
+                case noRowsAtOrAfter
+                case unreadable
+            }
+
+            /// Probe for the first readable row at or after `minRowId`.
+            func probe(atOrAfter minRowId: Int64) -> ProbeResult {
+                do {
+                    let row = try databaseStorage.readThrows(file: #file, function: #function, line: #line) { tx in
+                        try Row.fetchOne(
+                            tx.database,
+                            sql: selectRowsWithRowIdSql(tableName: tableName) + " LIMIT 1",
+                            arguments: [minRowId],
+                        )
+                    }
+                    if let row {
+                        let foundRowId: Int64 = row[rowIdColumnAlias]
+                        return foundRowId >= minRowId ? .readable(rowId: foundRowId) : .unreadable
+                    } else {
+                        return .noRowsAtOrAfter
+                    }
+                } catch {
+                    return .unreadable
+                }
+            }
+
+            // Probes at `low` fail; probes at `high` succeed, with `result`.
+            var low = rowId
+            var high = low
+            var result = ProbeResult.unreadable
+            var step: Int64 = 1
+            while result == .unreadable {
+                low = high
+                guard low < .max else {
+                    return nil
+                }
+                let (sum, overflowed) = low.addingReportingOverflow(step)
+                high = overflowed ? .max : sum
+                result = probe(atOrAfter: high)
+                step = step <= .max / 2 ? step * 2 : .max
+            }
+
+            while low + 1 < high {
+                let mid = low + (high - low) / 2
+                let midResult = probe(atOrAfter: mid)
+                if midResult == .unreadable {
+                    low = mid
+                } else {
+                    high = mid
+                    result = midResult
+                }
+            }
+
+            return switch result {
+            case .readable(let rowId): rowId
+            case .noRowsAtOrAfter: nil
+            case .unreadable: nil
             }
         }
 
@@ -675,6 +826,11 @@ public enum DatabaseRecovery {
                 result.append(columnName)
             }
             return result
+        }
+
+        private static func selectRowsWithRowIdSql(tableName: String) -> String {
+            owsPrecondition(SqliteUtil.isSafe(sqlName: tableName))
+            return "SELECT rowid AS \(rowIdColumnAlias), * FROM \(tableName) WHERE rowid >= ? ORDER BY rowid"
         }
 
         private static func insertSql(tableName: String, columnNames: [String]) -> String {
