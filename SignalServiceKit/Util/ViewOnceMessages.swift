@@ -132,13 +132,11 @@ public class ViewOnceMessages: NSObject {
             owsFailDebug("Missing thread.")
             return
         }
-        let readTimestamp: UInt64 = nowMs()
 
         let syncMessage = OutgoingViewOnceOpenSyncMessage(
             localThread: localThread,
             senderAci: senderAci,
             message: message,
-            readTimestamp: readTimestamp,
             tx: transaction,
         )
         // this is the sync that we viewed; it doesn't have the attachment on it.
@@ -157,7 +155,7 @@ public class ViewOnceMessages: NSObject {
                     ? .onThisDeviceWhilePendingMessageRequest
                     : .onThisDevice
             incomingMessage.markAsViewed(
-                atTimestamp: readTimestamp,
+                atTimestamp: nowMs(),
                 thread: thread,
                 circumstance: circumstance,
                 transaction: transaction,

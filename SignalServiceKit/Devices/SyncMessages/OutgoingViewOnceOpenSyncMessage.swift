@@ -11,21 +11,18 @@ final class OutgoingViewOnceOpenSyncMessage: OutgoingSyncMessage {
 
     let senderAddress: SignalServiceAddress
     let messageIdTimestamp: UInt64
-    let readTimestamp: UInt64
     let messageUniqueId: String? // Only nil if decoding old values
 
     init(
         localThread: TSContactThread,
         senderAci: Aci,
         message: TSMessage,
-        readTimestamp: UInt64,
         tx: DBReadTransaction,
     ) {
         owsAssertDebug(message.timestamp > 0)
         self.senderAddress = SignalServiceAddress(senderAci)
         self.messageUniqueId = message.uniqueId
         self.messageIdTimestamp = message.timestamp
-        self.readTimestamp = readTimestamp
         super.init(localThread: localThread, tx: tx)
     }
 
@@ -37,7 +34,6 @@ final class OutgoingViewOnceOpenSyncMessage: OutgoingSyncMessage {
         if let messageUniqueId {
             coder.encode(messageUniqueId, forKey: "messageUniqueId")
         }
-        coder.encode(NSNumber(value: self.readTimestamp), forKey: "readTimestamp")
         coder.encode(self.senderAddress, forKey: "senderAddress")
     }
 
@@ -47,10 +43,6 @@ final class OutgoingViewOnceOpenSyncMessage: OutgoingSyncMessage {
         }
         self.messageIdTimestamp = messageIdTimestamp.uint64Value
         self.messageUniqueId = coder.decodeObject(of: NSString.self, forKey: "messageUniqueId") as String?
-        guard let readTimestamp = coder.decodeObject(of: NSNumber.self, forKey: "readTimestamp") else {
-            return nil
-        }
-        self.readTimestamp = readTimestamp.uint64Value
         let modernAddress = coder.decodeObject(of: SignalServiceAddress.self, forKey: "senderAddress")
         self.senderAddress = modernAddress ?? SignalServiceAddress.legacyAddress(
             serviceIdString: nil,
@@ -65,7 +57,6 @@ final class OutgoingViewOnceOpenSyncMessage: OutgoingSyncMessage {
         hasher.combine(super.hash)
         hasher.combine(self.messageIdTimestamp)
         hasher.combine(self.messageUniqueId)
-        hasher.combine(self.readTimestamp)
         hasher.combine(self.senderAddress)
         return hasher.finalize()
     }
@@ -75,7 +66,6 @@ final class OutgoingViewOnceOpenSyncMessage: OutgoingSyncMessage {
         guard super.isEqual(object) else { return false }
         guard self.messageIdTimestamp == object.messageIdTimestamp else { return false }
         guard self.messageUniqueId == object.messageUniqueId else { return false }
-        guard self.readTimestamp == object.readTimestamp else { return false }
         guard self.senderAddress == object.senderAddress else { return false }
         return true
     }
