@@ -134,12 +134,11 @@ class CallQualitySurveyManager {
             return false
         }
 
-        guard let localIdentifiers = deps.accountManager.localIdentifiers(tx: tx) else {
-            owsFailBeta("No local identifiers", logger: logger)
+        guard let registeredState = try? deps.accountManager.registeredState(tx: tx) else {
             return false
         }
 
-        let odds = RemoteConfig.current.callQualitySurveyPPM(localIdentifiers: localIdentifiers)
+        let odds = RemoteConfig.current.callQualitySurveyPPM(localIdentifiers: registeredState.localIdentifiers)
         let passedRNGCheck = UInt32.random(in: 0..<1_000_000) < odds
 
         return passedRNGCheck
