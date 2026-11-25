@@ -359,7 +359,9 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
         var nonDefaultStickerPacks = [DatedStickerPackInfo]()
         db.read { transaction in
             let allPacks = stickerManager.allVisibleStickerPacks(transaction: transaction)
-            let allPackInfos = allPacks.map { $0.info }
+            let allPackIds = allPacks.map { $0.info.packId }
+            let hiddenPacks = stickerManager.allHiddenStickerPacks(transaction: transaction)
+            let hiddenPackIds = hiddenPacks.map { $0.info.packId }
 
             // Only show packs with installed covers.
             let packsWithCovers = allPacks.filter {
@@ -375,7 +377,11 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
             let installedPacksWithoutDefaults = installedStickerPacks.filter { !StickerManager.isDefaultStickerPack(packId: $0.info.packId) }
             let installedPacksWithDate = stickerManager.mapDatedStickerPacks(stickerPacks: installedPacksWithoutDefaults)
             let knownStickerPackFromMessages = stickerManager.knownStickerPacksFromMessages(transaction: transaction)
-            nonDefaultStickerPacks = knownStickerPackFromMessages.filter { !allPackInfos.contains($0.info) } + installedPacksWithDate
+
+            let excludedPackIds = Set(allPackIds + hiddenPackIds)
+            nonDefaultStickerPacks = knownStickerPackFromMessages.filter {
+                !excludedPackIds.contains($0.info.packId)
+            } + installedPacksWithDate
         }
 
         let installedSource = { (info: StickerPackInfo) -> StickerPackDataSource in
@@ -458,7 +464,7 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
         case .all:
             tableView.setEditing(false, animated: animated)
             selectionBehavior = .actionWithAutoDeselect
-            let itemForAvailablePack = { [self] (dataSource: StickerPackDataSource) -> OWSTableItem in
+            let itemForAvailablePack = { [self] (dataSource: StickerPackDataSource, isDefaultPack: Bool) -> OWSTableItem in
                 OWSTableItem(
                     customCellBlock: { [weak self] in
                         guard let self else {
@@ -477,7 +483,7 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
                         }
                         self?.show(packInfo: packInfo)
                     },
-                    contextMenuActionProvider: contextMenuActionProvider(pack: dataSource),
+                    contextMenuActionProvider: contextMenuActionProvider(pack: dataSource, indexPath: nil, showHideAction: !isDefaultPack),
                 )
             }
 
@@ -511,7 +517,7 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
                 }()
 
                 for dataSource in packsToRender {
-                    section.add(itemForAvailablePack(dataSource))
+                    section.add(itemForAvailablePack(dataSource, true))
                 }
 
                 if hasMorePacks {
@@ -614,7 +620,7 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
                 }()
 
                 for dataSource in loadedKnownStickerPackSources {
-                    knownSection.add(itemForAvailablePack(dataSource))
+                    knownSection.add(itemForAvailablePack(dataSource, false))
                 }
                 if !loadingKnownStickerPackSources.isEmpty {
                     let text = OWSLocalizedString(
@@ -671,7 +677,7 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
                         self?.show(packInfo: packInfo)
                     }
                 },
-                contextMenuActionProvider: forSelection ? nil : contextMenuActionProvider(pack: dataSource, indexPath: IndexPath(row: row, section: 0)),
+                contextMenuActionProvider: forSelection ? nil : contextMenuActionProvider(pack: dataSource, indexPath: IndexPath(row: row, section: 0), showHideAction: false),
             ))
         }
 
@@ -942,13 +948,19 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
 
     // MARK: Context menu
 
-    func contextMenuActionProvider(pack: StickerPackDataSource, indexPath: IndexPath? = nil) -> UIContextMenuActionProvider {
+    func contextMenuActionProvider(pack: StickerPackDataSource, indexPath: IndexPath? = nil, showHideAction: Bool) -> UIContextMenuActionProvider {
         return { [weak self] _ in
             guard
                 let self,
                 let stickerPack = pack.getStickerPack()
             else {
                 return nil
+            }
+
+            let hideAction: [UIAction] = if showHideAction {
+                [self.hideAction(pack: pack)]
+            } else {
+                []
             }
 
             let selectionAction: [UIAction] = if let path = indexPath {
@@ -968,7 +980,7 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
                 selectionAction + [
                     self.sendAction(pack: pack),
                     self.copyAction(pack: pack),
-                ] + additionalAction,
+                ] + additionalAction + hideAction,
             )
         }
     }
@@ -1035,6 +1047,19 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
         ) { [weak self] _ in
             guard let self, let stickerPack = pack.getStickerPack() else { return }
             self.select(stickerPack: stickerPack, indexPath: indexPath)
+        }
+    }
+
+    private func hideAction(pack: StickerPackDataSource) -> UIAction {
+        UIAction(
+            title: OWSLocalizedString(
+                "STICKERS_MANAGE_VIEW_CONTEXT_MENU_HIDE",
+                comment: "The title for a context menu item to hide a sticker pack.",
+            ),
+            image: UIImage(named: "visible-slash"),
+        ) { [weak self] _ in
+            guard let self, let packInfo = pack.info else { return }
+            self.didTapHide(packInfo: packInfo, isInstalled: pack.getStickerPack()?.isInstalled ?? false)
         }
     }
 
@@ -1174,6 +1199,59 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
         tableView.selectRow(at: indexPath, animated: true, scrollPosition: .none)
         selectedPacks = [stickerPack.info]
         updateSelectionToolbar(animated: true)
+    }
+
+    private func didTapHide(packInfo: StickerPackInfo, isInstalled: Bool) {
+        let message = if isInstalled {
+            OWSLocalizedString("STICKER_PACK_CONFIRM_HIDE_INSTALLED_MESSAGE", comment: "Confirmation message shown when hiding an installed sticker pack")
+        } else {
+            OWSLocalizedString("STICKER_PACK_CONFIRM_HIDE_AVAILABLE_MESSAGE", comment: "Confirmation message shown when hiding a sticker pack")
+        }
+
+        let confirmHideSheet = ActionSheetController(
+            title: OWSLocalizedString("STICKER_PACK_CONFIRM_HIDE_TITLE", comment: "Confirmation title when hiding a sticker pack"),
+            message: message,
+        )
+
+        confirmHideSheet.addAction(
+            ActionSheetAction(
+                title: OWSLocalizedString(
+                    "STICKER_PACK_CONFIRM_HIDE_BUTTON",
+                    comment: "Button to confirm a user wants to hide a sticker pack",
+                ),
+                style: .destructive,
+                handler: { [weak self] _ in
+                    self?.didConfirmHide(packInfo: packInfo)
+                },
+            ),
+        )
+        confirmHideSheet.addAction(.cancel)
+        presentActionSheet(confirmHideSheet)
+    }
+
+    private func didConfirmHide(packInfo: StickerPackInfo) {
+        ModalActivityIndicatorViewController.present(
+            fromViewController: self,
+            canCancel: false,
+            presentationDelay: 0,
+            backgroundBlock: { [db, stickerManager] modal in
+                db.write { transaction in
+                    stickerManager.hideStickerPack(
+                        packInfo: packInfo,
+                        wasLocallyInitiated: true,
+                        transaction: transaction,
+                    )
+                }
+
+                DispatchQueue.main.async {
+                    modal.dismiss()
+                    self.presentToast(
+                        text: OWSLocalizedString("STICKER_PACK_HIDE_TOAST", comment: "Toast for when a pack has been hidden."),
+                        image: .visibleSlash,
+                    )
+                }
+            },
+        )
     }
 
     private func showAllPacks(revealingIndices: [IndexPath]) {

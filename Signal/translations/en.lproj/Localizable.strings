@@ -10831,6 +10831,18 @@
 /* Message for a sheet asking the user to confirm they want to clear recently used stickers */
 "STICKER_PACK_CONFIRM_CLEAR_RECENTS_MESSAGE" = "Clear recently used stickers?";
 
+/* Confirmation message shown when hiding a sticker pack */
+"STICKER_PACK_CONFIRM_HIDE_AVAILABLE_MESSAGE" = "This will hide the sticker pack from your available packs. You can't add it again without a link or sticker message.";
+
+/* Button to confirm a user wants to hide a sticker pack */
+"STICKER_PACK_CONFIRM_HIDE_BUTTON" = "Hide";
+
+/* Confirmation message shown when hiding an installed sticker pack */
+"STICKER_PACK_CONFIRM_HIDE_INSTALLED_MESSAGE" = "This will remove the sticker pack and hide it from your available packs. You can't add it again without a link or sticker message.";
+
+/* Confirmation title when hiding a sticker pack */
+"STICKER_PACK_CONFIRM_HIDE_TITLE" = "Hide Sticker Pack?";
+
 /* Button to confirm a user wants to remove a sticker pack */
 "STICKER_PACK_CONFIRM_REMOVE_BUTTON" = "Remove";
 
@@ -10839,6 +10851,9 @@
 
 /* Title for a sheet asking the user to confirm they want to remove a sticker pack */
 "STICKER_PACK_CONFIRM_REMOVE_TITLE" = "Remove Sticker Pack?";
+
+/* Toast for when a pack has been hidden. */
+"STICKER_PACK_HIDE_TOAST" = "Sticker pack hidden";
 
 /* Label for a button to copy the link of a sticker pack */
 "STICKER_PACK_LINK" = "Link";
@@ -10914,6 +10929,9 @@
 
 /* The title for a context menu item that copies the sticker pack link. */
 "STICKERS_MANAGE_VIEW_CONTEXT_MENU_COPY" = "Copy Link";
+
+/* The title for a context menu item to hide a sticker pack. */
+"STICKERS_MANAGE_VIEW_CONTEXT_MENU_HIDE" = "Hide";
 
 /* The title for a context menu item that uninstalls a sticker pack. */
 "STICKERS_MANAGE_VIEW_CONTEXT_MENU_REMOVE" = "Remove";

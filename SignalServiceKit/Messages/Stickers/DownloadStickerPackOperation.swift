@@ -19,11 +19,13 @@ enum DownloadStickerPackOperation {
         let stickerManager = DependenciesBridge.shared.stickerManager
         let db = DependenciesBridge.shared.db
 
+        // Early return sticker pack if it already exists and has existing valid data
+        // (ie not a tombstone or hidden which has all auxiliary information removed)
         if
             let stickerPack = db.read(block: { tx in
                 stickerManager.fetchStickerPack(stickerPackInfo: stickerPackInfo, transaction: tx)
             }),
-            !stickerPack.isTombstone
+            !stickerPack.isStub
         {
             return stickerPack
         }

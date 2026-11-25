@@ -33,6 +33,7 @@ public struct StickerPackRecord: Codable, FetchableRecord, MutablePersistableRec
     public private(set) var isInstalled: Bool
     public private(set) var sortOrder: Int64
     public private(set) var uninstalledAt: Int64
+    public private(set) var isHidden: Bool
 
     public enum CodingKeys: String, CodingKey, ColumnExpression {
         case id
@@ -47,6 +48,7 @@ public struct StickerPackRecord: Codable, FetchableRecord, MutablePersistableRec
         case title
         case sortOrder
         case uninstalledAt
+        case isHidden
     }
 
     public init(from decoder: any Decoder) throws {
@@ -86,6 +88,7 @@ public struct StickerPackRecord: Codable, FetchableRecord, MutablePersistableRec
         self.isInstalled = try container.decode(Bool.self, forKey: .isInstalled)
         self.sortOrder = try container.decode(Int64.self, forKey: .sortOrder)
         self.uninstalledAt = try container.decode(Int64.self, forKey: .uninstalledAt)
+        self.isHidden = try container.decode(Bool.self, forKey: .isHidden)
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -111,6 +114,7 @@ public struct StickerPackRecord: Codable, FetchableRecord, MutablePersistableRec
         try container.encode(self.isInstalled, forKey: .isInstalled)
         try container.encode(self.sortOrder, forKey: .sortOrder)
         try container.encode(self.uninstalledAt, forKey: .uninstalledAt)
+        try container.encode(self.isHidden, forKey: .isHidden)
     }
 
     public static func ==(lhs: StickerPackRecord, rhs: StickerPackRecord) -> Bool {
@@ -123,6 +127,7 @@ public struct StickerPackRecord: Codable, FetchableRecord, MutablePersistableRec
         guard lhs.title == rhs.title else { return false }
         guard lhs.sortOrder == rhs.sortOrder else { return false }
         guard lhs.uninstalledAt == rhs.uninstalledAt else { return false }
+        guard lhs.isHidden == rhs.isHidden else { return false }
         return true
     }
 
@@ -148,6 +153,25 @@ public struct StickerPackRecord: Codable, FetchableRecord, MutablePersistableRec
             isInstalled: false,
             sortOrder: 0,
             uninstalledAt: 0,
+            isHidden: false,
+        )
+    }
+
+    // Stub record to represent a hidden pack. Only has sticker pack info and uninstalled time (for storage service)
+    static func hiddenStub(info: StickerPackInfo, uninstalledAt: Int64 = 0) -> StickerPackRecord {
+        return StickerPackRecord(
+            id: nil,
+            uniqueId: Self.uniqueId(forStickerPackInfo: info),
+            info: info,
+            title: nil,
+            author: nil,
+            cover: StickerPackItem(stickerId: 0, emojiString: "", contentType: nil),
+            items: [],
+            dateCreated: Date(),
+            isInstalled: false,
+            sortOrder: 0,
+            uninstalledAt: uninstalledAt,
+            isHidden: true,
         )
     }
 
@@ -166,11 +190,17 @@ public struct StickerPackRecord: Codable, FetchableRecord, MutablePersistableRec
             isInstalled: false,
             sortOrder: 0,
             uninstalledAt: uninstalledAt,
+            isHidden: false,
         )
     }
 
     public var isTombstone: Bool {
         return packKey.isEmpty
+    }
+
+    /// Represents rows that have incomplete data.
+    public var isStub: Bool {
+        return isTombstone || isHidden
     }
 
     private init(
@@ -185,6 +215,7 @@ public struct StickerPackRecord: Codable, FetchableRecord, MutablePersistableRec
         isInstalled: Bool,
         sortOrder: Int64,
         uninstalledAt: Int64,
+        isHidden: Bool,
     ) {
         self.id = id
         self.uniqueId = uniqueId
@@ -197,6 +228,7 @@ public struct StickerPackRecord: Codable, FetchableRecord, MutablePersistableRec
         self.isInstalled = isInstalled
         self.sortOrder = sortOrder
         self.uninstalledAt = uninstalledAt
+        self.isHidden = isHidden
     }
 
     public var packId: Data {
@@ -242,7 +274,9 @@ public struct StickerPackRecord: Codable, FetchableRecord, MutablePersistableRec
         ]
         if isInstalled {
             self.uninstalledAt = 0
+            self.isHidden = false
             assignments.append(CodingKeys.uninstalledAt.set(to: 0))
+            assignments.append(CodingKeys.isHidden.set(to: false))
         }
         updateColumns(assignments, tx: tx)
     }
@@ -274,9 +308,17 @@ public struct StickerPackRecord: Codable, FetchableRecord, MutablePersistableRec
         return items.first { $0.stickerId == stickerId }
     }
 
-    // Whether a pack should be visible in the sticker pack management. Useful when fetching packs but you want to filter out any tombstone packs (ie uninstalled)
+    // Whether a pack should be visible in the sticker pack management. Useful when fetching packs but you want to filter out any stub packs (tombstoned or hidden)
     func isVisible() -> Bool {
-        return !isTombstone && (isInstalled || StickerManager.isDefaultStickerPack(packId: packId))
+        return !isStub && (isInstalled || StickerManager.isDefaultStickerPack(packId: packId))
+    }
+
+    static func allHiddenStickerPacks(tx: DBReadTransaction) -> [StickerPackRecord] {
+        return failIfThrows {
+            try StickerPackRecord
+                .filter(Column(CodingKeys.isHidden) == true)
+                .fetchAll(tx.database)
+        }
     }
 
     static func maxInstalledSortOrder(tx: DBReadTransaction) -> Int64? {

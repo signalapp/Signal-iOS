@@ -233,6 +233,10 @@ public class StickerManager {
         }
     }
 
+    public func allHiddenStickerPacks(transaction: DBReadTransaction) -> [StickerPackRecord] {
+        return StickerPackRecord.allHiddenStickerPacks(tx: transaction)
+    }
+
     public func installedStickerPacks(transaction: DBReadTransaction) -> [StickerPackRecord] {
         return allVisibleStickerPacks(transaction: transaction).filter {
             $0.isInstalled
@@ -332,6 +336,55 @@ public class StickerManager {
         )
     }
 
+    public func hideStickerPack(
+        packInfo: StickerPackInfo,
+        wasLocallyInitiated: Bool,
+        transaction: DBWriteTransaction,
+    ) {
+        let isDefaultStickerPack = DefaultStickerPack.isDefaultStickerPack(packId: packInfo.packId)
+        guard !isDefaultStickerPack else {
+            owsFailDebug("Skipping hiding, can't hide a default sticker pack")
+            return
+        }
+
+        if let stickerPack = fetchStickerPack(stickerPackInfo: packInfo, transaction: transaction) {
+            // Existing local record, uninstall, and then replace with hidden stub
+            guard !stickerPack.isHidden else {
+                Logger.info("Skipping hiding, pack is already hidden.")
+                return
+            }
+
+            var uninstalledAt = stickerPack.uninstalledAt
+            if stickerPack.isInstalled {
+                // Uninstall sticker pack
+                let now = dateProvider().ows_millisecondsSince1970
+                uninstallStickerPack(
+                    stickerPackInfo: stickerPack.info,
+                    wasLocallyInitiated: wasLocallyInitiated,
+                    uninstalledAt: now,
+                    transaction: transaction,
+                )
+                uninstalledAt = Int64(clamping: now)
+            } else {
+                // Sticker pack is already uninstalled, just uninstall cover sticker
+                uninstallSticker(stickerInfo: stickerPack.coverInfo, transaction: transaction)
+            }
+
+            // Hidden packs only need their pack info, so replace the full record with a stub.
+            stickerPack.delete(tx: transaction)
+            var hiddenStub = StickerPackRecord.hiddenStub(info: packInfo, uninstalledAt: uninstalledAt)
+            hiddenStub.insert(tx: transaction)
+        } else {
+            // No local record, just insert hidden stub
+            var hiddenStub = StickerPackRecord.hiddenStub(info: packInfo)
+            hiddenStub.insert(tx: transaction)
+        }
+
+        transaction.addSyncCompletion {
+            self.packsDidChangeEvent.requestNotify()
+        }
+    }
+
     public func fetchStickerPack(stickerPackInfo: StickerPackInfo, transaction: DBReadTransaction) -> StickerPackRecord? {
         fetchStickerPack(stickerPackId: stickerPackInfo.packId, transaction: transaction)
     }
@@ -398,9 +451,9 @@ public class StickerManager {
         let oldCopy = fetchStickerPack(stickerPackInfo: stickerPack.info, transaction: transaction)
         let wasSaved = oldCopy != nil
 
-        // Record exists, but is a tombstone (remote deleted with limited information).
+        // Record exists, but is a tombstone (remote deleted with limited information) or a hidden stub.
         // For example, a pack is remotely deleted and then you go to install it, we need to fill in all the information and remove the tombstone.
-        if let oldCopy, oldCopy.isTombstone {
+        if let oldCopy, oldCopy.isStub {
             oldCopy.delete(tx: transaction)
             stickerPack.insert(tx: transaction)
             // When [installMode] is .install, this is cleared but default stickers have [installMode] of .installIfUnsaved so we want to make sure they stay uninstalled in storage service
@@ -1194,7 +1247,8 @@ public class StickerManager {
         var packsToRemove = [StickerPackRecord]()
 
         for stickerPack in StickerPackRecord.fetchAll(tx: tx) {
-            if stickerPack.isInstalled || Self.isDefaultStickerPack(packId: stickerPack.info.packId) {
+            // Installed, default, and hidden packs should never be deleted.
+            if stickerPack.isInstalled || Self.isDefaultStickerPack(packId: stickerPack.info.packId) || stickerPack.isHidden {
                 stickerPacks[stickerPack.info.asKey] = stickerPack
             } else if stickerPack.uninstalledAt > 0 {
                 // In storage service, will be removed by InstalledStickerPackExpirationJob
@@ -1209,6 +1263,10 @@ public class StickerManager {
         while let sticker = cursor.next() {
             let shouldKeepSticker: Bool = {
                 guard let stickerPack = stickerPacks[sticker.info.packInfo.asKey] else {
+                    return false
+                }
+                // While we keep the hidden pack, we can delete its stickers
+                if stickerPack.isHidden {
                     return false
                 }
                 return stickerPack.isInstalled || stickerPack.coverInfo == sticker.info
@@ -1605,7 +1663,7 @@ public class StickerManager {
                 return false
             }
 
-            if let existingRecord, !existingRecord.isTombstone {
+            if let existingRecord, !existingRecord.isStub {
                 // Existing local record, but uninstalled. Can avoid redownloading the manifest
                 // since we have it already. Matches the behavior of .install in [upsertStickerPack]
                 let promise = markSavedStickerPackAsInstalled(
@@ -1622,7 +1680,7 @@ public class StickerManager {
                 return false
             }
 
-            // No valid local record (missing or tombstone), queue for installation
+            // No valid local record (missing, tombstone, or hidden), queue for installation
             stickerPackDownloadStore.enqueue(
                 packId: stickerPackInfo.packId,
                 packKey: stickerPackInfo.packKey,

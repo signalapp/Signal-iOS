@@ -383,6 +383,7 @@ public class GRDBSchemaMigrator {
         case addReaction
         case removeUsernameChangeSyncMessageCapableKey
         case addUninstalledToStickerPack
+        case addHiddenToStickerPack
 
         // NOTE: Every time we add a migration id, consider
         // incrementing grdbSchemaVersionLatest.
@@ -518,7 +519,7 @@ public class GRDBSchemaMigrator {
     }
 
     public static let grdbSchemaVersionDefault: UInt = 0
-    public static let grdbSchemaVersionLatest: UInt = 171
+    public static let grdbSchemaVersionLatest: UInt = 172
 
     private class DatabaseMigratorWrapper {
         // Run with immediate (or disabled) foreign key checks so that pre-existing
@@ -6011,6 +6012,15 @@ public class GRDBSchemaMigrator {
                 $0.add(column: "sortOrder", .integer)
                 $0.add(column: "wasLocallyInitiated", .boolean).notNull().defaults(to: true)
             }
+            return .success(())
+        }
+
+        migrator.registerMigration(.addHiddenToStickerPack) { tx in
+            try tx.database.alter(table: "model_StickerPack") {
+                $0.add(column: "isHidden", .integer).notNull().defaults(to: 0)
+                $0.add(column: "unhiddenAt", .integer).notNull().defaults(to: 0)
+            }
+
             return .success(())
         }
 

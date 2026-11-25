@@ -22,7 +22,8 @@ public class StickerPackStore {
                 .filter(Column(StickerPackRecord.CodingKeys.id) == record.id)
                 .filter(Column(StickerPackRecord.CodingKeys.uninstalledAt) != 0)
 
-            return if DefaultStickerPack.isDefaultStickerPack(packId: record.packId) {
+            // If an uninstalled pack was also hidden, we can't delete the row because we still need to persist the hidden status.
+            return if DefaultStickerPack.isDefaultStickerPack(packId: record.packId) || record.isHidden {
                 try query.updateAll(
                     tx.database,
                     [
