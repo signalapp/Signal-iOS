@@ -1695,6 +1695,8 @@ class PhotoCaptureViewController: OWSViewController, OWSNavigationChildControlle
         didFindStringValue stringValue: String?,
         dataValue: Data?,
     ) {
+        let tsAccountManager = DependenciesBridge.shared.tsAccountManager
+
         guard let qrCodeString = stringValue else {
             return
         }
@@ -1718,12 +1720,17 @@ class PhotoCaptureViewController: OWSViewController, OWSNavigationChildControlle
 
                 showUsernameLinkSheet(username: username, aci: aci)
             }
-        } else if let provisioningURL = DeviceProvisioningURL(urlString: qrCodeString) {
-
-            let tsAccountManager = DependenciesBridge.shared.tsAccountManager
+        } else if
+            let provisioningURL = DeviceProvisioningURL(urlString: qrCodeString),
             let registeredState = try? tsAccountManager.registeredStateWithMaybeSneakyTransaction()
+        {
+            guard registeredState.isPrimary else {
+                Logger.warn("Ignoring provisioning URL scanned on linked device.")
+                return
+            }
+
             switch provisioningURL.linkType {
-            case .linkDevice where registeredState?.isPrimary == true:
+            case .linkDevice:
                 qrCodeScanned = true
                 let linkDeviceWarningActionSheet = ActionSheetController(
                     message: OWSLocalizedString(
@@ -1766,9 +1773,6 @@ class PhotoCaptureViewController: OWSViewController, OWSNavigationChildControlle
                 } else {
                     presentBlock()
                 }
-
-            case .linkDevice:
-                Logger.warn("Scanned linkDevice provisioning URL, but not a registered primary.")
             }
         }
     }
