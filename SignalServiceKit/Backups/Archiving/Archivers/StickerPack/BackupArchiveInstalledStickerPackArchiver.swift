@@ -18,7 +18,7 @@ extension BackupArchive {
 
 // MARK: -
 
-class BackupArchiveStickerPackArchiver {
+class BackupArchiveInstalledStickerPackArchiver {
     typealias StickerPackId = BackupArchive.StickerPackId
     typealias ArchiveMultiFrameResult = BackupArchive.ArchiveMultiFrameResult
     typealias ArchiveFrameError = BackupArchive.ArchiveFrameError
@@ -34,7 +34,7 @@ class BackupArchiveStickerPackArchiver {
 
     // MARK: -
 
-    /// Archive all ``StickerPack``s (they map to ``BackupProto_StickerPack``).
+    /// Archive all installed ``StickerPack``s (they map to ``BackupProto_StickerPack``).
     ///
     /// - Returns: ``ArchiveMultiFrameResult.success`` if all frames were written without error, or either
     /// partial or complete failure otherwise.
@@ -75,7 +75,7 @@ class BackupArchiveStickerPackArchiver {
                     stickerPack.packKey = installedStickerPack.packKey
 
                     var frame = BackupProto_Frame()
-                    frame.item = .stickerPack(stickerPack)
+                    frame.item = .installedStickerPack(stickerPack)
 
                     return frame
                 }
@@ -110,7 +110,7 @@ class BackupArchiveStickerPackArchiver {
                     stickerPack.packKey = record.packKey
 
                     var frame = BackupProto_Frame()
-                    frame.item = .stickerPack(stickerPack)
+                    frame.item = .installedStickerPack(stickerPack)
 
                     return frame
                 }

@@ -1736,6 +1736,12 @@ extension AppSetup.GlobalsContinuation {
                 storyStore: backupStoryStore,
                 threadStore: backupThreadStore,
             ),
+            hiddenStickerPackArchiver: BackupArchiveHiddenStickerPackArchiver(
+                stickerManager: stickerManager,
+            ),
+            installedStickerPackArchiver: BackupArchiveInstalledStickerPackArchiver(
+                backupStickerPackDownloadStore: backupStickerPackDownloadStore,
+            ),
             jsonLinesStreamProvider: BackupArchiveJsonLinesStreamProvider(),
             libsignalNet: libsignalNet,
             localStorage: accountKeyStore,
@@ -1761,9 +1767,6 @@ extension AppSetup.GlobalsContinuation {
             ),
             releaseNotesRecipientArchiver: BackupArchiveReleaseNotesRecipientArchiver(),
             remoteConfigManager: remoteConfigManager,
-            stickerPackArchiver: BackupArchiveStickerPackArchiver(
-                backupStickerPackDownloadStore: backupStickerPackDownloadStore,
-            ),
             tsAccountManager: tsAccountManager,
             localFileBackupManager: localFileBackupManager,
         )

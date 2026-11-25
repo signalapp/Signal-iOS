@@ -1534,6 +1534,20 @@ public class StickerManager {
         )
     }
 
+    public func addHiddenPack(
+        packInfo: StickerPackInfo,
+        tx: DBWriteTransaction,
+    ) {
+        if let existingPack = fetchStickerPack(stickerPackInfo: packInfo, transaction: tx) {
+            if !existingPack.isHidden {
+                hideStickerPack(packInfo: packInfo, wasLocallyInitiated: false, transaction: tx)
+            }
+        } else {
+            var hiddenStub = StickerPackRecord.hiddenStub(info: packInfo)
+            hiddenStub.insert(tx: tx)
+        }
+    }
+
     /// Adds a placeholder database entry to the favorites stickers table.
     public func mergeFavoriteStickerFromStorageServiceAndCheckNeedsUpdate(
         packID: Data,

@@ -53,6 +53,8 @@ public class BackupArchiveManagerImpl: BackupArchiveManager {
     private let favoriteStickerArchiver: BackupArchiveFavoriteStickerArchiver
     private let fullTextSearchIndexer: BackupArchiveFullTextSearchIndexer
     private let groupRecipientArchiver: BackupArchiveGroupRecipientArchiver
+    private let hiddenStickerPackArchiver: BackupArchiveHiddenStickerPackArchiver
+    private let installedStickerPackArchiver: BackupArchiveInstalledStickerPackArchiver
     private let jsonLinesStreamProvider: BackupArchiveJsonLinesStreamProvider
     private let kvStore: NewKeyValueStore
     private let libsignalNet: LibSignalClient.Net
@@ -65,7 +67,6 @@ public class BackupArchiveManagerImpl: BackupArchiveManager {
     private let postFrameRestoreActionManager: BackupArchivePostFrameRestoreActionManager
     private let releaseNotesRecipientArchiver: BackupArchiveReleaseNotesRecipientArchiver
     private let remoteConfigManager: RemoteConfigManager
-    private let stickerPackArchiver: BackupArchiveStickerPackArchiver
     private let tsAccountManager: TSAccountManager
     private let localFileBackupManager: LocalFileBackupManager
 
@@ -98,6 +99,8 @@ public class BackupArchiveManagerImpl: BackupArchiveManager {
         favoriteStickerArchiver: BackupArchiveFavoriteStickerArchiver,
         fullTextSearchIndexer: BackupArchiveFullTextSearchIndexer,
         groupRecipientArchiver: BackupArchiveGroupRecipientArchiver,
+        hiddenStickerPackArchiver: BackupArchiveHiddenStickerPackArchiver,
+        installedStickerPackArchiver: BackupArchiveInstalledStickerPackArchiver,
         jsonLinesStreamProvider: BackupArchiveJsonLinesStreamProvider,
         libsignalNet: LibSignalClient.Net,
         localStorage: AccountKeyStore,
@@ -108,7 +111,6 @@ public class BackupArchiveManagerImpl: BackupArchiveManager {
         postFrameRestoreActionManager: BackupArchivePostFrameRestoreActionManager,
         releaseNotesRecipientArchiver: BackupArchiveReleaseNotesRecipientArchiver,
         remoteConfigManager: RemoteConfigManager,
-        stickerPackArchiver: BackupArchiveStickerPackArchiver,
         tsAccountManager: TSAccountManager,
         localFileBackupManager: LocalFileBackupManager,
     ) {
@@ -139,6 +141,8 @@ public class BackupArchiveManagerImpl: BackupArchiveManager {
         self.favoriteStickerArchiver = favoriteStickerArchiver
         self.fullTextSearchIndexer = fullTextSearchIndexer
         self.groupRecipientArchiver = groupRecipientArchiver
+        self.hiddenStickerPackArchiver = hiddenStickerPackArchiver
+        self.installedStickerPackArchiver = installedStickerPackArchiver
         self.jsonLinesStreamProvider = jsonLinesStreamProvider
         self.kvStore = NewKeyValueStore(collection: "MessageBackupManager")
         self.libsignalNet = libsignalNet
@@ -151,7 +155,6 @@ public class BackupArchiveManagerImpl: BackupArchiveManager {
         self.postFrameRestoreActionManager = postFrameRestoreActionManager
         self.releaseNotesRecipientArchiver = releaseNotesRecipientArchiver
         self.remoteConfigManager = remoteConfigManager
-        self.stickerPackArchiver = stickerPackArchiver
         self.adHocCallArchiver = adHocCallArchiver
         self.tsAccountManager = tsAccountManager
         self.localFileBackupManager = localFileBackupManager
@@ -748,11 +751,11 @@ public class BackupArchiveManagerImpl: BackupArchiveManager {
                 throw BackupError()
             }
 
-            let stickerPackArchiveResult = try stickerPackArchiver.archiveStickerPacks(
+            let installedStickerPackArchiveResult = try installedStickerPackArchiver.archiveStickerPacks(
                 stream: stream,
                 context: archivingContext,
             )
-            switch stickerPackArchiveResult {
+            switch installedStickerPackArchiveResult {
             case .success:
                 break
             case .partialSuccess(let partialFailures):
@@ -809,6 +812,20 @@ public class BackupArchiveManagerImpl: BackupArchiveManager {
                 context: recipientArchivingContext,
             )
             switch chatFolderArchiveResult {
+            case .success:
+                break
+            case .partialSuccess(let partialFailures):
+                errors.append(contentsOf: partialFailures)
+            case .completeFailure(let error):
+                errors.append(error)
+                throw BackupError()
+            }
+
+            let hiddenStickerPackArchiveResult = try hiddenStickerPackArchiver.archiveStickerPacks(
+                stream: stream,
+                context: archivingContext,
+            )
+            switch hiddenStickerPackArchiveResult {
             case .success:
                 break
             case .partialSuccess(let partialFailures):
@@ -1111,8 +1128,9 @@ public class BackupArchiveManagerImpl: BackupArchiveManager {
                 let chatFolder: BackupArchiveChatFolderArchiver.RestoringContext
                 var chatItem: BackupArchive.ChatItemRestoringContext
                 let customChatColor: BackupArchive.CustomChatColorRestoringContext
+                let hiddenStickerPack: BackupArchive.RestoringContext
+                let installedStickerPack: BackupArchive.RestoringContext
                 let recipient: BackupArchive.RecipientRestoringContext
-                let stickerPack: BackupArchive.RestoringContext
                 let stickerFavorites: BackupArchive.RestoringContext
 
                 init(
@@ -1172,7 +1190,15 @@ public class BackupArchiveManagerImpl: BackupArchiveManager {
                         isPrimaryDevice: isPrimaryDevice,
                         tx: tx,
                     )
-                    stickerPack = BackupArchive.RestoringContext(
+                    hiddenStickerPack = BackupArchive.RestoringContext(
+                        localIdentifiers: localIdentifiers,
+                        startDate: startDate,
+                        remoteConfig: remoteConfig,
+                        attachmentByteCounter: attachmentByteCounter,
+                        isPrimaryDevice: isPrimaryDevice,
+                        tx: tx,
+                    )
+                    installedStickerPack = BackupArchive.RestoringContext(
                         localIdentifiers: localIdentifiers,
                         startDate: startDate,
                         remoteConfig: remoteConfig,
@@ -1342,10 +1368,10 @@ public class BackupArchiveManagerImpl: BackupArchiveManager {
                                 // We always fail if we fail to import account data, even in prod.
                                 throw BackupError()
                             }
-                        case .stickerPack(let backupProtoStickerPack):
-                            let stickerPackResult = stickerPackArchiver.restore(
+                        case .installedStickerPack(let backupProtoStickerPack):
+                            let stickerPackResult = installedStickerPackArchiver.restore(
                                 backupProtoStickerPack,
-                                context: contexts.stickerPack,
+                                context: contexts.installedStickerPack,
                             )
                             switch stickerPackResult {
                             case .success:
@@ -1385,6 +1411,22 @@ public class BackupArchiveManagerImpl: BackupArchiveManager {
                             case .unrecognizedEnum(let error):
                                 frameErrors.append(error)
                             case .partialRestore(let errors), .failure(let errors):
+                                frameErrors.append(contentsOf: errors)
+                            }
+                        case .hiddenStickerPack(let backupProtoStickerPack):
+                            let stickerPackResult = hiddenStickerPackArchiver.restore(
+                                backupProtoStickerPack,
+                                context: contexts.hiddenStickerPack,
+                            )
+                            switch stickerPackResult {
+                            case .success:
+                                return
+                            case .unrecognizedEnum(let error):
+                                frameErrors.append(error)
+                                return
+                            case .partialRestore(let errors):
+                                frameErrors.append(contentsOf: errors)
+                            case .failure(let errors):
                                 frameErrors.append(contentsOf: errors)
                             }
                         case .favoriteStickerList(let backupProtoFavoriteStickerList):

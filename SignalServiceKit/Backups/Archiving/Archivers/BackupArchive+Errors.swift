@@ -816,6 +816,9 @@ extension BackupArchive {
                 case duplicateChatFolder
                 /// A folder member was not a contact, Note to Self, or stored group.
                 case invalidChatFolderRecipient(RecipientId)
+
+                /// A hidden sticker pack had invalid pack info
+                case invalidHiddenStickerPackInfo
             }
 
             /// The proto contained invalid or self-contradictory data, e.g an invalid ACI.
@@ -980,7 +983,8 @@ extension BackupArchive {
                     .invalidFavoriteStickerPackInfo,
                     .invalidChatFolderId,
                     .duplicateChatFolder,
-                    .invalidChatFolderRecipient:
+                    .invalidChatFolderRecipient,
+                    .invalidHiddenStickerPackInfo:
                     return typeLogString
                 }
             case .referencedChatThreadNotFound, .referencedGroupThreadNotFound, .failedToCreateAttachment:
@@ -1101,7 +1105,8 @@ extension BackupArchive {
                     .invalidFavoriteStickerPackInfo,
                     .invalidChatFolderId,
                     .duplicateChatFolder,
-                    .invalidChatFolderRecipient:
+                    .invalidChatFolderRecipient,
+                    .invalidHiddenStickerPackInfo:
                     return .error
                 case .quotedMessageEmptyContent:
                     // It was historically possible to end up with a quote that

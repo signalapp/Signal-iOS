@@ -240,12 +240,12 @@ public nonisolated struct BackupProto_Frame: Sendable {
     set {item = .chatItem(newValue)}
   }
 
-  public var stickerPack: BackupProto_StickerPack {
+  public var installedStickerPack: BackupProto_StickerPack {
     get {
-      if case .stickerPack(let v)? = item {return v}
+      if case .installedStickerPack(let v)? = item {return v}
       return BackupProto_StickerPack()
     }
-    set {item = .stickerPack(newValue)}
+    set {item = .installedStickerPack(newValue)}
   }
 
   public var adHocCall: BackupProto_AdHocCall {
@@ -272,6 +272,14 @@ public nonisolated struct BackupProto_Frame: Sendable {
     set {item = .chatFolder(newValue)}
   }
 
+  public var hiddenStickerPack: BackupProto_StickerPack {
+    get {
+      if case .hiddenStickerPack(let v)? = item {return v}
+      return BackupProto_StickerPack()
+    }
+    set {item = .hiddenStickerPack(newValue)}
+  }
+
   public var favoriteStickerList: BackupProto_FavoriteStickerList {
     get {
       if case .favoriteStickerList(let v)? = item {return v}
@@ -288,10 +296,11 @@ public nonisolated struct BackupProto_Frame: Sendable {
     case recipient(BackupProto_Recipient)
     case chat(BackupProto_Chat)
     case chatItem(BackupProto_ChatItem)
-    case stickerPack(BackupProto_StickerPack)
+    case installedStickerPack(BackupProto_StickerPack)
     case adHocCall(BackupProto_AdHocCall)
     case notificationProfile(BackupProto_NotificationProfile)
     case chatFolder(BackupProto_ChatFolder)
+    case hiddenStickerPack(BackupProto_StickerPack)
     case favoriteStickerList(BackupProto_FavoriteStickerList)
 
   }
@@ -6940,7 +6949,7 @@ nonisolated extension BackupProto_BackupInfo: SwiftProtobuf.Message, SwiftProtob
 
 nonisolated extension BackupProto_Frame: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Frame"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}account\0\u{1}recipient\0\u{1}chat\0\u{1}chatItem\0\u{1}stickerPack\0\u{1}adHocCall\0\u{1}notificationProfile\0\u{1}chatFolder\0\u{2}\u{2}favoriteStickerList\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}account\0\u{1}recipient\0\u{1}chat\0\u{1}chatItem\0\u{1}installedStickerPack\0\u{1}adHocCall\0\u{1}notificationProfile\0\u{1}chatFolder\0\u{1}hiddenStickerPack\0\u{1}favoriteStickerList\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -7005,12 +7014,12 @@ nonisolated extension BackupProto_Frame: SwiftProtobuf.Message, SwiftProtobuf._M
         var hadOneofValue = false
         if let current = self.item {
           hadOneofValue = true
-          if case .stickerPack(let m) = current {v = m}
+          if case .installedStickerPack(let m) = current {v = m}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
           if hadOneofValue {try decoder.handleConflictingOneOf()}
-          self.item = .stickerPack(v)
+          self.item = .installedStickerPack(v)
         }
       }()
       case 6: try {
@@ -7050,6 +7059,19 @@ nonisolated extension BackupProto_Frame: SwiftProtobuf.Message, SwiftProtobuf._M
         if let v = v {
           if hadOneofValue {try decoder.handleConflictingOneOf()}
           self.item = .chatFolder(v)
+        }
+      }()
+      case 9: try {
+        var v: BackupProto_StickerPack?
+        var hadOneofValue = false
+        if let current = self.item {
+          hadOneofValue = true
+          if case .hiddenStickerPack(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.item = .hiddenStickerPack(v)
         }
       }()
       case 10: try {
@@ -7092,8 +7114,8 @@ nonisolated extension BackupProto_Frame: SwiftProtobuf.Message, SwiftProtobuf._M
       guard case .chatItem(let v)? = self.item else { preconditionFailure() }
       try visitor.visitSingularMessageField(value: v, fieldNumber: 4)
     }()
-    case .stickerPack?: try {
-      guard case .stickerPack(let v)? = self.item else { preconditionFailure() }
+    case .installedStickerPack?: try {
+      guard case .installedStickerPack(let v)? = self.item else { preconditionFailure() }
       try visitor.visitSingularMessageField(value: v, fieldNumber: 5)
     }()
     case .adHocCall?: try {
@@ -7107,6 +7129,10 @@ nonisolated extension BackupProto_Frame: SwiftProtobuf.Message, SwiftProtobuf._M
     case .chatFolder?: try {
       guard case .chatFolder(let v)? = self.item else { preconditionFailure() }
       try visitor.visitSingularMessageField(value: v, fieldNumber: 8)
+    }()
+    case .hiddenStickerPack?: try {
+      guard case .hiddenStickerPack(let v)? = self.item else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 9)
     }()
     case .favoriteStickerList?: try {
       guard case .favoriteStickerList(let v)? = self.item else { preconditionFailure() }
