@@ -79,8 +79,6 @@ public enum BuildFlags {
         public static let settingsUI = true
     }
 
-    static let hardDeleteGroupThreadsDuringRefresh = true
-
     /// New notification settings. Don't enable until Storage Service is integrated
     public static let improvedNotifications = true
 

@@ -146,10 +146,6 @@ public class GroupV2UpdatesImpl: GroupV2Updates {
             // Groups that can't be deleted should keep their thread.
             return false
         }
-        guard BuildFlags.hardDeleteGroupThreadsDuringRefresh else {
-            Logger.warn("group thread \(groupThread.logString) would be deleted")
-            return false
-        }
         threadDeletionManager.deleteThreads(
             [groupThread],
             sendDeleteForMeSyncMessage: false,
