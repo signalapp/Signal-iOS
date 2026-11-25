@@ -542,10 +542,10 @@ extension ConversationViewController {
             ) { [weak self] modal in
                 guard let self else { return }
                 db.write { tx in
-                    let localIdentifiers = tsAccountManager.localIdentifiers(tx: tx).owsFailUnwrap("never registered")
+                    let registeredState = try? tsAccountManager.registeredState(tx: tx)
                     threadDeletionManager.removeAllInteractions(
                         thread: thread,
-                        deleteForMeSyncMessagePolicy: .send(localIdentifiers),
+                        deleteForMeSyncMessagePolicy: registeredState.map({ .send($0.localIdentifiers) }),
                         tx: tx,
                     )
                 }

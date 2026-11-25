@@ -938,11 +938,11 @@ class MediaGallery {
                     db.touch(interaction: message, shouldReindex: false, tx: tx)
                 }
 
-                if let localIdentifiers = tsAccountManager.localIdentifiers(tx: tx) {
+                if let registeredState = try? tsAccountManager.registeredState(tx: tx) {
                     deleteForMeOutgoingSyncMessageManager.send(
                         deletedAttachments: messagesWithAttachmentsRemaining,
                         thread: thread,
-                        localIdentifiers: localIdentifiers,
+                        localIdentifiers: registeredState.localIdentifiers,
                         tx: tx,
                     )
                 }
