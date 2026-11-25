@@ -4755,9 +4755,11 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     ) async throws -> AccountIdentityResponse {
         logger.info("")
 
+        let registeredState = try deps.tsAccountManager.registeredStateWithMaybeSneakyTransaction()
+
         let (pniParams, pniPendingState) = try await deps.changeNumberPniManager.generatePniIdentity(
             forNewE164: newPhoneNumber,
-            localAci: changeNumberState.localAci,
+            localIdentifiers: registeredState.localIdentifiers,
             localDeviceId: changeNumberState.localDeviceId,
         )
 

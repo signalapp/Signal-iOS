@@ -107,7 +107,7 @@ public class ProfileFetcherJob {
                 return recipientStore.fetchRecipient(serviceId: serviceId, transaction: tx)?.isRegistered == true
             }
             if isRegistered {
-                _ = try? await accountChecker.checkIfAccountExists(serviceId: serviceId)
+                _ = try? await accountChecker.checkIfAccountExists(serviceId: serviceId, localIdentifiers: localIdentifiers)
             }
             throw ProfileRequestError.notFound
         }

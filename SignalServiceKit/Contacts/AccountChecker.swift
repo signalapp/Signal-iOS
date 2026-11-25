@@ -47,7 +47,7 @@ public class AccountChecker {
     ///
     /// If it exists, the `SignalRecipient` is marked as "registered". If it
     /// doesn't exist, the `SignalRecipient` is marked as "unregistered".
-    func checkIfAccountExists(serviceId: ServiceId) async throws -> Bool {
+    func checkIfAccountExists(serviceId: ServiceId, localIdentifiers: LocalIdentifiers) async throws -> Bool {
         var exists = true
         do {
             try await chatConnectionManager.withUnauthService(.profiles) {
@@ -63,7 +63,12 @@ public class AccountChecker {
             }
         } else {
             await db.awaitableWrite { tx in
-                self.markAsUnregisteredAndSplitRecipientIfNeeded(serviceId: serviceId, shouldUpdateStorageService: true, tx: tx)
+                self.markAsUnregisteredAndSplitRecipientIfNeeded(
+                    serviceId: serviceId,
+                    shouldUpdateStorageService: true,
+                    localIdentifiers: localIdentifiers,
+                    tx: tx,
+                )
             }
         }
         return exists
@@ -72,6 +77,7 @@ public class AccountChecker {
     func markAsUnregisteredAndSplitRecipientIfNeeded(
         serviceId: ServiceId,
         shouldUpdateStorageService: Bool,
+        localIdentifiers: LocalIdentifiers,
         tx: DBWriteTransaction,
     ) {
         AssertNotOnMainThread()
@@ -86,11 +92,6 @@ public class AccountChecker {
             shouldUpdateStorageService: shouldUpdateStorageService,
             tx: tx,
         )
-
-        guard let localIdentifiers = tsAccountManager.localIdentifiers(tx: tx) else {
-            Logger.warn("Can't split recipient because we're not registered.")
-            return
-        }
 
         recipientMerger.splitUnregisteredRecipientIfNeeded(
             localIdentifiers: localIdentifiers,

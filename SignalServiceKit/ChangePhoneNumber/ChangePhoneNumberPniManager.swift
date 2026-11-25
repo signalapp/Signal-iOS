@@ -36,7 +36,7 @@ public protocol ChangePhoneNumberPniManager {
     /// error is returned, automatic retry is not recommended.
     func generatePniIdentity(
         forNewE164 newE164: E164,
-        localAci: Aci,
+        localIdentifiers: LocalIdentifiers,
         localDeviceId: DeviceId,
     ) async throws -> (PniDistribution.Parameters, ChangePhoneNumberPni.PendingState)
 
@@ -124,7 +124,7 @@ class ChangePhoneNumberPniManagerImpl: ChangePhoneNumberPniManager {
 
     func generatePniIdentity(
         forNewE164 newE164: E164,
-        localAci: Aci,
+        localIdentifiers: LocalIdentifiers,
         localDeviceId: DeviceId,
     ) async throws -> (PniDistribution.Parameters, ChangePhoneNumberPni.PendingState) {
         logger.info("Generating PNI identity!")
@@ -143,7 +143,7 @@ class ChangePhoneNumberPniManagerImpl: ChangePhoneNumberPniManager {
         )
 
         let parameters = try await self.pniDistributionParameterBuilder.buildPniDistributionParameters(
-            localAci: localAci,
+            localIdentifiers: localIdentifiers,
             localDeviceId: localDeviceId,
             localNewPhoneNumber: newE164,
             localPniIdentityKeyPair: pniIdentityKeyPair,

@@ -136,13 +136,10 @@ class ChangePhoneNumberPniManagerTest: XCTestCase {
     // MARK: - Helpers
 
     private func generateIdentity(e164: E164) async throws -> (PniDistribution.Parameters, ChangePhoneNumberPni.PendingState) {
-        let aci = Aci.randomForTesting()
-        let localDeviceId: DeviceId = .primary
-
         return try await changeNumberPniManager.generatePniIdentity(
             forNewE164: e164,
-            localAci: aci,
-            localDeviceId: localDeviceId,
+            localIdentifiers: .forUnitTests,
+            localDeviceId: .primary,
         )
     }
 }
@@ -164,7 +161,7 @@ private class PniDistributionParameterBuilderMock: PniDistributionParamaterBuild
     var buildOutcomes: [BuildOutcome] = []
 
     func buildPniDistributionParameters(
-        localAci: Aci,
+        localIdentifiers: LocalIdentifiers,
         localDeviceId: DeviceId,
         localNewPhoneNumber: E164,
         localPniIdentityKeyPair: ECKeyPair,

@@ -17,7 +17,7 @@ public class ChangePhoneNumberPniManagerMock: ChangePhoneNumberPniManager {
 
     public func generatePniIdentity(
         forNewE164 newE164: E164,
-        localAci: Aci,
+        localIdentifiers: LocalIdentifiers,
         localDeviceId: DeviceId,
     ) async -> (PniDistribution.Parameters, ChangePhoneNumberPni.PendingState) {
         let keyPair = ECKeyPair.generateKeyPair()

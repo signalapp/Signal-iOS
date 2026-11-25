@@ -117,11 +117,10 @@ class PniDistributionParameterBuilderTest: XCTestCase {
         localDevicePniPqLastResortPreKey: LibSignalClient.KyberPreKeyRecord,
         localDevicePniRegistrationId: UInt32,
     ) async throws -> PniDistribution.Parameters {
-        let aci = Aci.randomForTesting()
         let e164 = E164("+17735550199")!
 
         return try await pniDistributionParameterBuilder.buildPniDistributionParameters(
-            localAci: aci,
+            localIdentifiers: .forUnitTests,
             localDeviceId: localDeviceId,
             localNewPhoneNumber: e164,
             localPniIdentityKeyPair: localPniIdentityKeyPair,
@@ -147,12 +146,11 @@ private class DeviceMessageBuilderMock: DeviceMessageBuilder {
 
     func buildDeviceMessages(
         serviceId: ServiceId,
-        isSelfSend: Bool,
         encryptionStyle: EncryptionStyle,
         buildPlaintextContent: (DeviceId, DBWriteTransaction) throws -> Data,
         isTransient: Bool,
         sealedSenderParameters: SealedSenderParameters?,
-        localAci: Aci,
+        localIdentifiers: LocalIdentifiers,
         localDeviceId: DeviceId,
     ) async throws -> [DeviceMessage] {
         let nextResult = deviceMessagesMocks.update { $0.removeFirst() }

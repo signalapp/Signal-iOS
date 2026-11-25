@@ -78,7 +78,7 @@ protocol PniDistributionParamaterBuilder {
     /// - An encrypted message for each linked device informing them about the
     ///   new identity. Note that this message contains private key data.
     func buildPniDistributionParameters(
-        localAci: Aci,
+        localIdentifiers: LocalIdentifiers,
         localDeviceId: DeviceId,
         localNewPhoneNumber: E164,
         localPniIdentityKeyPair: ECKeyPair,
@@ -109,7 +109,7 @@ final class PniDistributionParameterBuilderImpl: PniDistributionParamaterBuilder
     }
 
     func buildPniDistributionParameters(
-        localAci: Aci,
+        localIdentifiers: LocalIdentifiers,
         localDeviceId: DeviceId,
         localNewPhoneNumber: E164,
         localPniIdentityKeyPair: ECKeyPair,
@@ -129,7 +129,7 @@ final class PniDistributionParameterBuilderImpl: PniDistributionParamaterBuilder
 
         // Create a signed pre key & registration ID for linked devices.
         let linkedDeviceParamResults = try await buildLinkedDevicePniGenerationParams(
-            localAci: localAci,
+            localIdentifiers: localIdentifiers,
             localDeviceId: localDeviceId,
             newPhoneNumber: localNewPhoneNumber,
             pniIdentityKeyPair: localPniIdentityKeyPair,
@@ -160,7 +160,7 @@ final class PniDistributionParameterBuilderImpl: PniDistributionParamaterBuilder
 
     /// Build messages for our linked devices with new PNI key material.
     private func buildLinkedDevicePniGenerationParams(
-        localAci: Aci,
+        localIdentifiers: LocalIdentifiers,
         localDeviceId: DeviceId,
         newPhoneNumber: E164,
         pniIdentityKeyPair: ECKeyPair,
@@ -169,8 +169,7 @@ final class PniDistributionParameterBuilderImpl: PniDistributionParamaterBuilder
 
         let identityKey = pniIdentityKeyPair.identityKeyPair.privateKey
         let deviceMessages = try await self.deviceMessageBuilder.buildDeviceMessages(
-            serviceId: localAci,
-            isSelfSend: true,
+            serviceId: localIdentifiers.aci,
             encryptionStyle: .whisper,
             buildPlaintextContent: { deviceId, _ in
                 let signedPreKey = SignedPreKeyStoreImpl.generateSignedPreKey(keyId: PreKeyId.random(), signedBy: identityKey)
@@ -191,7 +190,7 @@ final class PniDistributionParameterBuilderImpl: PniDistributionParamaterBuilder
             },
             isTransient: false,
             sealedSenderParameters: nil, // Sync messages do not use UD
-            localAci: localAci,
+            localIdentifiers: localIdentifiers,
             localDeviceId: localDeviceId,
         )
 

@@ -312,7 +312,12 @@ extension MessageSenderImpl {
 
         return await SSKEnvironment.shared.databaseStorageRef.awaitableWrite { tx in
             let failedRecipients = sendResult.unregisteredServiceIds.map { serviceId in
-                self.accountChecker.markAsUnregisteredAndSplitRecipientIfNeeded(serviceId: serviceId, shouldUpdateStorageService: true, tx: tx)
+                self.accountChecker.markAsUnregisteredAndSplitRecipientIfNeeded(
+                    serviceId: serviceId,
+                    shouldUpdateStorageService: true,
+                    localIdentifiers: localIdentifiers,
+                    tx: tx,
+                )
                 return (serviceId, MessageSenderNoSuchSignalRecipientError())
             }
 
