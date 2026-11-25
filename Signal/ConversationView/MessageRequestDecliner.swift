@@ -69,7 +69,11 @@ enum MessageRequestDecliner {
                 let spamReport = ReportSpamUIUtils.insertSpamReportMessage(in: thread, tx: tx)
                 // We don't wait for this because it's best effort.
                 Task {
-                    _ = try? await spamReport?.submit(using: SSKEnvironment.shared.networkManagerRef)
+                    do {
+                        try await spamReport?.submit(using: DependenciesBridge.shared.chatConnectionManager)
+                    } catch {
+                        Logger.warn("couldn't report spam: \(error)")
+                    }
                 }
             }
             if shouldLeaveGroup, let thread = thread as? TSGroupThread, thread.groupModel.groupMembership.isLocalUserFullOrInvitedMember {

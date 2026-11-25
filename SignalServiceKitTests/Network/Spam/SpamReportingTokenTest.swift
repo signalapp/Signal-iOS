@@ -11,11 +11,4 @@ final class SpamReportingTokenTest: XCTestCase {
         XCTAssertNil(SpamReportingToken.fromProtoValue(Data()))
         XCTAssertNotNil(SpamReportingToken.fromProtoValue(Data([1, 2, 3])))
     }
-
-    func testBase64EncodedString() {
-        XCTAssertEqual(
-            SpamReportingToken(rawValue: Data([1, 2, 3, 4])).base64EncodedString(),
-            "AQIDBA==",
-        )
-    }
 }

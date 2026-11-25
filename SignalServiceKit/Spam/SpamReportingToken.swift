@@ -22,9 +22,6 @@ public struct SpamReportingToken: Codable {
         return Self(rawValue: rawValue)
     }
 
-    /// Convert this token to a base64-encoded string.
-    public func base64EncodedString() -> String { rawValue.base64EncodedString() }
-
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.singleValueContainer()
         try container.encode(self.rawValue)

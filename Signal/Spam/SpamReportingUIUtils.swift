@@ -115,7 +115,7 @@ enum ReportSpamUIUtils {
         // in the conversation.
         let maxMessagesToReport = 3
 
-        var guidsToReport = Set<String>()
+        var guidsToReport = Set<UUID>()
         do {
             if isGroup {
                 guard let localIdentifiers = DependenciesBridge.shared.tsAccountManager.localIdentifiers(tx: tx) else {
@@ -133,7 +133,8 @@ enum ReportSpamUIUtils {
 
                     for item in groupUpdateItems {
                         if
-                            let serverGuid = infoMessage.serverGuid,
+                            let serverGuidString = infoMessage.serverGuid,
+                            let serverGuid = UUID(uuidString: serverGuidString),
                             let updaterAci = item.aciForSpamReporting,
                             updaterAci.wrappedValue == aci
                         {
@@ -154,7 +155,10 @@ enum ReportSpamUIUtils {
                     tx: tx,
                 ) { interaction -> Bool in
                     guard let incomingMessage = interaction as? TSIncomingMessage else { return true }
-                    if let serverGuid = incomingMessage.serverGuid {
+                    if
+                        let serverGuidString = incomingMessage.serverGuid,
+                        let serverGuid = UUID(uuidString: serverGuidString)
+                    {
                         guidsToReport.insert(serverGuid)
                     }
                     if guidsToReport.count < maxMessagesToReport {
