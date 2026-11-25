@@ -89,20 +89,18 @@ class LocalFileBackupExportJob {
         resumptionPoint: LocalFileBackupExportJobStore.ResumptionPoint?,
         progress: OWSSequentialProgressRootSink<LocalFileBackupExportJobStage>,
     ) async throws {
-        let (localIdentifiers, backupKey) = try db.read { tx in
-            guard
-                let aep = accountKeyStore.getAccountEntropyPool(tx: tx),
-                let localIdentifiers = tsAccountManager.localIdentifiers(tx: tx)
-            else {
-                throw NotRegisteredError()
-            }
-
-            let backupKey = MessageRootBackupKey(
-                accountEntropyPool: aep,
-                aci: localIdentifiers.aci,
-            )
-            return (localIdentifiers, backupKey)
+        let localIdentifiers = tsAccountManager.localIdentifiersWithMaybeSneakyTransaction
+        guard let localIdentifiers else {
+            throw OWSAssertionError("never registered")
         }
+        let aep = db.read { tx in
+            return accountKeyStore.getAccountEntropyPool(tx: tx)
+        }
+        guard let aep else {
+            throw OWSAssertionError("missing account entropy pool")
+        }
+
+        let backupKey = MessageRootBackupKey(accountEntropyPool: aep, aci: localIdentifiers.aci)
 
         do {
             let localFileBackupAttachmentCollector = LocalFileBackupAttachmentCollector()
