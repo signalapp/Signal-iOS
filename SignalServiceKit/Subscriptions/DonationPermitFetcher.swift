@@ -14,7 +14,7 @@ public import LibSignalClient
 public class DonationPermitFetcher {
     private let dateProvider: DateProvider
     private let logger: PrefixedLogger
-    private let networkManager: NetworkManager
+    private let serviceProvider: any ServiceProvider
     private let taskQueue: ConcurrentTaskQueue
 
     // Must be accessed only while in taskQueue, for exclusivity.
@@ -22,11 +22,11 @@ public class DonationPermitFetcher {
 
     public init(
         dateProvider: @escaping DateProvider,
-        networkManager: NetworkManager,
+        serviceProvider: any ServiceProvider,
     ) {
         self.dateProvider = dateProvider
         self.logger = PrefixedLogger(prefix: "[DPermit]")
-        self.networkManager = networkManager
+        self.serviceProvider = serviceProvider
         self.taskQueue = ConcurrentTaskQueue(concurrentLimit: 1)
     }
 
@@ -48,37 +48,12 @@ public class DonationPermitFetcher {
 
         // If we get here, we've drained cachedPermits.
 
-        let permitContext = try DonationPermitRequestContext.forCount(count: 3)
-        let permitRequest = permitContext.request()
-
-        let response = try await networkManager.asyncRequest(
-            .generateDonationPermit(
-                permitRequest: permitRequest,
-                logger: logger,
-            ),
-        )
-
-        guard let responseBodyData = response.responseBodyData else {
-            throw OWSAssertionError("Missing response body data!", logger: logger)
-        }
-        struct ResponseBody: Decodable {
-            let serializedPermitResponse: Data
-
-            enum CodingKeys: String, CodingKey {
-                case serializedPermitResponse = "permitResponse"
-            }
-        }
-        let responseBody = try JSONDecoder().decode(ResponseBody.self, from: responseBodyData)
-
-        let permitResponse = try DonationPermitResponse(contents: responseBody.serializedPermitResponse)
-
-        let libsignalPermits: [LibSignalClient.DonationPermit] = try permitContext.receive(
-            response: permitResponse,
-            publicParams: TSConstants.serverPublicParams(),
-            now: now,
-        )
-
-        var permits = libsignalPermits.map { DonationPermit(donationPermit: $0) }
+        var permits = try await serviceProvider.withAuthService(.donations) {
+            return try await $0.createDonationPermits(
+                requestContext: .forCount(count: 3),
+                serverParams: TSConstants.serverPublicParams(),
+            )
+        }.map { DonationPermit(donationPermit: $0) }
 
         guard let lastPermit = permits.popLast() else {
             throw OWSAssertionError("Missing permits in response!", logger: logger)
@@ -105,24 +80,5 @@ public struct DonationPermit {
     init(serializedPermit: Data, expiration: Date) {
         self.serializedPermit = serializedPermit
         self.expiration = expiration
-    }
-}
-
-// MARK: -
-
-private extension TSRequest {
-    static func generateDonationPermit(
-        permitRequest: DonationPermitRequest,
-        logger: PrefixedLogger,
-    ) -> TSRequest {
-        let request = TSRequest(
-            url: URL(string: "v1/donation/permit")!,
-            method: "POST",
-            body: .parameters([
-                "permitRequest": permitRequest.serialize().base64EncodedString(),
-            ]),
-            logger: logger,
-        )
-        return request
     }
 }

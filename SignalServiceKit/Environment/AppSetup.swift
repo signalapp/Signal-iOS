@@ -480,11 +480,6 @@ extension AppSetup.GlobalsContinuation {
             twoFAManager: SVR2.Wrappers.OWS2FAManager(ows2FAManager),
         )
 
-        let donationPermitFetcher = DonationPermitFetcher(
-            dateProvider: dateProvider,
-            networkManager: networkManager,
-        )
-
         let backupAttachmentDownloadStore = BackupAttachmentDownloadStore()
         let backupAttachmentDownloadProgress = BackupAttachmentDownloadProgressImpl(
             appContext: appContext,
@@ -523,6 +518,28 @@ extension AppSetup.GlobalsContinuation {
             tsAccountManager: tsAccountManager,
         )
 
+        let clockSkewManager = ClockSkewManager(
+            dateProvider: dateProvider,
+            notificationCenter: .default,
+        )
+
+        let inactivePrimaryDeviceStore = InactivePrimaryDeviceStore()
+        let chatConnectionManager = ChatConnectionManagerImpl(
+            accountManager: tsAccountManager,
+            appContext: appContext,
+            appExpiry: appExpiry,
+            appReadiness: appReadiness,
+            clockSkewManager: clockSkewManager,
+            db: db,
+            inactivePrimaryDeviceStore: inactivePrimaryDeviceStore,
+            libsignalNet: libsignalNet,
+        )
+
+        let donationPermitFetcher = DonationPermitFetcher(
+            dateProvider: dateProvider,
+            serviceProvider: chatConnectionManager,
+        )
+
         let backupSubscriptionIssueStore = BackupSubscriptionIssueStore()
         let backupSubscriptionManager = BackupSubscriptionManagerImpl(
             appContext: appContext,
@@ -553,23 +570,6 @@ extension AppSetup.GlobalsContinuation {
             db: db,
             networkManager: networkManager,
             tsAccountManager: tsAccountManager,
-        )
-
-        let clockSkewManager = ClockSkewManager(
-            dateProvider: dateProvider,
-            notificationCenter: .default,
-        )
-
-        let inactivePrimaryDeviceStore = InactivePrimaryDeviceStore()
-        let chatConnectionManager = ChatConnectionManagerImpl(
-            accountManager: tsAccountManager,
-            appContext: appContext,
-            appExpiry: appExpiry,
-            appReadiness: appReadiness,
-            clockSkewManager: clockSkewManager,
-            db: db,
-            inactivePrimaryDeviceStore: inactivePrimaryDeviceStore,
-            libsignalNet: libsignalNet,
         )
 
         let backupRequestManager = BackupRequestManagerImpl(
