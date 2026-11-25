@@ -248,26 +248,7 @@ class AppSettingsViewController: OWSTableViewController2 {
                         let self,
                         let navigationController
                     else { return }
-
-                    let backupsViewController: UIViewController
-                    if BuildFlags.LocalFileBackups.settingsUI {
-                        backupsViewController = BackupSettingsLandingPageViewController()
-                    } else {
-                        let shouldSkipOnboarding = DependenciesBridge.shared.db.read { tx in
-                            if BackupSettingsStore().shouldOverrideShowBackupsOnboarding(tx: tx) {
-                                return false
-                            }
-                            return BackupSettingsStore().haveBackupsEverBeenEnabled(tx: tx)
-                        }
-
-                        backupsViewController = BackupOnboardingCoordinator(
-                            backupType: .remote,
-                        ).prepareForPresentation(
-                            inNavController: navigationController,
-                            shouldSkipOnboarding: shouldSkipOnboarding,
-                        )
-                    }
-
+                    let backupsViewController = BackupSettingsLandingPageViewController()
                     navigationController.pushViewController(
                         backupsViewController,
                         animated: true,

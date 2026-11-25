@@ -594,9 +594,7 @@ class HomeTabBarController: UITabBarController, UINavigationControllerDelegate, 
         case paymentsTransferIn
         case appearance
         case avatarBuilder
-        case backups(
-            page: BackupSettingsPage = BuildFlags.LocalFileBackups.settingsUI ? .landingPage : .remote(),
-        )
+        case backups(page: BackupSettingsPage = .landingPage)
         case corruptedUsernameResolution
         case corruptedUsernameLinkResolution
         case donate(donateMode: DonateViewController.DonateMode)

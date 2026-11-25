@@ -116,7 +116,6 @@ public class LocalFileBackupManager: NSObject, UIDocumentPickerDelegate {
         super.init()
 
         appReadiness.runNowOrWhenMainAppDidBecomeReadyAsync { [weak self] in
-            guard BuildFlags.LocalFileBackups.restore else { return }
             Task { [weak self] in
                 do {
                     try await self?.restoreLocalFileBackupAttachments()

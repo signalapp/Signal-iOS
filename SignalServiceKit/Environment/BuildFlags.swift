@@ -67,12 +67,6 @@ public enum BuildFlags {
         public static let ignoreFetchDelay = build <= .internal
     }
 
-    public enum LocalFileBackups {
-        public static let archive = true
-        public static let restore = true
-        public static let settingsUI = true
-    }
-
     /// New notification settings. Don't enable until Storage Service is integrated
     public static let improvedNotifications = true
 

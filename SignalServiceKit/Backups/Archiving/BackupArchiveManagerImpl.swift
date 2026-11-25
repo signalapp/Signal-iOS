@@ -1465,12 +1465,10 @@ public class BackupArchiveManagerImpl: BackupArchiveManager {
                 }
 
                 Task {
-                    if BuildFlags.LocalFileBackups.restore {
-                        do {
-                            try await localFileBackupManager.restoreLocalFileBackupAttachments()
-                        } catch {
-                            logger.error("Error restoring attachments from local file backup: \(error)")
-                        }
+                    do {
+                        try await localFileBackupManager.restoreLocalFileBackupAttachments()
+                    } catch {
+                        logger.error("Error restoring attachments from local file backup: \(error)")
                     }
 
                     do {
