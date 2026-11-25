@@ -54,24 +54,24 @@ class IdentityKeyMismatchManagerImpl: IdentityKeyMismatchManager {
     private let kvStore: NewKeyValueStore
     private let messageProcessor: Shims.MessageProcessor
     private let registrationStateChangeManager: RegistrationStateChangeManager
+    private let serviceProvider: any ServiceProvider
     private let tsAccountManager: TSAccountManager
-    private let whoAmIManager: any WhoAmIManager
 
     init(
         db: any DB,
         identityKeyChecker: IdentityKeyChecker,
         messageProcessor: Shims.MessageProcessor,
         registrationStateChangeManager: RegistrationStateChangeManager,
+        serviceProvider: any ServiceProvider,
         tsAccountManager: TSAccountManager,
-        whoAmIManager: any WhoAmIManager,
     ) {
         self.db = db
         self.identityKeyChecker = identityKeyChecker
         self.kvStore = NewKeyValueStore(collection: "LinkedDevicePniKeyManagerImpl")
         self.messageProcessor = messageProcessor
         self.registrationStateChangeManager = registrationStateChangeManager
+        self.serviceProvider = serviceProvider
         self.tsAccountManager = tsAccountManager
-        self.whoAmIManager = whoAmIManager
     }
 
     func recordSuspectedIssueWithPniIdentityKey(tx: DBWriteTransaction) {
@@ -149,8 +149,10 @@ class IdentityKeyMismatchManagerImpl: IdentityKeyMismatchManager {
             case .pni:
                 // Our PNI might change, and if it does, we might get errors when trying to
                 // fetch the identity key for the old one. Check for that here.
-                let remotePni = try await whoAmIManager.makeWhoAmIRequest().localIdentifiers.pni
-                guard let remotePni, try loadLocalIdentifiers().pni == remotePni else {
+                let accountIdentity = try await serviceProvider.withAuthService(.accounts) {
+                    return try await $0.getAccountIdentity()
+                }
+                guard let remotePni = accountIdentity.pni, try loadLocalIdentifiers().pni == remotePni else {
                     logger.warn("The PNI identity key isn't valid because the PNI isn't valid.")
                     return false
                 }

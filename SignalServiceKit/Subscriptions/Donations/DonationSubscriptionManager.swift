@@ -91,6 +91,7 @@ public class DonationSubscriptionManager {
     private let donationReceiptCredentialResultStore: DonationReceiptCredentialResultStore
     private let networkManager: NetworkManager
     private let profileManager: ProfileManager
+    private let serviceProvider: any ServiceProvider
     private let storageServiceManager: StorageServiceManager
     private let subscriptionConfigManager: SubscriptionConfigManager
     private let tsAccountManager: TSAccountManager
@@ -106,6 +107,7 @@ public class DonationSubscriptionManager {
         donationReceiptCredentialResultStore: DonationReceiptCredentialResultStore,
         networkManager: NetworkManager,
         profileManager: ProfileManager,
+        serviceProvider: any ServiceProvider,
         storageServiceManager: StorageServiceManager,
         subscriptionConfigManager: SubscriptionConfigManager,
         tsAccountManager: TSAccountManager,
@@ -115,6 +117,7 @@ public class DonationSubscriptionManager {
         self.donationReceiptCredentialResultStore = donationReceiptCredentialResultStore
         self.networkManager = networkManager
         self.profileManager = profileManager
+        self.serviceProvider = serviceProvider
         self.storageServiceManager = storageServiceManager
         self.subscriptionConfigManager = subscriptionConfigManager
         self.tsAccountManager = tsAccountManager
@@ -456,6 +459,7 @@ public class DonationSubscriptionManager {
             db: db,
             logger: logger,
             networkManager: networkManager,
+            serviceProvider: serviceProvider,
             tsAccountManager: tsAccountManager,
         )
 
@@ -478,12 +482,12 @@ public class DonationSubscriptionManager {
 
                 // Grab only the subscription badge entitlements...
                 let subscriptionBadgeEntitlements = accountEntitlements.badges.filter { entitlement in
-                    return SubscriptionBadgeIds.contains(entitlement.badgeId)
+                    return SubscriptionBadgeIds.contains(entitlement.id)
                 }
 
                 // ...and return the last-expiring one. We can infer that's the
                 // "current" one.
-                return subscriptionBadgeEntitlements.map(\.expirationSeconds).max()
+                return subscriptionBadgeEntitlements.map(\.expiration).max()
             },
             saveRedemptionJobBlock: { subscriberId, subscription, tx -> DonationReceiptCredentialRedemptionJobRecord? in
                 if

@@ -264,7 +264,6 @@ extension AppSetup.GlobalsContinuation {
             appReadiness: appReadiness,
             libsignalNet: libsignalNet,
         )
-        let whoAmIManager = WhoAmIManagerImpl(networkManager: networkManager)
 
         let remoteConfigManager = testDependencies.remoteConfigManager ?? RemoteConfigManagerImpl(
             appExpiry: appExpiry,
@@ -558,9 +557,9 @@ extension AppSetup.GlobalsContinuation {
             db: db,
             donationPermitFetcher: donationPermitFetcher,
             networkManager: networkManager,
+            serviceProvider: chatConnectionManager,
             storageServiceManager: storageServiceManager,
             tsAccountManager: tsAccountManager,
-            whoAmIManager: whoAmIManager,
         )
         let backupTestFlightEntitlementManager = BackupTestFlightEntitlementManagerImpl(
             backupPlanManager: backupPlanManager,
@@ -1332,8 +1331,8 @@ extension AppSetup.GlobalsContinuation {
             identityKeyChecker: identityKeyChecker,
             messageProcessor: IdentityKeyMismatchManagerImpl.Wrappers.MessageProcessor(messageProcessor),
             registrationStateChangeManager: registrationStateChangeManager,
+            serviceProvider: chatConnectionManager,
             tsAccountManager: tsAccountManager,
-            whoAmIManager: whoAmIManager,
         )
 
         let preKeyTaskAPIClient = PreKeyTaskAPIClientImpl(networkManager: networkManager)
@@ -1381,6 +1380,7 @@ extension AppSetup.GlobalsContinuation {
             donationReceiptCredentialResultStore: donationReceiptCredentialResultStore,
             networkManager: networkManager,
             profileManager: profileManager,
+            serviceProvider: chatConnectionManager,
             storageServiceManager: storageServiceManager,
             subscriptionConfigManager: subscriptionConfigManager,
             tsAccountManager: tsAccountManager,
@@ -1405,7 +1405,6 @@ extension AppSetup.GlobalsContinuation {
             messageProcessor: Usernames.Validation.Wrappers.MessageProcessor(messageProcessor),
             serviceProvider: chatConnectionManager,
             storageServiceManager: Usernames.Validation.Wrappers.StorageServiceManager(storageServiceManager),
-            whoAmIManager: whoAmIManager,
         ))
 
         let keyTransparencyManager = KeyTransparencyManager(

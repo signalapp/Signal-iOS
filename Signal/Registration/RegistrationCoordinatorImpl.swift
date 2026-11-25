@@ -4812,21 +4812,26 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     ) async throws {
         logger.info("")
 
-        let whoAmIResponse = try await Service.makeWhoAmIRequest(
-            auth: ChatServiceAuth.explicit(
-                aci: changeNumberState.localAci,
-                deviceId: .primary,
-                password: changeNumberState.oldAuthToken,
-            ),
-            networkManager: deps.networkManager,
-        )
+        let accountIdentity = try await deps.serviceProvider.withAuthService(.accounts) {
+            return try await $0.getAccountIdentity()
+        }
 
-        if whoAmIResponse.localIdentifiers.phoneNumber == pniState.newE164.stringValue {
+        if accountIdentity.e164 == pniState.newE164.stringValue {
             // Success! Fake us getting the success response.
+            guard let pni = accountIdentity.pni else {
+                throw OWSAssertionError("missing pni")
+            }
+            let localIdentifiers = LocalIdentifiers(
+                aci: accountIdentity.aci,
+                accountType: .phoneNumberfull(
+                    phoneNumber: pniState.newE164.stringValue,
+                    pni: pni,
+                ),
+            )
             db.write { tx in
                 handleSuccessfulAccountResponse(
                     identity: AccountIdentity(
-                        localIdentifiers: whoAmIResponse.localIdentifiers,
+                        localIdentifiers: localIdentifiers,
                         authPassword: changeNumberState.oldAuthToken,
                         hasPreviouslyUsedSVR: inMemoryState.didHaveSVRBackupsPriorToReg,
                     ),

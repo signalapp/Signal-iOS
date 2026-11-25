@@ -30,8 +30,8 @@ final class IdentityKeyMismatchManagerTest: XCTestCase {
     private var kvStore: TestKVStore!
     private var messageProcessorMock: MessageProcessorMock!
     private var registrationStateChangeManagerMock: MockRegistrationStateChangeManager!
+    private var mockAccountsService: MockAccountsService!
     private var tsAccountManagerMock: MockTSAccountManager!
-    private var whoAmIManagerMock: MockWhoAmIManager!
 
     private var identityKeyMismatchManager: IdentityKeyMismatchManagerImpl!
 
@@ -42,9 +42,9 @@ final class IdentityKeyMismatchManagerTest: XCTestCase {
         identityKeyCheckerMock = IdentityKeyCheckerMock()
         kvStore = TestKVStore(db: db)
         messageProcessorMock = MessageProcessorMock()
+        mockAccountsService = MockAccountsService()
         registrationStateChangeManagerMock = .init()
         tsAccountManagerMock = .init()
-        whoAmIManagerMock = MockWhoAmIManager()
 
         registrationStateChangeManagerMock.setIsDeregisteredOrDelinkedMock = { [weak self] isDeregistered in
             self?.isMarkedDeregistered = isDeregistered
@@ -57,9 +57,14 @@ final class IdentityKeyMismatchManagerTest: XCTestCase {
             identityKeyChecker: identityKeyCheckerMock,
             messageProcessor: messageProcessorMock,
             registrationStateChangeManager: registrationStateChangeManagerMock,
+            serviceProvider: MockServiceProvider(mockServices: [mockAccountsService!]),
             tsAccountManager: tsAccountManagerMock,
-            whoAmIManager: whoAmIManagerMock,
         )
+    }
+
+    override func tearDown() {
+        owsPrecondition(mockAccountsService.getAccountIdentityMocks.get().isEmpty)
+        super.tearDown()
     }
 
     private func runRunRun(recordIssue: Bool) async {
@@ -69,6 +74,20 @@ final class IdentityKeyMismatchManagerTest: XCTestCase {
             }
         }
         try? await identityKeyMismatchManager.validateLocalPniIdentityKeyIfNecessary()
+    }
+
+    private func addGetAccountIdentityMock(forLocalIdentifiers localIdentifiers: LocalIdentifiers) {
+        mockAccountsService.getAccountIdentityMocks.update {
+            $0.append({
+                return AccountIdentity(
+                    aci: localIdentifiers.aci,
+                    pni: localIdentifiers.pni,
+                    e164: localIdentifiers.phoneNumber,
+                    usernameHash: nil,
+                    usernameLinkHandle: nil,
+                )
+            })
+        }
     }
 
     func testDoesntRecordIfPrimaryDevice() async {
@@ -86,7 +105,7 @@ final class IdentityKeyMismatchManagerTest: XCTestCase {
     func testUnlinkedIfDecryptionErrorAndMismatchedIdentityKey() async {
         let localIdentifiers = LocalIdentifiers.mock
         messageProcessorMock.waitForFetchingAndProcessingMock = {}
-        whoAmIManagerMock.whoAmIResponse = .value(AccountIdentityResponse(localIdentifiers: localIdentifiers))
+        addGetAccountIdentityMock(forLocalIdentifiers: localIdentifiers)
         tsAccountManagerMock.localIdentifiersMock = { localIdentifiers }
         var serverHasSameKeyResponses = [false]
         identityKeyCheckerMock.serverHasSameKeyAsLocalMock = { _, _ in serverHasSameKeyResponses.popFirst()! }
@@ -101,7 +120,7 @@ final class IdentityKeyMismatchManagerTest: XCTestCase {
     func testNotUnlinkedIfIdentityKeyCheckingFails() async {
         let localIdentifiers = LocalIdentifiers.mock
         messageProcessorMock.waitForFetchingAndProcessingMock = {}
-        whoAmIManagerMock.whoAmIResponse = .value(AccountIdentityResponse(localIdentifiers: localIdentifiers))
+        addGetAccountIdentityMock(forLocalIdentifiers: localIdentifiers)
         tsAccountManagerMock.localIdentifiersMock = { localIdentifiers }
         var serverHasSameKeyResponses = [OWSGenericError("")]
         identityKeyCheckerMock.serverHasSameKeyAsLocalMock = { _, _ in throw serverHasSameKeyResponses.popFirst()! }
@@ -116,7 +135,7 @@ final class IdentityKeyMismatchManagerTest: XCTestCase {
     func testNotUnlinkedIfIdentityKeyMatches() async {
         let localIdentifiers = LocalIdentifiers.mock
         messageProcessorMock.waitForFetchingAndProcessingMock = {}
-        whoAmIManagerMock.whoAmIResponse = .value(AccountIdentityResponse(localIdentifiers: localIdentifiers))
+        addGetAccountIdentityMock(forLocalIdentifiers: localIdentifiers)
         tsAccountManagerMock.localIdentifiersMock = { localIdentifiers }
         var serverHasSameKeyResponses = [true]
         identityKeyCheckerMock.serverHasSameKeyAsLocalMock = { _, _ in serverHasSameKeyResponses.popFirst()! }
@@ -159,7 +178,7 @@ final class IdentityKeyMismatchManagerTest: XCTestCase {
             }
         }
         let localIdentifiers = LocalIdentifiers.mock
-        whoAmIManagerMock.whoAmIResponse = .value(AccountIdentityResponse(localIdentifiers: localIdentifiers))
+        addGetAccountIdentityMock(forLocalIdentifiers: localIdentifiers)
         tsAccountManagerMock.localIdentifiersMock = { localIdentifiers }
         var serverHasSameKeyResponses = [false]
         identityKeyCheckerMock.serverHasSameKeyAsLocalMock = { _, _ in serverHasSameKeyResponses.popFirst()! }

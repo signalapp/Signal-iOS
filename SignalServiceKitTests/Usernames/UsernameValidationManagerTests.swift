@@ -12,46 +12,75 @@ import XCTest
 final class UsernameValidationManagerTest: XCTestCase {
     typealias Username = String
 
+    private var mockAccountsService: MockAccountsService!
     private var mockContext: UsernameValidationManagerImpl.Context!
     private var mockDB: (any DB)!
     private var mockLocalUsernameManager: MockLocalUsernameManager!
     private var mockMessageProcessor: MockMessageProcessor!
     private var mockStorageServiceManager: MockStorageServiceManager!
     private var mockUsernamesService: MockUsernamesService!
-    private var mockWhoAmIManager: MockWhoAmIManager!
 
     private var validationManager: UsernameValidationManagerImpl!
 
     override func setUp() {
+        mockAccountsService = MockAccountsService()
         mockDB = InMemoryDB()
         mockLocalUsernameManager = MockLocalUsernameManager()
         mockMessageProcessor = MockMessageProcessor()
         mockStorageServiceManager = MockStorageServiceManager()
         mockUsernamesService = MockUsernamesService()
-        mockWhoAmIManager = MockWhoAmIManager()
 
         validationManager = UsernameValidationManagerImpl(context: .init(
             database: mockDB,
             localUsernameManager: mockLocalUsernameManager,
             messageProcessor: mockMessageProcessor,
-            serviceProvider: MockServiceProvider(mockServices: [mockUsernamesService!]),
+            serviceProvider: MockServiceProvider(mockServices: [mockAccountsService!, mockUsernamesService!]),
             storageServiceManager: mockStorageServiceManager,
-            whoAmIManager: mockWhoAmIManager,
         ))
     }
 
     override func tearDown() {
-        mockWhoAmIManager.whoAmIResponse.ensureUnset()
+        owsPrecondition(mockAccountsService.getAccountIdentityMocks.get().isEmpty)
         owsPrecondition(!mockMessageProcessor.canWait)
         mockStorageServiceManager.pendingRestoreResult.ensureUnset()
         owsPrecondition(mockUsernamesService.lookUpUsernameLinkMocks.get().isEmpty)
+    }
+
+    enum AccountIdentityMock {
+        case noRemoteUsername
+        case withRemoteUsername(String)
+        case error
+    }
+
+    private func addGetAccountIdentityMock(_ accountIdentityMock: AccountIdentityMock) {
+        mockAccountsService.getAccountIdentityMocks.update {
+            $0.append({
+                let usernameHash: Data?
+                switch accountIdentityMock {
+                case .noRemoteUsername:
+                    usernameHash = nil
+                case .withRemoteUsername(let username):
+                    usernameHash = try! LibSignalClient.Username(username).hash
+                case .error:
+                    throw OWSGenericError("")
+                }
+                let localIdentifiers = LocalIdentifiers.forUnitTests
+                return AccountIdentity(
+                    aci: localIdentifiers.aci,
+                    pni: localIdentifiers.pni,
+                    e164: localIdentifiers.phoneNumber,
+                    usernameHash: usernameHash,
+                    usernameLinkHandle: nil,
+                )
+            })
+        }
     }
 
     func testUnsetValidationSuccessful() async throws {
         mockLocalUsernameManager.startingUsernameState = .unset
         mockMessageProcessor.canWait = true
         mockStorageServiceManager.pendingRestoreResult = .value(())
-        mockWhoAmIManager.whoAmIResponse = .value(.noRemoteUsername)
+        addGetAccountIdentityMock(.noRemoteUsername)
 
         let isValid = try await validationManager.validateUsername()
         XCTAssertTrue(isValid)
@@ -66,7 +95,7 @@ final class UsernameValidationManagerTest: XCTestCase {
         mockLocalUsernameManager.startingUsernameState = .unset
         mockMessageProcessor.canWait = true
         mockStorageServiceManager.pendingRestoreResult = .value(())
-        mockWhoAmIManager.whoAmIResponse = .error()
+        addGetAccountIdentityMock(.error)
 
         let isValid = await Result(catching: { try await validationManager.validateUsername() })
         XCTAssertThrowsError(try isValid.get())
@@ -81,7 +110,7 @@ final class UsernameValidationManagerTest: XCTestCase {
         mockLocalUsernameManager.startingUsernameState = .unset
         mockMessageProcessor.canWait = true
         mockStorageServiceManager.pendingRestoreResult = .value(())
-        mockWhoAmIManager.whoAmIResponse = .value(.withRemoteUsername("boba_fett.42"))
+        addGetAccountIdentityMock(.withRemoteUsername("boba_fett.42"))
 
         let isValid = try await validationManager.validateUsername()
         XCTAssertFalse(isValid)
@@ -99,7 +128,7 @@ final class UsernameValidationManagerTest: XCTestCase {
         )
         mockMessageProcessor.canWait = true
         mockStorageServiceManager.pendingRestoreResult = .value(())
-        mockWhoAmIManager.whoAmIResponse = .value(.withRemoteUsername("boba_fett.42"))
+        addGetAccountIdentityMock(.withRemoteUsername("boba_fett.42"))
         mockUsernamesService.lookUpUsernameLinkMocks.set([{ _, _ in try! LibSignalClient.Username("boba_fett.42") }])
 
         let isValid = try await validationManager.validateUsername()
@@ -118,7 +147,7 @@ final class UsernameValidationManagerTest: XCTestCase {
         )
         mockMessageProcessor.canWait = true
         mockStorageServiceManager.pendingRestoreResult = .value(())
-        mockWhoAmIManager.whoAmIResponse = .error()
+        addGetAccountIdentityMock(.error)
 
         let isValid = await Result(catching: { try await validationManager.validateUsername() })
         XCTAssertThrowsError(try isValid.get())
@@ -136,7 +165,7 @@ final class UsernameValidationManagerTest: XCTestCase {
         )
         mockMessageProcessor.canWait = true
         mockStorageServiceManager.pendingRestoreResult = .value(())
-        mockWhoAmIManager.whoAmIResponse = .value(.withRemoteUsername("boba_fett.43"))
+        addGetAccountIdentityMock(.withRemoteUsername("boba_fett.43"))
 
         let isValid = try await validationManager.validateUsername()
         XCTAssertFalse(isValid)
@@ -154,7 +183,7 @@ final class UsernameValidationManagerTest: XCTestCase {
         )
         mockMessageProcessor.canWait = true
         mockStorageServiceManager.pendingRestoreResult = .value(())
-        mockWhoAmIManager.whoAmIResponse = .value(.withRemoteUsername("boba_fett.42"))
+        addGetAccountIdentityMock(.withRemoteUsername("boba_fett.42"))
         mockUsernamesService.lookUpUsernameLinkMocks.set([{ _, _ in throw OWSGenericError("") }])
 
         let isValid = await Result(catching: { try await validationManager.validateUsername() })
@@ -173,7 +202,7 @@ final class UsernameValidationManagerTest: XCTestCase {
         )
         mockMessageProcessor.canWait = true
         mockStorageServiceManager.pendingRestoreResult = .value(())
-        mockWhoAmIManager.whoAmIResponse = .value(.withRemoteUsername("boba_fett.42"))
+        addGetAccountIdentityMock(.withRemoteUsername("boba_fett.42"))
         mockUsernamesService.lookUpUsernameLinkMocks.set([{ _, _ in try! LibSignalClient.Username("boba_fett.43") }])
 
         let isValid = try await validationManager.validateUsername()
@@ -189,7 +218,7 @@ final class UsernameValidationManagerTest: XCTestCase {
         mockLocalUsernameManager.startingUsernameState = .linkCorrupted(username: "boba_fett.42")
         mockMessageProcessor.canWait = true
         mockStorageServiceManager.pendingRestoreResult = .value(())
-        mockWhoAmIManager.whoAmIResponse = .value(.withRemoteUsername("boba_fett.42"))
+        addGetAccountIdentityMock(.withRemoteUsername("boba_fett.42"))
 
         let isValid = try await validationManager.validateUsername()
         XCTAssertTrue(isValid)
@@ -204,7 +233,7 @@ final class UsernameValidationManagerTest: XCTestCase {
         mockLocalUsernameManager.startingUsernameState = .linkCorrupted(username: "boba_fett.42")
         mockMessageProcessor.canWait = true
         mockStorageServiceManager.pendingRestoreResult = .value(())
-        mockWhoAmIManager.whoAmIResponse = .error()
+        addGetAccountIdentityMock(.error)
 
         let isValid = await Result(catching: { try await validationManager.validateUsername() })
         XCTAssertThrowsError(try isValid.get())
@@ -219,7 +248,7 @@ final class UsernameValidationManagerTest: XCTestCase {
         mockLocalUsernameManager.startingUsernameState = .linkCorrupted(username: "boba_fett.42")
         mockMessageProcessor.canWait = true
         mockStorageServiceManager.pendingRestoreResult = .value(())
-        mockWhoAmIManager.whoAmIResponse = .value(.withRemoteUsername("boba_fett.43"))
+        addGetAccountIdentityMock(.withRemoteUsername("boba_fett.43"))
 
         let isValid = try await validationManager.validateUsername()
         XCTAssertFalse(isValid)

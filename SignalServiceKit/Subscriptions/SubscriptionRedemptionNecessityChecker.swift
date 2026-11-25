@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
 
+import LibSignalClient
+
 protocol SubscriptionRedemptionNecessityCheckerStore {
     func getLastRedemptionNecessaryCheck(tx: DBReadTransaction) -> Date?
     func setLastRedemptionNecessaryCheck(_ now: Date, tx: DBWriteTransaction)
@@ -28,7 +30,7 @@ struct SubscriptionRedemptionNecessityChecker<RedemptionJobContext> {
     ) async throws -> (subscriberID: Data, subscription: Subscription)?
 
     typealias ParseEntitlementExpirationBlock = (
-        _ entitlements: AccountIdentityResponse.Entitlements,
+        _ entitlements: AccountEntitlements,
         _ subscription: Subscription,
     ) -> TimeInterval?
 
@@ -51,8 +53,8 @@ struct SubscriptionRedemptionNecessityChecker<RedemptionJobContext> {
     private let db: any DB
     private let logger: PrefixedLogger
     private let networkManager: NetworkManager
+    private let serviceProvider: any ServiceProvider
     private let tsAccountManager: TSAccountManager
-    private let whoAmIManager: WhoAmIManager
 
     init(
         checkerStore: SubscriptionRedemptionNecessityCheckerStore,
@@ -60,6 +62,7 @@ struct SubscriptionRedemptionNecessityChecker<RedemptionJobContext> {
         db: any DB,
         logger: PrefixedLogger,
         networkManager: NetworkManager,
+        serviceProvider: any ServiceProvider,
         tsAccountManager: TSAccountManager,
     ) {
         self.checkerStore = checkerStore
@@ -67,8 +70,8 @@ struct SubscriptionRedemptionNecessityChecker<RedemptionJobContext> {
         self.db = db
         self.logger = logger
         self.networkManager = networkManager
+        self.serviceProvider = serviceProvider
         self.tsAccountManager = tsAccountManager
-        self.whoAmIManager = WhoAmIManagerImpl(networkManager: networkManager)
     }
 
     /// Redeems the current subscription period, if necessary.
@@ -151,7 +154,9 @@ struct SubscriptionRedemptionNecessityChecker<RedemptionJobContext> {
         try await performSubscriberIdHeartbeat(subscriberId)
 
         let hasSubscriptionRenewedSinceLastRedemption: Bool = try await {
-            let currentEntitlements = try await whoAmIManager.makeWhoAmIRequest().entitlements
+            let currentEntitlements = try await serviceProvider.withAuthService(.accounts) {
+                return try await $0.getAccountEntitlements()
+            }
 
             let currentEntitlementExpiration: TimeInterval? = parseEntitlementExpirationBlock(
                 currentEntitlements,

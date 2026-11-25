@@ -159,10 +159,10 @@ final class BackupSubscriptionManagerImpl: BackupSubscriptionManager {
     private let db: any DB
     private let donationPermitFetcher: DonationPermitFetcher
     private let networkManager: NetworkManager
+    private let serviceProvider: any ServiceProvider
     private let storageServiceManager: StorageServiceManager
     private let store: Store
     private let tsAccountManager: TSAccountManager
-    private let whoAmIManager: WhoAmIManager
 
     init(
         appContext: AppContext,
@@ -173,9 +173,9 @@ final class BackupSubscriptionManagerImpl: BackupSubscriptionManager {
         db: any DB,
         donationPermitFetcher: DonationPermitFetcher,
         networkManager: NetworkManager,
+        serviceProvider: any ServiceProvider,
         storageServiceManager: StorageServiceManager,
         tsAccountManager: TSAccountManager,
-        whoAmIManager: WhoAmIManager,
     ) {
         self.appContext = appContext
         self.backupPlanManager = backupPlanManager
@@ -185,10 +185,10 @@ final class BackupSubscriptionManagerImpl: BackupSubscriptionManager {
         self.db = db
         self.donationPermitFetcher = donationPermitFetcher
         self.networkManager = networkManager
+        self.serviceProvider = serviceProvider
         self.storageServiceManager = storageServiceManager
         self.store = Store()
         self.tsAccountManager = tsAccountManager
-        self.whoAmIManager = whoAmIManager
 
         Task { await doStartupLogging() }
         listenForTransactionUpdates()
@@ -371,7 +371,9 @@ final class BackupSubscriptionManagerImpl: BackupSubscriptionManager {
         subscriptionFetcher: SubscriptionFetcher,
     ) async throws -> Subscription? {
         let subscription = try await subscriptionFetcher.fetch(subscriberID: subscriberID)
-        let backupEntitlement = try await whoAmIManager.makeWhoAmIRequest().entitlements.backup
+        let backupEntitlement = try await serviceProvider.withAuthService(.accounts) {
+            return try await $0.getAccountEntitlements().backup
+        }
 
         await db.awaitableWrite { tx in
             warnSubscriptionFailedToRenewIfNecessary(
@@ -440,7 +442,7 @@ final class BackupSubscriptionManagerImpl: BackupSubscriptionManager {
     /// for the upgrade case.
     private func downgradeBackupPlanIfNecessary(
         fetchedSubscription subscription: Subscription?,
-        backupEntitlement: AccountIdentityResponse.Entitlements.BackupEntitlement?,
+        backupEntitlement: BackupEntitlement?,
         tx: DBWriteTransaction,
     ) {
         let currentBackupPlan = backupPlanManager.backupPlan(tx: tx)
@@ -464,7 +466,7 @@ final class BackupSubscriptionManagerImpl: BackupSubscriptionManager {
 
             guard
                 let backupEntitlement,
-                Date(timeIntervalSince1970: backupEntitlement.expirationSeconds) > dateProvider()
+                Date(timeIntervalSince1970: backupEntitlement.expiration) > dateProvider()
             else {
                 // Our entitlement has expired, so we must downgrade to the
                 // free tier. (Paid-tier operations will no longer work!)
@@ -765,6 +767,7 @@ final class BackupSubscriptionManagerImpl: BackupSubscriptionManager {
             db: db,
             logger: logger,
             networkManager: networkManager,
+            serviceProvider: serviceProvider,
             tsAccountManager: tsAccountManager,
         )
 
@@ -806,7 +809,7 @@ final class BackupSubscriptionManagerImpl: BackupSubscriptionManager {
                 return nil
             },
             parseEntitlementExpirationBlock: { accountEntitlements, _ in
-                return accountEntitlements.backup?.expirationSeconds
+                return accountEntitlements.backup?.expiration
             },
             saveRedemptionJobBlock: { subscriberId, subscription, tx -> BackupSubscriptionRedemptionContext in
                 let redemptionContext = BackupSubscriptionRedemptionContext(

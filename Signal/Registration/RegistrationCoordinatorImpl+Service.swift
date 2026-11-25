@@ -158,17 +158,5 @@ extension RegistrationCoordinatorImpl {
                 from: response.responseBodyData ?? Data(),
             )
         }
-
-        static func makeWhoAmIRequest(
-            auth: ChatServiceAuth,
-            networkManager: any NetworkManagerProtocol,
-        ) async throws -> AccountIdentityResponse {
-            let request = WhoAmIRequestFactory.whoAmIRequest(auth: auth)
-            let response = try await networkManager.asyncRequest(request)
-            guard response.responseStatusCode >= 200, response.responseStatusCode < 300 else {
-                throw response.asError()
-            }
-            return try JSONDecoder().decode(AccountIdentityResponse.self, from: response.responseBodyData ?? Data())
-        }
     }
 }

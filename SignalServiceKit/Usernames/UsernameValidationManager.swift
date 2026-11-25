@@ -32,7 +32,6 @@ public class UsernameValidationManagerImpl: UsernameValidationManager {
         let messageProcessor: Usernames.Validation.Shims.MessageProcessor
         let serviceProvider: any ServiceProvider
         let storageServiceManager: Usernames.Validation.Shims.StorageServiceManager
-        let whoAmIManager: WhoAmIManager
     }
 
     // MARK: Init
@@ -119,12 +118,14 @@ public class UsernameValidationManagerImpl: UsernameValidationManager {
     private func validateLocalUsernameAgainstService(
         localUsername: String?,
     ) async throws -> Bool {
-        let whoAmIResponse = try await self.context.whoAmIManager.makeWhoAmIRequest()
+        let accountIdentity = try await self.context.serviceProvider.withAuthService(.accounts) {
+            return try await $0.getAccountIdentity()
+        }
 
         let validationSucceeded: Bool = {
-            self.logger.info("Comparing usernames; local: \(localUsername != nil), remote: \(whoAmIResponse.usernameHash != nil)")
+            self.logger.info("Comparing usernames; local: \(localUsername != nil), remote: \(accountIdentity.usernameHash != nil)")
 
-            switch (localUsername, whoAmIResponse.usernameHash) {
+            switch (localUsername, accountIdentity.usernameHash) {
             case (nil, nil):
                 // Both missing -> good
                 return true
