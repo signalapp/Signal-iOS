@@ -428,7 +428,7 @@ class OWSMessageDecrypter {
                     identityStore: identityManager.libSignalStore(for: localIdentity, tx: transaction),
                     context: transaction,
                 )
-                sendReactiveProfileKeyIfNecessary(to: sourceAci, tx: transaction)
+                sendReactiveProfileKeyIfNecessary(to: sourceAci, localIdentifiers: localIdentifiers, tx: transaction)
             case .preKey:
                 if DependenciesBridge.shared.tsAccountManager.registrationState(tx: transaction).isRegistered {
                     Task {
@@ -508,8 +508,12 @@ class OWSMessageDecrypter {
         return decryptedEnvelope
     }
 
-    private func sendReactiveProfileKeyIfNecessary(to sourceAci: Aci, tx transaction: DBWriteTransaction) {
-        if DependenciesBridge.shared.tsAccountManager.localIdentifiers(tx: transaction)?.aci == sourceAci {
+    private func sendReactiveProfileKeyIfNecessary(
+        to sourceAci: Aci,
+        localIdentifiers: LocalIdentifiers,
+        tx transaction: DBWriteTransaction,
+    ) {
+        if localIdentifiers.contains(serviceId: sourceAci) {
             return
         }
 
