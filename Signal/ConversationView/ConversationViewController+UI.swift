@@ -208,10 +208,12 @@ extension ConversationViewController {
                         AppEnvironment.shared.callService.callServiceState.currentCall == nil
                             || isCurrentCallForThread,
                     )
-                    videoCallButton.accessibilityLabel = OWSLocalizedString(
+                    let videoCallLabel = OWSLocalizedString(
                         "VIDEO_CALL_LABEL",
                         comment: "Accessibility label for placing a video call",
                     )
+                    videoCallButton.title = videoCallLabel
+                    videoCallButton.accessibilityLabel = videoCallLabel
                     groupCallBarButtonItem = videoCallButton
                     barButtons.append(videoCallButton)
                 } else {
@@ -219,20 +221,24 @@ extension ConversationViewController {
                         self?.startIndividualAudioCall()
                     }
                     audioCallButton.isEnabled = AppEnvironment.shared.callService.callServiceState.currentCall == nil
-                    audioCallButton.accessibilityLabel = OWSLocalizedString(
+                    let voiceCallLabel = OWSLocalizedString(
                         "VOICE_CALL_LABEL",
                         comment: "Accessibility label for placing a voice call",
                     )
+                    audioCallButton.title = voiceCallLabel
+                    audioCallButton.accessibilityLabel = voiceCallLabel
                     barButtons.append(audioCallButton)
 
                     let videoCallButton = UIBarButtonItem.button(icon: .buttonVideoCall) { [weak self] in
                         self?.startIndividualVideoCall()
                     }
                     videoCallButton.isEnabled = AppEnvironment.shared.callService.callServiceState.currentCall == nil
-                    videoCallButton.accessibilityLabel = OWSLocalizedString(
+                    let videoCallLabel = OWSLocalizedString(
                         "VIDEO_CALL_LABEL",
                         comment: "Accessibility label for placing a video call",
                     )
+                    videoCallButton.title = videoCallLabel
+                    videoCallButton.accessibilityLabel = videoCallLabel
                     barButtons.append(videoCallButton)
                 }
             }
