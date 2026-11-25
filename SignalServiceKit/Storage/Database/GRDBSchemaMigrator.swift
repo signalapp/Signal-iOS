@@ -5520,7 +5520,6 @@ public class GRDBSchemaMigrator {
 
         migrator.registerMigration(.addGroupRefreshedAt) { tx in
             try addGroupRefreshedAt(tx: tx)
-            try migrateGroupRefreshedAt(tx: tx)
             return .success(())
         }
 
@@ -8757,21 +8756,6 @@ public class GRDBSchemaMigrator {
             on: "GroupRecord",
             columns: ["refreshedAt"],
         )
-    }
-
-    static func migrateGroupRefreshedAt(tx: DBWriteTransaction) throws {
-        let collection = "groupRefreshStore"
-        if BuildFlags.migrateGroupRefreshedAt {
-            try tx.database.execute(
-                sql: """
-                UPDATE "GroupRecord"
-                SET "refreshedAt" = CAST("keyvalue"."value" AS INTEGER)
-                FROM (SELECT "key", "value" FROM "keyvalue" WHERE "collection" = ?) "keyvalue"
-                WHERE lower(hex("GroupRecord"."groupId")) = "keyvalue"."key"
-                """,
-                arguments: [collection],
-            )
-        }
     }
 
     static func migrateNotificationPreferences(tx: DBWriteTransaction) throws {
