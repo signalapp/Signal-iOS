@@ -131,17 +131,16 @@ class BackupAttachmentUploadQueueRunnerImpl: BackupAttachmentUploadQueueRunner {
             logString = "thumbnail"
         }
 
-        let (isRegisteredPrimary, localAci, backupPlan, backupKey) = db.read { tx in
-            (
-                self.tsAccountManager.registrationState(tx: tx).isRegisteredPrimaryDevice,
-                self.tsAccountManager.localIdentifiers(tx: tx)?.aci,
+        let registeredState = try? self.tsAccountManager.registeredStateWithMaybeSneakyTransaction()
+        guard let registeredState, registeredState.isPrimary else {
+            return
+        }
+
+        let (backupPlan, backupKey) = db.read { tx in
+            return (
                 backupSettingsStore.backupPlan(tx: tx),
                 accountKeyStore.getMediaRootBackupKey(tx: tx),
             )
-        }
-
-        guard isRegisteredPrimary, let localAci else {
-            return
         }
 
         guard let backupKey else {
@@ -164,7 +163,7 @@ class BackupAttachmentUploadQueueRunnerImpl: BackupAttachmentUploadQueueRunner {
             // it now so its available (and so we can bail early if its somehow free tier).
             backupAuth = try await backupRequestManager.fetchBackupServiceAuth(
                 for: backupKey,
-                localAci: localAci,
+                localAci: registeredState.localIdentifiers.aci,
                 auth: .implicit(),
                 forceRefreshUnlessCachedPaidCredential: true,
                 logger: logger,

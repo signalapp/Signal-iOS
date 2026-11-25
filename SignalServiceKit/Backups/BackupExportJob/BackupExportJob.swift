@@ -145,17 +145,18 @@ class BackupExportJob {
         ) = try await db.awaitableWrite { tx throws in
             backupSettingsStore.setIsBackupUploadQueueSuspended(false, tx: tx)
 
-            guard
-                tsAccountManager.registrationState(tx: tx).isRegisteredPrimaryDevice,
-                let aep = accountKeyStore.getAccountEntropyPool(tx: tx),
-                let localIdentifiers = tsAccountManager.localIdentifiers(tx: tx)
-            else {
-                throw NotRegisteredError()
+            let registeredState = try tsAccountManager.registeredState(tx: tx)
+            guard registeredState.isPrimary else {
+                throw OWSGenericError("not primary device")
+            }
+
+            guard let aep = accountKeyStore.getAccountEntropyPool(tx: tx) else {
+                throw OWSAssertionError("missing account entropy pool")
             }
 
             let backupKey = MessageRootBackupKey(
                 accountEntropyPool: aep,
-                aci: localIdentifiers.aci,
+                aci: registeredState.localIdentifiers.aci,
             )
 
             return (
@@ -163,7 +164,7 @@ class BackupExportJob {
                 backupSettingsStore.backupPlan(tx: tx),
                 backupKey,
                 backupSettingsStore.hasConsumedMediaTierCapacity(tx: tx),
-                localIdentifiers,
+                registeredState.localIdentifiers,
                 backupSettingsStore.shouldAllowBackupUploadsOnCellular(tx: tx),
             )
         }
