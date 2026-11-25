@@ -4,6 +4,7 @@
 //
 
 import SignalServiceKit
+import SignalUI
 
 final class InteractionReactionState: Equatable {
     struct EmojiCount {

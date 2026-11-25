@@ -256,7 +256,7 @@ extension EmojiGenerator {
             fileHandle.writeLine("// swiftformat:disable all")
             fileHandle.writeLine("")
             fileHandle.writeLine("/// A sorted representation of all available emoji")
-            fileHandle.writeLine("enum Emoji: String, CaseIterable, Equatable {")
+            fileHandle.writeLine("public enum Emoji: String, CaseIterable, Equatable {")
             fileHandle.indent {
                 emojiModel.definitions.forEach {
                     fileHandle.writeLine("case \($0.enumName) = \"\($0.baseEmoji)\"")
@@ -306,7 +306,7 @@ extension EmojiGenerator {
             fileHandle.writeLine("extension Emoji {")
             fileHandle.indent {
                 // SkinTone enum
-                fileHandle.writeLine("enum SkinTone: String, CaseIterable, Equatable {")
+                fileHandle.writeLine("public enum SkinTone: String, CaseIterable, Equatable {")
                 fileHandle.indent {
                     for skinTone in EmojiModel.SkinTone.allCases {
                         fileHandle.writeLine("case \(skinTone) = \"\(skinTone.rawValue)\"")
@@ -316,12 +316,12 @@ extension EmojiGenerator {
                 fileHandle.writeLine("")
 
                 // skin tone helpers
-                fileHandle.writeLine("var hasSkinTones: Bool { return emojiPerSkinTonePermutation != nil }")
-                fileHandle.writeLine("var allowsMultipleSkinTones: Bool { return hasSkinTones && skinToneComponentEmoji != nil }")
+                fileHandle.writeLine("public var hasSkinTones: Bool { return emojiPerSkinTonePermutation != nil }")
+                fileHandle.writeLine("public var allowsMultipleSkinTones: Bool { return hasSkinTones && skinToneComponentEmoji != nil }")
                 fileHandle.writeLine("")
 
                 // Start skinToneComponentEmoji
-                fileHandle.writeLine("var skinToneComponentEmoji: [Emoji]? {")
+                fileHandle.writeLine("public var skinToneComponentEmoji: [Emoji]? {")
                 fileHandle.indent {
                     fileHandle.writeLine("switch self {")
                     emojiModel.definitions.forEach { emojiDef in
@@ -386,7 +386,7 @@ extension EmojiGenerator {
             fileHandle.indent {
 
                 // Category enum
-                fileHandle.writeLine("enum Category: String, CaseIterable, Equatable {")
+                fileHandle.writeLine("public enum Category: String, CaseIterable, Equatable {")
                 fileHandle.indent {
                     // Declare cases
                     for category in outputCategories {
@@ -395,7 +395,7 @@ extension EmojiGenerator {
                     fileHandle.writeLine("")
 
                     // Localized name for category
-                    fileHandle.writeLine("var localizedName: String {")
+                    fileHandle.writeLine("public var localizedName: String {")
                     fileHandle.indent {
                         fileHandle.writeLine("switch self {")
                         for category in outputCategories {
@@ -497,7 +497,7 @@ extension EmojiGenerator {
         writeBlock(fileName: "Emoji+Name.swift") { fileHandle in
             fileHandle.writeLine("extension Emoji {")
             fileHandle.indent {
-                fileHandle.writeLine("var name: String {")
+                fileHandle.writeLine("public var name: String {")
                 fileHandle.indent {
                     fileHandle.writeLine("switch self {")
                     emojiModel.definitions.forEach {
@@ -516,7 +516,7 @@ extension EmojiGenerator {
 
 class WriteHandle {
     static let emojiDirectory = URL(
-        fileURLWithPath: "../Signal/Emoji/Generated",
+        fileURLWithPath: "../SignalUI/Emoji/Generated",
         isDirectory: true,
         relativeTo: EmojiGenerator.pathToFolderContainingThisScript!,
     )

@@ -8,7 +8,7 @@
 import SignalServiceKit
 
 extension Emoji {
-    var name: String {
+    public var name: String {
         switch self {
         case .grinning: return "GRINNING FACE"
         case .smiley: return "SMILING FACE WITH OPEN MOUTH"

@@ -8,7 +8,7 @@
 import SignalServiceKit
 
 extension Emoji {
-    enum Category: String, CaseIterable, Equatable {
+    public enum Category: String, CaseIterable, Equatable {
         case smileysAndPeople = "Smileys & People"
         case animals = "Animals & Nature"
         case food = "Food & Drink"
@@ -18,7 +18,7 @@ extension Emoji {
         case symbols = "Symbols"
         case flags = "Flags"
 
-        var localizedName: String {
+        public var localizedName: String {
             switch self {
             case .smileysAndPeople:
                 return OWSLocalizedString("EMOJI_CATEGORY_SMILEYSANDPEOPLE_NAME", comment: "The name for the emoji category 'Smileys & People'")

@@ -10,7 +10,7 @@ import SignalServiceKit
 // swiftformat:disable all
 
 /// A sorted representation of all available emoji
-enum Emoji: String, CaseIterable, Equatable {
+public enum Emoji: String, CaseIterable, Equatable {
     case grinning = "😀"
     case smiley = "😃"
     case smile = "😄"

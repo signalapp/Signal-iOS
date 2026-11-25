@@ -14,7 +14,7 @@ extension Emoji {
         .appendingPathComponent("Caches")
         .appendingPathComponent("emoji.plist")
 
-    static func warmAvailableCache() {
+    public static func warmAvailableCache() {
         owsAssertDebug(!Thread.isMainThread)
 
         var availableCache = [Emoji: Bool]()

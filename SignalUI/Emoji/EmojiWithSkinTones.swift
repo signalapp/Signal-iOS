@@ -3,13 +3,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
 
-import SignalServiceKit
+public import SignalServiceKit
 
 public struct EmojiWithSkinTones: Hashable {
-    let baseEmoji: Emoji
-    let skinTones: [Emoji.SkinTone]?
+    public let baseEmoji: Emoji
+    public let skinTones: [Emoji.SkinTone]?
 
-    init(baseEmoji: Emoji, skinTones: [Emoji.SkinTone]? = nil) {
+    public init(baseEmoji: Emoji, skinTones: [Emoji.SkinTone]? = nil) {
         self.baseEmoji = baseEmoji
 
         // Deduplicate skin tones, while preserving order. This allows for
@@ -22,7 +22,7 @@ public struct EmojiWithSkinTones: Hashable {
         }
     }
 
-    var rawValue: String {
+    public var rawValue: String {
         if let skinTones {
             return baseEmoji.emojiPerSkinTonePermutation?[skinTones] ?? baseEmoji.rawValue
         } else {
@@ -32,7 +32,7 @@ public struct EmojiWithSkinTones: Hashable {
 }
 
 extension EmojiWithSkinTones {
-    init?(rawValue: String) {
+    public init?(rawValue: String) {
         guard rawValue.isSingleEmoji else { return nil }
         if let result = Self.emojiToSkinToneComponents(emoji: rawValue) {
             self.init(baseEmoji: result.0, skinTones: result.1)
@@ -45,7 +45,7 @@ extension EmojiWithSkinTones {
 extension Emoji {
     private static let keyValueStore = KeyValueStore(collection: "Emoji+PreferredSkinTonePermutation")
 
-    static func allSendableEmojiByCategoryWithPreferredSkinTones(transaction: DBReadTransaction) -> [Category: [EmojiWithSkinTones]] {
+    public static func allSendableEmojiByCategoryWithPreferredSkinTones(transaction: DBReadTransaction) -> [Category: [EmojiWithSkinTones]] {
         return Category.allCases.reduce(into: [Category: [EmojiWithSkinTones]]()) { result, category in
             result[category] = category.normalizedEmoji.filter { $0.available }.map { $0.withPreferredSkinTones(transaction: transaction) }
         }
@@ -56,7 +56,7 @@ extension Emoji {
         return EmojiWithSkinTones(baseEmoji: self, skinTones: rawSkinTones?.compactMap { SkinTone(rawValue: $0) })
     }
 
-    func setPreferredSkinTones(_ preferredSkinTonePermutation: [SkinTone]?, transaction: DBWriteTransaction) {
+    public func setPreferredSkinTones(_ preferredSkinTonePermutation: [SkinTone]?, transaction: DBWriteTransaction) {
         if let preferredSkinTonePermutation {
             Self.keyValueStore.setStringArray(
                 preferredSkinTonePermutation.map { $0.rawValue },
@@ -68,7 +68,7 @@ extension Emoji {
         }
     }
 
-    init?(_ string: String) {
+    public init?(_ string: String) {
         guard let emojiWithSkinTonePermutation = EmojiWithSkinTones(rawValue: string) else { return nil }
         self = emojiWithSkinTonePermutation.baseEmoji
     }
@@ -82,7 +82,7 @@ extension String {
     //
     // * This will reject "lone modifiers".
     // * This will reject certain edge cases such as 🌈️.
-    var isSingleEmojiUsingEmojiWithSkinTones: Bool {
+    public var isSingleEmojiUsingEmojiWithSkinTones: Bool {
         EmojiWithSkinTones(rawValue: self) != nil
     }
 }
@@ -91,7 +91,7 @@ extension String {
 
 extension EmojiWithSkinTones {
 
-    var normalized: EmojiWithSkinTones {
+    public var normalized: EmojiWithSkinTones {
         switch (baseEmoji, skinTones) {
         case (let base, nil) where base.normalized != base:
             return EmojiWithSkinTones(baseEmoji: base.normalized)
@@ -100,7 +100,7 @@ extension EmojiWithSkinTones {
         }
     }
 
-    var isNormalized: Bool { self == normalized }
+    public var isNormalized: Bool { self == normalized }
 
 }
 
@@ -129,7 +129,7 @@ extension Array where Element == EmojiWithSkinTones {
     /// If we normalize to a different emoji than the one currently in our array, we want to drop
     /// the non-normalized variant if the normalized variant already exists. Otherwise, map to the
     /// normalized variant.
-    func removingNonNormalizedDuplicates() -> Self {
+    public func removingNonNormalizedDuplicates() -> Self {
         var newArray = self
         newArray.removeNonNormalizedDuplicates()
         return newArray

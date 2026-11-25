@@ -155,7 +155,8 @@ public class StickerPickerSheet: InteractiveSheetViewController, UISearchBarDele
             for (stickerInfo, emojiString) in stickerManager.matchingEmojiForInstalledAndFavoritedStickers(tx: tx) {
                 // A sticker can have more than one emoji.
                 for emoji in emojiString {
-                    result[String(emoji), default: []].insert(stickerInfo)
+                    let key = EmojiWithSkinTones(rawValue: String(emoji))?.baseEmoji.rawValue ?? String(emoji)
+                    result[key, default: []].insert(stickerInfo)
                 }
             }
             return result
@@ -250,8 +251,10 @@ public class StickerPickerSheet: InteractiveSheetViewController, UISearchBarDele
             var anchoredIndividualMatches: [StickerInfo] = []
             var unanchoredIndividualMatches: [StickerInfo] = []
 
-            // Match an emoji directly.
-            if let exactMatch = allEmojisWithStickerMatches[query] {
+            // Match an emoji directly. First convert it to the
+            // "base" emoji which is what is stored in the index.
+            let adjustedQuery = EmojiWithSkinTones(rawValue: query)?.baseEmoji.rawValue ?? query
+            if let exactMatch = allEmojisWithStickerMatches[adjustedQuery] {
                 packAndIndividualResults.append(contentsOf: exactMatch)
             }
 

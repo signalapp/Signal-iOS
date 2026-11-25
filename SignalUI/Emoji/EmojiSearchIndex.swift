@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
 
+public import SignalServiceKit
+
 public enum EmojiSearchIndex {
     private static let emojiSearchIndexKVS = KeyValueStore(collection: "EmojiSearchIndexKeyValueStore")
     private static let emojiSearchIndexVersionKey = "emojiSearchIndexVersionKey"

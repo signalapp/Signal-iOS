@@ -8,7 +8,7 @@
 import SignalServiceKit
 
 extension Emoji {
-    enum SkinTone: String, CaseIterable, Equatable {
+    public enum SkinTone: String, CaseIterable, Equatable {
         case light = "🏻"
         case mediumLight = "🏼"
         case medium = "🏽"
@@ -16,10 +16,10 @@ extension Emoji {
         case dark = "🏿"
     }
 
-    var hasSkinTones: Bool { return emojiPerSkinTonePermutation != nil }
-    var allowsMultipleSkinTones: Bool { return hasSkinTones && skinToneComponentEmoji != nil }
+    public var hasSkinTones: Bool { return emojiPerSkinTonePermutation != nil }
+    public var allowsMultipleSkinTones: Bool { return hasSkinTones && skinToneComponentEmoji != nil }
 
-    var skinToneComponentEmoji: [Emoji]? {
+    public var skinToneComponentEmoji: [Emoji]? {
         switch self {
         case .handshake: return [.rightwardsHand, .leftwardsHand]
         case .dancers: return [.adult, .adult]
