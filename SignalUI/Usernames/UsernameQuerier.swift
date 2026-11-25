@@ -80,26 +80,22 @@ public struct UsernameQuerier {
         link: Usernames.UsernameLink,
         fromViewController: UIViewController,
     ) async throws(SheetDisplayableError) -> (username: String, Aci) {
-        let (localAci, localLink, localUsername): (
-            Aci?,
-            Usernames.UsernameLink?,
-            String?,
-        ) = db.read { tx in
-            let usernameState = localUsernameManager.usernameState(tx: tx)
-            return (
-                tsAccountManager.localIdentifiers(tx: tx)?.aci,
-                usernameState.usernameLink,
-                usernameState.username,
-            )
+        let registeredState: RegisteredState
+        do throws(NotRegisteredError) {
+            registeredState = try tsAccountManager.registeredStateWithMaybeSneakyTransaction()
+        } catch {
+            throw .usernameLookupGenericError()
         }
 
+        let usernameState = db.read { tx in
+            return localUsernameManager.usernameState(tx: tx)
+        }
         if
-            let localAci,
-            let localLink,
-            let localUsername,
+            let localUsername = usernameState.username,
+            let localLink = usernameState.usernameLink,
             localLink == link
         {
-            return (localUsername, localAci)
+            return (localUsername, registeredState.localIdentifiers.aci)
         }
 
         return try await ModalActivityIndicatorViewController.presentAndPropagateResult(
@@ -163,19 +159,21 @@ public struct UsernameQuerier {
         username: String,
         fromViewController: UIViewController,
     ) async throws(SheetDisplayableError) -> Aci {
-        let (localAci, localUsername): (Aci?, String?) = db.read { tx in
-            return (
-                tsAccountManager.localIdentifiers(tx: tx)?.aci,
-                localUsernameManager.usernameState(tx: tx).username,
-            )
+        let registeredState: RegisteredState
+        do throws(NotRegisteredError) {
+            registeredState = try tsAccountManager.registeredStateWithMaybeSneakyTransaction()
+        } catch {
+            throw .usernameLookupGenericError()
         }
 
+        let usernameState = db.read { tx in
+            return localUsernameManager.usernameState(tx: tx)
+        }
         if
-            let localAci,
-            let localUsername,
+            let localUsername = usernameState.username,
             localUsername.caseInsensitiveCompare(username) == .orderedSame
         {
-            return localAci
+            return registeredState.localIdentifiers.aci
         }
 
         return try await ModalActivityIndicatorViewController.presentAndPropagateResult(
