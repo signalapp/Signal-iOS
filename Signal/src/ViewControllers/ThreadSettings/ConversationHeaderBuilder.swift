@@ -5,16 +5,16 @@
 
 import SignalServiceKit
 import SignalUI
-public import UIKit
 
 @MainActor
 struct ConversationHeaderBuilder {
-    weak var delegate: ConversationHeaderDelegate!
-    let transaction: DBReadTransaction
-    let sizeClass: ConversationAvatarView.Configuration.SizeClass
-    let options: Options
+    private weak var delegate: ConversationHeaderDelegate!
 
-    var subviews = [UIView]()
+    private let transaction: DBReadTransaction
+    private let sizeClass: ConversationAvatarView.Configuration.SizeClass
+    private let options: Options
+
+    private var subviews = [UIView]()
 
     struct Options: OptionSet {
         let rawValue: Int
@@ -29,7 +29,7 @@ struct ConversationHeaderBuilder {
         static let noBackground = Options(rawValue: 1 << 6)
     }
 
-    enum StatusPill {
+    private enum StatusPill {
         case groupEnded
         case notGroupMember
     }
@@ -69,7 +69,7 @@ struct ConversationHeaderBuilder {
         }
     }
 
-    static func buildHeaderForGroup(
+    private static func buildHeaderForGroup(
         groupThread: TSGroupThread,
         sizeClass: ConversationAvatarView.Configuration.SizeClass,
         options: Options,
@@ -89,7 +89,7 @@ struct ConversationHeaderBuilder {
         }
     }
 
-    static func buildHeaderForGroup(
+    private static func buildHeaderForGroup(
         groupThread: TSGroupThread,
         sizeClass: ConversationAvatarView.Configuration.SizeClass,
         options: Options,
@@ -152,7 +152,7 @@ struct ConversationHeaderBuilder {
         return builder.build()
     }
 
-    static func buildHeaderForContact(
+    private static func buildHeaderForContact(
         contactThread: TSContactThread,
         sizeClass: ConversationAvatarView.Configuration.SizeClass,
         options: Options,
@@ -174,7 +174,7 @@ struct ConversationHeaderBuilder {
         }
     }
 
-    static func buildHeaderForContact(
+    private static func buildHeaderForContact(
         contactThread: TSContactThread,
         sizeClass: ConversationAvatarView.Configuration.SizeClass,
         options: Options,
@@ -221,7 +221,7 @@ struct ConversationHeaderBuilder {
         return builder.build()
     }
 
-    static func buildHeaderForReleaseNotes(
+    private static func buildHeaderForReleaseNotes(
         releaseNotesThread: TSReleaseNotesThread,
         sizeClass: ConversationAvatarView.Configuration.SizeClass,
         options: Options,
@@ -241,7 +241,7 @@ struct ConversationHeaderBuilder {
         }
     }
 
-    static func buildHeaderForReleaseNotes(
+    private static func buildHeaderForReleaseNotes(
         releaseNotesThread: TSReleaseNotesThread,
         sizeClass: ConversationAvatarView.Configuration.SizeClass,
         options: Options,
@@ -261,7 +261,7 @@ struct ConversationHeaderBuilder {
         return builder.build()
     }
 
-    init(
+    private init(
         delegate: ConversationHeaderDelegate,
         sizeClass: ConversationAvatarView.Configuration.SizeClass,
         options: Options,
@@ -277,7 +277,7 @@ struct ConversationHeaderBuilder {
         addFirstSubviews(statusPill: statusPill, transaction: transaction)
     }
 
-    mutating func addFirstSubviews(statusPill: StatusPill?, transaction: DBReadTransaction) {
+    private mutating func addFirstSubviews(statusPill: StatusPill?, transaction: DBReadTransaction) {
         let avatarView = buildAvatarView(transaction: transaction)
 
         let avatarWrapper = UIView.container()
@@ -294,7 +294,7 @@ struct ConversationHeaderBuilder {
         }
     }
 
-    mutating func addButtons() {
+    private mutating func addButtons() {
         var buttons = [UIView]()
 
         if options.contains(.message) {
@@ -427,7 +427,8 @@ struct ConversationHeaderBuilder {
     }
 
     private var maxIconButtonWidth: CGFloat = 0
-    mutating func buildIconButton(icon: ThemeIcon, title: String, isEnabled: Bool = true, action: @escaping () -> Void) -> UIView {
+
+    private mutating func buildIconButton(icon: ThemeIcon, title: String, isEnabled: Bool = true, action: @escaping () -> Void) -> UIView {
         let button = SettingsHeaderButton(title: title.capitalized, icon: icon) { [weak delegate] in
             delegate?.tappedButton()
             action()
@@ -442,7 +443,7 @@ struct ConversationHeaderBuilder {
         return button
     }
 
-    mutating func buildIconButton(icon: ThemeIcon, title: String, isEnabled: Bool = true, menu: UIMenu) -> UIView {
+    private mutating func buildIconButton(icon: ThemeIcon, title: String, isEnabled: Bool = true, menu: UIMenu) -> UIView {
         let button = SettingsHeaderButton(title: title.capitalized, icon: icon)
         button.isEnabled = isEnabled
         button.menu = menu
@@ -455,7 +456,7 @@ struct ConversationHeaderBuilder {
         return button
     }
 
-    mutating func addGroupDescriptionPreview(text: String) {
+    private mutating func addGroupDescriptionPreview(text: String) {
         let previewView: GroupDescriptionPreviewView
         if
             let groupThread = delegate.thread as? TSGroupThread,
@@ -480,7 +481,7 @@ struct ConversationHeaderBuilder {
         hasSubtitleLabel = true
     }
 
-    mutating func addCreateGroupDescriptionButton() {
+    private mutating func addCreateGroupDescriptionButton() {
         var buttonConfig = UIButton.Configuration.plain()
         buttonConfig.contentInsets = .zero
         buttonConfig.background.cornerRadius = 0
@@ -499,7 +500,7 @@ struct ConversationHeaderBuilder {
         hasSubtitleLabel = true
     }
 
-    func buildStatusPill(_ statusPill: StatusPill) -> UIView {
+    private func buildStatusPill(_ statusPill: StatusPill) -> UIView {
         let banner = UIView()
         let textStackView = UIStackView()
         textStackView.axis = .horizontal
@@ -550,7 +551,7 @@ struct ConversationHeaderBuilder {
         return banner
     }
 
-    func buildAvatarView(transaction: DBReadTransaction) -> UIView {
+    private func buildAvatarView(transaction: DBReadTransaction) -> UIView {
         let avatarView = ConversationAvatarView(
             sizeClass: sizeClass,
             localUserDisplayMode: options.contains(.renderLocalUserAsNoteToSelf) ? .noteToSelf : .asUser,
@@ -571,21 +572,24 @@ struct ConversationHeaderBuilder {
         return avatarView
     }
 
-    func buildThreadNameLabel() -> UIButton {
-        var config = UIButton.Configuration.plain()
+    private func buildThreadNameLabel() -> UIView {
+        // This would have font and text color.
         let title = delegate.threadAttributedString(
             renderLocalUserAsNoteToSelf: options.contains(.renderLocalUserAsNoteToSelf),
             tx: transaction,
-        ).styled(with: .alignment(.center))
-        config.attributedTitle = AttributedString(title)
-        config.titleLineBreakMode = .byWordWrapping
-        config.baseForegroundColor = UIColor.Signal.label
+        )
         guard delegate.canTapThreadName else {
-            let button = UIButton(configuration: config)
-            button.isUserInteractionEnabled = false
-            button.accessibilityTraits = .header
-            return button
+            let titleLabel = UILabel()
+            titleLabel.attributedText = title
+            titleLabel.textAlignment = .center
+            titleLabel.lineBreakMode = .byWordWrapping
+            titleLabel.numberOfLines = 3
+            return titleLabel
         }
+
+        var config = UIButton.Configuration.plain()
+        config.attributedTitle = AttributedString(title.styled(with: .alignment(.center)))
+        config.titleLineBreakMode = .byWordWrapping
         let action = UIAction { [weak delegate] _ in
             delegate?.didTapThreadName()
         }
@@ -642,14 +646,14 @@ struct ConversationHeaderBuilder {
     }
 
     @discardableResult
-    mutating func addSubtitleLabel(text: String) -> OWSLabel {
+    private mutating func addSubtitleLabel(text: String) -> UILabel {
         addSubtitleLabel(attributedText: NSAttributedString(string: text))
     }
 
     private var hasSubtitleLabel = false
 
     @discardableResult
-    mutating func addSubtitleLabel(attributedText: NSAttributedString) -> OWSLabel {
+    private mutating func addSubtitleLabel(attributedText: NSAttributedString) -> UILabel {
         subviews.append(UIView.spacer(withHeight: 4))
         let label = buildHeaderSubtitleLabel(attributedText: attributedText)
         subviews.append(label)
@@ -657,7 +661,7 @@ struct ConversationHeaderBuilder {
         return label
     }
 
-    mutating func addMemberLabel(label: String, color: UIColor) -> UILabel {
+    private mutating func addMemberLabel(label: String, color: UIColor) -> UILabel {
         subviews.append(UIView.spacer(withHeight: 4))
         let memberLabelLabel = CVCapsuleLabel(
             attributedText: NSAttributedString(string: label),
@@ -682,7 +686,7 @@ struct ConversationHeaderBuilder {
         return memberLabelLabel
     }
 
-    mutating func addLegacyGroupView() {
+    private mutating func addLegacyGroupView() {
         subviews.append(UIView.spacer(withHeight: 12))
 
         let legacyGroupView = LegacyGroupView(viewController: delegate)
@@ -691,8 +695,8 @@ struct ConversationHeaderBuilder {
         subviews.append(legacyGroupView)
     }
 
-    func buildHeaderSubtitleLabel(attributedText: NSAttributedString) -> OWSLabel {
-        let label = OWSLabel()
+    private func buildHeaderSubtitleLabel(attributedText: NSAttributedString) -> UILabel {
+        let label = UILabel()
 
         // Defaults need to be set *before* assigning the attributed text,
         // or the attributes will get overridden
@@ -704,18 +708,28 @@ struct ConversationHeaderBuilder {
         return label
     }
 
-    func build() -> UIView {
-        let header = UIStackView(arrangedSubviews: subviews)
-        header.axis = .vertical
-        header.alignment = .center
-        header.layoutMargins = .init(top: 0, left: 0, bottom: 24, right: 0)
-        header.isLayoutMarginsRelativeArrangement = true
-        header.isUserInteractionEnabled = true
-        header.accessibilityIdentifier = UIView.accessibilityIdentifier(in: delegate, name: "mainSectionHeader")
+    private func build() -> UIView {
+        let headerView = UITableViewHeaderFooterView()
         if !options.contains(.noBackground) {
-            header.addBackgroundView(withBackgroundColor: OWSTableViewController2.tableBackgroundColor)
+            var backgroundConfiguration = UIBackgroundConfiguration.clear()
+            backgroundConfiguration.backgroundColor = OWSTableViewController2.tableBackgroundColor
+            headerView.backgroundConfiguration = backgroundConfiguration
         }
-        return header
+
+        let stackView = UIStackView(arrangedSubviews: subviews)
+        stackView.axis = .vertical
+        stackView.alignment = .center
+        stackView.isUserInteractionEnabled = true
+        stackView.translatesAutoresizingMaskIntoConstraints = false
+        stackView.accessibilityIdentifier = UIView.accessibilityIdentifier(in: delegate, name: "mainSectionHeader")
+        headerView.contentView.addSubview(stackView)
+        NSLayoutConstraint.activate([
+            stackView.leadingAnchor.constraint(equalTo: headerView.contentView.leadingAnchor),
+            stackView.trailingAnchor.constraint(equalTo: headerView.contentView.trailingAnchor),
+            stackView.topAnchor.constraint(equalTo: headerView.contentView.topAnchor),
+            stackView.bottomAnchor.constraint(equalTo: headerView.contentView.bottomAnchor, constant: -24),
+        ])
+        return headerView
     }
 }
 
@@ -902,59 +916,5 @@ extension ConversationSettingsViewController: ConversationHeaderDelegate {
 extension ConversationSettingsViewController: GroupDescriptionViewControllerDelegate {
     func groupDescriptionViewControllerDidComplete(groupDescription: String?) {
         reloadThreadAndUpdateContent()
-    }
-}
-
-// MARK: -
-
-public class OWSLabel: UILabel {
-
-    // MARK: - Tap
-
-    public typealias TapBlock = () -> Void
-    private var tapBlock: TapBlock?
-
-    public func addTapGesture(_ tapBlock: @escaping TapBlock) {
-        AssertIsOnMainThread()
-        owsAssertDebug(self.tapBlock == nil)
-
-        self.tapBlock = tapBlock
-        isUserInteractionEnabled = true
-        addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(didTap)))
-    }
-
-    @objc
-    private func didTap() {
-        guard let tapBlock else {
-            owsFailDebug("Missing tapBlock.")
-            return
-        }
-        tapBlock()
-    }
-
-    // MARK: - Long Press
-
-    public typealias LongPressBlock = () -> Void
-    private var longPressBlock: LongPressBlock?
-
-    public func addLongPressGesture(_ longPressBlock: @escaping LongPressBlock) {
-        AssertIsOnMainThread()
-        owsAssertDebug(self.longPressBlock == nil)
-
-        self.longPressBlock = longPressBlock
-        isUserInteractionEnabled = true
-        addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(didLongPress)))
-    }
-
-    @objc
-    private func didLongPress(sender: UIGestureRecognizer) {
-        guard sender.state == .began else {
-            return
-        }
-        guard let longPressBlock else {
-            owsFailDebug("Missing longPressBlock.")
-            return
-        }
-        longPressBlock()
     }
 }
