@@ -303,21 +303,15 @@ public final class MessageReceiver {
     private func saveSpamReportingToken(for decryptedEnvelope: DecryptedIncomingEnvelope, tx: DBWriteTransaction) {
         guard
             let rawSpamReportingToken = decryptedEnvelope.envelope.spamReportingToken,
-            let spamReportingToken = SpamReportingToken(data: rawSpamReportingToken)
+            let spamReportingToken = SpamReportingToken.fromProtoValue(rawSpamReportingToken)
         else {
             return
         }
 
-        do {
-            try SpamReportingTokenRecord(
-                sourceAci: decryptedEnvelope.sourceAci,
-                spamReportingToken: spamReportingToken,
-            ).upsert(tx.database)
-        } catch {
-            owsFailBeta(
-                "Couldn't save spam reporting token record. Continuing on, to avoid interrupting message processing. Error: \(error)",
-            )
-        }
+        SpamReportingTokenRecord(
+            sourceAci: decryptedEnvelope.sourceAci,
+            spamReportingToken: spamReportingToken,
+        ).upsert(tx: tx)
     }
 
     /// Clear any remaining placeholders for a fully-processed message.

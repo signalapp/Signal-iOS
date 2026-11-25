@@ -233,7 +233,7 @@ class OWSRequestFactoryTest: XCTestCase {
         let request = OWSRequestFactory.reportSpam(
             from: Aci.randomForTesting(),
             withServerGuid: "abc123",
-            reportingToken: .init(data: .init([97, 98, 99])),
+            reportingToken: SpamReportingToken(rawValue: Data([97, 98, 99])),
         )
 
         XCTAssertEqual(request.parameters as! [String: String], ["token": "YWJj"])

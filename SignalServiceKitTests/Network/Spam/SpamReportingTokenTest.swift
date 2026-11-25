@@ -8,13 +8,13 @@ import XCTest
 
 final class SpamReportingTokenTest: XCTestCase {
     func testInit() {
-        XCTAssertNil(SpamReportingToken(data: .init()))
-        XCTAssertNotNil(SpamReportingToken(data: .init([1, 2, 3])))
+        XCTAssertNil(SpamReportingToken.fromProtoValue(Data()))
+        XCTAssertNotNil(SpamReportingToken.fromProtoValue(Data([1, 2, 3])))
     }
 
     func testBase64EncodedString() {
         XCTAssertEqual(
-            SpamReportingToken(data: .init([1, 2, 3, 4]))?.base64EncodedString(),
+            SpamReportingToken(rawValue: Data([1, 2, 3, 4])).base64EncodedString(),
             "AQIDBA==",
         )
     }

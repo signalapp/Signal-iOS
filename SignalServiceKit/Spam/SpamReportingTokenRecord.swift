@@ -43,30 +43,17 @@ public struct SpamReportingTokenRecord: Codable, FetchableRecord, PersistableRec
             return try Self.fetchOne(database, key: sourceAci.rawUUID)
         }?.spamReportingToken
     }
-}
 
-// MARK: - Upsert for GRDB <6
+    // MARK: - Upsert for GRDB <6
 
-// These extensions allow us to do an "upsert" in GRDB <6. We should remove this when we upgrade to
-// GRDB 6.
-extension SpamReportingTokenRecord {
+    // These extensions allow us to do an "upsert" in GRDB <6. We should remove this when we upgrade to
+    // GRDB 6.
     public static let persistenceConflictPolicy = PersistenceConflictPolicy(
         insert: .replace,
         update: .replace,
     )
 
-    public func upsert(_ db: Database) throws { try insert(db) }
-}
-
-// MARK: - SpamReportingToken database encoding
-
-extension SpamReportingToken: DatabaseValueConvertible {
-    public var databaseValue: DatabaseValue { data.databaseValue }
-
-    public static func fromDatabaseValue(_ dbValue: DatabaseValue) -> SpamReportingToken? {
-        switch dbValue.storage {
-        case let .blob(data): return .init(data: data)
-        default: return nil
-        }
+    public func upsert(tx: DBWriteTransaction) {
+        failIfThrows { try insert(tx.database) }
     }
 }
