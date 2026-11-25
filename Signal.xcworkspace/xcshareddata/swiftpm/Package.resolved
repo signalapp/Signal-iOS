@@ -1,5 +1,5 @@
 {
-  "originHash" : "e42b5895a3e24a97948b29d712c9a698ec58a1cd3bc21550adb0be4ee5bc3187",
+  "originHash" : "7063c9628f2069d6479056f284ead6e9f64299046bf717d438db8e8d40c93aef",
   "pins" : [
     {
       "identity" : "bonmot",
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/signalapp/libsignal",
       "state" : {
-        "revision" : "8bb22ec0bd236fb1ab8efc0f90392373662fcc93",
-        "version" : "0.108.1"
+        "revision" : "68ba4f58a6c41553ac31c955d34d961b181e062b",
+        "version" : "0.108.7"
       }
     },
     {
