@@ -1198,7 +1198,11 @@ public class MessageSenderImpl: MessageSender, DeviceMessageBuilder {
         //
         // NOTE: This only applies to the 'note to self' conversation.
         if let sendResult = try? sendResult.get() {
-            await markNoteToSelfMessageAsReadAndViewedIfNecessary(message, sendResult: sendResult)
+            await markNoteToSelfMessageAsReadAndViewedIfNecessary(
+                message,
+                sendResult: sendResult,
+                localDeviceId: localDeviceId,
+            )
         }
     }
 
@@ -1269,6 +1273,7 @@ public class MessageSenderImpl: MessageSender, DeviceMessageBuilder {
     private func markNoteToSelfMessageAsReadAndViewedIfNecessary(
         _ message: any SendableMessage,
         sendResult: SendPreparedMessageResult,
+        localDeviceId: DeviceId,
     ) async {
         // Non-TSOutgoingMessage/"normal" messages never have receipts and thus
         // never need to be marked as read/viewed. However, some transient messages
@@ -1282,24 +1287,19 @@ public class MessageSenderImpl: MessageSender, DeviceMessageBuilder {
             return
         }
         let databaseStorage = SSKEnvironment.shared.databaseStorageRef
-        let tsAccountManager = DependenciesBridge.shared.tsAccountManager
         owsAssertDebug(message.recipientAddresses().count == 1)
         await databaseStorage.awaitableWrite { tx in
-            guard let deviceId = tsAccountManager.storedDeviceId(tx: tx).ifValid else {
-                owsFailDebug("Can't send a Note to Self message with an invalid deviceId.")
-                return
-            }
             for sendingAddress in message.sendingRecipientAddresses() {
                 message.update(
                     withReadRecipient: sendingAddress,
-                    deviceId: deviceId,
+                    deviceId: localDeviceId,
                     readTimestamp: message.timestamp,
                     tx: tx,
                 )
                 if message.isVoiceMessage || message.isViewOnceMessage {
                     message.update(
                         withViewedRecipient: sendingAddress,
-                        deviceId: deviceId,
+                        deviceId: localDeviceId,
                         viewedTimestamp: message.timestamp,
                         tx: tx,
                     )
