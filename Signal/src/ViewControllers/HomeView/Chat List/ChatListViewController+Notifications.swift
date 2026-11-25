@@ -384,9 +384,7 @@ extension ChatListViewController: DatabaseChangeDelegate {
 
 extension ChatListViewController: ContactsViewHelperObserver {
     func contactsViewHelperDidUpdateContacts() {
-        if !firstConversationCueView.isHidden {
-            updateFirstConversationLabel()
-        }
+        updateFirstConversationView(shouldShow: !firstConversationCueView.isHidden)
     }
 }
 

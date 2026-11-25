@@ -938,12 +938,7 @@ class ChatListViewController: OWSViewController, HomeTabViewController {
         if shouldShowEmptyInboxView {
             tableView.isHidden = true
             emptyChatListView.isHidden = false
-            if shouldShowFirstConversationCue() {
-                firstConversationCueView.isHidden = false
-                updateFirstConversationLabel()
-            } else {
-                firstConversationCueView.isHidden = true
-            }
+            updateFirstConversationView(shouldShow: shouldShowFirstConversationCue())
         } else {
             tableView.isHidden = false
             emptyChatListView.isHidden = true
@@ -954,6 +949,19 @@ class ChatListViewController: OWSViewController, HomeTabViewController {
         if viewState.chatFolderPickerView.isHidden != isChatFolderPickerHidden {
             viewState.chatFolderPickerView.isHidden = isChatFolderPickerHidden
             view.setNeedsLayout()
+        }
+    }
+
+    func updateFirstConversationView(shouldShow: Bool) {
+        let tsAccountManager = DependenciesBridge.shared.tsAccountManager
+        if
+            shouldShow,
+            let registeredState = try? tsAccountManager.registeredStateWithMaybeSneakyTransaction()
+        {
+            firstConversationCueView.isHidden = false
+            updateFirstConversationLabel(registeredState: registeredState)
+        } else {
+            firstConversationCueView.isHidden = true
         }
     }
 
@@ -1587,19 +1595,19 @@ extension ChatListViewController: GetStartedBannerViewControllerDelegate {
 // MARK: - First conversation label
 
 extension ChatListViewController {
-    func updateFirstConversationLabel() {
-        let contactNames = SSKEnvironment.shared.databaseStorageRef.read { tx -> [ComparableDisplayName] in
-            let comparableNames = SSKEnvironment.shared.contactManagerRef.sortedComparableNames(
-                for: SSKEnvironment.shared.profileManagerRef.allWhitelistedRegisteredAddresses(tx: tx),
+    func updateFirstConversationLabel(registeredState: RegisteredState) {
+        let contactManager = SSKEnvironment.shared.contactManagerRef
+        let databaseStorage = SSKEnvironment.shared.databaseStorageRef
+        let profileManager = SSKEnvironment.shared.profileManagerRef
+
+        let contactNames = databaseStorage.read { tx -> [ComparableDisplayName] in
+            let comparableNames = contactManager.sortedComparableNames(
+                for: profileManager.allWhitelistedRegisteredAddresses(tx: tx),
                 tx: tx,
             )
-            let tsAccountManager = DependenciesBridge.shared.tsAccountManager
-            guard let localIdentifiers = tsAccountManager.localIdentifiers(tx: tx) else {
-                return []
-            }
             return Array(
                 comparableNames.lazy
-                    .filter { !localIdentifiers.contains(address: $0.address) }
+                    .filter { !registeredState.localIdentifiers.contains(address: $0.address) }
                     .prefix(3),
             )
         }
