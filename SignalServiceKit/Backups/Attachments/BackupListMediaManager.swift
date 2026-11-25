@@ -173,7 +173,10 @@ class BackupListMediaManagerImpl: BackupListMediaManager {
     // MARK: -
 
     func getNeedsQueryListMedia(tx: DBReadTransaction) -> Bool {
-        return needsToQueryListMedia(tx: tx)
+        guard let registeredState = try? self.tsAccountManager.registeredState(tx: tx) else {
+            return false
+        }
+        return needsToQueryListMedia(registeredState: registeredState, tx: tx)
     }
 
     func wipe(tx: DBWriteTransaction) {
@@ -206,7 +209,9 @@ class BackupListMediaManagerImpl: BackupListMediaManager {
     }
 
     private func _queryListMediaIfNeeded() async throws -> ListMediaIntegrityCheckResult? {
-        let localAci: Aci?
+        guard let registeredState = try? self.tsAccountManager.registeredStateWithMaybeSneakyTransaction() else {
+            return nil
+        }
         let backupKey: MediaRootBackupKey?
         let currentUploadEra: String
         let inProgressUploadEra: String?
@@ -216,7 +221,6 @@ class BackupListMediaManagerImpl: BackupListMediaManager {
         let hasEverRunListMedia: Bool
         let inProgressIntegrityCheckResult: ListMediaIntegrityCheckResult?
         (
-            localAci,
             backupKey,
             currentUploadEra,
             inProgressUploadEra,
@@ -227,13 +231,12 @@ class BackupListMediaManagerImpl: BackupListMediaManager {
             inProgressIntegrityCheckResult,
         ) = db.read { tx in
             return (
-                self.tsAccountManager.localIdentifiers(tx: tx)?.aci,
                 accountKeyStore.getMediaRootBackupKey(tx: tx),
                 backupAttachmentUploadEraStore.currentUploadEra(tx: tx),
                 kvStore.fetchValue(String.self, forKey: Constants.inProgressUploadEraKey, tx: tx),
                 kvStore.fetchValue(UInt64.self, forKey: Constants.inProgressListMediaStartTimestampKey, tx: tx),
                 kvStore.fetchValue(String.self, forKey: Constants.lastListMediaUploadEraKey, tx: tx),
-                needsToQueryListMedia(tx: tx),
+                needsToQueryListMedia(registeredState: registeredState, tx: tx),
                 kvStore.fetchValue(Bool.self, forKey: Constants.hasEverRunListMediaKey, tx: tx) ?? false,
                 try? kvStore.fetchJSONAsValue(ListMediaIntegrityCheckResult.self, forKey: Constants.inProgressIntegrityCheckResultKey, tx: tx),
             )
@@ -243,9 +246,6 @@ class BackupListMediaManagerImpl: BackupListMediaManager {
             return nil
         }
 
-        guard let localAci else {
-            throw OWSAssertionError("Missing localAci!")
-        }
         guard let backupKey else {
             throw OWSAssertionError("Media backup key missing")
         }
@@ -279,7 +279,7 @@ class BackupListMediaManagerImpl: BackupListMediaManager {
                 isRetryable: isRetryable,
             ) {
                 try await _queryListMediaIfNeeded(
-                    localAci: localAci,
+                    localAci: registeredState.localIdentifiers.aci,
                     backupKey: backupKey,
                     startTimestamp: startTimestamp,
                     uploadEraAtStartOfListMedia: uploadEraAtStartOfListMedia,
@@ -336,7 +336,7 @@ class BackupListMediaManagerImpl: BackupListMediaManager {
             try await makeListMediaRequest(backupKey: backupKey, localAci: localAci, logger: logger)
         }
 
-        let hasCompletedEnumeratingAttchments: Bool = db.read { tx in
+        let hasCompletedEnumeratingAttachments: Bool = db.read { tx in
             return kvStore.fetchValue(
                 Bool.self,
                 forKey: Constants.hasCompletedEnumeratingAttachmentsKey,
@@ -366,7 +366,7 @@ class BackupListMediaManagerImpl: BackupListMediaManager {
             integrityChecker = ListMediaIntegrityCheckerStub()
         }
 
-        if !hasCompletedEnumeratingAttchments {
+        if !hasCompletedEnumeratingAttachments {
             let remoteConfig = remoteConfigManager.currentConfig()
 
             struct TxContext {
@@ -532,7 +532,10 @@ class BackupListMediaManagerImpl: BackupListMediaManager {
 
         let needsToRunAgain = await db.awaitableWrite { tx in
             self.didFinishListMedia(startTimestamp: startTimestamp, integrityCheckResult: integrityChecker.result, tx: tx)
-            return needsToQueryListMedia(tx: tx)
+            guard let registeredState = try? tsAccountManager.registeredState(tx: tx) else {
+                return false
+            }
+            return needsToQueryListMedia(registeredState: registeredState, tx: tx)
         }
 
         integrityChecker.logAndNotifyIfNeeded()
@@ -1177,8 +1180,8 @@ class BackupListMediaManagerImpl: BackupListMediaManager {
 
     // MARK: State
 
-    private func needsToQueryListMedia(tx: DBReadTransaction) -> Bool {
-        guard tsAccountManager.registrationState(tx: tx).isRegisteredPrimaryDevice else {
+    private func needsToQueryListMedia(registeredState: RegisteredState, tx: DBReadTransaction) -> Bool {
+        guard registeredState.isPrimary else {
             return false
         }
 
