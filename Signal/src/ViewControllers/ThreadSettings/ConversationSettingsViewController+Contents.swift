@@ -1120,7 +1120,7 @@ extension ConversationSettingsViewController {
         headerView.alignment = .center
         headerView.isLayoutMarginsRelativeArrangement = true
         headerView.layoutMargins = UIEdgeInsets(
-            top: (defaultSpacingBetweenSections ?? 0),
+            top: defaultSpacingBetweenSections,
             leading: OWSTableViewController2.defaultHeaderTextHorizontalInset,
             bottom: 1,
             trailing: 0,

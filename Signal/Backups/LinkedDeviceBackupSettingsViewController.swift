@@ -444,7 +444,7 @@ final class LinkedDeviceBackupSettingsViewController: OWSTableViewController2 {
         container.addSubview(label)
         label.autoPinEdge(toSuperviewEdge: .leading, withInset: Self.cellHInnerMargin)
         label.autoPinEdge(toSuperviewEdge: .trailing, withInset: Self.cellHInnerMargin)
-        label.autoPinEdge(toSuperviewEdge: .top, withInset: (defaultSpacingBetweenSections ?? 0) + 12)
+        label.autoPinEdge(toSuperviewEdge: .top, withInset: defaultSpacingBetweenSections + 12)
         label.autoPinEdge(toSuperviewEdge: .bottom, withInset: 10)
         return container
     }

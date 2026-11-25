@@ -78,7 +78,7 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
 
     public var selectionBehavior: SelectionBehavior = .actionWithAutoDeselect
 
-    public var defaultSpacingBetweenSections: CGFloat? = 20
+    public var defaultSpacingBetweenSections: CGFloat = 20
 
     private var defaultLastSectionFooter: CGFloat = 20
 
@@ -281,7 +281,7 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
     // MARK: - OWSNavigationChildController
 
     private var usesSolidNavbarStyle: Bool {
-        return tableView.contentOffset.y <= (defaultSpacingBetweenSections ?? 0) - tableView.adjustedContentInset.top
+        tableView.contentOffset.y <= defaultSpacingBetweenSections - tableView.adjustedContentInset.top
     }
 
     open var preferredNavigationBarStyle: OWSNavigationBarStyle { usesSolidNavbarStyle ? .solid : .blur }
@@ -606,7 +606,7 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
 
     private func headerTextContainerInsets(useDeepInsets: Bool) -> UIEdgeInsets {
         var textContainerInset = UIEdgeInsets(
-            top: (defaultSpacingBetweenSections ?? 0) + 12,
+            top: defaultSpacingBetweenSections + 12,
             leading: 0,
             bottom: 10,
             trailing: 0,
@@ -714,16 +714,9 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
             textView.attributedText = headerAttributedTitle
 
             return textView
-        } else if
-            let customHeaderHeight = section.customHeaderHeight,
-            customHeaderHeight > 0
-        {
+        } else if let customHeaderHeight = section.customHeaderHeight, customHeaderHeight > 0 {
             return buildDefaultHeaderOrFooter(height: customHeaderHeight)
-        } else if
-            let defaultSpacingBetweenSections,
-            defaultSpacingBetweenSections > 0,
-            !section.items.isEmpty
-        {
+        } else if defaultSpacingBetweenSections > 0, !section.items.isEmpty {
             return buildDefaultHeaderOrFooter(height: defaultSpacingBetweenSections)
         } else {
             return nil

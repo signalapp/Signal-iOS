@@ -225,7 +225,7 @@ class ContactViewController: OWSTableViewController2, ContactShareViewHelperDele
             buttonStack.autoPinEdge(toSuperviewEdge: .top)
             buttonStack.autoPinEdge(
                 toSuperviewEdge: .bottom,
-                withInset: actionsSection.items.isEmpty ? 0 : defaultSpacingBetweenSections ?? 0,
+                withInset: actionsSection.items.isEmpty ? 0 : defaultSpacingBetweenSections,
             )
             buttonStack.autoHCenterInSuperview()
             buttonStack.autoPinWidthToSuperviewMargins(relation: .lessThanOrEqual)

@@ -481,7 +481,7 @@ class MessageDetailViewController: OWSTableViewController2 {
             if let iconName = sectionIconName(for: statusGroup) {
                 let headerView = UIView()
                 headerView.layoutMargins = .init(
-                    top: (defaultSpacingBetweenSections ?? 0) + 12,
+                    top: defaultSpacingBetweenSections + 12,
                     left: OWSTableViewController2.defaultHeaderTextHorizontalInset,
                     bottom: 10,
                     right: Self.cellHInnerMargin,

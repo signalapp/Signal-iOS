@@ -16,7 +16,7 @@ class BadgeGiftingThanksSheet: OWSTableViewController2 {
 
         super.init()
 
-        self.defaultSpacingBetweenSections = 16
+        defaultSpacingBetweenSections = 16
 
         if let presentationController = sheetPresentationController {
             presentationController.detents = [.medium()]

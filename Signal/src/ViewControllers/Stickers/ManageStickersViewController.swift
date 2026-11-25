@@ -505,7 +505,7 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
                     container.addSubview(titleLabel)
                     titleLabel.autoPinEdge(toSuperviewEdge: .leading, withInset: Self.cellHInnerMargin)
                     titleLabel.autoPinEdge(toSuperviewEdge: .trailing, withInset: Self.cellHInnerMargin)
-                    titleLabel.autoPinEdge(toSuperviewEdge: .top, withInset: (defaultSpacingBetweenSections ?? 0) + 12)
+                    titleLabel.autoPinEdge(toSuperviewEdge: .top, withInset: defaultSpacingBetweenSections + 12)
                     titleLabel.autoPinEdge(toSuperviewEdge: .bottom, withInset: 10)
                     return container
                 }()
@@ -604,7 +604,7 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
                     introStack.alignment = .leading
                     introStack.isLayoutMarginsRelativeArrangement = true
                     introStack.directionalLayoutMargins = NSDirectionalEdgeInsets(
-                        top: (defaultSpacingBetweenSections ?? 0),
+                        top: defaultSpacingBetweenSections,
                         leading: Self.cellHInnerMargin,
                         bottom: 10,
                         trailing: Self.cellHInnerMargin,
