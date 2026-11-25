@@ -1884,26 +1884,24 @@ extension GroupCallViewController: GroupCallObserver {
         guard self.isReadyToHandleObserver else {
             return
         }
-        let localAci = SSKEnvironment.shared.databaseStorageRef.read { tx in
-            return DependenciesBridge.shared.tsAccountManager.localIdentifiers(tx: tx)?.aci
-        }
-        guard let localAci else {
-            owsFailDebug("Local user is in call but doesn't have ACI!")
-            return
-        }
-        let mappedReactions = SSKEnvironment.shared.databaseStorageRef.read { tx in
+        let contactManager = SSKEnvironment.shared.contactManagerRef
+        let databaseStorage = SSKEnvironment.shared.databaseStorageRef
+        let tsAccountManager = DependenciesBridge.shared.tsAccountManager
+        let registeredState = tsAccountManager.mustBeRegisteredStateWithMaybeSneakyTransaction()
+        let localIdentifiers = registeredState.localIdentifiers
+        let mappedReactions = databaseStorage.read { tx in
             return reactions.map { reaction in
                 let name: String
                 let aci: Aci
                 if
                     let remoteDeviceState = ringRtcCall.remoteDeviceStates[reaction.demuxId],
-                    remoteDeviceState.aci != localAci
+                    !localIdentifiers.contains(serviceId: remoteDeviceState.aci)
                 {
-                    name = SSKEnvironment.shared.contactManagerRef.displayName(for: remoteDeviceState.address, tx: tx).resolvedValue()
+                    name = contactManager.displayName(for: remoteDeviceState.address, tx: tx).resolvedValue()
                     aci = remoteDeviceState.aci
                 } else {
                     name = CommonStrings.you
-                    aci = localAci
+                    aci = localIdentifiers.aci
                 }
                 return Reaction(
                     emoji: reaction.value,

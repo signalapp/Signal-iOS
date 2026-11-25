@@ -166,8 +166,9 @@ class CallMemberChromeOverlayView: UIView, CallMemberComposableView {
         }
 
         raisedHandView.name = SSKEnvironment.shared.databaseStorageRef.read { tx in
-            let localIdentifiers = DependenciesBridge.shared.tsAccountManager.localIdentifiers(tx: tx)
-            if deviceState.aci == localIdentifiers?.aci {
+            let tsAccountManager = DependenciesBridge.shared.tsAccountManager
+            let registeredState = tsAccountManager.mustBeRegisteredState(tx: tx)
+            if registeredState.localIdentifiers.contains(serviceId: deviceState.aci) {
                 return CommonStrings.you
             } else {
                 return SSKEnvironment.shared.contactManagerRef.displayName(for: deviceState.address, tx: tx).resolvedValue(useShortNameIfAvailable: true)

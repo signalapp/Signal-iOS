@@ -123,10 +123,9 @@ class CallMemberCameraOffView: UIView, CallMemberComposableView {
         switch type {
         case .local:
             SSKEnvironment.shared.databaseStorageRef.read { tx in
-                guard let localAddress = DependenciesBridge.shared.tsAccountManager.localIdentifiers(tx: tx)?.aciAddress else {
-                    owsFailDebug("missing local address")
-                    return
-                }
+                let tsAccountManager = DependenciesBridge.shared.tsAccountManager
+                let registeredState = tsAccountManager.mustBeRegisteredState(tx: tx)
+                let localAddress = registeredState.localIdentifiers.aciAddress
                 updateCircularAvatarIfNecessary(
                     address: localAddress,
                     tx: tx,
