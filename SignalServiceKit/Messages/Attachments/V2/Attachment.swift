@@ -457,14 +457,6 @@ public class Attachment {
         return AttachmentStream(attachment: self)
     }
 
-    public func asTransitTierPointer() -> AttachmentTransitTierPointer? {
-        return AttachmentTransitTierPointer(attachment: self)
-    }
-
-    public func asMediaTierPointer() -> AttachmentMediaTierPointer? {
-        return AttachmentMediaTierPointer(attachment: self)
-    }
-
     public func asAnyPointer() -> AttachmentPointer? {
         return AttachmentPointer(attachment: self)
     }

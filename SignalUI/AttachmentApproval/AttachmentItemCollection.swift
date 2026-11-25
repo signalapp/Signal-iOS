@@ -9,10 +9,6 @@ import SignalServiceKit
 @MainActor
 public class AttachmentApprovalItem {
 
-    enum AttachmentApprovalItemError: Error {
-        case noThumbnail
-    }
-
     public let attachment: PreviewableAttachment
 
     enum `Type` {

@@ -23,20 +23,6 @@ public class ReferencedAttachment: CustomDebugStringConvertible {
         return .init(reference: reference, attachmentStream: attachmentStream)
     }
 
-    public var asReferencedTransitTierPointer: ReferencedAttachmentTransitTierPointer? {
-        guard let attachmentPointer = AttachmentTransitTierPointer(attachment: attachment) else {
-            return nil
-        }
-        return .init(reference: reference, attachmentPointer: attachmentPointer)
-    }
-
-    public var asReferencedMediaTierPointer: ReferencedAttachmentMediaTierPointer? {
-        guard let attachmentPointer = AttachmentMediaTierPointer(attachment: attachment) else {
-            return nil
-        }
-        return .init(reference: reference, attachmentPointer: attachmentPointer)
-    }
-
     public var asReferencedAnyPointer: ReferencedAttachmentPointer? {
         guard let attachmentPointer = AttachmentPointer(attachment: attachment) else {
             return nil
@@ -105,24 +91,6 @@ public class ReferencedAttachmentStream: ReferencedAttachment {
     public init(reference: AttachmentReference, attachmentStream: AttachmentStream) {
         self.attachmentStream = attachmentStream
         super.init(reference: reference, attachment: attachmentStream.attachment)
-    }
-}
-
-public class ReferencedAttachmentTransitTierPointer: ReferencedAttachment {
-    public let attachmentPointer: AttachmentTransitTierPointer
-
-    public init(reference: AttachmentReference, attachmentPointer: AttachmentTransitTierPointer) {
-        self.attachmentPointer = attachmentPointer
-        super.init(reference: reference, attachment: attachmentPointer.attachment)
-    }
-}
-
-public class ReferencedAttachmentMediaTierPointer: ReferencedAttachment {
-    public let attachmentPointer: AttachmentMediaTierPointer
-
-    public init(reference: AttachmentReference, attachmentPointer: AttachmentMediaTierPointer) {
-        self.attachmentPointer = attachmentPointer
-        super.init(reference: reference, attachment: attachmentPointer.attachment)
     }
 }
 
