@@ -244,9 +244,10 @@ public class Attachment {
             guard
                 let durationSeconds,
                 durationSeconds.isFinite,
-                durationSeconds > 0
+                durationSeconds > 0,
+                TimeInterval(durationSeconds) <= .day
             else {
-                // Duration is required for AudioDetails.
+                // A valid duration is required for AudioDetails.
                 return nil
             }
 

@@ -56,7 +56,15 @@ struct AttachmentAudioDetailsFromProtoTest {
 
     /// Details are keyed on the duration, so a waveform without one is
     /// dropped along with it.
-    @Test(arguments: [nil, 0, -1, .nan, .infinity] as [Float?])
+    @Test(arguments: [
+        nil,
+        0,
+        -1,
+        .nan,
+        .infinity,
+        .greatestFiniteMagnitude,
+        Float(TimeInterval.week + 1),
+    ] as [Float?])
     func dropsDetailsWithoutUsableDuration(durationSeconds: Float?) {
         let waveformSamples = Data(repeating: 128, count: AudioWaveform.sampleCount)
 
