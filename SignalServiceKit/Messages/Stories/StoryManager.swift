@@ -40,6 +40,10 @@ public class StoryManager {
         localIdentifiers: LocalIdentifiers,
         transaction: DBWriteTransaction,
     ) throws {
+        guard areStoriesEnabled(transaction: transaction) else {
+            throw OWSGenericError("stories disabled [timestamp \(timestamp), author \(author)]")
+        }
+
         guard
             StoryFinder.story(
                 timestamp: timestamp,

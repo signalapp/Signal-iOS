@@ -83,6 +83,46 @@ class StoryManagerTest: SSKBaseTest {
         }
     }
 
+    func testProcessIncomingStoryMessage_dropsStoryWhenStoriesDisabled() throws {
+        let timestamp = Date().ows_millisecondsSince1970
+
+        let author = Aci.randomForTesting()
+        let storyMessage = try Self.makePrivateStory()
+
+        let profileManager = SSKEnvironment.shared.profileManagerRef as! OWSFakeProfileManager
+        profileManager.fakeUserProfiles = [
+            SignalServiceAddress(author): OWSUserProfile(address: .otherUser(SignalServiceAddress(author))),
+        ]
+        let recipientFetcher = DependenciesBridge.shared.recipientFetcher
+
+        defer {
+            write { StoryManager.setAreStoriesEnabled(true, shouldUpdateStorageService: false, transaction: $0) }
+        }
+
+        write {
+            var recipient = recipientFetcher.fetchOrCreate(serviceId: author, tx: $0)
+            profileManager.addRecipientToProfileWhitelist(&recipient, userProfileWriter: .localUser, tx: $0)
+
+            StoryManager.setAreStoriesEnabled(false, shouldUpdateStorageService: false, transaction: $0)
+
+            XCTAssertNil(try? StoryManager.processIncomingStoryMessage(
+                storyMessage,
+                timestamp: timestamp,
+                author: author,
+                localIdentifiers: .forUnitTests,
+                transaction: $0,
+            ))
+
+            // Message should not have been created.
+            let message = StoryFinder.story(
+                timestamp: timestamp,
+                author: author,
+                transaction: $0,
+            )
+            XCTAssertNil(message)
+        }
+    }
+
     func testProcessIncomingStoryMessage_dropsStoryWithBlockedAuthor() throws {
         let timestamp = Date().ows_millisecondsSince1970
 
