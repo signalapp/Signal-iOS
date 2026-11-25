@@ -215,7 +215,6 @@ public final class StoryMessage: NSObject, SDSCodableModel, Decodable {
                 from: textAttachmentProto,
                 bodyRanges: storyMessage.bodyRanges,
                 linkPreview: validatedLinkPreview?.preview,
-                transaction: transaction,
             ))
         } else {
             throw OWSAssertionError("Missing attachment for StoryMessage.")
@@ -345,7 +344,6 @@ public final class StoryMessage: NSObject, SDSCodableModel, Decodable {
                 from: textAttachmentProto,
                 bodyRanges: storyMessage.bodyRanges,
                 linkPreview: validatedLinkPreview?.preview,
-                transaction: transaction,
             ))
         } else {
             throw OWSAssertionError("Missing attachment for StoryMessage.")

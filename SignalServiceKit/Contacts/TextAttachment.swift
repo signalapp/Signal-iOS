@@ -223,7 +223,6 @@ public struct TextAttachment: Codable, Equatable {
         from proto: SSKProtoTextAttachment,
         bodyRanges: [SSKProtoBodyRange],
         linkPreview: OWSLinkPreview?,
-        transaction: DBWriteTransaction,
     ) throws {
         self.body = proto.text?.nilIfEmpty.map { StyleOnlyMessageBody(text: $0, protos: bodyRanges) }
 
@@ -257,11 +256,19 @@ public struct TextAttachment: Codable, Equatable {
         }
 
         if let gradient = proto.gradient {
+            guard gradient.angle <= 360 else {
+                throw OWSGenericError("Invalid gradient angle.")
+            }
+
             let colors: [UInt32]
             let positions: [Float]
             if !gradient.colors.isEmpty, !gradient.positions.isEmpty {
+                guard gradient.positions.allSatisfy({ $0.isFinite }) else {
+                    throw OWSGenericError("Non-finite gradient position.")
+                }
+
                 colors = Array(gradient.colors.prefix(Constants.maxGradientPoints))
-                positions = Array(gradient.positions.prefix(Constants.maxGradientPoints).map({ $0.isNaN ? 0 : $0 }))
+                positions = Array(gradient.positions.prefix(Constants.maxGradientPoints))
             } else {
                 colors = [gradient.startColor, gradient.endColor]
                 positions = [0, 1]
