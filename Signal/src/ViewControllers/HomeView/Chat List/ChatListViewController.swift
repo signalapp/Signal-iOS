@@ -1679,10 +1679,17 @@ extension ChatListViewController: ChatListFilterControlDelegate {
 
         // Because this happens in response to an interactive gesture, it feels
         // better to go a little slower than the default animation duration (0.25 sec).
-        UIView.animate(withDuration: 0.4) { [self] in
+        let animations = { [self] in
             tableView.performBatchUpdates {
                 loadCoordinator.loadIfNecessary()
             }
+        }
+        if #available(iOS 26, *) {
+            // Fixes an bug where the scroll animation and table view animations
+            // fight and unread chats far down the list fly up too high.
+            UIView.animate(springDuration: 0.4, animations: animations)
+        } else {
+            UIView.animate(withDuration: 0.4, animations: animations)
         }
     }
 }
