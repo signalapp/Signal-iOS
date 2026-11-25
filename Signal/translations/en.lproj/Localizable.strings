@@ -4060,6 +4060,24 @@
 /* Description for error sheet that says the user can no longer take this action because the group has ended. */
 "END_GROUP_ACTION_ERROR" = "This action is unavailable because the group has ended.";
 
+/* Button that ends a group and deletes its messages for all members. */
+"END_GROUP_AND_DELETE_MESSAGES_BUTTON" = "End Group and Delete Messages";
+
+/* Description in the confirmation before ending a group and deleting its messages for all members. */
+"END_GROUP_AND_DELETE_MESSAGES_DESCRIPTION" = "This will remove the group’s messages, call logs, stories, and member list for all members. The group name and who ended the group will remain.";
+
+/* Title of the confirmation before ending a group and deleting its messages for all members. Embeds {{ group name }}. */
+"END_GROUP_AND_DELETE_MESSAGES_TITLE_FORMAT" = "End “%@” and delete the group messages for everybody?";
+
+/* Button that ends a group and deletes its messages for the members whose devices support it. */
+"END_GROUP_AND_DELETE_MESSAGES_UNSUPPORTED_MEMBERS_CONTINUE_BUTTON" = "Delete Messages Anyway";
+
+/* Description in the sheet listing group members whose devices can't delete the group's messages. */
+"END_GROUP_AND_DELETE_MESSAGES_UNSUPPORTED_MEMBERS_DESCRIPTION" = "Delete messages is not available for some group members. Delete messages for everybody else?";
+
+/* Title of the sheet listing group members whose devices can't delete the group's messages. */
+"END_GROUP_AND_DELETE_MESSAGES_UNSUPPORTED_MEMBERS_TITLE" = "Some members cannot delete messages";
+
 /* Label for a banner in group settings indicating that the group has been ended */
 "END_GROUP_BANNER_LABEL" = "This group has ended.";
 
@@ -4080,6 +4098,9 @@
 
 /* End group confirmation title for a specific group. Embeds {{ group name }} */
 "END_GROUP_LABEL_SPECIFIC" = "End “%@”?";
+
+/* Description in the sheet that offers to end a group, with or without deleting its messages. */
+"END_GROUP_WITH_DELETE_OPTION_DESCRIPTION" = "Members will no longer be able to send messages or start calls in the group. They will be notified that you ended the group.";
 
 /* Label explaining that an entered 'Recovery Key' is incorrect. */
 "ENTER_ACCOUNT_ENTROPY_POOL_VIEW_INCORRECT_AEP_LABEL" = "Incorrect recovery key";
@@ -5072,10 +5093,10 @@
 "GROUP_TERMINATED_MESSAGE_SEND_ERROR" = "You can't send messages because the group has ended.";
 
 /* Message indicating that the group was terminated by the local user, who also deleted the group's messages. */
-"GROUP_TERMINATED_WITH_DATA_DELETION_BY_LOCAL_USER" = "You ended the group and deleted the group messages";
+"GROUP_TERMINATED_WITH_DATA_DELETION_BY_LOCAL_USER" = "You ended the group and deleted the group messages.";
 
 /* Message indicating that the group was terminated by a remote user, who also deleted the group's messages from the local user's device. Embeds {{ user who terminated the group }}. */
-"GROUP_TERMINATED_WITH_DATA_DELETION_BY_OTHER_USER" = "%@ ended the group and deleted the group messages on your device";
+"GROUP_TERMINATED_WITH_DATA_DELETION_BY_OTHER_USER" = "%@ ended the group and deleted the group messages.";
 
 /* Info message indicating that the group was updated by an unknown user. */
 "GROUP_UPDATED" = "Group updated.";
