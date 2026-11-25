@@ -79,6 +79,23 @@ class OWSLinkPreviewTest: XCTestCase {
         ))
     }
 
+    func testBuildValidatedLinkPreview_InvalidDate() throws {
+        let url = "https://www.youtube.com/watch?v=tP-Ipsat90c"
+        let body = "\(url)"
+        let previewBuilder = SSKProtoPreview.builder(url: url)
+        previewBuilder.setTitle("Some Youtube Video")
+        previewBuilder.setDate(UInt64.max)
+        let dataBuilder = SSKProtoDataMessage.builder()
+        dataBuilder.addPreview(try! previewBuilder.build())
+        dataBuilder.setBody(body)
+        let dataMessage = try! dataBuilder.build()
+
+        XCTAssertThrowsError(try linkPreviewManager.validateAndBuildLinkPreview(
+            from: dataMessage.preview.first!,
+            dataMessage: dataMessage,
+        ))
+    }
+
     func testBuildValidatedLinkPreview_Image() throws {
         let url = "https://www.youtube.com/watch?v=tP-Ipsat90c"
         let body = "\(url)"
