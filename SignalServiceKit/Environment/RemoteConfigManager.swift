@@ -418,7 +418,7 @@ public class RemoteConfig {
     // MARK: -
 
     public var wifiAwareDeviceTransferEnabled: Bool {
-        return !isEnabled(.wifiAwareDeviceTransferKillSwitch, defaultValue: false) && BuildFlags.wifiAwareDeviceTransfer
+        return !isEnabled(.wifiAwareDeviceTransferKillSwitch, defaultValue: false)
     }
 
     // MARK: -
