@@ -3,7 +3,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
 
+import Foundation
 import GRDB
+import LibSignalClient
 
 /// In charge of deleting attachments off the backup cdn after they've been deleted locally (or otherwise orphaned).
 public protocol OrphanedBackupAttachmentQueueRunner {
@@ -110,19 +112,18 @@ public class OrphanedBackupAttachmentQueueRunnerImpl: OrphanedBackupAttachmentQu
             loader: TaskQueueLoader<TaskRunner>,
         ) async -> TaskRecordResult {
             let (
-                localAci,
                 registrationState,
                 mediaRootBackupKey,
                 needsListMedia,
             ) = db.read { tx in
                 return (
-                    tsAccountManager.localIdentifiers(tx: tx)?.aci,
                     tsAccountManager.registrationState(tx: tx),
                     accountKeyStore.getMediaRootBackupKey(tx: tx),
                     self.listMediaManager.getNeedsQueryListMedia(tx: tx),
                 )
             }
 
+            let localAci: Aci
             switch registrationState {
             case
                 .unregistered,
@@ -143,14 +144,8 @@ public class OrphanedBackupAttachmentQueueRunnerImpl: OrphanedBackupAttachmentQu
                 // Linked devices never issue these delete requests.
                 // Cancel the task so we never run it again.
                 return .obsolete
-            case .registered:
-                break
-            }
-
-            guard let localAci else {
-                let error = OWSAssertionError("Deleting without being registered")
-                await loader.stop(reason: error)
-                return .retryableError(error)
+            case .registered(let localIdentifiers):
+                localAci = localIdentifiers.aci
             }
 
             guard let mediaRootBackupKey else {
