@@ -128,14 +128,14 @@ public class ViewOnceMessages: NSObject {
         guard let senderAci = senderAci(forMessage: message, tx: transaction) else {
             return
         }
-        guard let thread = TSContactThread.getOrCreateLocalThread(transaction: transaction) else {
+        guard let localThread = TSContactThread.getOrCreateLocalThread(transaction: transaction) else {
             owsFailDebug("Missing thread.")
             return
         }
         let readTimestamp: UInt64 = nowMs()
 
         let syncMessage = OutgoingViewOnceOpenSyncMessage(
-            localThread: thread,
+            localThread: localThread,
             senderAci: senderAci,
             message: message,
             readTimestamp: readTimestamp,
@@ -148,6 +148,10 @@ public class ViewOnceMessages: NSObject {
         SSKEnvironment.shared.messageSenderJobQueueRef.add(message: preparedMessage, transaction: transaction)
 
         if let incomingMessage = message as? TSIncomingMessage {
+            guard let thread = incomingMessage.thread(tx: transaction) else {
+                owsFailDebug("missing thread")
+                return
+            }
             let circumstance: OWSReceiptCircumstance =
                 thread.hasPendingMessageRequest(transaction: transaction)
                     ? .onThisDeviceWhilePendingMessageRequest
