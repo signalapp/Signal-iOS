@@ -308,6 +308,8 @@ class MediaGalleryFileCell: MediaTileListModeCell {
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+
         if let item {
             configure(item: item, spoilerState: spoilerState)
         }

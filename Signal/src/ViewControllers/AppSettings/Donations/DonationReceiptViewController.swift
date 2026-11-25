@@ -46,7 +46,8 @@ class DonationReceiptViewController: OWSTableViewController2 {
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.themeDidChange()
+        super.traitCollectionDidChange(previousTraitCollection)
+
         if previousTraitCollection?.userInterfaceStyle != traitCollection.userInterfaceStyle {
             updateSignalLogoImage()
         }

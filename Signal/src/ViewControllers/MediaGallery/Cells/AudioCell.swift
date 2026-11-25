@@ -368,6 +368,8 @@ class AudioCell: MediaTileListModeCell {
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+
         if let item, let spoilerState {
             configure(item: item, spoilerState: spoilerState)
         }

@@ -87,15 +87,6 @@ class QuotedReplyPreview: UIView, QuotedMessageSnippetViewDelegate {
         ])
 
         reloadMessageSnippet()
-
-        // Quoted message text is complicated and is constructed via AttributedString.
-        // Simply reload message preview view when font size changes.
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(contentSizeCategoryDidChange),
-            name: UIContentSizeCategory.didChangeNotification,
-            object: nil,
-        )
     }
 
     private func reloadMessageSnippet() {
@@ -124,9 +115,18 @@ class QuotedReplyPreview: UIView, QuotedMessageSnippetViewDelegate {
         self.quotedMessageView = quotedMessageView
     }
 
-    @objc
-    private func contentSizeCategoryDidChange(_ notification: Notification) {
-        reloadMessageSnippet()
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+
+        // Quoted message text is constructed via AttributedString, so rebuild the snippet
+        // when the font size changes.
+        if
+            let previousTraitCollection,
+            previousTraitCollection.preferredContentSizeCategory
+            != traitCollection.preferredContentSizeCategory
+        {
+            reloadMessageSnippet()
+        }
     }
 
     // MARK: QuotedMessageSnippetViewDelegate

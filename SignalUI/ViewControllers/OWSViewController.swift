@@ -236,12 +236,6 @@ open class OWSViewController: UIViewController {
             name: .OWSApplicationDidEnterBackground,
             object: nil,
         )
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(contentSizeCategoryDidChange),
-            name: UIContentSizeCategory.didChangeNotification,
-            object: nil,
-        )
     }
 
     @objc
@@ -362,6 +356,14 @@ open class OWSViewController: UIViewController {
             previousTraitCollection?.horizontalSizeClass != traitCollection.horizontalSizeClass
         {
             updateContentLayoutGuideConstraints()
+        }
+
+        if
+            let previousTraitCollection,
+            previousTraitCollection.preferredContentSizeCategory
+            != traitCollection.preferredContentSizeCategory
+        {
+            contentSizeCategoryDidChange()
         }
     }
 

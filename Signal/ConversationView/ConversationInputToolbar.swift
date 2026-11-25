@@ -128,32 +128,10 @@ class ConversationInputToolbar: UIView, AttachmentKeyboardDelegate, Conversation
             name: .OWSApplicationDidBecomeActive,
             object: nil,
         )
-
-        if #available(iOS 17, *) {
-            inputTextView.registerForTraitChanges(
-                [UITraitPreferredContentSizeCategory.self],
-            ) { [weak self] (textView: UITextView, _) in
-                self?.updateTextViewFontSize()
-            }
-        } else {
-            contentSizeChangeNotificationObserver = NotificationCenter.default.addObserver(
-                name: UIContentSizeCategory.didChangeNotification,
-            ) { [weak self] _ in
-                MainActor.assumeIsolated {
-                    self?.updateTextViewFontSize()
-                }
-            }
-        }
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
-    }
-
-    deinit {
-        if let contentSizeChangeNotificationObserver {
-            NotificationCenter.default.removeObserver(contentSizeChangeNotificationObserver)
-        }
     }
 
     // MARK: Layout Configuration.
@@ -1750,9 +1728,6 @@ class ConversationInputToolbar: UIView, AttachmentKeyboardDelegate, Conversation
 
     // MARK: Content Size Change Handling
 
-    // Unused on iOS 17 and later.
-    private var contentSizeChangeNotificationObserver: NotificationCenter.Observer?
-
     private func updateTextViewFontSize() {
         inputTextView.font = .dynamicTypeBody
         updateHeightWithTextView(inputTextView)
@@ -3293,6 +3268,14 @@ class ConversationInputToolbar: UIView, AttachmentKeyboardDelegate, Conversation
 
         if #unavailable(iOS 26), let legacyBackgroundView, let legacyBackgroundBlurView {
             updateBackgroundColors(backgroundView: legacyBackgroundView, backgroundBlurView: legacyBackgroundBlurView)
+        }
+
+        if
+            let previousTraitCollection,
+            previousTraitCollection.preferredContentSizeCategory
+            != traitCollection.preferredContentSizeCategory
+        {
+            updateTextViewFontSize()
         }
 
         // Starting with iOS 17 UIKit messes up keyboard layout guide on rotation if custom keyboard is up.

@@ -254,6 +254,8 @@ class UsernameSelectionViewController: OWSViewController, OWSNavigationChildCont
     }
 
     override func contentSizeCategoryDidChange() {
+        super.contentSizeCategoryDidChange()
+
         headerView.updateFontsForCurrentPreferredContentSize()
         usernameTextFieldWrapper.updateFontsForCurrentPreferredContentSize()
     }
