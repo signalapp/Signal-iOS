@@ -1424,6 +1424,19 @@ private class AnimationController: NSObject, UIViewControllerAnimatedTransitioni
             return transitionContext.completeTransition(false)
         }
 
+        // Because `popViewController` is being called with an animation, the
+        // split view controller registers its own layout work to run in an
+        // `animate(alongsideTransition:completion:)` which is meant to run
+        // alongside the next animation in `animateTransition(using:)` function,
+        // but when `toView` is added below, some `UIButton` is updating its
+        // `configuration` which automatically opens a `UIView.animate`,
+        // capturing the split view's layout block. That causes `toView` to lay
+        // out while Auto Layout is mid-update, leaving subview offset. This
+        // line forces capture of that layout before the views are added.
+        if #available(iOS 26, *) {
+            UIView.animate(withDuration: 0, animations: {})
+        }
+
         let containerView = transitionContext.containerView
         let directionMultiplier: CGFloat = CurrentAppContext().isRTL ? -1 : 1
 
