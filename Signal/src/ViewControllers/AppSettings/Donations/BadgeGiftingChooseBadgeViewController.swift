@@ -144,66 +144,59 @@ public class BadgeGiftingChooseBadgeViewController: OWSTableViewController2 {
     // MARK: - Table contents
 
     private func updateTableContents() {
-        self.contents = OWSTableContents(sections: getTableSections())
-    }
+        let introSection = OWSTableSection()
+        introSection.customHeaderView = {
+            let imageView = UIImageView(image: UIImage(named: "badge-gifting-promo-image"))
+            imageView.contentMode = .scaleAspectFit
+            let imageViewContainer = UIView()
+            imageViewContainer.addSubview(imageView)
+            imageView.translatesAutoresizingMaskIntoConstraints = false
+            imageViewContainer.addConstraints([
+                imageView.topAnchor.constraint(equalTo: imageViewContainer.topAnchor),
+                imageView.leadingAnchor.constraint(greaterThanOrEqualTo: imageViewContainer.leadingAnchor),
+                imageView.centerXAnchor.constraint(equalTo: imageViewContainer.centerXAnchor),
+                imageView.bottomAnchor.constraint(equalTo: imageViewContainer.bottomAnchor),
+            ])
 
-    private func getTableSections() -> [OWSTableSection] {
-        let introSection: OWSTableSection = {
-            let section = OWSTableSection()
-            section.hasBackground = false
-            section.customHeaderView = {
-                let imageView = UIImageView(image: UIImage(named: "badge-gifting-promo-image"))
-                imageView.contentMode = .scaleAspectFit
-                let imageViewContainer = UIView.container()
-                imageViewContainer.addSubview(imageView)
-                imageView.translatesAutoresizingMaskIntoConstraints = false
-                imageViewContainer.addConstraints([
-                    imageView.topAnchor.constraint(equalTo: imageViewContainer.topAnchor),
-                    imageView.leadingAnchor.constraint(greaterThanOrEqualTo: imageViewContainer.leadingAnchor),
-                    imageView.centerXAnchor.constraint(equalTo: imageViewContainer.centerXAnchor),
-                    imageView.bottomAnchor.constraint(equalTo: imageViewContainer.bottomAnchor),
-                ])
+            let titleLabel = UILabel.title2Label(text: OWSLocalizedString(
+                "DONATION_ON_BEHALF_OF_A_FRIEND_CHOOSE_BADGE_TITLE",
+                comment: "Users can donate on behalf of a friend, and the friend will receive a badge. This is the title on the screen where users choose the badge their friend will receive.",
+            ))
 
-                let titleLabel = UILabel.title2Label(text: OWSLocalizedString(
-                    "DONATION_ON_BEHALF_OF_A_FRIEND_CHOOSE_BADGE_TITLE",
-                    comment: "Users can donate on behalf of a friend, and the friend will receive a badge. This is the title on the screen where users choose the badge their friend will receive.",
-                ))
-                titleLabel.setCompressionResistanceVerticalHigh()
-                let subtitleLabel = UILabel.explanationTextLabel(text: OWSLocalizedString(
-                    "DONATION_ON_BEHALF_OF_A_FRIEND_CHOOSE_BADGE_DESCRIPTION",
-                    comment: "Users can donate on behalf of a friend, and the friend will receive a badge. This is a short paragraph on the screen where users choose the badge their friend will receive.",
-                ))
-                subtitleLabel.setCompressionResistanceVerticalHigh()
+            let subtitleLabel = UILabel.explanationTextLabel(text: OWSLocalizedString(
+                "DONATION_ON_BEHALF_OF_A_FRIEND_CHOOSE_BADGE_DESCRIPTION",
+                comment: "Users can donate on behalf of a friend, and the friend will receive a badge. This is a short paragraph on the screen where users choose the badge their friend will receive.",
+            ))
 
-                let introStack = UIStackView(arrangedSubviews: [
-                    imageViewContainer,
-                    titleLabel,
-                    subtitleLabel,
-                ])
-                introStack.axis = .vertical
-                introStack.spacing = 12
+            let stackView = UIStackView(arrangedSubviews: [
+                imageViewContainer,
+                titleLabel,
+                subtitleLabel,
+            ])
+            stackView.axis = .vertical
+            stackView.spacing = 12
+            stackView.isLayoutMarginsRelativeArrangement = true
+            stackView.directionalLayoutMargins = .init(top: 0, leading: 0, bottom: 20, trailing: 0)
 
-                return introStack
-            }()
-            return section
+            return stackView
         }()
 
-        var result: [OWSTableSection] = [introSection]
+        var sections: [OWSTableSection] = [introSection]
 
         switch state {
         case .initializing, .loading:
-            result += loadingSections()
+            sections += loadingSections()
         case .loadFailed:
-            result += loadFailedSections()
+            sections += loadFailedSections()
         case let .loaded(selectedCurrencyCode, giftConfiguration, _):
-            result += loadedSections(
+            sections += loadedSections(
                 selectedCurrencyCode: selectedCurrencyCode,
                 badge: giftConfiguration.badge,
                 pricesByCurrencyCode: giftConfiguration.presetAmount,
             )
         }
 
-        return result
+        self.contents = OWSTableContents(sections: sections)
     }
 
     private func loadingSections() -> [OWSTableSection] {

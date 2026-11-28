@@ -224,44 +224,44 @@ class PhoneNumberPrivacySettingsViewController: OWSTableViewController2 {
 
         // Add all of the possible footer descriptions so that the height
         // doesn't change when the selected setting changes.
+        let textInsets = OWSTableViewController2.footerTextInsets
         let container = UIView.container()
         [
             sharingDescriptionEverybody,
             sharingDescriptionNobodyDiscoverabilityNobody,
             sharingDescriptionNobodyDiscoverabilityEverybody,
         ].forEach { textView in
+            textView.translatesAutoresizingMaskIntoConstraints = false
             container.addSubview(textView)
-            textView.autoPinEdges(toSuperviewEdgesExcludingEdge: .bottom)
-            textView.autoPinEdge(toSuperviewEdge: .bottom, relation: .greaterThanOrEqual)
+            NSLayoutConstraint.activate([
+                textView.topAnchor.constraint(equalTo: container.topAnchor, constant: textInsets.top),
+                textView.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: textInsets.leading),
+                textView.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -textInsets.trailing),
+                textView.bottomAnchor.constraint(lessThanOrEqualTo: container.bottomAnchor, constant: -textInsets.bottom),
+            ])
         }
         return container
     }
 
     private func sharingDescriptionEverybody() -> UITextView {
-        let textView = buildFooterTextView(withDeepInsets: true)
-        textView.text = OWSLocalizedString(
+        buildFooterTextView(text: OWSLocalizedString(
             "PHONE_NUMBER_SHARING_EVERYBODY_DESCRIPTION",
             comment: "A user friendly description of the 'everybody' phone number sharing mode.",
-        )
-        return textView
+        ))
     }
 
     private func sharingDescriptionNobodyDiscoverabilityNobody() -> UITextView {
-        let textView = buildFooterTextView(withDeepInsets: true)
-        textView.text = OWSLocalizedString(
+        buildFooterTextView(text: OWSLocalizedString(
             "PHONE_NUMBER_SHARING_NOBODY_DESCRIPTION_DISCOVERABILITY_NOBODY",
             comment: "A user-friendly description of the 'nobody' phone number sharing mode when phone number discovery is set to 'nobody'.",
-        )
-        return textView
+        ))
     }
 
     private func sharingDescriptionNobodyDiscoverabilityEverybody() -> UITextView {
-        let textView = buildFooterTextView(withDeepInsets: true)
-        textView.text = OWSLocalizedString(
+        buildFooterTextView(text: OWSLocalizedString(
             "PHONE_NUMBER_SHARING_NOBODY_DESCRIPTION_DISCOVERABILITY_EVERYBODY",
             comment: "A user-friendly description of the 'nobody' phone number sharing mode when phone number discovery is set to 'everybody'.",
-        )
-        return textView
+        ))
     }
 }
 

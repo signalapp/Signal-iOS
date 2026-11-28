@@ -364,7 +364,7 @@ class PaymentsDetailViewController: OWSTableViewController2, DatabaseChangeDeleg
         let footerStack = UIStackView(arrangedSubviews: [footerLabel])
         footerStack.axis = .vertical
         footerStack.alignment = .fill
-        footerStack.layoutMargins = .init(hMargin: Self.cellHInnerMargin, vMargin: 12)
+        footerStack.directionalLayoutMargins = OWSTableViewController2.footerTextInsets
         footerStack.isLayoutMarginsRelativeArrangement = true
         section.customFooterView = footerStack
 

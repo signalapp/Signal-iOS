@@ -466,7 +466,6 @@ class UsernameLinkPresentQRCodeViewController: OWSTableViewController2 {
         bottomSection.hasSeparators = false
         bottomSection.hasBackground = false
 
-        defaultSpacingBetweenSections = 0
         contents = OWSTableContents(sections: [
             topSection,
             bottomSection,

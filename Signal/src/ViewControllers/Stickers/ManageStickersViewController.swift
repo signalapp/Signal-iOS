@@ -505,14 +505,23 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
                 let section = OWSTableSection()
                 section.hasSeparators = true
                 section.customHeaderView = {
-                    let titleLabel = UILabel.headlineLabel(text: OWSLocalizedString("STICKERS_MANAGE_VIEW_AVAILABLE_BUILT_IN_PACKS_SECTION_TITLE", comment: "Title for the 'available built-in stickers' section of the 'manage stickers' view."), semibold: true)
-                    titleLabel.setCompressionResistanceVerticalHigh()
+                    let titleLabel = UILabel.headlineLabel(
+                        text: OWSLocalizedString(
+                            "STICKERS_MANAGE_VIEW_AVAILABLE_BUILT_IN_PACKS_SECTION_TITLE",
+                            comment: "Title for the 'available built-in stickers' section of the 'manage stickers' view.",
+                        ),
+                        semibold: true,
+                    )
+                    titleLabel.translatesAutoresizingMaskIntoConstraints = false
                     let container = UIView()
+                    container.directionalLayoutMargins = OWSTableViewController2.headerTextInsets
                     container.addSubview(titleLabel)
-                    titleLabel.autoPinEdge(toSuperviewEdge: .leading, withInset: Self.cellHInnerMargin)
-                    titleLabel.autoPinEdge(toSuperviewEdge: .trailing, withInset: Self.cellHInnerMargin)
-                    titleLabel.autoPinEdge(toSuperviewEdge: .top, withInset: defaultSpacingBetweenSections + 12)
-                    titleLabel.autoPinEdge(toSuperviewEdge: .bottom, withInset: 10)
+                    NSLayoutConstraint.activate([
+                        titleLabel.topAnchor.constraint(equalTo: container.layoutMarginsGuide.topAnchor),
+                        titleLabel.leadingAnchor.constraint(equalTo: container.layoutMarginsGuide.leadingAnchor),
+                        titleLabel.trailingAnchor.constraint(equalTo: container.layoutMarginsGuide.trailingAnchor),
+                        titleLabel.bottomAnchor.constraint(equalTo: container.layoutMarginsGuide.bottomAnchor),
+                    ])
                     return container
                 }()
 
@@ -593,11 +602,20 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
             if (!filteredNonDefaultStickerPackSources.isEmpty) {
                 let knownSection = OWSTableSection()
                 knownSection.customHeaderView = {
-                    let titleLabel = UILabel.headlineLabel(text: OWSLocalizedString("STICKERS_MANAGE_VIEW_AVAILABLE_KNOWN_PACKS_SECTION_TITLE", comment: "Title for the 'available known stickers' section of the 'manage stickers' view."), semibold: true)
+                    let titleLabel = UILabel.headlineLabel(
+                        text: OWSLocalizedString(
+                            "STICKERS_MANAGE_VIEW_AVAILABLE_KNOWN_PACKS_SECTION_TITLE",
+                            comment: "Title for the 'available known stickers' section of the 'manage stickers' view.",
+                        ),
+                        semibold: true,
+                    )
                     titleLabel.setCompressionResistanceVerticalHigh()
 
                     let subtitleLabel = UILabel()
-                    subtitleLabel.text = OWSLocalizedString("STICKERS_MANAGE_VIEW_AVAILABLE_KNOWN_PACKS_SECTION_SUBTITLE", comment: "Subtitle for the section of known stickers in the manage stickers view")
+                    subtitleLabel.text = OWSLocalizedString(
+                        "STICKERS_MANAGE_VIEW_AVAILABLE_KNOWN_PACKS_SECTION_SUBTITLE",
+                        comment: "Subtitle for the section of known stickers in the manage stickers view",
+                    )
                     subtitleLabel.setCompressionResistanceVerticalHigh()
                     subtitleLabel.textAlignment = .natural
                     subtitleLabel.font = OWSTableViewController2.defaultFooterFont
@@ -609,13 +627,7 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
                     introStack.spacing = 4
                     introStack.alignment = .leading
                     introStack.isLayoutMarginsRelativeArrangement = true
-                    introStack.directionalLayoutMargins = NSDirectionalEdgeInsets(
-                        top: defaultSpacingBetweenSections,
-                        leading: Self.cellHInnerMargin,
-                        bottom: 10,
-                        trailing: Self.cellHInnerMargin,
-                    )
-
+                    introStack.directionalLayoutMargins = OWSTableViewController2.headerTextInsets
                     return introStack
                 }()
 

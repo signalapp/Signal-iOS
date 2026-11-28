@@ -127,8 +127,8 @@ public class GroupMemberRequestsAndInvitesViewController: OWSTableViewController
         let modeHeader = UIStackView(arrangedSubviews: [segmentedControl])
         modeHeader.axis = .vertical
         modeHeader.alignment = .fill
-        modeHeader.layoutMargins = UIEdgeInsets(top: 20, leading: 20, bottom: 0, trailing: 20)
         modeHeader.isLayoutMarginsRelativeArrangement = true
+        modeHeader.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 20, leading: 0, bottom: 0, trailing: 0)
         modeSection.customHeaderView = modeHeader
         contents.add(modeSection)
 

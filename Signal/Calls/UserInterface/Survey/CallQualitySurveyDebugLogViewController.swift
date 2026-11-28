@@ -135,7 +135,13 @@ final class SurveyDebugLogViewController: CallQualitySurveySheetViewController {
             .color(.Signal.secondaryLabel),
         )
         container.addSubview(textView)
-        textView.autoPinEdgesToSuperviewEdges(with: .init(top: 12, leading: 20, bottom: 0, trailing: 20))
+        let insets = OWSTableViewController2.footerTextInsets
+        textView.autoPinEdgesToSuperviewEdges(with: UIEdgeInsets(
+            top: insets.top,
+            leading: insets.leading,
+            bottom: insets.bottom,
+            trailing: insets.trailing,
+        ))
 
         return container
     }

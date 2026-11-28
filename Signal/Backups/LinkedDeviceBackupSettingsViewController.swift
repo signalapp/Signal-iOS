@@ -169,7 +169,10 @@ final class LinkedDeviceBackupSettingsViewController: OWSTableViewController2 {
         }
 
         let onDeviceSection = OWSTableSection()
-        onDeviceSection.customHeaderView = buildOtherWaysHeaderView()
+        onDeviceSection.headerTitle = OWSLocalizedString(
+            "BACKUP_SETTINGS_LANDING_OTHER_WAYS_HEADER",
+            comment: "Section header on the Backups settings landing page.",
+        )
         onDeviceSection.footerTitle = OWSLocalizedString(
             "BACKUP_SETTINGS_LANDING_ON_DEVICE_BACKUPS_FOOTER",
             comment: "Footer text below the On-Device Backups row on the Backups settings landing page.",
@@ -428,25 +431,6 @@ final class LinkedDeviceBackupSettingsViewController: OWSTableViewController2 {
             logger.warn("Failed to fetch backup subscription on linked device: \(error)")
             return .unavailable
         }
-    }
-
-    private func buildOtherWaysHeaderView() -> UIView {
-        let label = UILabel()
-        label.text = OWSLocalizedString(
-            "BACKUP_SETTINGS_LANDING_OTHER_WAYS_HEADER",
-            comment: "Section header on the Backups settings landing page.",
-        )
-        label.font = .dynamicTypeHeadlineClamped
-        label.textColor = .Signal.label
-        label.numberOfLines = 0
-
-        let container = UIView()
-        container.addSubview(label)
-        label.autoPinEdge(toSuperviewEdge: .leading, withInset: Self.cellHInnerMargin)
-        label.autoPinEdge(toSuperviewEdge: .trailing, withInset: Self.cellHInnerMargin)
-        label.autoPinEdge(toSuperviewEdge: .top, withInset: defaultSpacingBetweenSections + 12)
-        label.autoPinEdge(toSuperviewEdge: .bottom, withInset: 10)
-        return container
     }
 
     private func buildOnDeviceBackupsItem() -> OWSTableItem {

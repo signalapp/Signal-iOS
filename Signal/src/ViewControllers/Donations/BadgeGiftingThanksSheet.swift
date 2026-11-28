@@ -16,8 +16,6 @@ class BadgeGiftingThanksSheet: OWSTableViewController2 {
 
         super.init()
 
-        defaultSpacingBetweenSections = 16
-
         if let presentationController = sheetPresentationController {
             presentationController.detents = [.medium()]
             presentationController.prefersGrabberVisible = true
@@ -33,7 +31,7 @@ class BadgeGiftingThanksSheet: OWSTableViewController2 {
     private static func tableCell() -> UITableViewCell {
         let cell = OWSTableItem.newCell()
         cell.selectionStyle = .none
-        cell.layoutMargins = UIEdgeInsets(hMargin: 24, vMargin: 0)
+        cell.layoutMargins = UIEdgeInsets(hMargin: 24, vMargin: 8)
         cell.contentView.layoutMargins = .zero
         return cell
     }

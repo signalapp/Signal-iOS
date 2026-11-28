@@ -5,7 +5,7 @@
 
 import SignalServiceKit
 
-public protocol NewStoryHeaderDelegate: AnyObject, OWSTableViewController2 {
+public protocol NewStoryHeaderDelegate: AnyObject, UIViewController {
     func newStoryHeaderView(_ newStoryHeaderView: NewStoryHeaderView, didCreateNewStoryItems items: [StoryConversationItem])
 }
 
@@ -21,16 +21,8 @@ public class NewStoryHeaderView: UIStackView {
 
         super.init(frame: .zero)
 
-        axis = .horizontal
         isLayoutMarginsRelativeArrangement = true
-        layoutMargins = .init(
-            top: 11,
-            leading: OWSTableViewController2.defaultHeaderTextHorizontalInset,
-            bottom: 14,
-            trailing: 0,
-        )
-        layoutMargins.left += delegate.tableView.safeAreaInsets.left
-        layoutMargins.right += delegate.tableView.safeAreaInsets.right
+        directionalLayoutMargins = OWSTableViewController2.headerTextInsets
 
         let textView = UILabel()
         textView.textColor = OWSTableViewController2.defaultHeaderTextColor
@@ -51,7 +43,7 @@ public class NewStoryHeaderView: UIStackView {
         configuration.titleTextAttributesTransformer = .defaultFont(.dynamicTypeFootnoteClamped.semibold())
         configuration.contentInsets = .init(hMargin: 12, vMargin: 6)
         configuration.baseForegroundColor = .Signal.label
-        configuration.baseBackgroundColor = delegate.cellBackgroundColor
+        configuration.baseBackgroundColor = OWSTableViewController2.defaultCellBackgroundColor
         configuration.cornerStyle = .capsule
         let newStoryButton = UIButton(configuration: configuration)
         newStoryButton.showsMenuAsPrimaryAction = true

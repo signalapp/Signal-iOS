@@ -21,11 +21,27 @@ public class OWSTableSection {
     public var headerTextViewDelegate: UITextViewDelegate?
     public var footerTextViewDelegate: UITextViewDelegate?
 
-    public var customHeaderView: UIView?
+    /// Set this to a non-zero value when you want custom spacing above the first cell in the section.
+    /// It would be an error to set this for a section that has either `customHeaderView`
+    /// or `headerTitle` or `headerAttributedTitle` set.
     public var customHeaderHeight: CGFloat?
-
-    public var customFooterView: UIView?
+    /// Set this to a non-zero value when you want custom spacing below the last cell in the section.
+    /// It would be an error to set this for a section that has either `customFooterView`
+    /// or `footerTitle` or `footerAttributedTitle` set.
     public var customFooterHeight: CGFloat?
+
+    public var customHeaderView: UIView?
+    public var customFooterView: UIView?
+
+    /// - returns: `true` if section has either title or a custom header view.
+    public var hasHeader: Bool {
+        customHeaderView != nil || !(headerTitle?.isEmpty ?? true) || !(headerAttributedTitle?.isEmpty ?? true)
+    }
+
+    /// - returns: `true` if section has either footer text or a custom footer view.
+    public var hasFooter: Bool {
+        customFooterView != nil || !(footerTitle?.isEmpty ?? true) || !(footerAttributedTitle?.isEmpty ?? true)
+    }
 
     public var hasBackground = true
     public var hasSeparators = true

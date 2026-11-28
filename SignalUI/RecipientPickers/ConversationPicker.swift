@@ -749,14 +749,11 @@ open class ConversationPickerViewController: OWSTableViewController2 {
         to section: OWSTableSection,
     ) -> UIView {
         let container = UIView()
-        container.preservesSuperviewLayoutMargins = true
-
         container.addSubview(previewView)
-        previewView.autoPinEdge(toSuperviewEdge: .top, withInset: 3)
-        previewView.autoPinEdge(toSuperviewEdge: .bottom, withInset: 3)
+        previewView.autoPinEdge(toSuperviewEdge: .top, withInset: 4)
+        previewView.autoPinEdge(toSuperviewEdge: .bottom, withInset: 4)
         previewView.autoHCenterInSuperview()
         previewView.autoSetDimensions(to: Self.mediaPreviewSize)
-
         section.customHeaderView = container
         return container
     }
@@ -990,7 +987,7 @@ open class ConversationPickerViewController: OWSTableViewController2 {
                 storyConversationItem.isMyStory,
                 SSKEnvironment.shared.databaseStorageRef.read(block: { !StoryManager.hasSetMyStoriesPrivacy(transaction: $0) })
             {
-                // Show first time story privacy settings if selecting my story and settings have'nt been
+                // Show first time story privacy settings if selecting my story and settings haven't been
                 // changed before.
 
                 // Reload the row when we show the sheet, and when it goes away, so we reflect changes.

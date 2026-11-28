@@ -287,13 +287,9 @@ class BadgeIssueSheet: OWSTableSheetViewController {
     }
 
     override func tableContents() -> OWSTableContents {
-        let contents = OWSTableContents()
-
         let headerSection = OWSTableSection()
         headerSection.hasBackground = false
         headerSection.customHeaderHeight = 1
-        contents.add(headerSection)
-
         headerSection.add(.init(customCellBlock: { [weak self] in
             let cell = OWSTableItem.newCell()
             guard let self else { return cell }
@@ -355,11 +351,10 @@ class BadgeIssueSheet: OWSTableSheetViewController {
             stackView.setCustomSpacing(24, after: bodyLabel)
 
             return cell
-        }, actionBlock: nil))
+        }))
 
         let buttonSection = OWSTableSection()
         buttonSection.hasBackground = false
-        contents.add(buttonSection)
         buttonSection.add(.init(customCellBlock: { [weak self] in
             let cell = OWSTableItem.newCell()
             cell.selectionStyle = .none
@@ -386,9 +381,9 @@ class BadgeIssueSheet: OWSTableSheetViewController {
             stackView.autoPinEdgesToSuperviewEdges()
 
             return cell
-        }, actionBlock: nil))
+        }))
 
-        return contents
+        return OWSTableContents(sections: [headerSection, buttonSection])
     }
 
     override func willDismissInteractively() {

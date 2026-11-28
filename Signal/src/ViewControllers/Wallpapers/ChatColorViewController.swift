@@ -133,7 +133,7 @@ class ChatColorViewController: OWSTableViewController2 {
 
         let colorsSection = OWSTableSection()
         colorsSection.customHeaderHeight = 14
-        colorsSection.add(OWSTableItem { [weak self] in
+        colorsSection.add(OWSTableItem(customCellBlock: { [weak self] in
             let cell = OWSTableItem.newCell()
             guard let self else { return cell }
 
@@ -143,7 +143,7 @@ class ChatColorViewController: OWSTableViewController2 {
             cell.contentView.addSubview(chatColorPicker)
             chatColorPicker.autoPinEdgesToSuperviewMargins()
             return cell
-        } actionBlock: {})
+        }))
         contents.add(colorsSection)
 
         self.contents = contents

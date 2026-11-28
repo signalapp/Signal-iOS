@@ -304,12 +304,7 @@ class AvatarEditViewController: OWSViewController, OWSNavigationChildController,
         label.font = OWSTableViewController2.defaultHeaderFont
 
         let view = UIView()
-        view.directionalLayoutMargins = NSDirectionalEdgeInsets(
-            top: 32,
-            leading: OWSTableViewController2.defaultHeaderTextHorizontalInset,
-            bottom: 12,
-            trailing: OWSTableViewController2.defaultHeaderTextHorizontalInset,
-        )
+        view.directionalLayoutMargins = OWSTableViewController2.standaloneHeaderTextInsets
         view.addSubview(label)
         label.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([

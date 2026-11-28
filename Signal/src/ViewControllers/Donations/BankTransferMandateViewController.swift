@@ -58,7 +58,7 @@ class BankTransferMandateViewController: OWSTableViewController2, UITextViewDele
         switch state {
         case .loading, .failed:
             // TODO: Show a different state if the loading failed
-            section.customFooterView = Self.makeLoadingview()
+            section.customFooterView = Self.makeLoadingView()
         case .loaded(let mandateText):
             section.add(Self.makeBodyLabelCell(text: mandateText))
         }
@@ -146,10 +146,19 @@ class BankTransferMandateViewController: OWSTableViewController2, UITextViewDele
         return container
     }
 
-    private static func makeLoadingview() -> UIActivityIndicatorView {
-        let result = UIActivityIndicatorView(style: .medium)
-        result.startAnimating()
-        return result
+    private static func makeLoadingView() -> UIView {
+        let activityIndicator = UIActivityIndicatorView(style: .medium)
+        activityIndicator.translatesAutoresizingMaskIntoConstraints = false
+        activityIndicator.startAnimating()
+
+        let containerView = UIView()
+        containerView.addSubview(activityIndicator)
+        NSLayoutConstraint.activate([
+            activityIndicator.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 24),
+            activityIndicator.centerYAnchor.constraint(equalTo: containerView.centerYAnchor),
+            activityIndicator.centerXAnchor.constraint(equalTo: containerView.centerXAnchor),
+        ])
+        return containerView
     }
 
     private static func makeBodyLabelCell(text: String) -> OWSTableItem {

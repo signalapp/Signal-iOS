@@ -479,31 +479,20 @@ class MessageDetailViewController: OWSTableViewController2 {
 
             let sectionTitle = sectionTitle(for: statusGroup)
             if let iconName = sectionIconName(for: statusGroup) {
-                let headerView = UIView()
-                headerView.layoutMargins = .init(
-                    top: defaultSpacingBetweenSections + 12,
-                    left: OWSTableViewController2.defaultHeaderTextHorizontalInset,
-                    bottom: 10,
-                    right: Self.cellHInnerMargin,
-                )
-
                 let label = UILabel()
                 label.textColor = OWSTableViewController2.defaultHeaderTextColor
                 label.font = OWSTableViewController2.defaultHeaderFont
                 label.text = sectionTitle
 
-                headerView.addSubview(label)
-                label.autoPinHeightToSuperviewMargins()
-                label.autoPinEdge(toSuperviewMargin: .leading)
-
                 let iconView = UIImageView(image: UIImage(named: iconName))
                 iconView.contentMode = .scaleAspectFit
                 iconView.tintColor = OWSTableViewController2.defaultHeaderTextColor
-                headerView.addSubview(iconView)
-                iconView.autoAlignAxis(.horizontal, toSameAxisOf: label)
-                iconView.autoPinEdge(.leading, to: .trailing, of: label)
-                iconView.autoPinEdge(toSuperviewMargin: .trailing)
                 iconView.autoSetDimension(.height, toSize: 12)
+
+                let headerView = UIStackView(arrangedSubviews: [label, .hStretchingSpacer(), iconView])
+                headerView.alignment = .center
+                headerView.isLayoutMarginsRelativeArrangement = true
+                headerView.directionalLayoutMargins = OWSTableViewController2.headerTextInsets
 
                 section.customHeaderView = headerView
             } else {

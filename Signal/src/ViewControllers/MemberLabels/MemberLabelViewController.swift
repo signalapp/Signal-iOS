@@ -236,12 +236,7 @@ class MemberLabelViewController: OWSViewController, UITextFieldDelegate, CVCompo
         sectionTitle.textColor = OWSTableViewController2.defaultHeaderTextColor
         sectionTitle.translatesAutoresizingMaskIntoConstraints = false
         let sectionTitleContainer = UIView()
-        sectionTitleContainer.directionalLayoutMargins = .init(
-            top: 24,
-            leading: OWSTableViewController2.defaultHeaderTextHorizontalInset,
-            bottom: 12,
-            trailing: OWSTableViewController2.defaultHeaderTextHorizontalInset,
-        )
+        sectionTitleContainer.directionalLayoutMargins = OWSTableViewController2.standaloneHeaderTextInsets
         sectionTitleContainer.addSubview(sectionTitle)
         NSLayoutConstraint.activate([
             sectionTitle.topAnchor.constraint(equalTo: sectionTitleContainer.layoutMarginsGuide.topAnchor),

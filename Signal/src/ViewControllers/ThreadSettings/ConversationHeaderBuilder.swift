@@ -26,7 +26,6 @@ struct ConversationHeaderBuilder {
         static let search = Options(rawValue: 1 << 4)
 
         static let renderLocalUserAsNoteToSelf = Options(rawValue: 1 << 5)
-        static let noBackground = Options(rawValue: 1 << 6)
     }
 
     private enum StatusPill {
@@ -711,27 +710,14 @@ struct ConversationHeaderBuilder {
     }
 
     private func build() -> UIView {
-        let headerView = UITableViewHeaderFooterView()
-        if !options.contains(.noBackground) {
-            var backgroundConfiguration = UIBackgroundConfiguration.clear()
-            backgroundConfiguration.backgroundColor = OWSTableViewController2.tableBackgroundColor
-            headerView.backgroundConfiguration = backgroundConfiguration
-        }
-
         let stackView = UIStackView(arrangedSubviews: subviews)
         stackView.axis = .vertical
         stackView.alignment = .center
         stackView.isUserInteractionEnabled = true
-        stackView.translatesAutoresizingMaskIntoConstraints = false
+        stackView.isLayoutMarginsRelativeArrangement = true
+        stackView.directionalLayoutMargins = .init(top: 0, leading: 0, bottom: 24, trailing: 0)
         stackView.accessibilityIdentifier = UIView.accessibilityIdentifier(in: delegate, name: "mainSectionHeader")
-        headerView.contentView.addSubview(stackView)
-        NSLayoutConstraint.activate([
-            stackView.leadingAnchor.constraint(equalTo: headerView.contentView.leadingAnchor),
-            stackView.trailingAnchor.constraint(equalTo: headerView.contentView.trailingAnchor),
-            stackView.topAnchor.constraint(equalTo: headerView.contentView.topAnchor),
-            stackView.bottomAnchor.constraint(equalTo: headerView.contentView.bottomAnchor, constant: -24),
-        ])
-        return headerView
+        return stackView
     }
 }
 
@@ -867,7 +853,7 @@ extension ConversationSettingsViewController: ConversationHeaderDelegate {
     func buildMainHeader() -> UIView {
         let options: ConversationHeaderBuilder.Options
         if thread.isReleaseNotesThread {
-            options = [.mute, .search, .noBackground]
+            options = [.mute, .search]
         } else if isTerminatedGroup {
             options = [.mute, .search]
         } else if isCallDetails {

@@ -147,15 +147,14 @@ class MemberActionSheet: OWSTableSheetViewController {
         contents.add(topSpacerSection)
 
         let section = OWSTableSection()
-        contents.add(section)
-
         section.customHeaderView = ConversationHeaderBuilder.buildHeader(
             for: thread,
             sizeClass: .eighty,
-            options: [.message, .videoCall, .audioCall, .noBackground],
+            options: [.message, .videoCall, .audioCall],
             memberLabel: memberLabel,
             delegate: self,
         )
+        contents.add(section)
 
         // If the local user, show no options.
         guard !address.isLocalAddress else {

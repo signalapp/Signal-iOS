@@ -152,11 +152,11 @@ class EditHistoryTableSheetViewController: OWSTableSheetViewController, CVCompon
             comment: "Label for Edit History modal",
         )
 
-        let section = OWSTableSection()
-        section.headerTitle = header
-        section.hasBackground = true
+        let section = OWSTableSection(
+            title: header,
+            items: [createMessageListTableItem(items: renderItems)],
+        )
         section.hasSeparators = false
-        section.add(createMessageListTableItem(items: renderItems))
         contents.add(section)
 
         return contents

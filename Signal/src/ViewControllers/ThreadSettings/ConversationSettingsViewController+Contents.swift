@@ -110,10 +110,6 @@ extension ConversationSettingsViewController {
             contents.add(buildInternalSection())
         }
 
-        let emptySection = OWSTableSection()
-        emptySection.customFooterHeight = 24
-        contents.add(emptySection)
-
         let setContents = {
             self.setContents(contents, shouldReload: shouldReload)
         }
@@ -1115,28 +1111,12 @@ extension ConversationSettingsViewController {
     }
 
     private func buildGroupMembershipSectionHeader(title: String) -> UIView {
-        let headerView = UIStackView()
-        headerView.axis = .horizontal
-        headerView.alignment = .center
-        headerView.isLayoutMarginsRelativeArrangement = true
-        headerView.layoutMargins = UIEdgeInsets(
-            top: defaultSpacingBetweenSections,
-            leading: OWSTableViewController2.defaultHeaderTextHorizontalInset,
-            bottom: 1,
-            trailing: 0,
-        )
-        headerView.layoutMargins.left += tableView.safeAreaInsets.left
-        headerView.layoutMargins.right += tableView.safeAreaInsets.right
-
         let titleLabel = UILabel()
         titleLabel.text = title
         titleLabel.textColor = OWSTableViewController2.defaultHeaderTextColor
         titleLabel.font = OWSTableViewController2.defaultHeaderFont
         titleLabel.numberOfLines = 0
         titleLabel.accessibilityTraits = .header
-        headerView.addArrangedSubview(titleLabel)
-
-        headerView.addArrangedSubview(.hStretchingSpacer())
 
         let searchButton = UIButton(
             configuration: .plain(),
@@ -1144,6 +1124,10 @@ extension ConversationSettingsViewController {
                 self?.showGroupMemberSearch()
             },
         )
+        // Remove vertical padding around the icon so that `titleLabel`
+        // sits at the same vertical position as titles of other sections.
+        searchButton.configuration?.contentInsets.top = 0
+        searchButton.configuration?.contentInsets.bottom = 0
         searchButton.configuration?.image = UIImage(resource: .search)
         searchButton.tintColor = OWSTableViewController2.defaultHeaderTextColor
         searchButton.accessibilityLabel = OWSLocalizedString(
@@ -1151,8 +1135,12 @@ extension ConversationSettingsViewController {
             comment: "Accessibility label for the button that opens the group member search sheet.",
         )
         searchButton.accessibilityTraits = .button
-        headerView.addArrangedSubview(searchButton)
 
+        let headerView = UIStackView(arrangedSubviews: [titleLabel, .hStretchingSpacer(), searchButton])
+        headerView.axis = .horizontal
+        headerView.alignment = .center
+        headerView.isLayoutMarginsRelativeArrangement = true
+        headerView.directionalLayoutMargins = OWSTableViewController2.headerTextInsets
         headerView.accessibilityElements = [titleLabel, searchButton]
 
         return headerView

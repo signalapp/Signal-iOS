@@ -42,8 +42,10 @@ public class MyStorySettingsSheetViewController: OWSTableSheetViewController, My
     }
 
     override public func updateTableContents(shouldReload: Bool = true) {
-        let contents = dataSource.generateTableContents(style: .sheet)
-        self.tableViewController.setContents(contents, shouldReload: shouldReload)
+        tableViewController.setContents(
+            dataSource.generateTableContents(style: .sheet),
+            shouldReload: shouldReload,
+        )
     }
 
     func reloadTableContents() {
@@ -102,11 +104,14 @@ private class MyStorySettingsDataSource: NSObject {
                 "STORY_SETTINGS_WHO_CAN_VIEW_THIS_HEADER",
                 comment: "Section header for the 'viewers' section on the 'story settings' view",
             )
-            let footerTextView = makeWhoCanViewThisTextView(for: style)
-            let footerContainer = UIView()
-            footerContainer.addSubview(footerTextView)
-            footerTextView.autoPinEdgesToSuperviewEdges(with: .init(hMargin: 16, vMargin: 16))
-            visibilitySection.customFooterView = footerContainer
+            visibilitySection.customFooterView = {
+                let textView = makeWhoCanViewThisTextView(for: style)
+                let wrapperView = UIView()
+                wrapperView.directionalLayoutMargins = OWSTableViewController2.footerTextInsets
+                wrapperView.addSubview(textView)
+                textView.autoPinEdgesToSuperviewMargins()
+                return wrapperView
+            }()
         }
         contents.add(visibilitySection)
 
@@ -330,7 +335,7 @@ private class MyStorySettingsDataSource: NSObject {
     private class SheetHeaderView: UIView {
 
         let titleLabel = UILabel()
-        let subtitleView: LinkingTextView
+        let subtitleView: UITextView
         let doneButton = UIButton(configuration: .plain())
 
         init(frame: CGRect, dataSource: MyStorySettingsDataSource) {
@@ -360,7 +365,7 @@ private class MyStorySettingsDataSource: NSObject {
             )
             addSubview(doneButton)
 
-            doneButton.autoPinTrailing(toEdgeOf: self, offset: -16)
+            doneButton.autoPinTrailing(toEdgeOf: self, offset: 16)
             doneButton.autoAlignAxis(.horizontal, toSameAxisOf: titleLabel)
             doneButton.setContentHuggingHigh()
 
@@ -368,8 +373,7 @@ private class MyStorySettingsDataSource: NSObject {
             titleLabel.autoPinTopToSuperviewMargin()
             titleLabel.autoPinTrailing(toLeadingEdgeOf: doneButton)
 
-            subtitleView.autoHCenterInSuperview()
-            subtitleView.autoPinWidthToSuperview(withMargin: 24)
+            subtitleView.autoPinWidthToSuperview()
             subtitleView.autoPinBottomToSuperviewMargin(withInset: 16)
             subtitleView.autoPinEdge(.top, to: .bottom, of: titleLabel, withOffset: 24)
         }
@@ -380,9 +384,7 @@ private class MyStorySettingsDataSource: NSObject {
         }
     }
 
-    private func makeWhoCanViewThisTextView(for style: Style) -> LinkingTextView {
-        let textView = LinkingTextView()
-
+    private func makeWhoCanViewThisTextView(for style: Style) -> UITextView {
         let baseString: String
         let textAlignment: NSTextAlignment
         switch style {
@@ -402,13 +404,15 @@ private class MyStorySettingsDataSource: NSObject {
 
         // Link doesn't matter, we will override tap behavior.
         let learnMoreString = CommonStrings.learnMore.styled(with: .link(URL(string: Constants.learnMoreUrl)!))
+
+        let textView = LinkingTextView()
         textView.attributedText = NSAttributedString.composed(of: [
             baseString,
             "\n",
             learnMoreString,
         ]).styled(
-            with: .font(.dynamicTypeCaption1Clamped),
-            .color(.Signal.secondaryLabel),
+            with: .font(OWSTableViewController2.defaultFooterFont),
+            .color(OWSTableViewController2.defaultFooterTextColor),
             .alignment(textAlignment),
         )
         textView.linkTextAttributes = [.foregroundColor: UIColor.Signal.label]

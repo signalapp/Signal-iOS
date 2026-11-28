@@ -78,19 +78,11 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
 
     public var selectionBehavior: SelectionBehavior = .actionWithAutoDeselect
 
-    public var defaultSpacingBetweenSections: CGFloat = 20
-
-    private var defaultLastSectionFooter: CGFloat = 20
-
     public var defaultSeparatorInsetLeading: CGFloat = OWSTableViewController2.cellHInnerMargin
 
     public var defaultSeparatorInsetTrailing: CGFloat = 0
 
     public var defaultCellHeight: CGFloat = 50
-
-    private var isUsingPresentedStyle: Bool {
-        presentingViewController != nil || traitCollection.userInterfaceLevel == .elevated
-    }
 
     public var overrideCellBackgroundColor: UIColor?
 
@@ -110,6 +102,8 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
         tableView.delegate = self
         tableView.dataSource = self
         tableView.estimatedRowHeight = defaultCellHeight
+        tableView.estimatedSectionHeaderHeight = 44
+        tableView.estimatedSectionFooterHeight = 44
         tableView.preservesSuperviewLayoutMargins = true
         tableView.translatesAutoresizingMaskIntoConstraints = false
         tableView.sectionIndexColor = .Signal.label
@@ -184,6 +178,7 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
         updateBottomEdgeConstraints()
 
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: Self.cellIdentifier)
+        tableView.register(HostingHeaderFooterView.self, forHeaderFooterViewReuseIdentifier: HostingHeaderFooterView.reuseId)
 
         applyContents()
         applyTheme()
@@ -281,7 +276,7 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
     // MARK: - OWSNavigationChildController
 
     private var usesSolidNavbarStyle: Bool {
-        tableView.contentOffset.y <= defaultSpacingBetweenSections - tableView.adjustedContentInset.top
+        tableView.contentOffset.y <= 20 - tableView.adjustedContentInset.top
     }
 
     open var preferredNavigationBarStyle: OWSNavigationBarStyle { usesSolidNavbarStyle ? .solid : .blur }
@@ -567,8 +562,6 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
         view.width - view.directionalLayoutMargins.totalWidth
     }
 
-    private var automaticDimension: CGFloat { UITableView.automaticDimension }
-
     public static var useNativeSectionTitleAppearance: Bool { if #available(iOS 26, *) { true } else { false } }
 
     public static var defaultHeaderFont: UIFont { .dynamicTypeHeadlineClamped }
@@ -584,11 +577,6 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
         ])
     }
 
-    public static var defaultHeaderTextHorizontalInset: CGFloat {
-        let multiplier: CGFloat = Self.useNativeSectionTitleAppearance ? 1 : 0.5
-        return Self.cellHInnerMargin * multiplier
-    }
-
     public static var defaultFooterFont: UIFont { .dynamicTypeFootnoteClamped }
 
     public static var defaultFooterTextColor: UIColor { .Signal.secondaryLabel }
@@ -600,45 +588,40 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
         ])
     }
 
-    private func headerTextContainerInsets(for section: OWSTableSection) -> UIEdgeInsets {
-        headerTextContainerInsets(useDeepInsets: section.hasBackground)
+    public static var headerTextInsets: NSDirectionalEdgeInsets {
+        // On iOS 15-18 section header titles have a little different horizontal margins.
+        let hInset: CGFloat = Self.useNativeSectionTitleAppearance ? 0 : -Self.cellHInnerMargin / 2
+
+        // These are reverse engineered to reproduce appearance of standard UIKit
+        // section header displayed when using `tableView(_:titleForHeaderInSection:)`.
+        return NSDirectionalEdgeInsets(
+            top: 18,
+            leading: hInset,
+            bottom: 8,
+            trailing: hInset,
+        )
     }
 
-    private func headerTextContainerInsets(useDeepInsets: Bool) -> UIEdgeInsets {
-        var textContainerInset = UIEdgeInsets(
-            top: defaultSpacingBetweenSections + 12,
+    public static var footerTextInsets: NSDirectionalEdgeInsets {
+        // These are reverse engineered to reproduce appearance of standard UIKit
+        // section header displayed when using `tableView(_:titleForFooterInSection:)`.
+        NSDirectionalEdgeInsets(
+            top: 8,
             leading: 0,
-            bottom: 10,
+            bottom: 8,
             trailing: 0,
         )
-
-        if useDeepInsets {
-            textContainerInset.leading += Self.defaultHeaderTextHorizontalInset
-            textContainerInset.trailing += Self.defaultHeaderTextHorizontalInset
-        }
-
-        return textContainerInset
     }
 
-    private func footerTextContainerInsets(for section: OWSTableSection) -> UIEdgeInsets {
-        footerTextContainerInsets(useDeepInsets: section.hasBackground)
+    public static var standaloneHeaderTextInsets: NSDirectionalEdgeInsets {
+        var insets = OWSTableViewController2.headerTextInsets
+        insets.leading += OWSTableViewController2.cellHInnerMargin
+        insets.trailing += OWSTableViewController2.cellHInnerMargin
+        return insets
     }
 
-    private func footerTextContainerInsets(useDeepInsets: Bool) -> UIEdgeInsets {
-        var textContainerInset = UIEdgeInsets.zero
-        textContainerInset.top = 12
-
-        if useDeepInsets {
-            textContainerInset.leading += Self.cellHInnerMargin
-            textContainerInset.trailing += Self.cellHInnerMargin
-        }
-
-        return textContainerInset
-    }
-
-    private func buildDefaultHeaderOrFooter(height: CGFloat) -> UIView {
+    private func buildEmptyHeaderFooterView(height: CGFloat) -> UIView {
         let view = UIView()
-        view.backgroundColor = .clear
         view.autoSetDimension(.height, toSize: height)
         return view
     }
@@ -656,37 +639,71 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
         return textView
     }
 
-    public func buildHeaderTextView(forSection section: OWSTableSection) -> UITextView {
-        let textView = buildHeaderTextView(withDeepInsets: section.hasBackground)
+    private func buildHeaderTextView(forSection section: OWSTableSection) -> UITextView? {
+        let textView: UITextView
+        if let text = section.headerTitle?.nilIfEmpty {
+            textView = buildHeaderTextView(text: text)
+        } else if let attributedText = section.headerAttributedTitle?.nilIfEmpty {
+            textView = buildHeaderTextView(attributedText: attributedText)
+        } else {
+            return nil
+        }
         textView.delegate = section.headerTextViewDelegate
         return textView
     }
 
-    public func buildHeaderTextView(withDeepInsets: Bool) -> UITextView {
-        let textView = buildHeaderOrFooterTextView()
-
-        textView.textColor = Self.defaultHeaderTextColor
-        textView.font = Self.defaultHeaderFont
-        textView.textContainerInset = headerTextContainerInsets(useDeepInsets: withDeepInsets)
-        textView.accessibilityTraits.insert(.header)
-
+    public func buildHeaderTextView(text: String) -> UITextView {
+        let textView = buildHeaderTextView()
+        textView.text = text
         return textView
     }
 
-    public func buildFooterTextView(forSection section: OWSTableSection) -> UITextView {
-        let textView = buildFooterTextView(withDeepInsets: section.hasBackground)
+    public func buildHeaderTextView(attributedText: NSAttributedString) -> UITextView {
+        let textView = buildHeaderTextView()
+        textView.attributedText = attributedText
+        return textView
+    }
+
+    public func buildHeaderTextView() -> UITextView {
+        let textView = buildHeaderOrFooterTextView()
+        textView.textColor = Self.defaultHeaderTextColor
+        textView.font = Self.defaultHeaderFont
+        textView.textContainerInset = .zero // all insets controlled via `headerTextInsets`
+        textView.accessibilityTraits.insert(.header)
+        return textView
+    }
+
+    private func buildFooterTextView(forSection section: OWSTableSection) -> UITextView? {
+        let textView: UITextView
+        if let text = section.footerTitle?.nilIfEmpty {
+            textView = buildFooterTextView(text: text)
+        } else if let attributedText = section.footerAttributedTitle?.nilIfEmpty {
+            textView = buildFooterTextView(attributedText: attributedText)
+        } else {
+            return nil
+        }
         textView.delegate = section.footerTextViewDelegate
         return textView
     }
 
-    public func buildFooterTextView(withDeepInsets: Bool) -> UITextView {
-        let textView = buildHeaderOrFooterTextView()
+    public func buildFooterTextView(text: String) -> UITextView {
+        let textView = buildFooterTextView()
+        textView.text = text
+        return textView
+    }
 
+    public func buildFooterTextView(attributedText: NSAttributedString) -> UITextView {
+        let textView = buildFooterTextView()
+        textView.attributedText = attributedText
+        return textView
+    }
+
+    public func buildFooterTextView() -> UITextView {
+        let textView = buildHeaderOrFooterTextView()
         textView.textColor = Self.defaultFooterTextColor
         textView.font = Self.defaultFooterFont
         textView.linkTextAttributes = [.foregroundColor: UIColor.Signal.label]
-        textView.textContainerInset = footerTextContainerInsets(useDeepInsets: withDeepInsets)
-
+        textView.textContainerInset = .zero // all insets controlled via `footerTextInsets`
         return textView
     }
 
@@ -696,31 +713,41 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
             return nil
         }
 
-        if let customHeaderView = section.customHeaderView {
-            return customHeaderView
-        } else if
-            let headerTitle = section.headerTitle,
-            !headerTitle.isEmpty
-        {
-            let textView = buildHeaderTextView(forSection: section)
-            textView.text = headerTitle
-
-            return textView
-        } else if
-            let headerAttributedTitle = section.headerAttributedTitle,
-            !headerAttributedTitle.isEmpty
-        {
-            let textView = buildHeaderTextView(forSection: section)
-            textView.attributedText = headerAttributedTitle
-
-            return textView
-        } else if let customHeaderHeight = section.customHeaderHeight, customHeaderHeight > 0 {
-            return buildDefaultHeaderOrFooter(height: customHeaderHeight)
-        } else if defaultSpacingBetweenSections > 0, !section.items.isEmpty {
-            return buildDefaultHeaderOrFooter(height: defaultSpacingBetweenSections)
-        } else {
+        // Don't bother dequeueing a reusable header if we know there's nothing to display.
+        guard section.hasHeader else {
             return nil
         }
+
+        let hostedView: UIView
+        let insets: NSDirectionalEdgeInsets
+        if let customHeaderView = section.customHeaderView {
+            hostedView = customHeaderView
+            insets = .zero
+        } else if let textView = buildHeaderTextView(forSection: section) {
+            hostedView = textView
+            insets = Self.headerTextInsets
+        } else {
+            // `section.hasHeader` check above should make this branch unreachable.
+            owsFailDebug("Invalid section configuration.")
+            return nil
+        }
+
+        // Do not embed `UITableViewHeaderFooterView` in another `UITableViewHeaderFooterView`.
+        if hostedView is UITableViewHeaderFooterView {
+            return hostedView
+        }
+
+        guard
+            let headerView = tableView.dequeueReusableHeaderFooterView(
+                withIdentifier: HostingHeaderFooterView.reuseId,
+            ) as? HostingHeaderFooterView
+        else {
+            owsFailDebug("Could not dequeue header view.")
+            return nil
+        }
+        headerView.host(hostedView, insets: insets)
+
+        return headerView
     }
 
     public func tableView(_ tableView: UITableView, viewForFooterInSection sectionIndex: Int) -> UIView? {
@@ -729,41 +756,41 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
             return nil
         }
 
-        if let customFooterView = section.customFooterView {
-            return customFooterView
-        } else if
-            let footerTitle = section.footerTitle,
-            !footerTitle.isEmpty
-        {
-            let textView = buildFooterTextView(forSection: section)
-            textView.text = footerTitle
-
-            return textView
-        } else if
-            let footerAttributedTitle = section.footerAttributedTitle,
-            !footerAttributedTitle.isEmpty
-        {
-            let textView = buildFooterTextView(forSection: section)
-            textView.attributedText = footerAttributedTitle
-
-            return textView
-        } else if
-            let customFooterHeight = section.customFooterHeight,
-            customFooterHeight > 0
-        {
-            return buildDefaultHeaderOrFooter(height: customFooterHeight)
-        } else if
-            isLastSection(tableView, sectionIndex: sectionIndex),
-            defaultLastSectionFooter > 0
-        {
-            return buildDefaultHeaderOrFooter(height: defaultLastSectionFooter)
-        } else {
+        // Don't bother dequeueing a reusable footer if we know there's nothing to display.
+        guard section.hasFooter else {
             return nil
         }
-    }
 
-    private func isLastSection(_ tableView: UITableView, sectionIndex: Int) -> Bool {
-        sectionIndex == numberOfSections(in: tableView) - 1
+        let hostedView: UIView
+        let insets: NSDirectionalEdgeInsets
+        if let customFooterView = section.customFooterView {
+            hostedView = customFooterView
+            insets = .zero
+        } else if let textView = buildFooterTextView(forSection: section) {
+            hostedView = textView
+            insets = Self.footerTextInsets
+        } else {
+            // `section.hasFooter` check above should make this branch unreachable.
+            owsFailDebug("Invalid section configuration.")
+            return nil
+        }
+
+        // Do not embed `UITableViewHeaderFooterView` in another `UITableViewHeaderFooterView`.
+        if hostedView is UITableViewHeaderFooterView {
+            return hostedView
+        }
+
+        guard
+            let footerView = tableView.dequeueReusableHeaderFooterView(
+                withIdentifier: HostingHeaderFooterView.reuseId,
+            ) as? HostingHeaderFooterView
+        else {
+            owsFailDebug("Could not dequeue footer view.")
+            return nil
+        }
+        footerView.host(hostedView, insets: insets)
+
+        return footerView
     }
 
     public func tableView(_ tableView: UITableView, heightForHeaderInSection sectionIndex: Int) -> CGFloat {
@@ -772,51 +799,24 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
             return 0
         }
 
+        // Pre-defined section header height.
         if let customHeaderHeight = section.customHeaderHeight {
-            owsAssertDebug(customHeaderHeight > 0 || customHeaderHeight == automaticDimension)
+            owsAssertDebug(customHeaderHeight > 0)
+            owsAssertDebug(!section.hasHeader)
             return customHeaderHeight
-        } else if let headerTitle = section.headerTitle, !headerTitle.isEmpty {
-            // Get around a bug sizing UITextView in iOS 16 by manually sizing instead
-            // of relying on UITableView.automaticDimension
-            let insets = headerTextContainerInsets(for: section)
-            let maxWidth = tableViewContentWidth - insets.totalWidth
-            // Reuse sizing code for CVText even though we aren't using a CVText here.
-            let height = CVText.measureLabel(
-                config: CVLabelConfig.unstyledText(
-                    headerTitle,
-                    font: Self.defaultHeaderFont,
-                    textColor: .black, // doesn't matter for sizing
-                    numberOfLines: 0,
-                    lineBreakMode: .byWordWrapping,
-                    textAlignment: .natural,
-                ),
-                maxWidth: maxWidth,
-            ).height
-            return height + insets.totalHeight
-        } else if let headerTitle = section.headerAttributedTitle, !headerTitle.isEmpty {
-            // Get around a bug sizing UITextView in iOS 16 by manually sizing instead
-            // of relying on UITableView.automaticDimension
-            let insets = headerTextContainerInsets(for: section)
-            let maxWidth = tableViewContentWidth - insets.totalWidth
-            // Reuse sizing code for CVText even though we aren't using a CVText here.
-            let height = CVText.measureLabel(
-                config: CVLabelConfig(
-                    text: .attributedText(headerTitle),
-                    displayConfig: .forMeasurement(font: Self.defaultHeaderFont),
-                    font: Self.defaultHeaderFont,
-                    textColor: .black, // doesn't matter for sizing
-                    numberOfLines: 0,
-                    lineBreakMode: .byWordWrapping,
-                    textAlignment: .natural,
-                ),
-                maxWidth: maxWidth,
-            ).height
-            return height + insets.totalHeight
-        } else if nil != self.tableView(tableView, viewForHeaderInSection: sectionIndex) {
-            return automaticDimension
-        } else {
-            return 0
         }
+
+        // For sections without background or without rows we don't want
+        // standard empty header spacing.
+        if section.hasHeader == false, (section.items.isEmpty || section.hasBackground == false) {
+            return .leastNonzeroMagnitude
+        }
+
+        // Self-sizing header.
+        // This works even if `tableView(:viewForHeaderInSection:)` returns `nil`.
+        // It is critical that we don't call `tableView(:viewForHeaderInSection:)`
+        // to check if there's a section header or not because doing so breaks things.
+        return UITableView.automaticDimension
     }
 
     public func tableView(_ tableView: UITableView, heightForFooterInSection sectionIndex: Int) -> CGFloat {
@@ -825,51 +825,24 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
             return 0
         }
 
+        // Pre-defined section footer height.
         if let customFooterHeight = section.customFooterHeight {
-            owsAssertDebug(customFooterHeight > 0 || customFooterHeight == automaticDimension)
+            owsAssertDebug(customFooterHeight > 0)
+            owsAssertDebug(!section.hasFooter)
             return customFooterHeight
-        } else if let footerTitle = section.footerTitle, !footerTitle.isEmpty {
-            // Get around a bug sizing UITextView in iOS 16 by manually sizing instead
-            // of relying on UITableView.automaticDimension
-            let insets = footerTextContainerInsets(for: section)
-            let maxWidth = tableViewContentWidth - insets.totalWidth
-            // Reuse sizing code for CVText even though we aren't using a CVText here.
-            let height = CVText.measureLabel(
-                config: CVLabelConfig.unstyledText(
-                    footerTitle,
-                    font: Self.defaultFooterFont,
-                    textColor: .black, // doesn't matter for sizing
-                    numberOfLines: 0,
-                    lineBreakMode: .byWordWrapping,
-                    textAlignment: .natural,
-                ),
-                maxWidth: maxWidth,
-            ).height
-            return height + insets.totalHeight
-        } else if let footerTitle = section.footerAttributedTitle, !footerTitle.isEmpty {
-            // Get around a bug sizing UITextView in iOS 16 by manually sizing instead
-            // of relying on UITableView.automaticDimension
-            let insets = footerTextContainerInsets(for: section)
-            let maxWidth = tableViewContentWidth - insets.totalWidth
-            // Reuse sizing code for CVText even though we aren't using a CVText here.
-            let height = CVText.measureLabel(
-                config: CVLabelConfig(
-                    text: .attributedText(footerTitle),
-                    displayConfig: .forMeasurement(font: Self.defaultFooterFont),
-                    font: Self.defaultFooterFont,
-                    textColor: .black, // doesn't matter for sizing
-                    numberOfLines: 0,
-                    lineBreakMode: .byWordWrapping,
-                    textAlignment: .natural,
-                ),
-                maxWidth: maxWidth,
-            ).height
-            return height + insets.totalHeight
-        } else if nil != self.tableView(tableView, viewForFooterInSection: sectionIndex) {
-            return automaticDimension
-        } else {
-            return 0
         }
+
+        // For sections without background or without rows we don't want
+        // standard empty footer spacing.
+        if section.hasFooter == false, (section.items.isEmpty || section.hasBackground == false) {
+            return .leastNonzeroMagnitude
+        }
+
+        // Self-sizing footer.
+        // This works even if `tableView(:viewForFooterInSection:)` returns `nil`.
+        // It is critical that we don't call `tableView(:viewForFooterInSection:)`
+        // to check if there's a section footer or not because doing so breaks things.
+        return UITableView.automaticDimension
     }
 
     // Called before the user changes the selection. Return a new indexPath, or nil, to change the proposed selection.
@@ -1260,6 +1233,48 @@ private extension AppContext {
             owsFailDebug("Unknown device. Screen size is [\(screen.nativeBounds.size)]")
             return false
         }
+    }
+}
+
+private class HostingHeaderFooterView: UITableViewHeaderFooterView {
+    static let reuseId = "HostingHeaderFooterView"
+    private weak var hostedView: UIView?
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+
+        // Only remove it if it's still ours: another container may have taken it already.
+        if let hostedView, hostedView.superview === contentView {
+            hostedView.removeFromSuperview()
+        }
+        hostedView = nil
+    }
+
+    func host(_ view: UIView, insets: NSDirectionalEdgeInsets) {
+        view.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(view)
+        let bottomConstraint = view.bottomAnchor.constraint(
+            equalTo: contentView.bottomAnchor,
+            constant: -insets.bottom,
+        )
+        bottomConstraint.priority = .required - 10
+        NSLayoutConstraint.activate([
+            view.topAnchor.constraint(
+                equalTo: contentView.topAnchor,
+                constant: insets.top,
+            ),
+            view.leadingAnchor.constraint(
+                equalTo: contentView.layoutMarginsGuide.leadingAnchor,
+                constant: insets.leading,
+            ),
+            view.trailingAnchor.constraint(
+                equalTo: contentView.layoutMarginsGuide.trailingAnchor,
+                constant: -insets.trailing,
+            ),
+            bottomConstraint,
+        ])
+
+        hostedView = view
     }
 }
 
