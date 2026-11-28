@@ -1218,7 +1218,7 @@ private extension AppContext {
             return true
         case 2034:
             // iPhone Duo outer
-            return false
+            return true
         case 2340:
             // iPhone 12 Mini
             return false
@@ -1249,15 +1249,15 @@ private extension AppContext {
             // iPhone 14 Pro Max
             // iPhone 16 Plus
             return true
-        case 2853:
+        case 2670, 2853:
             // iPhone Duo inner
-            return false
+            return true
         case 2868:
             // iPhone 16/17 Pro Max
             return true
         default:
             // Verify all our IOS_DEVICE_CONSTANT tags make sense when adding a new device size.
-            owsFailDebug("unknown device format")
+            owsFailDebug("Unknown device. Screen size is [\(screen.nativeBounds.size)]")
             return false
         }
     }
