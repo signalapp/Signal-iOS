@@ -477,6 +477,7 @@ struct ConversationHeaderBuilder {
         previewView.textAlignment = .center
         previewView.numberOfLines = 2
 
+        subviews.append(.spacer(withHeight: 8))
         subviews.append(previewView)
         hasSubtitleLabel = true
     }
@@ -496,6 +497,7 @@ struct ConversationHeaderBuilder {
             configuration: buttonConfig,
             primaryAction: UIAction { [weak delegate] _ in delegate?.didTapAddGroupDescription() },
         )
+        subviews.append(.spacer(withHeight: 8))
         subviews.append(button)
         hasSubtitleLabel = true
     }
