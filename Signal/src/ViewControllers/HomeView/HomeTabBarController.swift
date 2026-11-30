@@ -150,9 +150,6 @@ class HomeTabBarController: UITabBarController, UINavigationControllerDelegate, 
         splitVC.preferredSplitBehavior = .tile
         splitVC.presentsWithGesture = false // makes primary column always visible
         splitVC.displayModeButtonVisibility = .never
-        splitVC.minimumPrimaryColumnWidth = 280
-        splitVC.maximumPrimaryColumnWidth = 400
-        splitVC.preferredPrimaryColumnWidthFraction = 0.42
         return splitVC
     }
 
@@ -1246,6 +1243,9 @@ class HomeTabSplitViewController: UISplitViewController, UISplitViewControllerDe
 
     private let placeholderViewController: UIViewController
 
+    private static let minColumnWidth: CGFloat = 280
+    private static let maxColumnWidth: CGFloat = 400
+
     fileprivate init(primary: UIViewController, placeholder: UIViewController) {
         placeholderViewController = placeholder
 
@@ -1254,6 +1254,10 @@ class HomeTabSplitViewController: UISplitViewController, UISplitViewControllerDe
         delegate = self
         setViewController(primary, for: .primary)
         setViewController(placeholder, for: .secondary)
+
+        minimumPrimaryColumnWidth = Self.minColumnWidth
+        applyMaxColumnWidth()
+        preferredPrimaryColumnWidthFraction = 0.42
 
         // On iOS 26 and later, when navigating between chat list and conversation screen,
         // collapsed UISplitViewController will call `splitViewController(_:willShow:)` and
@@ -1357,7 +1361,7 @@ class HomeTabSplitViewController: UISplitViewController, UISplitViewControllerDe
         resetSecondaryViewController()
     }
 
-    // MARK: - UISptilViewController overrides
+    // MARK: - UISplitViewController overrides
 
     override func setViewController(_ vc: UIViewController?, for column: UISplitViewController.Column) {
         guard #unavailable(iOS 26) else {
@@ -1394,6 +1398,32 @@ class HomeTabSplitViewController: UISplitViewController, UISplitViewControllerDe
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         updateTabBar(animated: animated) // covers tab switches
+    }
+
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+
+        if #available(iOS 27.1, *) {
+            isPartiallyFolded = !view.reservedRegions(kind: .division).isEmpty
+        }
+    }
+
+    // MARK: - Fold
+
+    private var isPartiallyFolded = false {
+        didSet {
+            if isPartiallyFolded != oldValue {
+                applyMaxColumnWidth()
+            }
+        }
+    }
+
+    private func applyMaxColumnWidth() {
+        maximumPrimaryColumnWidth = if isPartiallyFolded {
+            UISplitViewController.automaticDimension
+        } else {
+            Self.maxColumnWidth
+        }
     }
 
     // MARK: - UISplitViewControllerDelegate
