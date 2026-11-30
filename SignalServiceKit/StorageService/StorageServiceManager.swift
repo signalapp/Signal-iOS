@@ -664,7 +664,7 @@ public class StorageServiceManagerImpl: NSObject, StorageServiceManager {
 
     public func resetLocalData(transaction: DBWriteTransaction) {
         Logger.info("Resetting local storage service data.")
-        StorageServiceOperation.keyValueStore.removeAll(transaction: transaction)
+        StorageServiceOperation.keyValueStore.removeAll(tx: transaction)
     }
 
     private func cleanUpUnknownData() {
@@ -783,9 +783,7 @@ class StorageServiceOperation {
     private static let migrationStore: KeyValueStore = KeyValueStore(collection: "StorageServiceMigration")
     private static let versionKey = "Version"
 
-    fileprivate static var keyValueStore: KeyValueStore {
-        return KeyValueStore(collection: "kOWSStorageServiceOperation_IdentifierMap")
-    }
+    fileprivate static let keyValueStore = NewKeyValueStore(collection: "kOWSStorageServiceOperation_IdentifierMap")
 
     // MARK: -
 
@@ -2691,18 +2689,17 @@ class StorageServiceOperation {
         private static let stateKey = "state"
 
         fileprivate static func current(transaction: DBReadTransaction) -> State {
-            guard let stateData = keyValueStore.getData(stateKey, transaction: transaction) else { return State() }
-            guard let current = try? JSONDecoder().decode(State.self, from: stateData) else {
-                owsFailDebug("failed to decode state data")
+            do {
+                return try keyValueStore.fetchJSONAsValue(State.self, forKey: stateKey, tx: transaction) ?? State()
+            } catch {
+                owsFailDebug("couldn't decode state")
                 return State()
             }
-            return current
         }
 
         fileprivate mutating func save(clearConsecutiveConflicts: Bool = false, transaction: DBWriteTransaction) {
             if clearConsecutiveConflicts { consecutiveConflicts = 0 }
-            guard let stateData = try? JSONEncoder().encode(self) else { return owsFailDebug("failed to encode state data") }
-            keyValueStore.setData(stateData, key: State.stateKey, transaction: transaction)
+            keyValueStore.writeValueAsJSON(self, forKey: State.stateKey, tx: transaction)
         }
 
     }
