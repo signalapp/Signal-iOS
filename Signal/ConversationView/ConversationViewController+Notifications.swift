@@ -167,7 +167,6 @@ extension ConversationViewController {
         cancelReadTimer()
         dismissPresentedViewControllerIfNecessary()
         saveLastVisibleSortIdAndOnScreenPercentage()
-        dismissKeyboard()
     }
 
     @objc
