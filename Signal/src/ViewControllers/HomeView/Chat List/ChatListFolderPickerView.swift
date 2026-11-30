@@ -66,8 +66,11 @@ final class ChatListFolderPickerView: UIView {
         addSubview(containerView)
 
         insetsLayoutMarginsFromSafeArea = false
-        updateLayoutMargins()
-        containerView.autoPinEdgesToSuperviewMargins()
+        preservesSuperviewLayoutMargins = true
+        directionalLayoutMargins = .zero
+        containerView.autoPinWidthToSuperviewMargins()
+        containerView.autoPinEdge(toSuperviewEdge: .top, withInset: 4)
+        containerView.autoPinEdge(toSuperviewEdge: .bottom, withInset: 8)
 
         scrollView.showsHorizontalScrollIndicator = false
         scrollView.contentInsetAdjustmentBehavior = .never
@@ -94,22 +97,6 @@ final class ChatListFolderPickerView: UIView {
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
-    }
-
-    override func safeAreaInsetsDidChange() {
-        super.safeAreaInsetsDidChange()
-        updateLayoutMargins()
-    }
-
-    // The picker sits inside the top safe area, so we can't simply preserve
-    // the superview's safe areas, since we only want to inherit the horizontal.
-    private func updateLayoutMargins() {
-        layoutMargins = UIEdgeInsets(
-            top: 4,
-            left: 16 + safeAreaInsets.left,
-            bottom: 8,
-            right: 16 + safeAreaInsets.right,
-        )
     }
 
     override func layoutSubviews() {
