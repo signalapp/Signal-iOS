@@ -38,9 +38,9 @@ class StoriesViewController: OWSViewController, StoryListDataSourceDelegate, Hom
         textStack.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
             textStack.topAnchor.constraint(greaterThanOrEqualTo: containerView.layoutMarginsGuide.topAnchor),
-            textStack.centerYAnchor.constraint(equalTo: containerView.centerYAnchor),
-            textStack.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
-            textStack.trailingAnchor.constraint(equalTo: containerView.trailingAnchor),
+            textStack.centerYAnchor.constraint(equalTo: containerView.layoutMarginsGuide.centerYAnchor),
+            textStack.leadingAnchor.constraint(equalTo: containerView.layoutMarginsGuide.leadingAnchor),
+            textStack.trailingAnchor.constraint(equalTo: containerView.layoutMarginsGuide.trailingAnchor),
         ])
         return containerView
     }()

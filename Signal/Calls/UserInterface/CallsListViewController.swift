@@ -136,7 +136,8 @@ class CallsListViewController: OWSViewController, HomeTabViewController, CallSer
         ])
 
         view.addSubview(emptyStateMessageView)
-        emptyStateMessageView.autoCenterInSuperview()
+        emptyStateMessageView.autoPinWidthToSuperviewMargins()
+        emptyStateMessageView.autoPinHeightToSuperviewMargins()
 
         view.addSubview(noSearchResultsView)
         noSearchResultsView.autoPinWidthToSuperviewMargins()
