@@ -139,6 +139,8 @@ public enum PaymentsState: Equatable {
     }
 }
 
+#if TESTABLE_BUILD
+
 // MARK: -
 
 public class MockPaymentsHelper {}
@@ -253,3 +255,5 @@ extension MockPaymentsHelper: PaymentsHelperSwift, PaymentsHelper {
         owsFail("Not implemented.")
     }
 }
+
+#endif
