@@ -408,7 +408,6 @@ public class GRDBSchemaMigrator {
         //
         // Note that account state is loaded *before* running data migrations, because many model objects expect
         // to be able to access that without a transaction.
-        case dataMigration_enableV2RegistrationLockIfNecessary
         case dataMigration_resetStorageServiceData
         case dataMigration_markAllInteractionsAsNotDeleted
         case dataMigration_turnScreenSecurityOnForExistingUsers
@@ -445,6 +444,7 @@ public class GRDBSchemaMigrator {
         case dataMigration_deleteOldGroupCapabilities
         case dataMigration_disableLinkPreviewForExistingUsers
         case dataMigration_dropEmojiAvailabilityStore
+        case dataMigration_enableV2RegistrationLockIfNecessary
         case dataMigration_fixThreeSixteenDowngraders
         case dataMigration_kbsStateCleanup
         case dataMigration_markAvatarBuilderMegaphoneCompleteIfNecessary
@@ -6031,16 +6031,6 @@ public class GRDBSchemaMigrator {
 
         // The migration blocks should never throw. If we introduce a crashing
         // migration, we want the crash logs reflect where it occurred.
-
-        migrator.registerMigration(.dataMigration_enableV2RegistrationLockIfNecessary) { transaction in
-            let accountKeyStore = DependenciesBridge.shared.accountKeyStore
-            if accountKeyStore.getAccountEntropyPool(tx: transaction) != nil {
-                KeyValueStore(collection: "kOWS2FAManager_Collection")
-                    .setBool(true, key: "isRegistrationLockV2Enabled", transaction: transaction)
-            }
-
-            return .success(())
-        }
 
         migrator.registerMigration(.dataMigration_resetStorageServiceData) { transaction in
             SSKEnvironment.shared.storageServiceManagerRef.resetLocalData(transaction: transaction)
