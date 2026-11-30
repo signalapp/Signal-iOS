@@ -71,7 +71,7 @@ struct CLI {
     // MARK: - Upload & Download
 
     private static let metadataFiles: [MetadataFile] = [
-        MetadataFile(filename: "release_notes.txt"),
+        MetadataFile(filename: "release_notes.txt", prefixReplacements: [("★", "•")]),
         MetadataFile(filename: "description.txt"),
     ]
 

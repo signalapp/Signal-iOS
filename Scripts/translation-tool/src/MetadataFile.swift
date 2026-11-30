@@ -62,6 +62,7 @@ private let extraEnglishLanguages: [String] = ["en-AU", "en-CA", "en-GB"]
 
 struct MetadataFile: TranslatableFile {
     var filename: String
+    var prefixReplacements = [(String, String)]()
 
     var relativeSourcePath: String { relativePath(for: "en-US") }
 
@@ -91,11 +92,32 @@ struct MetadataFile: TranslatableFile {
     private func processDownloadedFile(at fileURL: URL, repositoryURL: URL, localIdentifiers: [String]) throws {
         for localIdentifier in localIdentifiers {
             let localRelativePath = relativePath(for: localIdentifier)
+            let localURL = repositoryURL.appendingPathComponent(localRelativePath)
             try FileManager.default.copyItem(
                 at: fileURL,
-                replacingItemAt: repositoryURL.appendingPathComponent(localRelativePath),
+                replacingItemAt: localURL,
             )
             print("Saved \(localRelativePath)")
+            if !prefixReplacements.isEmpty {
+                let oldFileContents = try String(contentsOf: localURL, encoding: .utf8).split(separator: "\n").map(String.init(_:))
+                let newFileContents = applyReplacements(toFileContents: oldFileContents)
+                if newFileContents != oldFileContents {
+                    try newFileContents.joined(separator: "\n").write(to: localURL, atomically: true, encoding: .utf8)
+                    print("Fixed prefix(es) in \(localRelativePath)")
+                }
+            }
+        }
+    }
+
+    private func applyReplacements(toFileContents fileContents: [String]) -> [String] {
+        return fileContents.map { fileLine in
+            var fileLine = fileLine
+            for (oldPrefix, newPrefix) in prefixReplacements {
+                if let oldPrefixRange = fileLine.range(of: oldPrefix, options: [.anchored]) {
+                    fileLine = String(newPrefix + fileLine[oldPrefixRange.upperBound...])
+                }
+            }
+            return fileLine
         }
     }
 
