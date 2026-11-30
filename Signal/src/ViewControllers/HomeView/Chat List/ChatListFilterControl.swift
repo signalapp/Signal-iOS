@@ -253,13 +253,13 @@ final class ChatListFilterControl: UIView {
             contentTranslationConstraint,
             contentView.leadingAnchor.constraint(equalTo: leadingAnchor),
             contentView.trailingAnchor.constraint(equalTo: trailingAnchor),
-            imageContainer.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
+            imageContainer.centerXAnchor.constraint(equalTo: layoutMarginsGuide.centerXAnchor),
             imageContainer.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
             clearButtonContainer.topAnchor.constraint(greaterThanOrEqualTo: contentView.layoutMarginsGuide.topAnchor),
             clearButtonContainer.bottomAnchor.constraint(lessThanOrEqualTo: contentView.layoutMarginsGuide.bottomAnchor),
-            clearButtonContainer.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
-            clearButtonContainer.leadingAnchor.constraint(greaterThanOrEqualTo: contentView.leadingAnchor),
-            clearButtonContainer.trailingAnchor.constraint(lessThanOrEqualTo: contentView.trailingAnchor),
+            clearButtonContainer.centerXAnchor.constraint(equalTo: layoutMarginsGuide.centerXAnchor),
+            clearButtonContainer.leadingAnchor.constraint(greaterThanOrEqualTo: layoutMarginsGuide.leadingAnchor),
+            clearButtonContainer.trailingAnchor.constraint(lessThanOrEqualTo: layoutMarginsGuide.trailingAnchor),
         ])
 
         for imageView in imageViews {
