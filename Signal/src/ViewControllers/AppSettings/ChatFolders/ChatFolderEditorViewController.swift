@@ -296,34 +296,6 @@ class ChatFolderEditorViewController:
         return cell
     }
 
-    private static func sectionHeaderView(title: String) -> UIView {
-        let label = UILabel()
-        label.text = title
-        label.font = .dynamicTypeHeadlineClamped
-        label.adjustsFontForContentSizeCategory = true
-        label.textColor = .Signal.label
-        label.numberOfLines = 0
-        label.accessibilityTraits = .header
-        return headerFooterView(wrapping: label)
-    }
-
-    private static func sectionFooterView(text: String) -> UIView {
-        let label = UILabel()
-        label.text = text
-        label.font = .dynamicTypeFootnoteClamped
-        label.adjustsFontForContentSizeCategory = true
-        label.textColor = .Signal.secondaryLabel
-        label.numberOfLines = 0
-        return headerFooterView(wrapping: label)
-    }
-
-    private static func headerFooterView(wrapping label: UILabel) -> UIView {
-        let view = UITableViewHeaderFooterView(reuseIdentifier: nil)
-        view.contentView.addSubview(label)
-        label.autoPinEdgesToSuperviewEdges(with: UIEdgeInsets(hMargin: 12, vMargin: 12))
-        return view
-    }
-
     // MARK: - Contents
 
     private func loadChats() {
@@ -418,53 +390,63 @@ class ChatFolderEditorViewController:
         return Array(rows.prefix(Self.collapsedChatCount)) + [.showAll(membership)]
     }
 
-    // MARK: - UITableViewDelegate
+    // MARK: - Headers and footers
 
-    func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
-        let title: String
-        switch dataSource.sectionIdentifier(for: section) {
+    private static func headerTitle(for section: Section?) -> String? {
+        switch section {
         case .name:
-            title = OWSLocalizedString(
+            OWSLocalizedString(
                 "CHAT_FOLDERS_FOLDER_NAME_HEADER",
                 comment: "Header for the name field when creating or editing a chat folder.",
             )
         case .includedChats:
-            title = ChatFolderStrings.includedChats
+            ChatFolderStrings.includedChats
         case .excludedChats:
-            title = ChatFolderStrings.excludedChats
+            ChatFolderStrings.excludedChats
         case .onlyUnread:
-            title = OWSLocalizedString(
+            OWSLocalizedString(
                 "CHAT_FOLDERS_MORE_OPTIONS_HEADER",
                 comment: "Header for additional chat folder settings.",
             )
         case .includeMuted, .delete, nil:
-            return nil
+            nil
         }
-        return Self.sectionHeaderView(title: title)
     }
 
-    func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
-        let text: String
-        switch dataSource.sectionIdentifier(for: section) {
+    private static func footerText(for section: Section?) -> String? {
+        switch section {
         case .includedChats:
-            text = OWSLocalizedString(
+            OWSLocalizedString(
                 "CHAT_FOLDERS_INCLUDED_CHATS_FOOTER",
                 comment: "Footer for the list of chats included in a chat folder.",
             )
         case .excludedChats:
-            text = OWSLocalizedString(
+            OWSLocalizedString(
                 "CHAT_FOLDERS_EXCLUDED_CHATS_FOOTER",
                 comment: "Footer for the list of chats excluded from a chat folder.",
             )
         case .onlyUnread:
-            text = OWSLocalizedString(
+            OWSLocalizedString(
                 "CHAT_FOLDERS_ONLY_UNREAD_FOOTER",
                 comment: "Footer for the chat folder setting that hides chats without unread messages.",
             )
         case .name, .includeMuted, .delete, nil:
-            return nil
+            nil
         }
-        return Self.sectionFooterView(text: text)
+    }
+
+    // MARK: - UITableViewDelegate
+
+    func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+        OWSTableHeaderFooter.headerView(
+            title: Self.headerTitle(for: dataSource.sectionIdentifier(for: section)),
+        )
+    }
+
+    func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
+        OWSTableHeaderFooter.footerView(
+            text: Self.footerText(for: dataSource.sectionIdentifier(for: section)),
+        )
     }
 
     func tableView(_ tableView: UITableView, shouldHighlightRowAt indexPath: IndexPath) -> Bool {

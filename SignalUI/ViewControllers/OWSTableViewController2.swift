@@ -1236,11 +1236,11 @@ private extension AppContext {
     }
 }
 
-private class HostingHeaderFooterView: UITableViewHeaderFooterView {
+public class HostingHeaderFooterView: UITableViewHeaderFooterView {
     static let reuseId = "HostingHeaderFooterView"
     private weak var hostedView: UIView?
 
-    override func prepareForReuse() {
+    override public func prepareForReuse() {
         super.prepareForReuse()
 
         // Only remove it if it's still ours: another container may have taken it already.
@@ -1250,7 +1250,7 @@ private class HostingHeaderFooterView: UITableViewHeaderFooterView {
         hostedView = nil
     }
 
-    func host(_ view: UIView, insets: NSDirectionalEdgeInsets) {
+    public func host(_ view: UIView, insets: NSDirectionalEdgeInsets) {
         view.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(view)
         let bottomConstraint = view.bottomAnchor.constraint(

@@ -16,6 +16,7 @@ final class ChatFoldersSettingsViewController:
     // MARK: - Helper types
 
     private enum Section: Hashable {
+        case description
         case folders
         case suggestedFolders
     }
@@ -143,37 +144,23 @@ final class ChatFoldersSettingsViewController:
         return dataSource
     }()
 
-    private func sectionHeaderView(title: String, description: String? = nil) -> UIView {
-        let stackView = UIStackView()
-        stackView.axis = .vertical
-        stackView.spacing = 16
-
-        if let description {
-            let descriptionLabel = UILabel()
-            descriptionLabel.text = description
-            descriptionLabel.font = .dynamicTypeSubheadlineClamped
-            descriptionLabel.adjustsFontForContentSizeCategory = true
-            descriptionLabel.textColor = .Signal.secondaryLabel
-            descriptionLabel.textAlignment = .center
-            descriptionLabel.numberOfLines = 0
-            stackView.addArrangedSubview(descriptionLabel)
-        }
-
-        let titleLabel = UILabel()
-        titleLabel.text = title
-        titleLabel.font = .dynamicTypeHeadlineClamped
-        titleLabel.adjustsFontForContentSizeCategory = true
-        titleLabel.textColor = .Signal.label
-        titleLabel.numberOfLines = 0
-        titleLabel.accessibilityTraits = .header
-        stackView.addArrangedSubview(titleLabel)
+    private static func descriptionHeaderView() -> UIView {
+        let label = UILabel()
+        label.text = OWSLocalizedString(
+            "CHAT_FOLDERS_SETTINGS_DESCRIPTION",
+            comment: "Description at the top of the chat folders settings screen.",
+        )
+        label.font = .dynamicTypeSubheadlineClamped
+        label.adjustsFontForContentSizeCategory = true
+        label.textColor = .Signal.secondaryLabel
+        label.textAlignment = .center
+        label.numberOfLines = 0
 
         // The table sizes a plain view at its full width but shows it inset by
         // its layout margins, which cuts off wrapped text. A header view's
         // content view is sized at the width it's shown at.
-        let headerView = UITableViewHeaderFooterView(reuseIdentifier: nil)
-        headerView.contentView.addSubview(stackView)
-        stackView.autoPinEdgesToSuperviewEdges(with: UIEdgeInsets(hMargin: 12, vMargin: 12))
+        let headerView = HostingHeaderFooterView(reuseIdentifier: nil)
+        headerView.host(label, insets: NSDirectionalEdgeInsets(top: 12, leading: 0, bottom: 0, trailing: 0))
         return headerView
     }
 
@@ -233,6 +220,8 @@ final class ChatFoldersSettingsViewController:
         self.suggestedFolders = suggestedFolders
 
         var snapshot = NSDiffableDataSourceSnapshot<Section, Row>()
+
+        snapshot.appendSections([.description])
 
         // Folders section
         snapshot.appendSections([.folders])
@@ -346,29 +335,40 @@ final class ChatFoldersSettingsViewController:
         }
     }
 
+    // MARK: - Headers and footers
+
+    private static func headerTitle(for section: Section?) -> String? {
+        switch section {
+        case .folders:
+            OWSLocalizedString(
+                "CHAT_FOLDERS_SETTINGS_FOLDERS_HEADER",
+                comment: "Header for the list of chat folders in chat folder settings.",
+            )
+        case .suggestedFolders:
+            OWSLocalizedString(
+                "CHAT_FOLDERS_SETTINGS_SUGGESTED_HEADER",
+                comment: "Header for the list of suggested chat folders in chat folder settings.",
+            )
+        case .description, nil:
+            nil
+        }
+    }
+
     // MARK: - UITableViewDelegate
 
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
-        switch dataSource.sectionIdentifier(for: section) {
-        case .folders:
-            return sectionHeaderView(
-                title: OWSLocalizedString(
-                    "CHAT_FOLDERS_SETTINGS_FOLDERS_HEADER",
-                    comment: "Header for the list of chat folders in chat folder settings.",
-                ),
-                description: OWSLocalizedString(
-                    "CHAT_FOLDERS_SETTINGS_DESCRIPTION",
-                    comment: "Description at the top of the chat folders settings screen.",
-                ),
-            )
-        case .suggestedFolders:
-            return sectionHeaderView(title: OWSLocalizedString(
-                "CHAT_FOLDERS_SETTINGS_SUGGESTED_HEADER",
-                comment: "Header for the list of suggested chat folders in chat folder settings.",
-            ))
-        case nil:
-            return nil
+        let section = dataSource.sectionIdentifier(for: section)
+        if section == .description {
+            return Self.descriptionHeaderView()
         }
+        return OWSTableHeaderFooter.headerView(title: Self.headerTitle(for: section))
+    }
+
+    func tableView(_ tableView: UITableView, heightForFooterInSection section: Int) -> CGFloat {
+        if dataSource.sectionIdentifier(for: section) == .description {
+            return .leastNonzeroMagnitude
+        }
+        return UITableView.automaticDimension
     }
 
     private func isSelectable(_ indexPath: IndexPath) -> Bool {
