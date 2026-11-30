@@ -840,7 +840,6 @@ struct LinkedDevicesView: View {
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Color.Signal.secondaryLabel)
                 .font(.caption)
-                .padding(.top)
             }
 
             if shouldShowDeviceIdsBecauseUserIsInternal {
