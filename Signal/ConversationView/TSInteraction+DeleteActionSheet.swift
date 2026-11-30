@@ -177,12 +177,12 @@ extension TSInteraction {
         }
 
         let deleteType = db.read { tx -> TSMessage.DeleteForEveryoneType? in
-            guard let localIdentifiers = tsAccountManager.localIdentifiers(tx: tx) else {
+            guard let registeredState = try? tsAccountManager.registeredState(tx: tx) else {
                 return nil
             }
             return message.deleteForEveryoneType(
                 thread: thread,
-                localIdentifiers: localIdentifiers,
+                localIdentifiers: registeredState.localIdentifiers,
                 remoteConfig: RemoteConfig.current,
                 now: Date(),
             )
@@ -224,14 +224,14 @@ extension TSInteraction {
                             // We can't reach this point in the UI if a message doesn't have a thread.
                             return owsFailDebug("Trying to delete a message without a thread.")
                         }
-                        guard let localIdentifiers = tsAccountManager.localIdentifiers(tx: tx) else {
-                            return owsFailDebug("LocalIdentifiers missing during message deletion.")
+                        guard let registeredState = try? tsAccountManager.registeredState(tx: tx) else {
+                            return owsFailDebug("became deregistered during message deletion")
                         }
 
                         _ = Self.deleteForEveryone(
                             message: latestMessage,
                             thread: latestThread,
-                            localIdentifiers: localIdentifiers,
+                            localIdentifiers: registeredState.localIdentifiers,
                             tx: tx,
                         )
                     }
@@ -421,7 +421,7 @@ extension TSInteraction {
 
         guard
             BuildFlags.deleteForMeToast,
-            let localIdentifiers = tsAccountManager.localIdentifiers(tx: tx)
+            let registeredState = try? tsAccountManager.registeredState(tx: tx)
         else {
             return nil
         }
@@ -438,7 +438,7 @@ extension TSInteraction {
 
             switch message.deleteForEveryoneType(
                 thread: thread,
-                localIdentifiers: localIdentifiers,
+                localIdentifiers: registeredState.localIdentifiers,
                 remoteConfig: RemoteConfig.current,
                 now: now,
             ) {

@@ -343,7 +343,7 @@ extension ConversationViewController {
 
         // Every selected message must be eligible to offer delete for everyone.
         let deleteTypes: Set<TSMessage.DeleteForEveryoneType>? = db.read { tx in
-            guard let localIdentifiers = tsAccountManager.localIdentifiers(tx: tx) else {
+            guard let registeredState = try? tsAccountManager.registeredState(tx: tx) else {
                 return nil
             }
             let remoteConfig = RemoteConfig.current
@@ -357,7 +357,7 @@ extension ConversationViewController {
                     ),
                     let deleteType = message.deleteForEveryoneType(
                         thread: thread,
-                        localIdentifiers: localIdentifiers,
+                        localIdentifiers: registeredState.localIdentifiers,
                         remoteConfig: remoteConfig,
                         now: now,
                     )
@@ -447,8 +447,9 @@ extension ConversationViewController {
         guard let latestThread = TSThread.fetchViaCache(uniqueId: thread.uniqueId, transaction: tx) else {
             return owsFailDebug("Trying to delete messages without a thread.")
         }
-        guard let localIdentifiers = tsAccountManager.localIdentifiers(tx: tx) else {
-            return owsFailDebug("LocalIdentifiers missing during message deletion.")
+
+        guard let registeredState = try? tsAccountManager.registeredState(tx: tx) else {
+            return owsFailDebug("can't delete for everyone unless registered")
         }
 
         for selectionItem in selectionItems {
@@ -463,7 +464,7 @@ extension ConversationViewController {
             _ = TSInteraction.deleteForEveryone(
                 message: message,
                 thread: latestThread,
-                localIdentifiers: localIdentifiers,
+                localIdentifiers: registeredState.localIdentifiers,
                 tx: tx,
             )
         }
