@@ -690,6 +690,9 @@ class ChatListViewController: OWSViewController, HomeTabViewController {
             },
         )
         barButtonItem.accessibilityLabel = CommonStrings.openAppSettingsButton
+        if #available(iOS 27.1, *) {
+            barButtonItem.axisBehavior = .verticalPreferred
+        }
         return barButtonItem
     }
 
