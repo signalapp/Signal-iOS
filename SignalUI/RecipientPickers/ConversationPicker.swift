@@ -564,6 +564,7 @@ open class ConversationPickerViewController: OWSTableViewController2 {
         do {
             let section = OWSTableSection()
             if StoryManager.areStoriesEnabled, sectionOptions.contains(.stories), !conversationCollection.storyConversations.isEmpty {
+                section.headerViewEdgesRespectingLayoutMargins = [.leading]
                 section.customHeaderView = NewStoryHeaderView(
                     title: Strings.storiesSection,
                     showsNewStoryButton: !conversationCollection.isSearchResults,
@@ -755,6 +756,7 @@ open class ConversationPickerViewController: OWSTableViewController2 {
         previewView.autoHCenterInSuperview()
         previewView.autoSetDimensions(to: Self.mediaPreviewSize)
         section.customHeaderView = container
+        section.headerViewEdgesRespectingLayoutMargins = []
         return container
     }
 

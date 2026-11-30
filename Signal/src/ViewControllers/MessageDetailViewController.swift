@@ -493,8 +493,10 @@ class MessageDetailViewController: OWSTableViewController2 {
                 headerView.alignment = .center
                 headerView.isLayoutMarginsRelativeArrangement = true
                 headerView.directionalLayoutMargins = OWSTableViewController2.headerTextInsets
+                headerView.directionalLayoutMargins.trailing += 8 // move status icon a bit inward
 
                 section.customHeaderView = headerView
+                section.headerViewEdgesRespectingLayoutMargins = [.leading]
             } else {
                 section.headerTitle = sectionTitle
             }

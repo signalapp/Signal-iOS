@@ -99,6 +99,7 @@ private class MyStorySettingsDataSource: NSObject {
             let headerView = SheetHeaderView(frame: .zero, dataSource: self)
             headerView.doneButton.isEnabled = hasSetMyStoriesPrivacy
             visibilitySection.customHeaderView = headerView
+            visibilitySection.headerViewEdgesRespectingLayoutMargins = []
         case .fullscreen:
             visibilitySection.headerTitle = OWSLocalizedString(
                 "STORY_SETTINGS_WHO_CAN_VIEW_THIS_HEADER",
@@ -365,9 +366,10 @@ private class MyStorySettingsDataSource: NSObject {
             )
             addSubview(doneButton)
 
-            doneButton.autoPinTrailing(toEdgeOf: self, offset: 16)
+            doneButton.autoPinTrailing(toEdgeOf: self)
             doneButton.autoAlignAxis(.horizontal, toSameAxisOf: titleLabel)
             doneButton.setContentHuggingHigh()
+            doneButton.setCompressionResistanceHorizontalHigh()
 
             titleLabel.autoHCenterInSuperview()
             titleLabel.autoPinTopToSuperviewMargin()

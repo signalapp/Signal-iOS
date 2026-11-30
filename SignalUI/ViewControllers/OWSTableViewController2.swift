@@ -745,7 +745,11 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
             owsFailDebug("Could not dequeue header view.")
             return nil
         }
-        headerView.host(hostedView, insets: insets)
+        headerView.host(
+            hostedView,
+            insets: insets,
+            edgesRespectingLayoutMargins: section.headerViewEdgesRespectingLayoutMargins,
+        )
 
         return headerView
     }
@@ -788,7 +792,11 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
             owsFailDebug("Could not dequeue footer view.")
             return nil
         }
-        footerView.host(hostedView, insets: insets)
+        footerView.host(
+            hostedView,
+            insets: insets,
+            edgesRespectingLayoutMargins: section.footerViewEdgesRespectingLayoutMargins,
+        )
 
         return footerView
     }
@@ -1250,27 +1258,25 @@ public class HostingHeaderFooterView: UITableViewHeaderFooterView {
         hostedView = nil
     }
 
-    public func host(_ view: UIView, insets: NSDirectionalEdgeInsets) {
+    public func host(
+        _ view: UIView,
+        insets: NSDirectionalEdgeInsets = .zero,
+        edgesRespectingLayoutMargins edges: NSDirectionalRectEdge = [.leading, .trailing],
+    ) {
         view.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(view)
-        let bottomConstraint = view.bottomAnchor.constraint(
-            equalTo: contentView.bottomAnchor,
-            constant: -insets.bottom,
-        )
+
+        let topAnchor = edges.contains(.top) ? contentView.layoutMarginsGuide.topAnchor : contentView.topAnchor
+        let leadingAnchor = edges.contains(.leading) ? contentView.layoutMarginsGuide.leadingAnchor : contentView.leadingAnchor
+        let trailingAnchor = edges.contains(.trailing) ? contentView.layoutMarginsGuide.trailingAnchor : contentView.trailingAnchor
+        let bottomAnchor = edges.contains(.bottom) ? contentView.layoutMarginsGuide.bottomAnchor : contentView.bottomAnchor
+
+        let bottomConstraint = view.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -insets.bottom)
         bottomConstraint.priority = .required - 10
         NSLayoutConstraint.activate([
-            view.topAnchor.constraint(
-                equalTo: contentView.topAnchor,
-                constant: insets.top,
-            ),
-            view.leadingAnchor.constraint(
-                equalTo: contentView.layoutMarginsGuide.leadingAnchor,
-                constant: insets.leading,
-            ),
-            view.trailingAnchor.constraint(
-                equalTo: contentView.layoutMarginsGuide.trailingAnchor,
-                constant: -insets.trailing,
-            ),
+            view.topAnchor.constraint(equalTo: topAnchor, constant: insets.top),
+            view.leadingAnchor.constraint(equalTo: leadingAnchor, constant: insets.leading),
+            view.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -insets.trailing),
             bottomConstraint,
         ])
 

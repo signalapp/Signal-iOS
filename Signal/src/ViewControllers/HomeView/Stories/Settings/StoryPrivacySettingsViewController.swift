@@ -69,6 +69,7 @@ class StoryPrivacySettingsViewController: OWSTableViewController2, NewStoryHeade
         }
 
         let myStoriesSection = OWSTableSection()
+        myStoriesSection.headerViewEdgesRespectingLayoutMargins = [.leading]
         myStoriesSection.customHeaderView = NewStoryHeaderView(
             title: OWSLocalizedString(
                 "STORIES_SETTINGS_STORIES_HEADER",

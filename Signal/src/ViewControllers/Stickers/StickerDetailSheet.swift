@@ -122,6 +122,7 @@ class StickerDetailSheet: OWSTableSheetViewController {
         let contents = OWSTableContents()
 
         let section = OWSTableSection()
+        section.headerViewEdgesRespectingLayoutMargins = []
         section.customHeaderView = buildPreviewCard()
         contents.add(section)
 

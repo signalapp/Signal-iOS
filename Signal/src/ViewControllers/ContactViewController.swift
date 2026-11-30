@@ -230,6 +230,7 @@ class ContactViewController: OWSTableViewController2, ContactShareViewHelperDele
             buttonStack.autoHCenterInSuperview()
             buttonStack.autoPinWidthToSuperview(relation: .lessThanOrEqual)
             actionsSection.customHeaderView = sectionHeaderView
+            actionsSection.headerViewEdgesRespectingLayoutMargins = []
         }
 
         if actionsSection.customHeaderView != nil || !actionsSection.items.isEmpty {

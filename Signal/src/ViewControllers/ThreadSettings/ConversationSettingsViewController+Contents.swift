@@ -46,6 +46,7 @@ extension ConversationSettingsViewController {
         }
 
         let header = buildMainHeader()
+        firstSection.headerViewEdgesRespectingLayoutMargins = []
         firstSection.customHeaderView = header
 
         // Main section.
@@ -990,6 +991,7 @@ extension ConversationSettingsViewController {
         }
         let headerTitle = String.localizedStringWithFormat(format, totalMemberCount)
         if groupModel is TSGroupModelV2 {
+            section.headerViewEdgesRespectingLayoutMargins = [.leading] // search icon goes all the way to the right
             section.customHeaderView = buildGroupMembershipSectionHeader(title: headerTitle)
         } else {
             section.headerTitle = headerTitle

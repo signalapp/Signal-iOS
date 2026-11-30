@@ -147,6 +147,7 @@ class MemberActionSheet: OWSTableSheetViewController {
         contents.add(topSpacerSection)
 
         let section = OWSTableSection()
+        section.headerViewEdgesRespectingLayoutMargins = []
         section.customHeaderView = ConversationHeaderBuilder.buildHeader(
             for: thread,
             sizeClass: .eighty,

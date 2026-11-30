@@ -145,6 +145,7 @@ public class BadgeGiftingChooseBadgeViewController: OWSTableViewController2 {
 
     private func updateTableContents() {
         let introSection = OWSTableSection()
+        introSection.headerViewEdgesRespectingLayoutMargins = []
         introSection.customHeaderView = {
             let imageView = UIImageView(image: UIImage(named: "badge-gifting-promo-image"))
             imageView.contentMode = .scaleAspectFit

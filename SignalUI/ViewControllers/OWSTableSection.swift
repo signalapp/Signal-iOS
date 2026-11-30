@@ -31,7 +31,10 @@ public class OWSTableSection {
     public var customFooterHeight: CGFloat?
 
     public var customHeaderView: UIView?
+    public var headerViewEdgesRespectingLayoutMargins: NSDirectionalRectEdge = [.leading, .trailing]
+
     public var customFooterView: UIView?
+    public var footerViewEdgesRespectingLayoutMargins: NSDirectionalRectEdge = [.leading, .trailing]
 
     /// - returns: `true` if section has either title or a custom header view.
     public var hasHeader: Bool {
