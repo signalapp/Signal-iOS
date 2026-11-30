@@ -7,12 +7,34 @@ import UIKit
 
 public class SettingsHeaderButton: UIView {
 
-    private static let buttonConfiguration: UIButton.Configuration = if #available(iOS 26, *) { .glass() } else { .gray() }
-    private let button = UIButton(configuration: SettingsHeaderButton.buttonConfiguration)
-    private let titleLabel = UILabel()
+    private static func buttonConfiguration(image: UIImage) -> UIButton.Configuration {
+        var configuration: UIButton.Configuration
+        if #available(iOS 26, *) {
+            configuration = .glass()
+        } else {
+            configuration = .gray()
+        }
+        configuration.image = image
+        configuration.baseForegroundColor = .Signal.label
+        configuration.contentInsets = NSDirectionalEdgeInsets(hMargin: 26, vMargin: 13)
+        configuration.cornerStyle = .capsule
+        return configuration
+    }
+
+    private let button: UIButton
+    private let buttonSize: CGSize
+    public let titleLabel = UILabel()
     private let stackView = UIStackView()
 
     public init(title: String, icon: ThemeIcon, actionHandler: (() -> Void)? = nil) {
+        let buttonImage = Theme.iconImage(icon)
+        let buttonConfiguration = SettingsHeaderButton.buttonConfiguration(image: buttonImage)
+        button = UIButton(configuration: buttonConfiguration)
+        buttonSize = CGSize(
+            width: buttonImage.size.width + buttonConfiguration.contentInsets.totalWidth,
+            height: buttonImage.size.height + buttonConfiguration.contentInsets.totalHeight,
+        )
+
         super.init(frame: .zero)
 
         // Stack View
@@ -30,20 +52,12 @@ public class SettingsHeaderButton: UIView {
         ])
 
         // Button
-        button.configuration?.image = Theme.iconImage(icon)
-        button.configuration?.baseForegroundColor = .Signal.label
-        button.configuration?.contentInsets = .init(top: 13, leading: 26, bottom: 13, trailing: 26)
-        button.configuration?.cornerStyle = .capsule
+        button.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            button.widthAnchor.constraint(equalToConstant: buttonSize.width),
+            button.heightAnchor.constraint(equalToConstant: buttonSize.height),
+        ])
         updateButtonBackgroundColorTransformer()
-
-        if let buttonConfiguration = button.configuration, let imageSize = buttonConfiguration.image?.size {
-            let buttonWidth = imageSize.width + buttonConfiguration.contentInsets.leading + buttonConfiguration.contentInsets.trailing
-            let buttonHeight = imageSize.height + buttonConfiguration.contentInsets.top + buttonConfiguration.contentInsets.bottom
-            NSLayoutConstraint.activate([
-                button.widthAnchor.constraint(equalToConstant: buttonWidth),
-                button.heightAnchor.constraint(equalToConstant: buttonHeight),
-            ])
-        }
 
         titleLabel.attributedText = title.styled(
             with: .color(UIColor.Signal.label),
@@ -67,7 +81,7 @@ public class SettingsHeaderButton: UIView {
     }
 
     required init?(coder: NSCoder) {
-        super.init(coder: coder)
+        fatalError("init(coder:) has not been implemented")
     }
 
     private static let actionIdentifier = UIAction.Identifier("SettingsHeaderButton.primary")
@@ -76,8 +90,27 @@ public class SettingsHeaderButton: UIView {
         button.addAction(UIAction(identifier: Self.actionIdentifier) { _ in handler() }, for: .primaryActionTriggered)
     }
 
-    public var minimumWidth: CGFloat {
-        return intrinsicContentSize.width
+    // MARK: Sizing
+
+    // Default width difference between`titleLabel` and `button`.
+    private let defaultExtraWidth: CGFloat = 8
+
+    // Maximum width difference between `titleLabel` and `button`
+    // before `titleLabel` is wrapped to more than one line.
+    private let maxExtraWidth: CGFloat = 16
+
+    // This is how unrestricted width of `titleLabel` is measured.
+    private var singleLineTextWidth: CGFloat {
+        let size = titleLabel.sizeThatFits(UIView.layoutFittingExpandedSize)
+        return size.width.rounded(.up)
+    }
+
+    /// Smallest width `SettingsHeaderButton` can be made.
+    public var minimumWidth: CGFloat { buttonSize.width }
+
+    /// Width to use when title is short and container width is not restricted.
+    public var preferredWidth: CGFloat {
+        singleLineTextWidth.clamp(minimumWidth + defaultExtraWidth, minimumWidth + maxExtraWidth)
     }
 
     // MARK: - Properties

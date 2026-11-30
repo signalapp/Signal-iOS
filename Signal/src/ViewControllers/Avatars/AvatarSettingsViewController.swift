@@ -411,14 +411,28 @@ class AvatarSettingsViewController: OWSTableViewController2, UIImagePickerContro
         headerButtonStack.removeAllSubviews()
         let headerButtons = buildHeaderButtons()
 
+        // Copy-paste from ConversationHeaderBuilder.
+        let minimumButtonWidth = headerButtons.reduce(CGFloat(0), { width, button in
+            guard let button = button as? SettingsHeaderButton else { return width }
+            return max(button.minimumWidth, width)
+        })
+        let preferredButtonWidth = headerButtons.reduce(CGFloat(0), { width, button in
+            guard let button = button as? SettingsHeaderButton else { return width }
+            return max(button.preferredWidth, width)
+        })
         let spacerWidth: CGFloat = 8
-        let totalSpacerWidth = CGFloat(headerButtons.count - 1) * spacerWidth
-        let maxAvailableButtonWidth = tableViewContentWidth - totalSpacerWidth
-        let minButtonWidth = maxAvailableButtonWidth / 4
+        let preferredNumberOfButtons = CGFloat(headerButtons.count)
+        let containerWidth = tableViewContentWidth
+        let singleRowButtonWidth = (containerWidth - spacerWidth * (preferredNumberOfButtons - 1)) / preferredNumberOfButtons
 
-        var buttonWidth = max(maxIconButtonWidth, minButtonWidth)
-        let needsTwoRows = buttonWidth * CGFloat(headerButtons.count) > maxAvailableButtonWidth
-        if needsTwoRows { buttonWidth *= 2 }
+        let buttonWidth: CGFloat
+        let needsTwoRows = minimumButtonWidth > singleRowButtonWidth
+        if needsTwoRows {
+            buttonWidth = preferredButtonWidth
+        } else {
+            buttonWidth = preferredButtonWidth.clamp(minimumButtonWidth, singleRowButtonWidth)
+        }
+
         headerButtons.forEach { $0.autoSetDimension(.width, toSize: buttonWidth) }
 
         func addButtonRow(_ buttons: [UIView]) {
@@ -438,17 +452,15 @@ class AvatarSettingsViewController: OWSTableViewController2, UIImagePickerContro
         }
     }
 
-    private var maxIconButtonWidth: CGFloat = 0
-
-    private func buildHeaderButton(icon: ThemeIcon, title: String, isEnabled: Bool = true, action: @escaping () -> Void) -> UIView {
+    private func buildHeaderButton(
+        icon: ThemeIcon,
+        title: String,
+        isEnabled: Bool = true,
+        action: @escaping () -> Void,
+    ) -> UIView {
         let button = SettingsHeaderButton(title: title.capitalized, icon: icon, actionHandler: action)
         button.buttonBackgroundColor = .Signal.secondaryGroupedBackground
         button.isEnabled = isEnabled
-
-        if maxIconButtonWidth < button.minimumWidth {
-            maxIconButtonWidth = button.minimumWidth
-        }
-
         return button
     }
 

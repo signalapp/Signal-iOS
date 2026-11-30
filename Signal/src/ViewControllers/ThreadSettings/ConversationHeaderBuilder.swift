@@ -394,20 +394,34 @@ struct ConversationHeaderBuilder {
             ))
         }
 
-        let spacerWidth: CGFloat = 8
-        let totalSpacerWidth = CGFloat(buttons.count - 1) * spacerWidth
-        let maxAvailableButtonWidth = delegate.tableViewController.tableViewContentWidth - totalSpacerWidth
-        let minButtonWidth = maxAvailableButtonWidth / 4
+        let minimumButtonWidth = buttons.reduce(CGFloat(0), { width, button in
+            guard let button = button as? SettingsHeaderButton else { return width }
+            return max(button.minimumWidth, width)
+        })
+        let preferredButtonWidth = buttons.reduce(CGFloat(0), { width, button in
+            guard let button = button as? SettingsHeaderButton else { return width }
+            return max(button.preferredWidth, width)
+        })
 
-        var buttonWidth = max(maxIconButtonWidth, minButtonWidth)
-        let needsTwoRows = buttonWidth * CGFloat(buttons.count) > maxAvailableButtonWidth
-        if needsTwoRows { buttonWidth *= 2 }
+        let spacerWidth: CGFloat = 8
+        let preferredNumberOfButtons = CGFloat(buttons.count)
+        let containerWidth = delegate.tableViewController.tableViewContentWidth
+        let singleRowButtonWidth = (containerWidth - spacerWidth * (preferredNumberOfButtons - 1)) / preferredNumberOfButtons
+
+        let buttonWidth: CGFloat
+        let needsTwoRows = minimumButtonWidth > singleRowButtonWidth
+        if needsTwoRows {
+            buttonWidth = preferredButtonWidth
+        } else {
+            buttonWidth = preferredButtonWidth.clamp(minimumButtonWidth, singleRowButtonWidth)
+        }
+
         buttons.forEach { $0.autoSetDimension(.width, toSize: buttonWidth) }
 
         func addButtonRow(_ buttons: [UIView]) {
             let stackView = UIStackView()
             stackView.axis = .horizontal
-            stackView.distribution = .fillEqually
+            stackView.distribution = .fill
             stackView.alignment = .top
             stackView.spacing = spacerWidth
             buttons.forEach { stackView.addArrangedSubview($0) }
@@ -425,8 +439,6 @@ struct ConversationHeaderBuilder {
         }
     }
 
-    private var maxIconButtonWidth: CGFloat = 0
-
     private mutating func buildIconButton(icon: ThemeIcon, title: String, isEnabled: Bool = true, action: @escaping () -> Void) -> UIView {
         let button = SettingsHeaderButton(title: title.capitalized, icon: icon) { [weak delegate] in
             delegate?.tappedButton()
@@ -434,11 +446,6 @@ struct ConversationHeaderBuilder {
         }
         button.isEnabled = isEnabled
         button.buttonBackgroundColor = delegate.tableViewController.cellBackgroundColor
-
-        if maxIconButtonWidth < button.minimumWidth {
-            maxIconButtonWidth = button.minimumWidth
-        }
-
         return button
     }
 
@@ -447,11 +454,6 @@ struct ConversationHeaderBuilder {
         button.isEnabled = isEnabled
         button.menu = menu
         button.buttonBackgroundColor = delegate.tableViewController.cellBackgroundColor
-
-        if maxIconButtonWidth < button.minimumWidth {
-            maxIconButtonWidth = button.minimumWidth
-        }
-
         return button
     }
 
