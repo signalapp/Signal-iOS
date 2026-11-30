@@ -5,7 +5,7 @@
 
 import Foundation
 
-protocol TranslatableFile {
+protocol TranslatableFile: Sendable {
     var filename: String { get }
     var relativeSourcePath: String { get }
 

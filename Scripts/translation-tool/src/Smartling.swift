@@ -5,6 +5,7 @@
 
 import Foundation
 
+@MainActor
 class Smartling {
     let projectIdentifier: String
     let userIdentifier: String
@@ -23,9 +24,7 @@ class Smartling {
 
     private var latestTokenTask: Task<Token, Error>?
 
-    @MainActor
     private func fetchToken() async throws -> Token {
-        assert(Thread.isMainThread)
         if let latestToken = try await latestTokenTask?.value, latestToken.expirationDate.timeIntervalSinceNow > 5 {
             return latestToken
         }

@@ -16,6 +16,7 @@ struct CLI {
 
     // MARK: - Entrypoint
 
+    @MainActor
     static func main() async throws {
         var remainingArgs = CommandLine.arguments.dropFirst()
         while let arg = remainingArgs.popFirst() {
@@ -46,7 +47,10 @@ struct CLI {
         }
     }
 
+    @MainActor
     private static var loadedCLI: CLI?
+
+    @MainActor
     static func loadCLI() throws -> CLI {
         if let result = loadedCLI {
             return result
@@ -108,7 +112,7 @@ struct CLI {
         let fileURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".smartling/auth")
         let fileContent: String
         do {
-            fileContent = try String(contentsOf: fileURL).trimmingCharacters(in: .whitespacesAndNewlines)
+            fileContent = try String(contentsOf: fileURL, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)
         } catch CocoaError.fileReadNoSuchFile {
             return nil
         }

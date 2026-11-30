@@ -60,6 +60,6 @@ enum Genstrings {
     }
 
     private static func loadExpectedKeys(at url: URL) throws -> Set<String> {
-        Set(try String(contentsOf: url).propertyListFromStringsFileFormat().keys)
+        Set(try String(contentsOf: url, encoding: .utf16).propertyListFromStringsFileFormat().keys)
     }
 }
