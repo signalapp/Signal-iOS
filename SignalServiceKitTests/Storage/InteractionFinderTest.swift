@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import LibSignalClient
 import XCTest
 @testable import SignalServiceKit
 
@@ -42,6 +43,24 @@ class InteractionFinderTest: SSKBaseTest {
             // These filters must yield uniqueIds oldest first.
             XCTAssertEqual(drain(.after(rowIds[2]), tx: transaction), [uniqueIds[3], uniqueIds[4]])
             XCTAssertEqual(drain(.range(rowIds[1]...rowIds[3]), tx: transaction), [uniqueIds[1], uniqueIds[2], uniqueIds[3]])
+        }
+    }
+
+    func testPossiblyHasIncomingMessages_paymentMessage() {
+        let thread = TSContactThread(contactAddress: SignalServiceAddress(phoneNumber: "+13213334444"))
+        let interactionFinder = InteractionFinder(threadUniqueId: thread.uniqueId)
+
+        self.write { transaction in
+            thread.anyInsert(transaction: transaction)
+            XCTAssertFalse(interactionFinder.possiblyHasIncomingMessages(transaction: transaction))
+
+            let message = TSIncomingMessageBuilder.withDefaultValues(
+                thread: thread,
+                authorAci: Aci.randomForTesting(),
+                paymentNotification: TSPaymentNotification(memoMessage: nil, mcReceiptData: Data(repeating: 2, count: 16)),
+            ).build()
+            message.anyInsert(transaction: transaction)
+            XCTAssertTrue(interactionFinder.possiblyHasIncomingMessages(transaction: transaction))
         }
     }
 }

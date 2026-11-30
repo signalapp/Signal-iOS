@@ -923,6 +923,7 @@ public class InteractionFinder: NSObject {
 
         let interactionTypes: [SDSRecordType] = [
             .incomingMessage,
+            .incomingPaymentMessage,
             .disappearingConfigurationUpdateInfoMessage,
             .unknownProtocolVersionMessage,
             .verificationStateChangeMessage,
