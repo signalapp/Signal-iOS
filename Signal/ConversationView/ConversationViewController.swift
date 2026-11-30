@@ -255,9 +255,6 @@ final class ConversationViewController: OWSViewController, OWSNavigationChildCon
 
         // We use the root view bounds as the initial frame for the collection
         // view so that its contents can be laid out immediately.
-        //
-        // TODO: To avoid relayout, it'd be better to take into account safeAreaInsets,
-        //       but they're not yet set when this method is called.
         collectionView.frame = view.bounds
         collectionView.layoutDelegate = self
         collectionView.delegate = loadCoordinator
@@ -276,10 +273,7 @@ final class ConversationViewController: OWSViewController, OWSNavigationChildCon
         collectionView.isPrefetchingEnabled = false
 
         view.addSubview(collectionView)
-        collectionView.autoPinEdge(toSuperviewEdge: .top)
-        collectionView.autoPinEdge(toSuperviewEdge: .bottom)
-        collectionView.autoPinEdge(toSuperviewSafeArea: .leading)
-        collectionView.autoPinEdge(toSuperviewSafeArea: .trailing)
+        collectionView.autoPinEdgesToSuperviewEdges()
 
         // This is necessary because collection view is neither the root view
         // nor is it located at index 0.
@@ -663,6 +657,7 @@ final class ConversationViewController: OWSViewController, OWSNavigationChildCon
         }
 
         updateContentInsetsDebounced()
+        layout.contentOriginX = view.safeAreaInsets.left
         viewSafeAreaInsetsDidChangeForLoad()
         updateConversationStyle()
     }

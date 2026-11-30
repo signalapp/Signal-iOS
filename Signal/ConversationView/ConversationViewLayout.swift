@@ -82,6 +82,14 @@ class ConversationViewLayout: UICollectionViewLayout {
 
     private var conversationStyle: ConversationStyle
 
+    var contentOriginX: CGFloat = 0 {
+        didSet {
+            if contentOriginX != oldValue {
+                invalidateLayout()
+            }
+        }
+    }
+
     fileprivate struct ItemLayout {
         let interactionUniqueId: String
         let indexPath: IndexPath
@@ -94,8 +102,7 @@ class ConversationViewLayout: UICollectionViewLayout {
 
     fileprivate class LayoutInfo {
 
-        let viewWidth: CGFloat
-        let contentSize: CGSize
+        let contentHeight: CGFloat
         let layoutAttributesMap: [Int: UICollectionViewLayoutAttributes]
         let headerLayoutAttributes: UICollectionViewLayoutAttributes?
         let footerLayoutAttributes: UICollectionViewLayoutAttributes?
@@ -103,16 +110,14 @@ class ConversationViewLayout: UICollectionViewLayout {
         let renderStateId: UInt
 
         required init(
-            viewWidth: CGFloat,
-            contentSize: CGSize,
+            contentHeight: CGFloat,
             layoutAttributesMap: [Int: UICollectionViewLayoutAttributes],
             headerLayoutAttributes: UICollectionViewLayoutAttributes?,
             footerLayoutAttributes: UICollectionViewLayoutAttributes?,
             itemLayouts: [ItemLayout],
             renderStateId: UInt,
         ) {
-            self.viewWidth = viewWidth
-            self.contentSize = contentSize
+            self.contentHeight = contentHeight
             self.layoutAttributesMap = layoutAttributesMap
             self.headerLayoutAttributes = headerLayoutAttributes
             self.footerLayoutAttributes = footerLayoutAttributes
@@ -466,8 +471,7 @@ class ConversationViewLayout: UICollectionViewLayout {
         }
 
         let adjustedLayoutInfo = LayoutInfo(
-            viewWidth: layoutInfo.viewWidth,
-            contentSize: layoutInfo.contentSize,
+            contentHeight: layoutInfo.contentHeight,
             layoutAttributesMap: layoutAttributesMap,
             headerLayoutAttributes: layoutInfo.headerLayoutAttributes,
             footerLayoutAttributes: layoutInfo.footerLayoutAttributes,
@@ -532,7 +536,7 @@ class ConversationViewLayout: UICollectionViewLayout {
     private func ensureState() {
         AssertIsOnMainThread()
 
-        let newState = State.build(delegate: delegate, conversationStyle: conversationStyle)
+        let newState = State.build(delegate: delegate, conversationStyle: conversationStyle, contentOriginX: contentOriginX)
         guard newState != currentState else {
             return
         }
@@ -553,6 +557,7 @@ class ConversationViewLayout: UICollectionViewLayout {
 
     private struct State: Equatable {
         let conversationStyle: ConversationStyle
+        let contentOriginX: CGFloat
 
         let renderStateId: UInt
         let layoutItems: [ConversationViewLayoutItem]
@@ -563,12 +568,14 @@ class ConversationViewLayout: UICollectionViewLayout {
         static func build(
             delegate: ConversationViewLayoutDelegate?,
             conversationStyle: ConversationStyle,
+            contentOriginX: CGFloat,
         ) -> State? {
             guard let delegate else {
                 return nil
             }
             return State(
                 conversationStyle: conversationStyle,
+                contentOriginX: contentOriginX,
                 renderStateId: delegate.renderStateId,
                 layoutItems: delegate.layoutItems,
                 layoutHeaderHeight: delegate.layoutHeaderHeight,
@@ -582,6 +589,7 @@ class ConversationViewLayout: UICollectionViewLayout {
             // Comparing the layoutItems is expensive. We can avoid that by
             // comparing renderStateIds.
             lhs.conversationStyle == rhs.conversationStyle &&
+                lhs.contentOriginX == rhs.contentOriginX &&
                 lhs.renderStateId == rhs.renderStateId &&
                 lhs.layoutHeaderHeight == rhs.layoutHeaderHeight &&
                 lhs.layoutFooterHeight == rhs.layoutFooterHeight
@@ -593,8 +601,7 @@ class ConversationViewLayout: UICollectionViewLayout {
 
         func buildEmptyLayoutInfo() -> LayoutInfo {
             return LayoutInfo(
-                viewWidth: 0,
-                contentSize: .zero,
+                contentHeight: 0,
                 layoutAttributesMap: [:],
                 headerLayoutAttributes: nil,
                 footerLayoutAttributes: nil,
@@ -612,6 +619,7 @@ class ConversationViewLayout: UICollectionViewLayout {
         let layoutItems = state.layoutItems
         let layoutHeaderHeight = state.layoutHeaderHeight
         let layoutFooterHeight = state.layoutFooterHeight
+        let contentOriginX = state.contentOriginX
 
         let viewWidth: CGFloat = conversationStyle.viewWidth
         guard viewWidth > 0 else {
@@ -632,7 +640,7 @@ class ConversationViewLayout: UICollectionViewLayout {
                 forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader,
                 with: headerIndexPath,
             )
-            layoutAttributes.frame = CGRect(x: 0, y: y, width: viewWidth, height: layoutHeaderHeight)
+            layoutAttributes.frame = CGRect(x: contentOriginX, y: y, width: viewWidth, height: layoutHeaderHeight)
             headerLayoutAttributes = layoutAttributes
 
             y += layoutHeaderHeight
@@ -658,8 +666,8 @@ class ConversationViewLayout: UICollectionViewLayout {
             }
             layoutSize.width = min(viewWidth, layoutSize.width)
 
-            // All cells are "full width" and are responsible for aligning their own content.
-            let itemFrame = CGRect(x: 0, y: y, width: viewWidth, height: layoutSize.height)
+            // Cells span the horizontal safe area and align their own content.
+            let itemFrame = CGRect(x: contentOriginX, y: y, width: viewWidth, height: layoutSize.height)
 
             let indexPath = IndexPath(row: row, section: 0)
             let layoutAttributes = CVCollectionViewLayoutAttributes(forCellWith: indexPath)
@@ -697,18 +705,16 @@ class ConversationViewLayout: UICollectionViewLayout {
                     with: footerIndexPath,
                 )
 
-                layoutAttributes.frame = CGRect(x: 0, y: contentBottom, width: viewWidth, height: layoutFooterHeight)
+                layoutAttributes.frame = CGRect(x: contentOriginX, y: contentBottom, width: viewWidth, height: layoutFooterHeight)
                 footerLayoutAttributes = layoutAttributes
                 contentBottom += layoutFooterHeight
             }
         }
 
-        let contentSize = CGSize(width: viewWidth, height: contentBottom)
         let renderStateId = state.renderStateId
 
         return LayoutInfo(
-            viewWidth: viewWidth,
-            contentSize: contentSize,
+            contentHeight: contentBottom,
             layoutAttributesMap: layoutAttributesMap,
             headerLayoutAttributes: headerLayoutAttributes,
             footerLayoutAttributes: footerLayoutAttributes,
@@ -766,7 +772,8 @@ class ConversationViewLayout: UICollectionViewLayout {
     override var collectionViewContentSize: CGSize {
         AssertIsOnMainThread()
 
-        return ensureCurrentLayoutInfo().contentSize
+        // Keep the scroll view vertical-only so UIKit adjusts insets on that axis.
+        return CGSize(width: collectionView?.bounds.width ?? 0, height: ensureCurrentLayoutInfo().contentHeight)
     }
 
     override func shouldInvalidateLayout(forBoundsChange newBounds: CGRect) -> Bool {

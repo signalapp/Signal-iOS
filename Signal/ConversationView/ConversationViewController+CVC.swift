@@ -749,8 +749,9 @@ extension ConversationViewController {
     private func buildConversationStyle() -> ConversationStyle {
         AssertIsOnMainThread()
 
-        func buildConversationStyle(type: ConversationStyle.`Type`, viewWidth: CGFloat) -> ConversationStyle {
-            Self.buildConversationStyle(
+        func buildConversationStyle(type: ConversationStyle.`Type`, width: CGFloat, safeAreaInsets: UIEdgeInsets) -> ConversationStyle {
+            let viewWidth = max(0, floor(width - safeAreaInsets.left - safeAreaInsets.right))
+            return Self.buildConversationStyle(
                 type: type,
                 thread: thread,
                 viewWidth: viewWidth,
@@ -760,10 +761,7 @@ extension ConversationViewController {
         }
 
         func buildDefaultConversationStyle(type: ConversationStyle.`Type`) -> ConversationStyle {
-            // Treat all styles as "initial" (not to be trusted) until
-            // we have a view config.
-            let viewWidth = floor(collectionView.width)
-            return buildConversationStyle(type: type, viewWidth: viewWidth)
+            buildConversationStyle(type: type, width: collectionView.width, safeAreaInsets: view.safeAreaInsets)
         }
 
         guard self.conversationStyle.type != .`default` else {
@@ -816,8 +814,7 @@ extension ConversationViewController {
 
             // We can derive a style that reflects what the correct style will be,
             // using values from the navigationController.
-            let viewWidth = floor(navigationViewWidth)
-            return buildConversationStyle(type: .placeholder, viewWidth: viewWidth)
+            return buildConversationStyle(type: .placeholder, width: navigationViewWidth, safeAreaInsets: navigationSafeAreaInsets)
         }
     }
 
