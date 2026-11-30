@@ -124,6 +124,7 @@ public class DependenciesBridge {
     public let groupMemberUpdater: GroupMemberUpdater
     public let groupSendEndorsementStore: GroupSendEndorsementStore
     public let groupUpdateInfoMessageInserter: GroupUpdateInfoMessageInserter
+    public let hiddenStickerPackExpirationJob: HiddenStickerPackExpirationJob
     public let identityKeyMismatchManager: IdentityKeyMismatchManager
     public let identityManager: OWSIdentityManager
     public let inactiveLinkedDeviceFinder: InactiveLinkedDeviceFinder
@@ -282,6 +283,7 @@ public class DependenciesBridge {
         groupMemberUpdater: GroupMemberUpdater,
         groupSendEndorsementStore: GroupSendEndorsementStore,
         groupUpdateInfoMessageInserter: GroupUpdateInfoMessageInserter,
+        hiddenStickerPackExpirationJob: HiddenStickerPackExpirationJob,
         identityKeyMismatchManager: IdentityKeyMismatchManager,
         identityManager: OWSIdentityManager,
         inactiveLinkedDeviceFinder: InactiveLinkedDeviceFinder,
@@ -439,6 +441,7 @@ public class DependenciesBridge {
         self.groupMemberUpdater = groupMemberUpdater
         self.groupSendEndorsementStore = groupSendEndorsementStore
         self.groupUpdateInfoMessageInserter = groupUpdateInfoMessageInserter
+        self.hiddenStickerPackExpirationJob = hiddenStickerPackExpirationJob
         self.identityKeyMismatchManager = identityKeyMismatchManager
         self.identityManager = identityManager
         self.inactiveLinkedDeviceFinder = inactiveLinkedDeviceFinder

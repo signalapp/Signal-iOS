@@ -2623,6 +2623,88 @@ class StorageServiceInstalledStickerPackRecordUpdater: StorageServiceRecordUpdat
     }
 }
 
+// MARK: - Hidden Sticker Pack Record
+
+class StorageServiceHiddenStickerPackRecordUpdater: StorageServiceRecordUpdater {
+    typealias IdType = StickerPackId
+    typealias RecordType = StorageServiceProtoHiddenStickerPackRecord
+
+    let stickerManager: StickerManager
+
+    init(stickerManager: StickerManager) {
+        self.stickerManager = stickerManager
+    }
+
+    func unknownFields(for record: StorageServiceProtoHiddenStickerPackRecord) -> UnknownStorage? {
+        record.unknownFields
+    }
+
+    func buildStorageItem(for record: StorageServiceProtoHiddenStickerPackRecord) -> StorageService.StorageItem {
+        return StorageService.StorageItem(identifier: .generate(type: .hiddenStickerPack), hiddenStickerPack: record)
+    }
+
+    func buildRecord(
+        for stickerPackId: StickerPackId,
+        unknownFields: SwiftProtobuf.UnknownStorage?,
+        transaction: DBReadTransaction,
+    ) -> StorageServiceProtoHiddenStickerPackRecord? {
+        guard
+            let stickerPackRecord = stickerManager.fetchStickerPack(
+                stickerPackId: stickerPackId.packId,
+                transaction: transaction,
+            )
+        else {
+            return nil
+        }
+
+        var builder = StorageServiceProtoHiddenStickerPackRecord.builder()
+
+        if stickerPackRecord.isHidden {
+            guard
+                !stickerPackRecord.packKey.isEmpty
+            else {
+                return nil
+            }
+            builder.setPackKey(stickerPackRecord.packKey)
+        } else if stickerPackRecord.unhiddenAt > 0 {
+            // If a sticker pack is unhidden, packKey should be unset
+            builder.setUnhiddenAtTimestamp(UInt64(clamping: stickerPackRecord.unhiddenAt))
+        } else {
+            return nil
+        }
+
+        builder.setPackID(stickerPackRecord.packId)
+
+        if let unknownFields {
+            builder.setUnknownFields(unknownFields)
+        }
+        return builder.buildInfallibly()
+    }
+
+    func mergeRecord(
+        _ record: StorageServiceProtoHiddenStickerPackRecord,
+        transaction: DBWriteTransaction,
+    ) -> StorageServiceMergeResult<StickerPackId> {
+        guard
+            let packId = record.packID,
+            !packId.isEmpty
+        else {
+            owsFailDebug("Missing packId")
+            return .invalid
+        }
+
+        let needsUpdate = stickerManager.mergeHiddenStickerPackFromStorageServiceAndCheckNeedsUpdate(
+            packId: packId,
+            storageServiceRecord: record,
+            tx: transaction,
+        )
+
+        let stickerPackId = StickerPackId(packId: packId)
+
+        return .merged(needsUpdate: needsUpdate, stickerPackId)
+    }
+}
+
 // MARK: - Call Link Record
 
 class StorageServiceCallLinkRecordUpdater: StorageServiceRecordUpdater {

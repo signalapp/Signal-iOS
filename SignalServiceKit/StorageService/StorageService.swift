@@ -153,6 +153,15 @@ public struct StorageService {
             return record
         }
 
+        public var hiddenStickerPackRecord: StorageServiceProtoHiddenStickerPackRecord? {
+            guard case .hiddenStickerPack = type else { return nil }
+            guard case .hiddenStickerPack(let record) = record.record else {
+                owsFailDebug("unexpectedly missing hidden sticker pack record")
+                return nil
+            }
+            return record
+        }
+
         public var favoriteStickerRecord: StorageServiceProtoFavoriteStickerRecord? {
             guard case .favoriteStickerPack = type else { return nil }
             guard case .sticker(let record) = record.record else {
@@ -207,6 +216,12 @@ public struct StorageService {
         public init(identifier: StorageIdentifier, chatFolder: StorageServiceProtoChatFolderRecord) {
             var storageRecord = StorageServiceProtoStorageRecord.builder()
             storageRecord.setRecord(.chatFolder(chatFolder))
+            self.init(identifier: identifier, record: storageRecord.buildInfallibly())
+        }
+
+        public init(identifier: StorageIdentifier, hiddenStickerPack: StorageServiceProtoHiddenStickerPackRecord) {
+            var storageRecord = StorageServiceProtoStorageRecord.builder()
+            storageRecord.setRecord(.hiddenStickerPack(hiddenStickerPack))
             self.init(identifier: identifier, record: storageRecord.buildInfallibly())
         }
 
@@ -595,6 +610,8 @@ extension StorageServiceProtoManifestRecordKeyType: CustomStringConvertible {
             return ".callLink"
         case .chatFolder:
             return ".chatFolder"
+        case .hiddenStickerPack:
+            return ".hiddenStickerPack"
         case .favoriteStickerPack:
             return "favoriteStickerPack"
         case .UNRECOGNIZED:

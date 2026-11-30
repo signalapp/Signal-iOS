@@ -685,6 +685,12 @@ extension AppSetup.GlobalsContinuation {
             stickerPackStore: stickerPackStore,
             storageServiceManager: storageServiceManager,
         )
+        let hiddenStickerPackExpirationJob = HiddenStickerPackExpirationJob(
+            dateProvider: dateProvider,
+            db: db,
+            stickerPackStore: stickerPackStore,
+            storageServiceManager: storageServiceManager,
+        )
         let stickerFavoriteStore = StickerFavoriteStore()
         let favoriteStickerExpirationJob = FavoriteStickerExpirationJob(
             dateProvider: dateProvider,
@@ -1980,6 +1986,7 @@ extension AppSetup.GlobalsContinuation {
             groupMemberUpdater: groupMemberUpdater,
             groupSendEndorsementStore: groupSendEndorsementStore,
             groupUpdateInfoMessageInserter: groupUpdateInfoMessageInserter,
+            hiddenStickerPackExpirationJob: hiddenStickerPackExpirationJob,
             identityKeyMismatchManager: identityKeyMismatchManager,
             identityManager: identityManager,
             inactiveLinkedDeviceFinder: inactiveLinkedDeviceFinder,

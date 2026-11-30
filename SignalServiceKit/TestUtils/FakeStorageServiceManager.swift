@@ -24,6 +24,7 @@ public class FakeStorageServiceManager: StorageServiceManager {
     public func recordPendingUpdates(installedStickerPackIds: [StickerPackId]) {}
     public func recordPendingUpdates(callLinkRootKeys: [CallLinkRootKey]) {}
     public func recordPendingUpdates(chatFolderIds: some Collection<UUID>) {}
+    public func recordPendingUpdates(hiddenStickerPackIds: [StickerPackId]) {}
     public func recordPendingUpdates(favoriteStickerIds: [FavoriteStickerId]) {}
     public func recordPendingLocalAccountUpdates() {}
 

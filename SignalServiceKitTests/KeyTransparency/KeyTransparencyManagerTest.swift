@@ -404,6 +404,7 @@ private class MockStorageServiceManager: StorageServiceManager {
     func recordPendingUpdates(installedStickerPackIds: [StickerPackId]) {}
     func recordPendingUpdates(callLinkRootKeys: [CallLinkRootKey]) { owsFail("Not implemented!") }
     func recordPendingUpdates(chatFolderIds: some Collection<UUID>) { owsFail("Not implemented!") }
+    func recordPendingUpdates(hiddenStickerPackIds: [StickerPackId]) {}
     func recordPendingUpdates(favoriteStickerIds: [FavoriteStickerId]) { owsFail("Not implemented!") }
     func backupPendingChanges(authedAccount: AuthedAccount) { owsFail("Not implemented!") }
     func resetLocalData(transaction: DBWriteTransaction) { owsFail("Not implemented!") }

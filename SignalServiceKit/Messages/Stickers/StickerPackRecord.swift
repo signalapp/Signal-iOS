@@ -34,6 +34,7 @@ public struct StickerPackRecord: Codable, FetchableRecord, MutablePersistableRec
     public private(set) var sortOrder: Int64
     public private(set) var uninstalledAt: Int64
     public private(set) var isHidden: Bool
+    public private(set) var unhiddenAt: Int64
 
     public enum CodingKeys: String, CodingKey, ColumnExpression {
         case id
@@ -49,6 +50,7 @@ public struct StickerPackRecord: Codable, FetchableRecord, MutablePersistableRec
         case sortOrder
         case uninstalledAt
         case isHidden
+        case unhiddenAt
     }
 
     public init(from decoder: any Decoder) throws {
@@ -89,6 +91,7 @@ public struct StickerPackRecord: Codable, FetchableRecord, MutablePersistableRec
         self.sortOrder = try container.decode(Int64.self, forKey: .sortOrder)
         self.uninstalledAt = try container.decode(Int64.self, forKey: .uninstalledAt)
         self.isHidden = try container.decode(Bool.self, forKey: .isHidden)
+        self.unhiddenAt = try container.decode(Int64.self, forKey: .unhiddenAt)
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -115,6 +118,7 @@ public struct StickerPackRecord: Codable, FetchableRecord, MutablePersistableRec
         try container.encode(self.sortOrder, forKey: .sortOrder)
         try container.encode(self.uninstalledAt, forKey: .uninstalledAt)
         try container.encode(self.isHidden, forKey: .isHidden)
+        try container.encode(self.unhiddenAt, forKey: .unhiddenAt)
     }
 
     public static func ==(lhs: StickerPackRecord, rhs: StickerPackRecord) -> Bool {
@@ -128,6 +132,7 @@ public struct StickerPackRecord: Codable, FetchableRecord, MutablePersistableRec
         guard lhs.sortOrder == rhs.sortOrder else { return false }
         guard lhs.uninstalledAt == rhs.uninstalledAt else { return false }
         guard lhs.isHidden == rhs.isHidden else { return false }
+        guard lhs.unhiddenAt == rhs.unhiddenAt else { return false }
         return true
     }
 
@@ -154,6 +159,7 @@ public struct StickerPackRecord: Codable, FetchableRecord, MutablePersistableRec
             sortOrder: 0,
             uninstalledAt: 0,
             isHidden: false,
+            unhiddenAt: 0,
         )
     }
 
@@ -172,11 +178,12 @@ public struct StickerPackRecord: Codable, FetchableRecord, MutablePersistableRec
             sortOrder: 0,
             uninstalledAt: uninstalledAt,
             isHidden: true,
+            unhiddenAt: 0,
         )
     }
 
-    // Record that represents a pack that was remote deleted from storage service (missing a packKey).
-    static func tombstone(packId: Data, uninstalledAt: Int64) -> StickerPackRecord {
+    // Record that represents a pack that was remotely deleted or remotely unhidden from storage service (missing a packKey).
+    static func tombstone(packId: Data, uninstalledAt: Int64, unhiddenAt: Int64 = 0) -> StickerPackRecord {
         let info = StickerPackInfo(tombstonePackId: packId)
         return StickerPackRecord(
             id: nil,
@@ -191,6 +198,7 @@ public struct StickerPackRecord: Codable, FetchableRecord, MutablePersistableRec
             sortOrder: 0,
             uninstalledAt: uninstalledAt,
             isHidden: false,
+            unhiddenAt: unhiddenAt,
         )
     }
 
@@ -216,6 +224,7 @@ public struct StickerPackRecord: Codable, FetchableRecord, MutablePersistableRec
         sortOrder: Int64,
         uninstalledAt: Int64,
         isHidden: Bool,
+        unhiddenAt: Int64,
     ) {
         self.id = id
         self.uniqueId = uniqueId
@@ -229,6 +238,7 @@ public struct StickerPackRecord: Codable, FetchableRecord, MutablePersistableRec
         self.sortOrder = sortOrder
         self.uninstalledAt = uninstalledAt
         self.isHidden = isHidden
+        self.unhiddenAt = unhiddenAt
     }
 
     public var packId: Data {
@@ -288,6 +298,18 @@ public struct StickerPackRecord: Codable, FetchableRecord, MutablePersistableRec
             [
                 CodingKeys.isInstalled.set(to: false),
                 CodingKeys.uninstalledAt.set(to: self.uninstalledAt),
+            ],
+            tx: tx,
+        )
+    }
+
+    mutating func updateWith(unhiddenAt: UInt64, tx: DBWriteTransaction) {
+        self.isHidden = false
+        self.unhiddenAt = Int64(clamping: unhiddenAt)
+        updateColumns(
+            [
+                CodingKeys.isHidden.set(to: false),
+                CodingKeys.unhiddenAt.set(to: self.unhiddenAt),
             ],
             tx: tx,
         )

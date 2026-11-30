@@ -299,6 +299,7 @@ private class MockStorageServiceManager: StorageServiceManager {
     func recordPendingUpdates(installedStickerPackIds: [StickerPackId]) { }
     func recordPendingUpdates(callLinkRootKeys: [CallLinkRootKey]) {}
     func recordPendingUpdates(chatFolderIds: some Collection<UUID>) {}
+    func recordPendingUpdates(hiddenStickerPackIds: [StickerPackId]) { }
     func recordPendingUpdates(favoriteStickerIds: [FavoriteStickerId]) {}
     func recordPendingLocalAccountUpdates() {}
     func backupPendingChanges(authedAccount: AuthedAccount) {}

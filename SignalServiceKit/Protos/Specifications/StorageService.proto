@@ -56,6 +56,7 @@ message ManifestRecord {
       INSTALLED_STICKER_PACK = 6;
       CALL_LINK = 7;
       CHAT_FOLDER = 8;
+      HIDDEN_STICKER_PACK = 10;
       FAVORITE_STICKER_PACK = 11;
     }
 
@@ -82,6 +83,7 @@ message StorageRecord {
     InstalledStickerPackRecord installedStickerPack  = 6;
     CallLinkRecord callLink = 7;
     ChatFolderRecord chatFolder = 8;
+    HiddenStickerPackRecord hiddenStickerPack = 10;
     FavoriteStickerRecord sticker = 11;
   }
 }
@@ -351,6 +353,18 @@ message CallLinkRecord {
   uint64 deletedAtTimestampMs = 3; // When present and non-zero, `adminPasskey`
                                    // should be cleared
   reserved /*epoch*/ 4;
+}
+
+message HiddenStickerPackRecord { // Only applies to available/uninstalled sticker packs. Meant to filter out suggested sticker packs to install.
+  bytes packId = 1; // 16 bytes
+  bytes packKey = 2; // 32 bytes, used to derive the AES-256 key
+                     // aesKey = HKDF(
+                     //   input = packKey,
+                     //   salt = 32 zero bytes,
+                     //   info = "Sticker Pack"
+                     // )
+  uint64 unhiddenAtTimestamp = 3; // Timestamp in milliseconds. Should be set when a pack is unhidden (eg later installed or deleted).
+                                  // When present and non-zero - `packKey` should be unset.
 }
 
 message FavoriteStickerRecord { // Can come from uninstalled packs so we must store all relevant information ourselves. If limit is exceeded (500), reject newest one.

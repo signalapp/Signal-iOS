@@ -31,6 +31,7 @@ public protocol StorageServiceManager {
     func recordPendingUpdates(installedStickerPackIds: [StickerPackId])
     func recordPendingUpdates(callLinkRootKeys: [CallLinkRootKey])
     func recordPendingUpdates(chatFolderIds: some Collection<UUID>)
+    func recordPendingUpdates(hiddenStickerPackIds: [StickerPackId])
     func recordPendingUpdates(favoriteStickerIds: [FavoriteStickerId])
     func recordPendingLocalAccountUpdates()
 
@@ -566,6 +567,10 @@ public class StorageServiceManagerImpl: NSObject, StorageServiceManager {
         updatePendingMutations { $0.updatedChatFolderIds.formUnion(chatFolderIds) }
     }
 
+    public func recordPendingUpdates(hiddenStickerPackIds: [StickerPackId]) {
+        updatePendingMutations { $0.updatedHiddenStickerPackIds.formUnion(hiddenStickerPackIds) }
+    }
+
     public func recordPendingUpdates(favoriteStickerIds: [FavoriteStickerId]) {
         updatePendingMutations { $0.updatedFavoriteStickerIds.formUnion(favoriteStickerIds) }
     }
@@ -757,6 +762,7 @@ private struct PendingMutations {
     var updatedInstalledStickerPackIds = Set<StickerPackId>()
     var updatedCallLinkRootKeys = Set<Data>()
     var updatedChatFolderIds = Set<UUID>()
+    var updatedHiddenStickerPackIds = Set<StickerPackId>()
     var updatedFavoriteStickerIds = Set<FavoriteStickerId>()
     var updatedLocalAccount = false
 
@@ -771,6 +777,7 @@ private struct PendingMutations {
                 || !updatedInstalledStickerPackIds.isEmpty
                 || !updatedCallLinkRootKeys.isEmpty
                 || !updatedChatFolderIds.isEmpty
+                || !updatedHiddenStickerPackIds.isEmpty
                 || !updatedFavoriteStickerIds.isEmpty
 
     }
@@ -969,6 +976,7 @@ class StorageServiceOperation {
             InstalledPacks: \(pendingMutations.updatedInstalledStickerPackIds.count); \
             CLinks: \(pendingMutations.updatedCallLinkRootKeys.count); \
             Folders: \(pendingMutations.updatedChatFolderIds.count); \
+            HiddenPacks: \(pendingMutations.updatedHiddenStickerPackIds.count); \
             FavStickers: \(pendingMutations.updatedFavoriteStickerIds.count))
             """,
         )
@@ -1006,6 +1014,10 @@ class StorageServiceOperation {
 
         pendingMutations.updatedChatFolderIds.forEach {
             state.chatFolderChangeMap[$0] = .updated
+        }
+
+        pendingMutations.updatedHiddenStickerPackIds.forEach {
+            state.hiddenStickerPackChangeMap[$0] = .updated
         }
 
         pendingMutations.updatedFavoriteStickerIds.forEach {
@@ -1154,6 +1166,11 @@ class StorageServiceOperation {
                     transaction: transaction,
                 )
             }
+            updateRecords(
+                state: &state,
+                stateUpdater: buildHiddenStickerPackUpdater(),
+                transaction: transaction,
+            )
             updateRecords(
                 state: &state,
                 stateUpdater: buildFavoriteStickerRecordUpdater(),
@@ -1462,6 +1479,13 @@ class StorageServiceOperation {
                 chatFolderStore.fetchAllRecords(tx: transaction).forEach {
                     createRecord(localId: $0.chatFolderId, stateUpdater: chatFolderUpdater)
                 }
+            }
+
+            let hiddenStickerPackUpdater = buildHiddenStickerPackUpdater()
+            let hiddenPackStickerManager = hiddenStickerPackUpdater.recordUpdater.stickerManager
+            hiddenPackStickerManager.fetchAllHiddenAndUnhiddenStickerPacks(tx: transaction).forEach {
+                let stickerPackId = StickerPackId(packId: $0.packId)
+                createRecord(localId: stickerPackId, stateUpdater: hiddenStickerPackUpdater)
             }
 
             let favoriteStickerUpdater = buildFavoriteStickerRecordUpdater()
@@ -1856,6 +1880,23 @@ class StorageServiceOperation {
                     orphanedChatFolderCount += 1
                 }
 
+                var orphanedHiddenStickerPackCount = 0
+                for (stickerPackId, storageIdentifier) in state.hiddenStickerPackToStorageIdentifierMap where !allManifestItems.contains(storageIdentifier) {
+                    // If another client removes an unhidden pack, allow it.
+                    let stickerManager = DependenciesBridge.shared.stickerManager
+                    guard
+                        let stickerPack = stickerManager.fetchStickerPack(
+                            stickerPackId: stickerPackId.packId,
+                            transaction: transaction,
+                        ),
+                        stickerPack.isHidden
+                    else {
+                        continue
+                    }
+                    state.hiddenStickerPackChangeMap[stickerPackId] = .updated
+                    orphanedHiddenStickerPackCount += 1
+                }
+
                 var orphanedFavoriteStickerCount = 0
                 for (favoriteStickerId, storageIdentifier) in state.favoriteStickerToStorageIdentifierMap where !allManifestItems.contains(storageIdentifier) {
                     // If another client removes an unfavorited sticker, allow it.
@@ -1899,6 +1940,7 @@ class StorageServiceOperation {
                         + state.installedStickerPackChangeMap.count
                         + state.callLinkRootKeyChangeMap.count
                         + state.chatFolderChangeMap.count
+                        + state.hiddenStickerPackChangeMap.count
                         + state.favoriteStickerChangeMap.count,
                 )
 
@@ -1913,6 +1955,7 @@ class StorageServiceOperation {
                     \(orphanedInstalledStickerPackCount) orphaned installed packs; \
                     \(orphanedCallLinkRootKeyCount) orphaned clinks; \
                     \(orphanedChatFolderCount) orphaned folders; \
+                    \(orphanedHiddenStickerPackCount) orphaned hidden packs; \
                     \(orphanedFavoriteStickerCount) orphaned favorite stickers
                     """,
                 )
@@ -2011,6 +2054,7 @@ class StorageServiceOperation {
         let installedStickerPackUpdater = buildInstalledStickerPackUpdater()
         let callLinkUpdater = buildCallLinkUpdater()
         let chatFolderUpdater = buildChatFolderUpdater()
+        let hiddenStickerPackUpdater = buildHiddenStickerPackUpdater()
         let favoriteStickerUpdater = buildFavoriteStickerRecordUpdater()
         for item in items {
             func _mergeRecord<StateUpdater: StorageServiceStateUpdater>(
@@ -2040,6 +2084,8 @@ class StorageServiceOperation {
                 _mergeRecord(callLinkRecord, stateUpdater: callLinkUpdater)
             } else if BuildFlags.chatFolders, let chatFolderRecord = item.chatFolderRecord {
                 _mergeRecord(chatFolderRecord, stateUpdater: chatFolderUpdater)
+            } else if let hiddenStickerPackRecord = item.hiddenStickerPackRecord {
+                _mergeRecord(hiddenStickerPackRecord, stateUpdater: hiddenStickerPackUpdater)
             } else if let favoriteStickerRecord = item.favoriteStickerRecord {
                 _mergeRecord(favoriteStickerRecord, stateUpdater: favoriteStickerUpdater)
             } else if case .account = item.identifier.type {
@@ -2122,6 +2168,8 @@ class StorageServiceOperation {
             return true
         case .chatFolder:
             return BuildFlags.chatFolders
+        case .hiddenStickerPack:
+            return true
         case .favoriteStickerPack:
             return true
         case .unknown, .UNRECOGNIZED, nil:
@@ -2201,6 +2249,7 @@ class StorageServiceOperation {
                 buildGroupV2Updater(),
                 buildStoryDistributionListUpdater(),
                 buildInstalledStickerPackUpdater(),
+                buildHiddenStickerPackUpdater(),
                 buildCallLinkUpdater(),
             ] + (BuildFlags.chatFolders ? [buildChatFolderUpdater()] : [])
             stateUpdaters.forEach { mergeRecordsWithUnknownFields(stateUpdater: $0, tx: tx) }
@@ -2484,6 +2533,17 @@ class StorageServiceOperation {
         )
     }
 
+    private func buildHiddenStickerPackUpdater() -> MultipleElementStateUpdater<StorageServiceHiddenStickerPackRecordUpdater> {
+        return MultipleElementStateUpdater(
+            recordUpdater: StorageServiceHiddenStickerPackRecordUpdater(
+                stickerManager: DependenciesBridge.shared.stickerManager,
+            ),
+            changeState: \.hiddenStickerPackChangeMap,
+            storageIdentifier: \.hiddenStickerPackToStorageIdentifierMap,
+            recordWithUnknownFields: \.hiddenStickerPackToRecordWithUnknownFields,
+        )
+    }
+
     private func buildFavoriteStickerRecordUpdater() -> MultipleElementStateUpdater<StorageServiceFavoriteStickerRecordUpdater> {
         return MultipleElementStateUpdater(
             recordUpdater: StorageServiceFavoriteStickerRecordUpdater(
@@ -2644,6 +2704,24 @@ class StorageServiceOperation {
             set { _chatFolderIdToRecordWithUnknownFields = newValue }
         }
 
+        private var _hiddenStickerPackChangeMap: [StickerPackId: ChangeState]?
+        fileprivate var hiddenStickerPackChangeMap: [StickerPackId: ChangeState] {
+            get { _hiddenStickerPackChangeMap ?? [:] }
+            set { _hiddenStickerPackChangeMap = newValue }
+        }
+
+        private var _hiddenStickerPackToStorageIdentifierMap: [StickerPackId: StorageService.StorageIdentifier]?
+        fileprivate var hiddenStickerPackToStorageIdentifierMap: [StickerPackId: StorageService.StorageIdentifier] {
+            get { _hiddenStickerPackToStorageIdentifierMap ?? [:] }
+            set { _hiddenStickerPackToStorageIdentifierMap = newValue }
+        }
+
+        private var _hiddenStickerPackToRecordWithUnknownFields: [StickerPackId: StorageServiceProtoHiddenStickerPackRecord]?
+        fileprivate var hiddenStickerPackToRecordWithUnknownFields: [StickerPackId: StorageServiceProtoHiddenStickerPackRecord] {
+            get { _hiddenStickerPackToRecordWithUnknownFields ?? [:] }
+            set { _hiddenStickerPackToRecordWithUnknownFields = newValue }
+        }
+
         private var _favoriteStickerChangeMap: [FavoriteStickerId: ChangeState]?
         fileprivate var favoriteStickerChangeMap: [FavoriteStickerId: ChangeState] {
             get { _favoriteStickerChangeMap ?? [:] }
@@ -2675,6 +2753,7 @@ class StorageServiceOperation {
             allIdentifiers += installedStickerPackToStorageIdentifierMap.values
             allIdentifiers += callLinkRootKeyToStorageIdentifierMap.values
             allIdentifiers += chatFolderIdToStorageIdentifierMap.values
+            allIdentifiers += hiddenStickerPackToStorageIdentifierMap.values
             allIdentifiers += favoriteStickerToStorageIdentifierMap.values
 
             // We must persist any unknown identifiers, as they are potentially associated with

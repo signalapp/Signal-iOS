@@ -815,6 +815,7 @@ public enum StorageServiceProtoManifestRecordKeyType: SwiftProtobuf.Enum {
     case installedStickerPack // 6
     case callLink // 7
     case chatFolder // 8
+    case hiddenStickerPack // 10
     case favoriteStickerPack // 11
     case UNRECOGNIZED(Int)
 
@@ -833,6 +834,7 @@ public enum StorageServiceProtoManifestRecordKeyType: SwiftProtobuf.Enum {
             case 6: self = .installedStickerPack
             case 7: self = .callLink
             case 8: self = .chatFolder
+            case 10: self = .hiddenStickerPack
             case 11: self = .favoriteStickerPack
             default: self = .UNRECOGNIZED(rawValue)
         }
@@ -849,6 +851,7 @@ public enum StorageServiceProtoManifestRecordKeyType: SwiftProtobuf.Enum {
             case .installedStickerPack: return 6
             case .callLink: return 7
             case .chatFolder: return 8
+            case .hiddenStickerPack: return 10
             case .favoriteStickerPack: return 11
             case .UNRECOGNIZED(let i): return i
         }
@@ -866,6 +869,7 @@ private func StorageServiceProtoManifestRecordKeyTypeWrap(_ value: StorageServic
     case .installedStickerPack: return .installedStickerPack
     case .callLink: return .callLink
     case .chatFolder: return .chatFolder
+    case .hiddenStickerPack: return .hiddenStickerPack
     case .favoriteStickerPack: return .favoriteStickerPack
     case .UNRECOGNIZED(let i): return .UNRECOGNIZED(i)
     }
@@ -882,6 +886,7 @@ private func StorageServiceProtoManifestRecordKeyTypeUnwrap(_ value: StorageServ
     case .installedStickerPack: return .installedStickerPack
     case .callLink: return .callLink
     case .chatFolder: return .chatFolder
+    case .hiddenStickerPack: return .hiddenStickerPack
     case .favoriteStickerPack: return .favoriteStickerPack
     case .UNRECOGNIZED(let i): return .UNRECOGNIZED(i)
     }
@@ -1188,6 +1193,7 @@ public enum StorageServiceProtoStorageRecordOneOfRecord {
     case installedStickerPack(StorageServiceProtoInstalledStickerPackRecord)
     case callLink(StorageServiceProtoCallLinkRecord)
     case chatFolder(StorageServiceProtoChatFolderRecord)
+    case hiddenStickerPack(StorageServiceProtoHiddenStickerPackRecord)
     case sticker(StorageServiceProtoFavoriteStickerRecord)
 }
 
@@ -1201,6 +1207,7 @@ private func StorageServiceProtoStorageRecordOneOfRecordWrap(_ value: StorageSer
     case .installedStickerPack(let value): return .installedStickerPack(StorageServiceProtoInstalledStickerPackRecord(value))
     case .callLink(let value): return .callLink(StorageServiceProtoCallLinkRecord(value))
     case .chatFolder(let value): return .chatFolder(StorageServiceProtoChatFolderRecord(value))
+    case .hiddenStickerPack(let value): return .hiddenStickerPack(StorageServiceProtoHiddenStickerPackRecord(value))
     case .sticker(let value): return .sticker(StorageServiceProtoFavoriteStickerRecord(value))
     }
 }
@@ -1215,6 +1222,7 @@ private func StorageServiceProtoStorageRecordOneOfRecordUnwrap(_ value: StorageS
     case .installedStickerPack(let value): return .installedStickerPack(value.proto)
     case .callLink(let value): return .callLink(value.proto)
     case .chatFolder(let value): return .chatFolder(value.proto)
+    case .hiddenStickerPack(let value): return .hiddenStickerPack(value.proto)
     case .sticker(let value): return .sticker(value.proto)
     }
 }
@@ -4791,6 +4799,156 @@ extension StorageServiceProtoCallLinkRecord {
 
 extension StorageServiceProtoCallLinkRecordBuilder {
     public func buildIgnoringErrors() -> StorageServiceProtoCallLinkRecord? {
+        return self.buildInfallibly()
+    }
+}
+
+#endif
+
+// MARK: - StorageServiceProtoHiddenStickerPackRecord
+
+public struct StorageServiceProtoHiddenStickerPackRecord: Codable, CustomDebugStringConvertible {
+
+    fileprivate let proto: StorageServiceProtos_HiddenStickerPackRecord
+
+    public var packID: Data? {
+        guard hasPackID else {
+            return nil
+        }
+        return proto.packID
+    }
+    public var hasPackID: Bool {
+        return !proto.packID.isEmpty
+    }
+
+    public var packKey: Data? {
+        guard hasPackKey else {
+            return nil
+        }
+        return proto.packKey
+    }
+    public var hasPackKey: Bool {
+        return !proto.packKey.isEmpty
+    }
+
+    public var unhiddenAtTimestamp: UInt64 {
+        return proto.unhiddenAtTimestamp
+    }
+    public var hasUnknownFields: Bool {
+        return !proto.unknownFields.data.isEmpty
+    }
+    public var unknownFields: SwiftProtobuf.UnknownStorage? {
+        guard hasUnknownFields else { return nil }
+        return proto.unknownFields
+    }
+
+    private init(proto: StorageServiceProtos_HiddenStickerPackRecord) {
+        self.proto = proto
+    }
+
+    public func serializedData() throws -> Data {
+        return try self.proto.serializedData()
+    }
+
+    public init(serializedData: Data) throws {
+        let proto = try StorageServiceProtos_HiddenStickerPackRecord(serializedBytes: serializedData)
+        self.init(proto)
+    }
+
+    fileprivate init(_ proto: StorageServiceProtos_HiddenStickerPackRecord) {
+        self.init(proto: proto)
+    }
+
+    public init(from decoder: Swift.Decoder) throws {
+        let singleValueContainer = try decoder.singleValueContainer()
+        let serializedData = try singleValueContainer.decode(Data.self)
+        try self.init(serializedData: serializedData)
+    }
+    public func encode(to encoder: Swift.Encoder) throws {
+        var singleValueContainer = encoder.singleValueContainer()
+        try singleValueContainer.encode(try serializedData())
+    }
+
+    public var debugDescription: String {
+        return "\(proto)"
+    }
+}
+
+extension StorageServiceProtoHiddenStickerPackRecord {
+    public static func builder() -> StorageServiceProtoHiddenStickerPackRecordBuilder {
+        return StorageServiceProtoHiddenStickerPackRecordBuilder()
+    }
+
+    // asBuilder() constructs a builder that reflects the proto's contents.
+    public func asBuilder() -> StorageServiceProtoHiddenStickerPackRecordBuilder {
+        var builder = StorageServiceProtoHiddenStickerPackRecordBuilder()
+        if let _value = packID {
+            builder.setPackID(_value)
+        }
+        if let _value = packKey {
+            builder.setPackKey(_value)
+        }
+        builder.setUnhiddenAtTimestamp(unhiddenAtTimestamp)
+        if let _value = unknownFields {
+            builder.setUnknownFields(_value)
+        }
+        return builder
+    }
+}
+
+public struct StorageServiceProtoHiddenStickerPackRecordBuilder {
+
+    private var proto = StorageServiceProtos_HiddenStickerPackRecord()
+
+    fileprivate init() {}
+
+    @available(swift, obsoleted: 1.0)
+    public mutating func setPackID(_ valueParam: Data?) {
+        guard let valueParam = valueParam else { return }
+        proto.packID = valueParam
+    }
+
+    public mutating func setPackID(_ valueParam: Data) {
+        proto.packID = valueParam
+    }
+
+    @available(swift, obsoleted: 1.0)
+    public mutating func setPackKey(_ valueParam: Data?) {
+        guard let valueParam = valueParam else { return }
+        proto.packKey = valueParam
+    }
+
+    public mutating func setPackKey(_ valueParam: Data) {
+        proto.packKey = valueParam
+    }
+
+    public mutating func setUnhiddenAtTimestamp(_ valueParam: UInt64) {
+        proto.unhiddenAtTimestamp = valueParam
+    }
+
+    public mutating func setUnknownFields(_ unknownFields: SwiftProtobuf.UnknownStorage) {
+        proto.unknownFields = unknownFields
+    }
+
+    public func buildInfallibly() -> StorageServiceProtoHiddenStickerPackRecord {
+        return StorageServiceProtoHiddenStickerPackRecord(proto)
+    }
+
+    public func buildSerializedData() throws -> Data {
+        return try StorageServiceProtoHiddenStickerPackRecord(proto).serializedData()
+    }
+}
+
+#if TESTABLE_BUILD
+
+extension StorageServiceProtoHiddenStickerPackRecord {
+    public func serializedDataIgnoringErrors() -> Data? {
+        return try! self.serializedData()
+    }
+}
+
+extension StorageServiceProtoHiddenStickerPackRecordBuilder {
+    public func buildIgnoringErrors() -> StorageServiceProtoHiddenStickerPackRecord? {
         return self.buildInfallibly()
     }
 }

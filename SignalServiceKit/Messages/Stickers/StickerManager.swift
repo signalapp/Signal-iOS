@@ -365,7 +365,7 @@ public class StickerManager {
                     transaction: transaction,
                 )
                 uninstalledAt = Int64(clamping: now)
-            } else {
+            } else if !stickerPack.isTombstone {
                 // Sticker pack is already uninstalled, just uninstall cover sticker
                 uninstallSticker(stickerInfo: stickerPack.coverInfo, transaction: transaction)
             }
@@ -381,6 +381,9 @@ public class StickerManager {
         }
 
         transaction.addSyncCompletion {
+            if wasLocallyInitiated {
+                self.storageServiceManager.recordPendingUpdates(hiddenStickerPackIds: [StickerPackId(packId: packInfo.packId)])
+            }
             self.packsDidChangeEvent.requestNotify()
         }
     }
@@ -458,6 +461,20 @@ public class StickerManager {
             stickerPack.insert(tx: transaction)
             // When [installMode] is .install, this is cleared but default stickers have [installMode] of .installIfUnsaved so we want to make sure they stay uninstalled in storage service
             stickerPack.updateWith(uninstalledAt: UInt64(clamping: oldCopy.uninstalledAt), tx: transaction)
+            if oldCopy.isHidden {
+                // Unhide a pack since it's been installed.
+                stickerPack.updateWith(unhiddenAt: dateProvider().ows_millisecondsSince1970, tx: transaction)
+                if wasLocallyInitiated {
+                    transaction.addSyncCompletion {
+                        self.storageServiceManager.recordPendingUpdates(hiddenStickerPackIds: [StickerPackId(packId: stickerPack.packId)])
+                    }
+                }
+            } else if oldCopy.unhiddenAt > 0 {
+                // This isn't necessary for the UX because we're already installing the pack which makes it visible.
+                // Instead, this maintains correctness in storage service (this record should exist for 45 days).
+                // As such, we let [HiddenStickerPackExpirationJob] properly clean this up instead of silently dropping it here.
+                stickerPack.updateWith(unhiddenAt: UInt64(clamping: oldCopy.unhiddenAt), tx: transaction)
+            }
         } else if let oldCopy { // Record already exists, eg default / uninstalled locally. We want to reinstall it and put it at the end of the list
             stickerPack.updateWith(isInstalled: oldCopy.isInstalled, sortOrder: sortOrder ?? oldCopy.sortOrder, tx: transaction)
         } else { // Record never existed, add it
@@ -1253,6 +1270,9 @@ public class StickerManager {
             } else if stickerPack.uninstalledAt > 0 {
                 // In storage service, will be removed by InstalledStickerPackExpirationJob
                 continue
+            } else if stickerPack.unhiddenAt > 0 {
+                // In storage service, will be removed by HiddenStickerPackExpirationJob
+                continue
             } else {
                 packsToRemove.append(stickerPack)
             }
@@ -1735,6 +1755,70 @@ public class StickerManager {
         return false
     }
 
+    public func mergeHiddenStickerPackFromStorageServiceAndCheckNeedsUpdate(
+        packId: Data,
+        storageServiceRecord: StorageServiceProtoHiddenStickerPackRecord,
+        tx: DBWriteTransaction,
+    ) -> Bool {
+        let existingRecord = fetchStickerPack(stickerPackId: packId, transaction: tx)
+
+        if storageServiceRecord.unhiddenAtTimestamp == 0 { // Hidden sticker pack
+            guard
+                let stickerPackInfo = StickerPackInfo.parse(packId: packId, packKey: storageServiceRecord.packKey)
+            else {
+                Logger.info("Invalid remote hidden sticker pack info, updating.")
+                return true
+            }
+
+            guard !DefaultStickerPack.isDefaultStickerPack(packId: packId) else {
+                Logger.warn("Remote hidden record for a default sticker pack, updating.")
+                return true
+            }
+
+            if let existingRecord, existingRecord.isHidden {
+                // Local record exists and is hidden. Do nothing, no need to update.
+                return false
+            } else {
+                // Local record either exists and is not hidden or does not exist. Hide it.
+                hideStickerPack(packInfo: stickerPackInfo, wasLocallyInitiated: false, transaction: tx)
+            }
+        } else { // Unhidden sticker pack
+            if
+                let existingRecord,
+                !existingRecord.isHidden,
+                existingRecord.unhiddenAt >= storageServiceRecord.unhiddenAtTimestamp
+            {
+                // Local unhidden record exists, only update if unhiddenAt time is newer
+                return existingRecord.unhiddenAt != storageServiceRecord.unhiddenAtTimestamp
+            }
+
+            let unhiddenAt = storageServiceRecord.unhiddenAtTimestamp
+            if let existingRecord, existingRecord.isHidden {
+                // Local hidden record, should replace with an unhidden tombstone. As is, the only way to unhide a record is to install it, but that
+                // will happens separately in [mergeInstalledStickerPackFromStorageServiceAndCheckNeedsUpdate]. The only thing this function needs
+                // to do is set the unhiddenAt time (and uninstalledAt time if it exists) and clear the pack key, per storage service specification.
+                existingRecord.delete(tx: tx)
+                var tombstone = StickerPackRecord.tombstone(
+                    packId: packId,
+                    uninstalledAt: existingRecord.uninstalledAt,
+                    unhiddenAt: Int64(clamping: unhiddenAt),
+                )
+                tombstone.insert(tx: tx)
+                tx.addSyncCompletion {
+                    self.packsDidChangeEvent.requestNotify()
+                }
+            } else if var existingRecord {
+                // Local non-hidden record, update local with unhidden time
+                existingRecord.updateWith(unhiddenAt: unhiddenAt, tx: tx)
+            } else {
+                // No local record, add unhidden tombstone
+                var tombstone = StickerPackRecord.tombstone(packId: packId, uninstalledAt: 0, unhiddenAt: Int64(clamping: unhiddenAt))
+                tombstone.insert(tx: tx)
+            }
+        }
+        return false
+    }
+
     /// Checks if a db record exists on disk for a favorited (or unfavorited) sticker. If it does, this will reuse the key and other data.
     /// Otherwise, it will re-generate an AttachmentKey and encrypt the bytes into the Favorites/ directory.
     public func addStickerToFavorites(
@@ -1893,6 +1977,10 @@ public class StickerManager {
 
     public func fetchAllInstalledAndUninstalledStickers(tx: DBReadTransaction) -> [StickerPackRecord] {
         stickerPackStore.installedAndUninstalledStickerPacks(tx: tx)
+    }
+
+    public func fetchAllHiddenAndUnhiddenStickerPacks(tx: DBReadTransaction) -> [StickerPackRecord] {
+        stickerPackStore.hiddenAndUnhiddenStickerPacks(tx: tx)
     }
 
     // MARK: - StickerPack Download Task Queue
