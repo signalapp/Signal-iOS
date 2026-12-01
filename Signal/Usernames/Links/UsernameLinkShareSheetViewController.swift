@@ -6,7 +6,7 @@
 import SignalServiceKit
 import SignalUI
 
-class UsernameLinkShareSheetViewController: OWSTableSheetViewController {
+class UsernameLinkShareSheetViewController: NavTableSheetViewController {
 
     private let usernameLink: Usernames.UsernameLink
     private let didCopyUsername: (() -> Void)?
@@ -17,11 +17,19 @@ class UsernameLinkShareSheetViewController: OWSTableSheetViewController {
     ) {
         self.usernameLink = usernameLink
         self.didCopyUsername = didCopyUsername
+        super.init()
+    }
+
+    override var prefersNavigationBarHidden: Bool { true }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        setContents(tableContents())
     }
 
     // MARK: - Table contents
 
-    override func tableContents() -> OWSTableContents {
+    private func tableContents() -> OWSTableContents {
         let contents = OWSTableContents()
 
         let displayLinkSection = OWSTableSection(

@@ -14,6 +14,8 @@ open class NavTableSheetViewController: OWSTableViewController2, SheetNavigation
     private var contentSizeSubscription: AnyCancellable?
     private var previousSheetHeight: CGFloat?
 
+    open var prefersNavigationBarHidden: Bool { false }
+
     override public init() {
         super.init()
 
@@ -26,6 +28,10 @@ open class NavTableSheetViewController: OWSTableViewController2, SheetNavigation
 
     override open func viewDidLoad() {
         super.viewDidLoad()
+
+        if prefersNavigationBarHidden {
+            tableView.contentInset.top = InteractiveSheetViewController.Constants.handleHeight
+        }
 
         contentSizeSubscription = tableView
             .publisher(for: \.contentSize)

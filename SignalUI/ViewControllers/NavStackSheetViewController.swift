@@ -36,6 +36,8 @@ open class NavStackSheetViewController: OWSViewController, SheetNavigationPage {
     /// Default value is 0.
     open var minimumBottomInsetIncludingSafeArea: CGFloat { 0 }
 
+    open var prefersNavigationBarHidden: Bool { false }
+
     /// The stack view to add your main content to.
     /// Recommended to set a custom `spacing` and `alignment`.
     public let stackView: UIStackView = {

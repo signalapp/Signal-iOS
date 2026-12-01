@@ -10,11 +10,22 @@ import SignalServiceKit
 @MainActor
 public protocol SheetNavigationPage: OWSViewController {
     func customSheetHeight() -> CGFloat
+
+    var prefersNavigationBarHidden: Bool { get }
 }
 
 extension SheetNavigationPage {
+    public var prefersNavigationBarHidden: Bool { false }
+
     public func reloadSheetHeight() {
         (navigationController as? SheetNavigationController)?.reloadSheetHeight(viewController: self)
+    }
+
+    /// Wraps the view controller in a ``SheetNavigationController``.
+    public func wrappedInSheet(dismissalDelegate: SheetDismissalDelegate? = nil) -> SheetNavigationController {
+        let sheet = SheetNavigationController(rootViewController: self)
+        sheet.dismissalDelegate = dismissalDelegate
+        return sheet
     }
 }
 
@@ -25,6 +36,8 @@ extension SheetNavigationPage {
 open class SheetNavigationController: UINavigationController {
     open var sheetBackgroundColor: UIColor { UIColor.Signal.groupedBackground }
 
+    public weak var dismissalDelegate: (any SheetDismissalDelegate)?
+
     private lazy var heightReloader = ContentSizedSheetHeightReloader(viewController: self)
 
     public init(rootViewController: SheetNavigationPage) {
@@ -32,6 +45,9 @@ open class SheetNavigationController: UINavigationController {
         // soon for the sheet to be properly initialized.
         super.init(nibName: nil, bundle: nil)
         modalPresentationStyle = .formSheet
+        let hidesNavigationBar = rootViewController.prefersNavigationBarHidden
+        setNavigationBarHidden(hidesNavigationBar, animated: false)
+        sheetPresentationController?.prefersGrabberVisible = hidesNavigationBar
         viewControllers = [rootViewController]
     }
 
@@ -61,6 +77,11 @@ open class SheetNavigationController: UINavigationController {
         if #unavailable(iOS 26) {
             sheetPresentationController?.reloadContentSizedHeight(animated: false)
         }
+    }
+
+    override open func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        dismissalDelegate?.didDismissPresentedSheet()
     }
 
     override open func accessibilityPerformEscape() -> Bool {

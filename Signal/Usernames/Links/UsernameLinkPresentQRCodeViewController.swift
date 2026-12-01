@@ -224,11 +224,7 @@ class UsernameLinkPresentQRCodeViewController: OWSTableViewController2 {
                             }
                         },
                     )
-                    shareSheet.dismissalDelegate = self
-                    self.present(
-                        shareSheet,
-                        animated: true,
-                    )
+                    self.present(shareSheet.wrappedInSheet(dismissalDelegate: self), animated: true)
                 case .resetting, .corrupted:
                     break
                 }
