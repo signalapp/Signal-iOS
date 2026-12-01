@@ -10,12 +10,11 @@ import SignalServiceKit
 ///
 ///  - Note: On iOS 15, the sheet falls back to medium and large detents
 ///    rather than sizing to its content.
-open class NavStackSheetViewController: OWSViewController {
+open class NavStackSheetViewController: OWSViewController, SheetNavigationPage {
 
     // MARK: - Properties
 
     private var sizeChangeSubscription: AnyCancellable?
-    private lazy var heightReloader = ContentSizedSheetHeightReloader(viewController: self)
 
     /// Margins for the content in the stack view. The navigation bar and the
     /// bottom safe area inset are added outside of the value specified here.
@@ -93,10 +92,6 @@ open class NavStackSheetViewController: OWSViewController {
         // The top safe area is the navigation bar, which the scroll view
         // extends under. The bottom safe area is added below the detent.
         view.safeAreaInsets.top + stackView.bounds.height
-    }
-
-    public func reloadSheetHeight() {
-        heightReloader.reload()
     }
 
     private func updateInsets() {

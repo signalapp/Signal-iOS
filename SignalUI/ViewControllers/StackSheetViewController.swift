@@ -221,7 +221,7 @@ open class StackSheetViewController: OWSViewController {
         if let legacySheet {
             legacySheet.reloadHeight()
         } else {
-            heightReloader.reload()
+            heightReloader.reload(content: self)
         }
     }
 

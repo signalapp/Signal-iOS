@@ -118,7 +118,9 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
             // because table view isn't going to extend to the top of the view.
             // We don't set background color by default because that'll interfere
             // with glass background of OWSTableSheetViewController.
-            view.backgroundColor = .Signal.groupedBackground
+            if backgroundStyle != .none {
+                view.backgroundColor = .Signal.groupedBackground
+            }
 
             topHeaderView.preservesSuperviewLayoutMargins = true
             topHeaderView.translatesAutoresizingMaskIntoConstraints = false
@@ -157,7 +159,9 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
             // because table view isn't going to extend to the bottom of the view.
             // We don't set background color by default because that'll interfere
             // with glass background of OWSTableSheetViewController.
-            view.backgroundColor = .Signal.groupedBackground
+            if backgroundStyle != .none {
+                view.backgroundColor = .Signal.groupedBackground
+            }
 
             bottomFooterView.preservesSuperviewLayoutMargins = true
             bottomFooterView.translatesAutoresizingMaskIntoConstraints = false

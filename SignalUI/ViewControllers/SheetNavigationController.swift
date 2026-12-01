@@ -5,14 +5,29 @@
 
 import SignalServiceKit
 
+// MARK: - SheetNavigationPage
+
+@MainActor
+public protocol SheetNavigationPage: OWSViewController {
+    func customSheetHeight() -> CGFloat
+}
+
+extension SheetNavigationPage {
+    public func reloadSheetHeight() {
+        (navigationController as? SheetNavigationController)?.reloadSheetHeight(viewController: self)
+    }
+}
+
 // MARK: - SheetNavigationController
 
-/// A native sheet containing a navigation stack of
-/// ``NavStackSheetViewController``s, sized to the top view controller's content.
+/// A native sheet containing a navigation stack of ``SheetNavigationPage``s,
+/// sized to the top page's content.
 open class SheetNavigationController: UINavigationController {
     open var sheetBackgroundColor: UIColor { UIColor.Signal.groupedBackground }
 
-    public init(rootViewController: NavStackSheetViewController) {
+    private lazy var heightReloader = ContentSizedSheetHeightReloader(viewController: self)
+
+    public init(rootViewController: SheetNavigationPage) {
         // `init(rootViewController:)` calls `viewDidLoad` too
         // soon for the sheet to be properly initialized.
         super.init(nibName: nil, bundle: nil)
@@ -31,8 +46,8 @@ open class SheetNavigationController: UINavigationController {
         }
         sheetPresentationController?.setUpContentSizedDetent { [weak self] in
             guard let topViewController = self?.topViewController else { return nil }
-            guard let sheet = topViewController as? NavStackSheetViewController else {
-                owsFailDebug("SheetNavigationController requires NavStackSheetViewController content")
+            guard let sheet = topViewController as? SheetNavigationPage else {
+                owsFailDebug("SheetNavigationController requires SheetNavigationPage content")
                 return nil
             }
             return sheet.customSheetHeight()
@@ -61,7 +76,7 @@ open class SheetNavigationController: UINavigationController {
     }
 
     /// Push with a fade to make the animations less jarring with a simultaneous sheet size change
-    public func pushViewControllerWithFade(_ viewController: NavStackSheetViewController) {
+    public func pushViewControllerWithFade(_ viewController: SheetNavigationPage) {
         addFadeTransition()
         pushViewController(viewController, animated: false)
         reloadSheetHeightForNavigation()
@@ -73,6 +88,11 @@ open class SheetNavigationController: UINavigationController {
         addFadeTransition()
         defer { reloadSheetHeightForNavigation() }
         return popViewController(animated: false)
+    }
+
+    fileprivate func reloadSheetHeight(viewController: SheetNavigationPage) {
+        guard viewController === topViewController else { return }
+        heightReloader.reload(content: viewController)
     }
 
     private func reloadSheetHeightForNavigation() {
@@ -133,16 +153,16 @@ extension UISheetPresentationController {
 
 @MainActor
 final class ContentSizedSheetHeightReloader {
-    private weak var viewController: OWSViewController?
+    private weak var viewController: UIViewController?
     private var isReloadScheduled = false
 
-    init(viewController: OWSViewController) {
+    init(viewController: UIViewController) {
         self.viewController = viewController
     }
 
-    func reload() {
+    func reload(content: OWSViewController) {
         guard let viewController else { return }
-        guard viewController.lifecycle == .appeared else {
+        guard content.lifecycle == .appeared else {
             viewController.sheetPresentationController?.reloadContentSizedHeight(animated: false)
             return
         }
