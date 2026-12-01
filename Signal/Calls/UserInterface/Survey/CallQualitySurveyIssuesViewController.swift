@@ -78,7 +78,8 @@ final class CallQualitySurveyIssuesViewController: CallQualitySurveySheetViewCon
         view.addSubview(collectionView)
 
         collectionView.backgroundColor = nil
-        collectionView.autoPinWidthToSuperview()
+        collectionView.autoPinEdge(toSuperviewSafeArea: .leading)
+        collectionView.autoPinEdge(toSuperviewSafeArea: .trailing)
         collectionView.autoPinEdge(.top, to: .bottom, of: headerContainer)
         collectionView.contentInset = .init(
             top: 0,
@@ -383,6 +384,7 @@ private final class CapsuleCell: UICollectionViewCell {
         hStack.spacing = 6
         hStack.isLayoutMarginsRelativeArrangement = true
         hStack.layoutMargins = .init(hMargin: 10, vMargin: 6)
+        hStack.insetsLayoutMarginsFromSafeArea = false
 
         iconView.contentMode = .scaleAspectFit
         iconView.autoSetDimensions(to: .square(20))
