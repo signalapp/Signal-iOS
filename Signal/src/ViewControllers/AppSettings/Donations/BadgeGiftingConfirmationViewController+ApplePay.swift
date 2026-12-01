@@ -115,12 +115,16 @@ extension BadgeGiftingConfirmationViewController: PKPaymentAuthorizationControll
                 wrappedCompletion(.init(status: .success, errors: nil))
                 self.didCompleteDonation()
             } catch {
-                guard let error = error as? DonationViewsUtil.Gifts.SendGiftError else {
-                    owsFail("\(error)")
+                let sendGiftError: DonationViewsUtil.Gifts.SendGiftError
+                if let _sendGiftError = error as? DonationViewsUtil.Gifts.SendGiftError {
+                    sendGiftError = _sendGiftError
+                } else {
+                    owsFailDebug("Unexpected error: \(error)")
+                    sendGiftError = .failedAndUserMaybeCharged
                 }
 
-                wrappedCompletion(.init(status: .failure, errors: [error]))
-                DonationViewsUtil.Gifts.presentErrorSheetIfApplicable(for: error)
+                wrappedCompletion(.init(status: .failure, errors: [sendGiftError]))
+                DonationViewsUtil.Gifts.presentErrorSheetIfApplicable(for: sendGiftError)
             }
         }
     }
