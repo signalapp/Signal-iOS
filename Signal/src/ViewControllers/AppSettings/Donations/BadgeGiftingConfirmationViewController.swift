@@ -64,7 +64,7 @@ class BadgeGiftingConfirmationViewController: OWSTableViewController2, DatabaseC
         )
         dismiss(animated: true) {
             SignalApp.shared.homeTabBarController?.present(
-                BadgeGiftingThanksSheet(thread: self.thread, badge: self.badge),
+                BadgeGiftingThanksSheet(thread: self.thread, badge: self.badge).wrappedInSheet(),
                 animated: true,
             )
         }

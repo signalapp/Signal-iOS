@@ -6,7 +6,7 @@
 import SignalServiceKit
 import SignalUI
 
-class BadgeGiftingThanksSheet: OWSTableViewController2 {
+class BadgeGiftingThanksSheet: NavTableSheetViewController {
     private let thread: TSContactThread
     private let badge: ProfileBadge
 
@@ -15,13 +15,9 @@ class BadgeGiftingThanksSheet: OWSTableViewController2 {
         self.badge = badge
 
         super.init()
-
-        if let presentationController = sheetPresentationController {
-            presentationController.detents = [.medium()]
-            presentationController.prefersGrabberVisible = true
-            presentationController.preferredCornerRadius = 16
-        }
     }
+
+    override var prefersNavigationBarHidden: Bool { true }
 
     override func viewDidLoad() {
         super.viewDidLoad()

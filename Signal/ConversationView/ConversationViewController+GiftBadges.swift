@@ -61,7 +61,7 @@ extension ConversationViewController {
                 return
             }
 
-            viewControllerToPresent = BadgeGiftingThanksSheet(thread: thread, badge: profileBadge)
+            viewControllerToPresent = BadgeGiftingThanksSheet(thread: thread, badge: profileBadge).wrappedInSheet()
 
         default:
             owsFailDebug("Tapped on gift that's not a message")
