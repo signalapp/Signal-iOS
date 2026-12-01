@@ -46,8 +46,8 @@ public class PaymentsHelperImpl: PaymentsHelperSwift, PaymentsHelper {
     // MARK: - PaymentsState
 
     // NOTE: This k-v store is shared by PaymentsHelperImpl and PaymentsImpl.
-    fileprivate static let keyValueStore = KeyValueStore(collection: "Payments")
-    public var keyValueStore: KeyValueStore { Self.keyValueStore }
+    fileprivate static let keyValueStore = NewKeyValueStore(collection: "Payments")
+    public var keyValueStore: NewKeyValueStore { Self.keyValueStore }
 
     private static let arePaymentsEnabledKey = "isPaymentEnabled"
     private static let paymentsEntropyKey = "paymentsEntropy"
@@ -153,16 +153,16 @@ public class PaymentsHelperImpl: PaymentsHelperSwift, PaymentsHelper {
             owsFailDebug("paymentsEntropy does not match.")
         }
 
-        Self.keyValueStore.setBool(
+        Self.keyValueStore.writeValue(
             newPaymentsState.isEnabled,
-            key: Self.arePaymentsEnabledKey,
-            transaction: transaction,
+            forKey: Self.arePaymentsEnabledKey,
+            tx: transaction,
         )
         if let paymentsEntropy = newPaymentsState.paymentsEntropy {
-            Self.keyValueStore.setData(
+            Self.keyValueStore.writeValue(
                 paymentsEntropy,
-                key: Self.paymentsEntropyKey,
-                transaction: transaction,
+                forKey: Self.paymentsEntropyKey,
+                tx: transaction,
             )
         }
 
@@ -230,12 +230,12 @@ public class PaymentsHelperImpl: PaymentsHelperSwift, PaymentsHelper {
         guard DependenciesBridge.shared.tsAccountManager.registrationState(tx: transaction).isRegistered else {
             return .disabled
         }
-        let paymentsEntropy = keyValueStore.getData(paymentsEntropyKey, transaction: transaction)
-        let arePaymentsEnabled = keyValueStore.getBool(
-            Self.arePaymentsEnabledKey,
-            defaultValue: false,
-            transaction: transaction,
-        )
+        let paymentsEntropy = keyValueStore.fetchValue(Data.self, forKey: paymentsEntropyKey, tx: transaction)
+        let arePaymentsEnabled = keyValueStore.fetchValue(
+            Bool.self,
+            forKey: Self.arePaymentsEnabledKey,
+            tx: transaction,
+        ) ?? false
         return PaymentsState.build(
             arePaymentsEnabled: arePaymentsEnabled,
             paymentsEntropy: paymentsEntropy,
@@ -247,18 +247,18 @@ public class PaymentsHelperImpl: PaymentsHelperSwift, PaymentsHelper {
     }
 
     public func clearState(transaction: DBWriteTransaction) {
-        Self.keyValueStore.removeAll(transaction: transaction)
+        Self.keyValueStore.removeAll(tx: transaction)
 
         paymentStateCache.set(nil)
     }
 
     public func setLastKnownLocalPaymentAddressProtoData(_ data: Data?, transaction: DBWriteTransaction) {
-        Self.keyValueStore.setData(data, key: Self.lastKnownLocalPaymentAddressProtoDataKey, transaction: transaction)
+        Self.keyValueStore.writeValue(data, forKey: Self.lastKnownLocalPaymentAddressProtoDataKey, tx: transaction)
     }
 
     public func lastKnownLocalPaymentAddressProtoData(transaction: DBWriteTransaction) -> Data? {
         SSKEnvironment.shared.paymentsEventsRef.updateLastKnownLocalPaymentAddressProtoData(transaction: transaction)
-        return Self.keyValueStore.getData(Self.lastKnownLocalPaymentAddressProtoDataKey, transaction: transaction)
+        return Self.keyValueStore.fetchValue(Data.self, forKey: Self.lastKnownLocalPaymentAddressProtoDataKey, tx: transaction)
     }
 
     // MARK: - Version Compatibility

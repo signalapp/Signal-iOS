@@ -27,7 +27,7 @@ final class BackupTestFlightEntitlementManagerImpl: BackupTestFlightEntitlementM
     private let dateProvider: DateProvider
     private let db: DB
     private let logger: PrefixedLogger
-    private let kvStore: KeyValueStore
+    private let kvStore: NewKeyValueStore
     private let serialTaskQueue: ConcurrentTaskQueue
     private let tsAccountManager: TSAccountManager
 
@@ -53,7 +53,7 @@ final class BackupTestFlightEntitlementManagerImpl: BackupTestFlightEntitlementM
         self.backupSubscriptionManager = backupSubscriptionManager
         self.dateProvider = dateProvider
         self.db = db
-        self.kvStore = KeyValueStore(collection: "BackupTestFlightEntitlementManager")
+        self.kvStore = NewKeyValueStore(collection: "BackupTestFlightEntitlementManager")
         self.serialTaskQueue = ConcurrentTaskQueue(concurrentLimit: 1)
         self.tsAccountManager = tsAccountManager
     }
@@ -97,7 +97,7 @@ final class BackupTestFlightEntitlementManagerImpl: BackupTestFlightEntitlementM
     // MARK: -
 
     func setRenewEntitlementIsNecessary(tx: DBWriteTransaction) {
-        kvStore.removeValue(forKey: StoreKeys.lastEntitlementRenewalDate, transaction: tx)
+        kvStore.removeValue(forKey: StoreKeys.lastEntitlementRenewalDate, tx: tx)
     }
 
     func renewEntitlementIfNecessary() async throws {
@@ -122,7 +122,7 @@ final class BackupTestFlightEntitlementManagerImpl: BackupTestFlightEntitlementM
                 tsAccountManager.registrationState(tx: tx).isRegisteredPrimaryDevice,
                 BuildFlags.Backups.avoidStoreKitForTesters,
                 backupPlanManager.backupPlan(tx: tx),
-                kvStore.getDate(StoreKeys.lastEntitlementRenewalDate, transaction: tx),
+                kvStore.fetchValue(Date.self, forKey: StoreKeys.lastEntitlementRenewalDate, tx: tx),
             )
         }
 
@@ -156,10 +156,10 @@ final class BackupTestFlightEntitlementManagerImpl: BackupTestFlightEntitlementM
         try await acquireEntitlement()
 
         await db.awaitableWrite { tx in
-            kvStore.setDate(
+            kvStore.writeValue(
                 dateProvider(),
-                key: StoreKeys.lastEntitlementRenewalDate,
-                transaction: tx,
+                forKey: StoreKeys.lastEntitlementRenewalDate,
+                tx: tx,
             )
         }
     }
@@ -253,7 +253,7 @@ private struct AppAttestManager {
 
     private let attestationService: DCAppAttestService
     private let db: DB
-    private let kvStore: KeyValueStore
+    private let kvStore: NewKeyValueStore
     private let logger: PrefixedLogger
     private let networkManager: NetworkManager
 
@@ -265,7 +265,7 @@ private struct AppAttestManager {
     ) {
         self.attestationService = attestationService
         self.db = db
-        self.kvStore = KeyValueStore(collection: "AppAttestationManager")
+        self.kvStore = NewKeyValueStore(collection: "AppAttestationManager")
         self.logger = logger
         self.networkManager = networkManager
     }
@@ -576,7 +576,7 @@ private struct AppAttestManager {
     /// passed attestation, if one exists.
     private func readAttestedKeyId() async -> String? {
         return db.read { tx in
-            return kvStore.getString(StoreKeys.keyId, transaction: tx)
+            return kvStore.fetchValue(String.self, forKey: StoreKeys.keyId, tx: tx)
         }
     }
 
@@ -584,13 +584,13 @@ private struct AppAttestManager {
     /// that has passed attestation.
     private func saveAttestedKeyId(_ keyIdentifier: String) async {
         await db.awaitableWrite { tx in
-            kvStore.setString(keyIdentifier, key: StoreKeys.keyId, transaction: tx)
+            kvStore.writeValue(keyIdentifier, forKey: StoreKeys.keyId, tx: tx)
         }
     }
 
     private func wipeAttestedKeyId() async {
         await db.awaitableWrite { tx in
-            kvStore.removeValue(forKey: StoreKeys.keyId, transaction: tx)
+            kvStore.removeValue(forKey: StoreKeys.keyId, tx: tx)
         }
     }
 }

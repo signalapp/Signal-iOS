@@ -385,6 +385,7 @@ public class GRDBSchemaMigrator {
         case addUninstalledToStickerPack
         case addHiddenToStickerPack
         case migrateSomeKeyValueStores3
+        case migrateSomeKeyValueStores4
 
         // NOTE: Every time we add a migration id, consider
         // incrementing grdbSchemaVersionLatest.
@@ -520,7 +521,7 @@ public class GRDBSchemaMigrator {
     }
 
     public static let grdbSchemaVersionDefault: UInt = 0
-    public static let grdbSchemaVersionLatest: UInt = 173
+    public static let grdbSchemaVersionLatest: UInt = 174
 
     private class DatabaseMigratorWrapper {
         // Run with immediate (or disabled) foreign key checks so that pre-existing
@@ -6127,6 +6128,113 @@ public class GRDBSchemaMigrator {
             return .success(())
         }
 
+        migrator.registerMigration(.migrateSomeKeyValueStores4) { tx in
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "PaymentsCurrencies")
+                try migrator.migrateString("currentCurrencyCodeKey", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "Payments")
+                try migrator.migrateBool("isPaymentEnabled", tx: tx)
+                try migrator.migrateString("appVersion", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "OWSProfileManager.storageServiceStore")
+                try migrator.migrateBool("hasUpdatedStorageServiceKey", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "MigrationSideEffects")
+                try migrator.migrateInt64("Avatar Repair Attempt Count", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "StorageServiceMigration")
+                try migrator.migrateInt64("Version", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "CallService")
+                try migrator.migrateUInt64("HighBandwidthPreferenceKey", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "ThemeCollection")
+                try migrator.migrateBool("ThemeKeyThemeEnabled", tx: tx)
+                try migrator.migrateInt64("ThemeKeyCurrentMode", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "BackupSubscriptionManager")
+                try migrator.migrateDate("lastRedemptionNecessaryCheck", tx: tx)
+                try migrator.migrateString("purchaseToken", tx: tx)
+                try migrator.migrateUInt64("originalTransactionId", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "BackupTestFlightEntitlementManager")
+                try migrator.migrateDate("lastEntitlementRenewalDate", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "AppAttestationManager")
+                try migrator.migrateString("keyId", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "SubRecCredReqErrorPresStore")
+                try migrator.migrateBool("oneTimeBoost", tx: tx)
+                try migrator.migrateBool("recurringSubscriptionInitiation", tx: tx)
+                try migrator.migrateBool("recurringSubscriptionRenewal", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "SubRecCredReqSuccessPresStore")
+                try migrator.migrateBool("oneTimeBoost", tx: tx)
+                try migrator.migrateBool("recurringSubscriptionInitiation", tx: tx)
+                try migrator.migrateBool("recurringSubscriptionRenewal", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "TSPrivateStoryThread+DeletedAtTimestamp")
+                try migrator.fetchKeys(tx: tx).forEach { try migrator.migrateUInt64($0, tx: tx) }
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "LocalUsernameCorruption")
+                try migrator.migrateBool("username", tx: tx)
+                try migrator.migrateBool("link", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "LocalUsername")
+                try migrator.migrateString("username", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "UsernameEducation")
+                try migrator.migrateBool("shouldShow", tx: tx)
+                try migrator.migrateBool("shouldShowTooltip", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "APNSRotationStore")
+                try migrator.migrateString("lastAPNSRotationTimestampKey", tx: tx)
+                try migrator.migrateString("lastKnownWorkingAPNSTokenKey", tx: tx)
+                try migrator.migrateUInt64("apnsRotationAppVersionUpdateTimestampKey", tx: tx)
+                try migrator.migrateUInt64("lastKnownWorkingAPNSTokenTimestampKey", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "ImageQualityLevel")
+                try migrator.migrateInt64("defaultQuality", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "OWSPaymentsLock")
+                try migrator.migrateBool("isPaymentsLockEnabled", tx: tx)
+                try migrator.migrateDate("timeToShowSuggestion", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "SignalPreferences")
+                try migrator.migrateBool("CallsHideIPAddress", tx: tx)
+                try migrator.migrateBool("OWSPreferencesKeyShouldShowUnidentifiedDeliveryIndicators", tx: tx)
+                try migrator.migrateBool("OWSPreferencesKeySystemCallLogEnabled", tx: tx)
+                try migrator.migrateBool("OWSPreferencesKeyWasBlurTooltipShown", tx: tx)
+                try migrator.migrateBool("OWSPreferencesKeyWasDeleteForEveryoneConfirmationShown", tx: tx)
+                try migrator.migrateBool("OWSPreferencesKeyWasViewOnceTooltipShown", tx: tx)
+                try migrator.migrateBool("Screen Security Key", tx: tx)
+                try migrator.migrateBool("hasDeclinedNoContactsView", tx: tx)
+                try migrator.migrateDate("iOSUpgradeNagDate", tx: tx)
+                try migrator.migrateString("LastRecordedPushToken", tx: tx)
+            }
+            return .success(())
+        }
+
         // MARK: - Schema Migration Insertion Point
     }
 
@@ -6151,18 +6259,19 @@ public class GRDBSchemaMigrator {
             }
             // Declare the key value store here, since it's normally only
             // available in SignalMessaging.Preferences.
-            let preferencesKeyValueStore = KeyValueStore(collection: "SignalPreferences")
+            let preferencesKeyValueStore = NewKeyValueStore(collection: "SignalPreferences")
             let screenSecurityKey = "Screen Security Key"
             guard
-                !preferencesKeyValueStore.hasValue(
-                    screenSecurityKey,
-                    transaction: transaction,
-                )
+                preferencesKeyValueStore.fetchValue(
+                    Bool.self,
+                    forKey: screenSecurityKey,
+                    tx: transaction,
+                ) == nil
             else {
                 return .success(())
             }
 
-            preferencesKeyValueStore.setBool(true, key: screenSecurityKey, transaction: transaction)
+            preferencesKeyValueStore.writeValue(true, forKey: screenSecurityKey, tx: transaction)
             return .success(())
         }
 
@@ -6310,9 +6419,9 @@ public class GRDBSchemaMigrator {
             }
             // Declare the key value store here, since it's normally only
             // available in SignalMessaging.Preferences.
-            let preferencesKeyValueStore = KeyValueStore(collection: Self.migrationSideEffectsCollectionName)
+            let preferencesKeyValueStore = NewKeyValueStore(collection: Self.migrationSideEffectsCollectionName)
             let key = Self.avatarRepairAttemptCount
-            preferencesKeyValueStore.setInt(0, key: key, transaction: transaction)
+            preferencesKeyValueStore.writeValue(0 as Int64, forKey: key, tx: transaction)
             return .success(())
         }
 

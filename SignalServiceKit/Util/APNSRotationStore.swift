@@ -8,7 +8,7 @@
 /// SyncPushTokensJob can rotate the APNS token to try and recover.
 public final class APNSRotationStore {
 
-    private static let kvStore = KeyValueStore(collection: "APNSRotationStore")
+    private static let kvStore = NewKeyValueStore(collection: "APNSRotationStore")
 
     // exposed for testing. we need a better way to do this.
     static var nowMs: () -> UInt64 = { Date().ows_millisecondsSince1970 }
@@ -19,10 +19,10 @@ public final class APNSRotationStore {
         // has passed, we have all the state we need and don't need the app version
         // check anymore. Bypass it by writing a timestamp far enough in the past that
         // we think the bake time has passed already.
-        kvStore.setUInt64(
+        kvStore.writeValue(
             nowMs() - Constants.appVersionBakeTimeMs - 1,
-            key: Constants.apnsRotationAppVersionUpdateTimestampKey,
-            transaction: transaction,
+            forKey: Constants.apnsRotationAppVersionUpdateTimestampKey,
+            tx: transaction,
         )
         // Mark the current token as one we know works!
         guard let token = SSKEnvironment.shared.preferencesRef.getPushToken(tx: transaction) else {
@@ -36,31 +36,31 @@ public final class APNSRotationStore {
             Logger.warn("Got a push without a push token; not marking any token as working.")
             return
         }
-        kvStore.setString(
+        kvStore.writeValue(
             token,
-            key: Constants.lastKnownWorkingAPNSTokenKey,
-            transaction: transaction,
+            forKey: Constants.lastKnownWorkingAPNSTokenKey,
+            tx: transaction,
         )
-        kvStore.setUInt64(
+        kvStore.writeValue(
             nowMs(),
-            key: Constants.lastKnownWorkingAPNSTokenTimestampKey,
-            transaction: transaction,
+            forKey: Constants.lastKnownWorkingAPNSTokenTimestampKey,
+            tx: transaction,
         )
     }
 
     public static func didRotateAPNSToken(transaction: DBWriteTransaction) {
-        kvStore.setUInt64(
+        kvStore.writeValue(
             nowMs(),
-            key: Constants.lastAPNSRotationTimestampKey,
-            transaction: transaction,
+            forKey: Constants.lastAPNSRotationTimestampKey,
+            tx: transaction,
         )
         kvStore.removeValue(
             forKey: Constants.lastKnownWorkingAPNSTokenKey,
-            transaction: transaction,
+            tx: transaction,
         )
         kvStore.removeValue(
             forKey: Constants.lastKnownWorkingAPNSTokenTimestampKey,
-            transaction: transaction,
+            tx: transaction,
         )
     }
 
@@ -79,13 +79,15 @@ public final class APNSRotationStore {
         // Presence of a latestMessageTimestamp implies we should attempt a rotation after message processing.
         let (needsAppVersionWrite, needsKnownWorkingWrite, latestMessageTimestamp) =
             SSKEnvironment.shared.databaseStorageRef.read { transaction -> (Bool, Bool, UInt64?) in
-                let needsKnownWorkingWrite = APNSRotationStore.kvStore.hasValue(
-                    Constants.lastKnownWorkingAPNSTokenKey,
-                    transaction: transaction,
-                ) && !APNSRotationStore.kvStore.hasValue(
-                    Constants.lastKnownWorkingAPNSTokenTimestampKey,
-                    transaction: transaction,
-                )
+                let needsKnownWorkingWrite = APNSRotationStore.kvStore.fetchValue(
+                    String.self,
+                    forKey: Constants.lastKnownWorkingAPNSTokenKey,
+                    tx: transaction,
+                ) != nil && APNSRotationStore.kvStore.fetchValue(
+                    UInt64.self,
+                    forKey: Constants.lastKnownWorkingAPNSTokenTimestampKey,
+                    tx: transaction,
+                ) == nil
                 if APNSRotationStore.needsAppVersionWrite(transaction: transaction) {
                     // We need to do a write to set the app version check.
                     // No need to actually check if we need a rotation, we definitely don't
@@ -120,10 +122,10 @@ public final class APNSRotationStore {
                     APNSRotationStore.setAppVersionTimeForAPNSRotationIfNeeded(transaction: transaction)
                 }
                 if needsKnownWorkingWrite {
-                    APNSRotationStore.kvStore.setUInt64(
+                    APNSRotationStore.kvStore.writeValue(
                         APNSRotationStore.nowMs(),
-                        key: Constants.lastKnownWorkingAPNSTokenTimestampKey,
-                        transaction: transaction,
+                        forKey: Constants.lastKnownWorkingAPNSTokenTimestampKey,
+                        tx: transaction,
                     )
                 }
             }
@@ -151,16 +153,18 @@ public final class APNSRotationStore {
             Logger.info("Last push token rotation too recent; not rotating again.")
             return false
         }
-        let knownGoodToken = self.kvStore.getString(
-            Constants.lastKnownWorkingAPNSTokenKey,
-            transaction: transaction,
+        let knownGoodToken = self.kvStore.fetchValue(
+            String.self,
+            forKey: Constants.lastKnownWorkingAPNSTokenKey,
+            tx: transaction,
         )
         let now = nowMs()
         // Default to now; the initial release of this code didn't track
         // this date, so it may be nil even if the known-good token is not.
-        let knownGoodTokenTimestamp = self.kvStore.getUInt64(
-            Constants.lastKnownWorkingAPNSTokenTimestampKey,
-            transaction: transaction,
+        let knownGoodTokenTimestamp = self.kvStore.fetchValue(
+            UInt64.self,
+            forKey: Constants.lastKnownWorkingAPNSTokenTimestampKey,
+            tx: transaction,
         ) ?? now
         let isUsingKnownGoodToken = currentToken == knownGoodToken
         if isUsingKnownGoodToken {
@@ -184,9 +188,10 @@ public final class APNSRotationStore {
     /// This is a read transaction (faster) way to check if we _need_ to write anything before
     /// committing to a write transaction that blocks on a serial queue.
     private static func needsAppVersionWrite(transaction: DBReadTransaction) -> Bool {
-        return kvStore.getUInt64(
-            Constants.apnsRotationAppVersionUpdateTimestampKey,
-            transaction: transaction,
+        return kvStore.fetchValue(
+            UInt64.self,
+            forKey: Constants.apnsRotationAppVersionUpdateTimestampKey,
+            tx: transaction,
         ) == nil
     }
 
@@ -206,10 +211,10 @@ public final class APNSRotationStore {
         guard needsAppVersionWrite(transaction: transaction) else {
             return
         }
-        kvStore.setUInt64(
+        kvStore.writeValue(
             nowMs(),
-            key: Constants.apnsRotationAppVersionUpdateTimestampKey,
-            transaction: transaction,
+            forKey: Constants.apnsRotationAppVersionUpdateTimestampKey,
+            tx: transaction,
         )
     }
 
@@ -221,9 +226,10 @@ public final class APNSRotationStore {
         // Make sure its been some time since we first started checking to avoid this.
         let nowMs = self.nowMs()
         guard
-            let clientUpdateTime = kvStore.getUInt64(
-                Constants.apnsRotationAppVersionUpdateTimestampKey,
-                transaction: transaction,
+            let clientUpdateTime = kvStore.fetchValue(
+                UInt64.self,
+                forKey: Constants.apnsRotationAppVersionUpdateTimestampKey,
+                tx: transaction,
             ),
             // Protect against negative UInt64 values if the clock changes back in time.
             nowMs > clientUpdateTime,
@@ -236,9 +242,10 @@ public final class APNSRotationStore {
 
     private static func hasLockoutPeriodElapsed(transaction: DBReadTransaction) -> Bool {
         guard
-            let lastRotationTime = kvStore.getUInt64(
-                Constants.lastAPNSRotationTimestampKey,
-                transaction: transaction,
+            let lastRotationTime = kvStore.fetchValue(
+                UInt64.self,
+                forKey: Constants.lastAPNSRotationTimestampKey,
+                tx: transaction,
             )
         else {
             // We haven't rotated before

@@ -5,10 +5,10 @@
 
 public struct ThemeDataStore {
 
-    public enum Appearance: UInt {
-        case system
-        case light
-        case dark
+    public enum Appearance: Int64 {
+        case system = 0
+        case light = 1
+        case dark = 2
     }
 
     private enum Keys {
@@ -16,31 +16,21 @@ public struct ThemeDataStore {
         static var legacyThemeEnabled = "ThemeKeyThemeEnabled"
     }
 
-    private let keyValueStore: KeyValueStore = KeyValueStore(collection: "ThemeCollection")
+    private let keyValueStore = NewKeyValueStore(collection: "ThemeCollection")
     public init() { }
 
     public func getCurrentMode(tx: DBReadTransaction) -> Appearance {
         var currentMode: Appearance = .system
-        let hasDefinedMode = keyValueStore.hasValue(Keys.currentMode, transaction: tx)
-        if hasDefinedMode {
-            let rawMode = keyValueStore.getUInt(
-                Keys.currentMode,
-                defaultValue: Appearance.system.rawValue,
-                transaction: tx,
-            )
-            if let definedMode = Appearance(rawValue: rawMode) {
+        let definedMode = keyValueStore.fetchValue(Int64.self, forKey: Keys.currentMode, tx: tx)
+        if let definedMode {
+            if let definedMode = Appearance(rawValue: definedMode) {
                 currentMode = definedMode
             }
         } else {
             // If the theme has not yet been defined, check if the user ever manually changed
             // themes in a legacy app version. If so, preserve their selection. Otherwise,
             // default to matching the system theme.
-            if keyValueStore.hasValue(Keys.legacyThemeEnabled, transaction: tx) {
-                let isLegacyModeDark = keyValueStore.getBool(
-                    Keys.legacyThemeEnabled,
-                    defaultValue: false,
-                    transaction: tx,
-                )
+            if let isLegacyModeDark = keyValueStore.fetchValue(Bool.self, forKey: Keys.legacyThemeEnabled, tx: tx) {
                 currentMode = isLegacyModeDark ? .dark : .light
             }
         }
@@ -48,6 +38,6 @@ public struct ThemeDataStore {
     }
 
     public func setCurrentMode(_ mode: Appearance, tx: DBWriteTransaction) {
-        keyValueStore.setUInt(mode.rawValue, key: Keys.currentMode, transaction: tx)
+        keyValueStore.writeValue(mode.rawValue, forKey: Keys.currentMode, tx: tx)
     }
 }

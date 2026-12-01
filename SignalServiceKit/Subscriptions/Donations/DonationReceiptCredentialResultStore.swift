@@ -18,9 +18,6 @@ public struct DonationReceiptCredentialResultStore {
         static let errorCollection = "SubRecCredReqErrorStore"
         static let successCollection = "SubRecCredReqSuccessStore"
 
-        static let errorPresentationCollection = "SubRecCredReqErrorPresStore"
-        static let successPresentationCollection = "SubRecCredReqSuccessPresStore"
-
         static let oneTimeBoostKey = "oneTimeBoost"
         static let recurringSubscriptionInitiationKey = "recurringSubscriptionInitiation"
         static let recurringSubscriptionRenewalKey = "recurringSubscriptionRenewal"
@@ -29,15 +26,15 @@ public struct DonationReceiptCredentialResultStore {
     private let errorKVStore: NewKeyValueStore
     private let successKVStore: NewKeyValueStore
 
-    private let errorPresentationKVStore: KeyValueStore
-    private let successPresentationKVStore: KeyValueStore
+    private let errorPresentationKVStore: NewKeyValueStore
+    private let successPresentationKVStore: NewKeyValueStore
 
     init() {
         errorKVStore = NewKeyValueStore(collection: StoreConstants.errorCollection)
         successKVStore = NewKeyValueStore(collection: StoreConstants.successCollection)
 
-        errorPresentationKVStore = KeyValueStore(collection: StoreConstants.errorPresentationCollection)
-        successPresentationKVStore = KeyValueStore(collection: StoreConstants.successPresentationCollection)
+        errorPresentationKVStore = NewKeyValueStore(collection: "SubRecCredReqErrorPresStore")
+        successPresentationKVStore = NewKeyValueStore(collection: "SubRecCredReqSuccessPresStore")
     }
 
     private func key(mode: Mode) -> String {
@@ -94,7 +91,7 @@ public struct DonationReceiptCredentialResultStore {
         errorKVStore.writeValueAsJSON(error, forKey: modeKey, tx: tx)
 
         // Setting a new error means we haven't presented it, either.
-        errorPresentationKVStore.removeValue(forKey: modeKey, transaction: tx)
+        errorPresentationKVStore.removeValue(forKey: modeKey, tx: tx)
     }
 
     public func clearRequestErrorForAnyRecurringSubscription(tx: DBWriteTransaction) {
@@ -107,7 +104,7 @@ public struct DonationReceiptCredentialResultStore {
         errorKVStore.removeValue(forKey: modeKey, tx: tx)
 
         // Clearing the error means we haven't presented it, either.
-        errorPresentationKVStore.removeValue(forKey: modeKey, transaction: tx)
+        errorPresentationKVStore.removeValue(forKey: modeKey, tx: tx)
     }
 
     // MARK: -
@@ -156,7 +153,7 @@ public struct DonationReceiptCredentialResultStore {
         successKVStore.writeValueAsJSON(success, forKey: modeKey, tx: tx)
 
         // Setting a new success means we haven't presented it, either.
-        successPresentationKVStore.removeValue(forKey: modeKey, transaction: tx)
+        successPresentationKVStore.removeValue(forKey: modeKey, tx: tx)
     }
 
     public func clearRedemptionSuccessForAnyRecurringSubscription(tx: DBWriteTransaction) {
@@ -172,40 +169,40 @@ public struct DonationReceiptCredentialResultStore {
         successKVStore.removeValue(forKey: modeKey, tx: tx)
 
         // Clearing the success means we haven't presented it, either.
-        successPresentationKVStore.removeValue(forKey: modeKey, transaction: tx)
+        successPresentationKVStore.removeValue(forKey: modeKey, tx: tx)
     }
 
     // MARK: -
 
     public func hasPresentedError(errorMode: Mode, tx: DBReadTransaction) -> Bool {
-        return errorPresentationKVStore.getBool(
-            key(mode: errorMode),
-            defaultValue: false,
-            transaction: tx,
-        )
+        return errorPresentationKVStore.fetchValue(
+            Bool.self,
+            forKey: key(mode: errorMode),
+            tx: tx,
+        ) ?? false
     }
 
     public func setHasPresentedError(errorMode: Mode, tx: DBWriteTransaction) {
-        errorPresentationKVStore.setBool(
+        errorPresentationKVStore.writeValue(
             true,
-            key: key(mode: errorMode),
-            transaction: tx,
+            forKey: key(mode: errorMode),
+            tx: tx,
         )
     }
 
     public func hasPresentedSuccess(successMode: Mode, tx: DBReadTransaction) -> Bool {
-        return successPresentationKVStore.getBool(
-            key(mode: successMode),
-            defaultValue: false,
-            transaction: tx,
-        )
+        return successPresentationKVStore.fetchValue(
+            Bool.self,
+            forKey: key(mode: successMode),
+            tx: tx,
+        ) ?? false
     }
 
     public func setHasPresentedSuccess(successMode: Mode, tx: DBWriteTransaction) {
-        successPresentationKVStore.setBool(
+        successPresentationKVStore.writeValue(
             true,
-            key: key(mode: successMode),
-            transaction: tx,
+            forKey: key(mode: successMode),
+            tx: tx,
         )
     }
 }

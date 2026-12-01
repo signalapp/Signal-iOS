@@ -17,21 +17,21 @@ public enum ImageQuality {
     /// Always translates to ImageQualityLevel.three.
     case high
 
-    private static let keyValueStore = KeyValueStore(collection: "ImageQualityLevel")
+    private static let keyValueStore = NewKeyValueStore(collection: "ImageQualityLevel")
     private static let userSelectedHighQualityKey = "defaultQuality"
-    private static let userSelectedHighQualityValue = 3 as UInt
+    private static let userSelectedHighQualityValue = 3 as Int64
 
     public static func fetchValue(tx: DBReadTransaction) -> Self {
-        let highQualityValue = keyValueStore.getUInt(userSelectedHighQualityKey, transaction: tx)
+        let highQualityValue = keyValueStore.fetchValue(Int64.self, forKey: userSelectedHighQualityKey, tx: tx)
         return highQualityValue == userSelectedHighQualityValue ? .high : .standard
     }
 
     public static func setValue(_ imageQuality: Self, tx: DBWriteTransaction) {
         switch imageQuality {
         case .high:
-            keyValueStore.setUInt(userSelectedHighQualityValue, key: userSelectedHighQualityKey, transaction: tx)
+            keyValueStore.writeValue(userSelectedHighQualityValue, forKey: userSelectedHighQualityKey, tx: tx)
         case .standard:
-            keyValueStore.removeValue(forKey: userSelectedHighQualityKey, transaction: tx)
+            keyValueStore.removeValue(forKey: userSelectedHighQualityKey, tx: tx)
         }
     }
 

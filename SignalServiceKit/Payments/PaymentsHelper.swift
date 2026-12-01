@@ -10,7 +10,7 @@ public protocol PaymentsHelper: AnyObject {
 
     func warmCaches()
 
-    var keyValueStore: KeyValueStore { get }
+    var keyValueStore: NewKeyValueStore { get }
 
     func canUsePayments() -> Bool
 
@@ -154,8 +154,8 @@ extension MockPaymentsHelper: PaymentsHelperSwift, PaymentsHelper {
     public var isPaymentsVersionOutdated: Bool { false }
     public func setPaymentsVersionOutdated(_ value: Bool) {}
 
-    fileprivate static let keyValueStore = KeyValueStore(collection: "MockPayments")
-    public var keyValueStore: KeyValueStore { Self.keyValueStore }
+    fileprivate static let keyValueStore = NewKeyValueStore(collection: "MockPayments")
+    public var keyValueStore: NewKeyValueStore { Self.keyValueStore }
 
     public func warmCaches() {}
 

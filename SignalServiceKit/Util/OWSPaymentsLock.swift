@@ -25,7 +25,7 @@ public class OWSPaymentsLock {
 
     // MARK: - KV Store
 
-    private let keyValueStore = KeyValueStore(collection: "OWSPaymentsLock")
+    private let keyValueStore = NewKeyValueStore(collection: "OWSPaymentsLock")
 
     // MARK: - Properties
 
@@ -39,11 +39,11 @@ public class OWSPaymentsLock {
         }
 
         return SSKEnvironment.shared.databaseStorageRef.read { transaction in
-            return self.keyValueStore.getBool(
-                .isPaymentsLockEnabledKey,
-                defaultValue: false,
-                transaction: transaction,
-            )
+            return self.keyValueStore.fetchValue(
+                Bool.self,
+                forKey: .isPaymentsLockEnabledKey,
+                tx: transaction,
+            ) ?? false
         }
     }
 
@@ -58,10 +58,10 @@ public class OWSPaymentsLock {
         AssertIsOnMainThread()
         assert(appReadiness.isAppReady)
 
-        self.keyValueStore.setBool(
+        self.keyValueStore.writeValue(
             value,
-            key: .isPaymentsLockEnabledKey,
-            transaction: transaction,
+            forKey: .isPaymentsLockEnabledKey,
+            tx: transaction,
         )
     }
 
@@ -75,9 +75,10 @@ public class OWSPaymentsLock {
 
         let defaultDate = Date.distantPast
         let date = SSKEnvironment.shared.databaseStorageRef.read { transaction in
-            return self.keyValueStore.getDate(
-                .timeToShowSuggestionKey,
-                transaction: transaction,
+            return self.keyValueStore.fetchValue(
+                Date.self,
+                forKey: .timeToShowSuggestionKey,
+                tx: transaction,
             ) ?? defaultDate
         }
 
@@ -94,10 +95,10 @@ public class OWSPaymentsLock {
             Double(numberOfSnoozeDays * .day),
         )
 
-        self.keyValueStore.setDate(
+        self.keyValueStore.writeValue(
             nextTimeToShowSuggestion,
-            key: .timeToShowSuggestionKey,
-            transaction: transaction,
+            forKey: .timeToShowSuggestionKey,
+            tx: transaction,
         )
     }
 

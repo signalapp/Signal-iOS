@@ -787,7 +787,7 @@ private struct PendingMutations {
 
 class StorageServiceOperation {
 
-    private static let migrationStore: KeyValueStore = KeyValueStore(collection: "StorageServiceMigration")
+    private static let migrationStore = NewKeyValueStore(collection: "StorageServiceMigration")
     private static let versionKey = "Version"
 
     fileprivate static let keyValueStore = NewKeyValueStore(collection: "kOWSStorageServiceOperation_IdentifierMap")
@@ -2115,7 +2115,7 @@ class StorageServiceOperation {
         var (state, migrationVersion) = SSKEnvironment.shared.databaseStorageRef.read { tx in
             var state = State.current(transaction: tx)
             normalizePendingMutations(in: &state, transaction: tx)
-            return (state, Self.migrationStore.getInt(Self.versionKey, defaultValue: 0, transaction: tx))
+            return (state, Self.migrationStore.fetchValue(Int64.self, forKey: Self.versionKey, tx: tx) ?? 0)
         }
 
         await self.cleanUpUnknownIdentifiers(in: &state)
@@ -2126,7 +2126,7 @@ class StorageServiceOperation {
         case 0:
             await self.recordPendingMutationsForContactsWithPNIs(in: &state)
             await SSKEnvironment.shared.databaseStorageRef.awaitableWrite { tx in
-                Self.migrationStore.setInt(1, key: Self.versionKey, transaction: tx)
+                Self.migrationStore.writeValue(1 as Int64, forKey: Self.versionKey, tx: tx)
             }
             fallthrough
         case 1:
@@ -2143,7 +2143,7 @@ class StorageServiceOperation {
 
             await self.recordPendingMutationsForInstalledPacks(in: &state)
             await SSKEnvironment.shared.databaseStorageRef.awaitableWrite { tx in
-                Self.migrationStore.setInt(2, key: Self.versionKey, transaction: tx)
+                Self.migrationStore.writeValue(2 as Int64, forKey: Self.versionKey, tx: tx)
             }
         default:
             break

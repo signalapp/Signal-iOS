@@ -31,8 +31,7 @@ public class Preferences {
         static let isFailDebugEnabled = "IsFailDebugEnabled"
     }
 
-    private static let preferencesCollection = "SignalPreferences"
-    private let keyValueStore = KeyValueStore(collection: Preferences.preferencesCollection)
+    private let keyValueStore = NewKeyValueStore(collection: "SignalPreferences")
 
     public init(appContext: any AppContext) {
         if appContext.hasUI {
@@ -45,13 +44,6 @@ public class Preferences {
 
     // MARK: Helpers
 
-    private func hasValue(forKey key: Key) -> Bool {
-        let result = SSKEnvironment.shared.databaseStorageRef.read { transaction in
-            return keyValueStore.hasValue(key.rawValue, transaction: transaction)
-        }
-        return result
-    }
-
     private func removeValue(forKey key: Key) {
         SSKEnvironment.shared.databaseStorageRef.write { transaction in
             removeValue(forKey: key, tx: transaction)
@@ -59,12 +51,12 @@ public class Preferences {
     }
 
     private func removeValue(forKey key: Key, tx: DBWriteTransaction) {
-        keyValueStore.removeValue(forKey: key.rawValue, transaction: tx)
+        keyValueStore.removeValue(forKey: key.rawValue, tx: tx)
     }
 
     private func bool(forKey key: Key, defaultValue: Bool) -> Bool {
         let result = SSKEnvironment.shared.databaseStorageRef.read { transaction in
-            keyValueStore.getBool(key.rawValue, defaultValue: defaultValue, transaction: transaction)
+            keyValueStore.fetchValue(Bool.self, forKey: key.rawValue, tx: transaction) ?? defaultValue
         }
         return result
     }
@@ -76,19 +68,19 @@ public class Preferences {
     }
 
     private func setBool(_ value: Bool, forKey key: Key, tx: DBWriteTransaction) {
-        keyValueStore.setBool(value, key: key.rawValue, transaction: tx)
+        keyValueStore.writeValue(value, forKey: key.rawValue, tx: tx)
     }
 
     private func date(forKey key: Key) -> Date? {
         let date = SSKEnvironment.shared.databaseStorageRef.read { transaction in
-            keyValueStore.getDate(key.rawValue, transaction: transaction)
+            keyValueStore.fetchValue(Date.self, forKey: key.rawValue, tx: transaction)
         }
         return date
     }
 
     private func setDate(_ value: Date, forKey key: Key) {
         SSKEnvironment.shared.databaseStorageRef.write { transaction in
-            keyValueStore.setDate(value, key: key.rawValue, transaction: transaction)
+            keyValueStore.writeValue(value, forKey: key.rawValue, tx: transaction)
         }
     }
 
@@ -97,7 +89,7 @@ public class Preferences {
     }
 
     private func getString(for key: Key, tx: DBReadTransaction) -> String? {
-        return keyValueStore.getString(key.rawValue, transaction: tx)
+        return keyValueStore.fetchValue(String.self, forKey: key.rawValue, tx: tx)
     }
 
     private func setString(_ value: String?, forKey key: Key) {
@@ -105,7 +97,7 @@ public class Preferences {
     }
 
     private func setString(_ value: String?, for key: Key, tx: DBWriteTransaction) {
-        keyValueStore.setString(value, key: key.rawValue, transaction: tx)
+        keyValueStore.writeValue(value, forKey: key.rawValue, tx: tx)
     }
 
     // MARK: Logging
@@ -150,11 +142,11 @@ public class Preferences {
     }
 
     public func shouldShowUnidentifiedDeliveryIndicators(transaction: DBReadTransaction) -> Bool {
-        keyValueStore.getBool(
-            Key.shouldShowUnidentifiedDeliveryIndicators.rawValue,
-            defaultValue: false,
-            transaction: transaction,
-        )
+        keyValueStore.fetchValue(
+            Bool.self,
+            forKey: Key.shouldShowUnidentifiedDeliveryIndicators.rawValue,
+            tx: transaction,
+        ) ?? false
     }
 
     public func setShouldShowUnidentifiedDeliveryIndicatorsAndSendSyncMessage(_ value: Bool) {
@@ -171,7 +163,7 @@ public class Preferences {
 
     @objc
     public func setShouldShowUnidentifiedDeliveryIndicators(_ value: Bool, transaction: DBWriteTransaction) {
-        keyValueStore.setBool(value, key: Key.shouldShowUnidentifiedDeliveryIndicators.rawValue, transaction: transaction)
+        keyValueStore.writeValue(value, forKey: Key.shouldShowUnidentifiedDeliveryIndicators.rawValue, tx: transaction)
     }
 
     public var cachedDeviceScale: CGFloat {
@@ -187,11 +179,11 @@ public class Preferences {
     // MARK: Calls
 
     public func isSystemCallLogEnabled(tx: DBReadTransaction) -> Bool? {
-        return keyValueStore.getBool(Key.systemCallLogEnabled.rawValue, transaction: tx)
+        return keyValueStore.fetchValue(Bool.self, forKey: Key.systemCallLogEnabled.rawValue, tx: tx)
     }
 
     public func isSystemCallLogEnabledOrDefault(tx: DBReadTransaction) -> Bool {
-        return keyValueStore.getBool(Key.systemCallLogEnabled.rawValue, transaction: tx) ?? true
+        return keyValueStore.fetchValue(Bool.self, forKey: Key.systemCallLogEnabled.rawValue, tx: tx) ?? true
     }
 
     public func setIsSystemCallLogEnabled(_ value: Bool, tx: DBWriteTransaction) {
@@ -226,11 +218,11 @@ public class Preferences {
     }
 
     public func wasDeleteForEveryoneConfirmationShown(tx: DBReadTransaction) -> Bool {
-        return keyValueStore.getBool(
-            Key.wasDeleteForEveryoneConfirmationShown.rawValue,
-            defaultValue: false,
-            transaction: tx,
-        )
+        return keyValueStore.fetchValue(
+            Bool.self,
+            forKey: Key.wasDeleteForEveryoneConfirmationShown.rawValue,
+            tx: tx,
+        ) ?? false
     }
 
     public func setWasDeleteForEveryoneConfirmationShown() {

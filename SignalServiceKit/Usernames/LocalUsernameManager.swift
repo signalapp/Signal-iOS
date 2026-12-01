@@ -155,58 +155,56 @@ public extension Usernames {
 class LocalUsernameManagerImpl: LocalUsernameManager {
     private struct CorruptionStore {
         private enum Constants {
-            static let collection = "LocalUsernameCorruption"
             static let usernameKey = "username"
             static let usernameLinkKey = "link"
         }
 
-        private let kvStore: KeyValueStore
+        private let kvStore: NewKeyValueStore
 
         init() {
-            kvStore = KeyValueStore(collection: Constants.collection)
+            kvStore = NewKeyValueStore(collection: "LocalUsernameCorruption")
         }
 
         func isUsernameCorrupted(tx: DBReadTransaction) -> Bool {
-            return kvStore.getBool(Constants.usernameKey, defaultValue: false, transaction: tx)
+            return kvStore.fetchValue(Bool.self, forKey: Constants.usernameKey, tx: tx) ?? false
         }
 
         func isUsernameLinkCorrupted(tx: DBReadTransaction) -> Bool {
-            return kvStore.getBool(Constants.usernameLinkKey, defaultValue: false, transaction: tx)
+            return kvStore.fetchValue(Bool.self, forKey: Constants.usernameLinkKey, tx: tx) ?? false
         }
 
         func setUsernameCorrupted(_ value: Bool, tx: DBWriteTransaction) {
-            kvStore.setBool(value, key: Constants.usernameKey, transaction: tx)
+            kvStore.writeValue(value, forKey: Constants.usernameKey, tx: tx)
         }
 
         func setUsernameLinkCorrupted(_ value: Bool, tx: DBWriteTransaction) {
-            kvStore.setBool(value, key: Constants.usernameLinkKey, transaction: tx)
+            kvStore.writeValue(value, forKey: Constants.usernameLinkKey, tx: tx)
         }
     }
 
     private struct UsernameStore {
         private enum Constants {
-            static let collection = "LocalUsername"
             static let usernameKey = "username"
             static let usernameLinkHandleKey = "linkHandle"
             static let usernameLinkEntropyKey = "linkEntropy"
             static let usernameLinkQRCodeColorKey = "linkColor"
         }
 
-        private let kvStore: KeyValueStore
+        private let kvStore: NewKeyValueStore
 
         init() {
-            kvStore = KeyValueStore(collection: Constants.collection)
+            self.kvStore = NewKeyValueStore(collection: "LocalUsername")
         }
 
         func username(tx: DBReadTransaction) -> String? {
-            return kvStore.getString(Constants.usernameKey, transaction: tx)
+            return kvStore.fetchValue(String.self, forKey: Constants.usernameKey, tx: tx)
         }
 
         func usernameLink(tx: DBReadTransaction) -> Usernames.UsernameLink? {
             if
-                let linkHandleData = kvStore.getData(Constants.usernameLinkHandleKey, transaction: tx),
+                let linkHandleData = kvStore.fetchValue(Data.self, forKey: Constants.usernameLinkHandleKey, tx: tx),
                 let linkHandle = UUID(data: linkHandleData),
-                let linkEntropyData = kvStore.getData(Constants.usernameLinkEntropyKey, transaction: tx),
+                let linkEntropyData = kvStore.fetchValue(Data.self, forKey: Constants.usernameLinkEntropyKey, tx: tx),
                 let linkEntropy = try? UsernameLink.Entropy(rawValue: linkEntropyData)
             {
                 return UsernameLink(handle: linkHandle, entropy: linkEntropy)
@@ -216,23 +214,24 @@ class LocalUsernameManagerImpl: LocalUsernameManager {
         }
 
         func usernameLinkColor(tx: DBReadTransaction) -> QRCodeColor {
-            return (try? kvStore.getCodableValue(
+            return (try? kvStore.fetchJSONAsValue(
+                QRCodeColor.self,
                 forKey: Constants.usernameLinkQRCodeColorKey,
-                transaction: tx,
+                tx: tx,
             )) ?? .unknown
         }
 
         func setUsername(username: String?, tx: DBWriteTransaction) {
-            kvStore.setString(username, key: Constants.usernameKey, transaction: tx)
+            kvStore.writeValue(username, forKey: Constants.usernameKey, tx: tx)
         }
 
         func setUsernameLink(usernameLink: Usernames.UsernameLink?, tx: DBWriteTransaction) {
-            kvStore.setData(usernameLink?.handle.data, key: Constants.usernameLinkHandleKey, transaction: tx)
-            kvStore.setData(usernameLink?.entropy.rawValue, key: Constants.usernameLinkEntropyKey, transaction: tx)
+            kvStore.writeValue(usernameLink?.handle.data, forKey: Constants.usernameLinkHandleKey, tx: tx)
+            kvStore.writeValue(usernameLink?.entropy.rawValue, forKey: Constants.usernameLinkEntropyKey, tx: tx)
         }
 
         func setUsernameLinkColor(color: QRCodeColor, tx: DBWriteTransaction) {
-            try? kvStore.setCodable(color, key: Constants.usernameLinkQRCodeColorKey, transaction: tx)
+            kvStore.writeValueAsJSON(color, forKey: Constants.usernameLinkQRCodeColorKey, tx: tx)
         }
     }
 

@@ -635,11 +635,11 @@ extension OWSProfileManager: ProfileManager {
 
         let databaseStorage = SSKEnvironment.shared.databaseStorageRef
         let hasUpdated = databaseStorage.read { transaction in
-            storageServiceStore.getBool(
-                Self.hasUpdatedStorageServiceKey,
-                defaultValue: false,
-                transaction: transaction,
-            )
+            storageServiceStore.fetchValue(
+                Bool.self,
+                forKey: Self.hasUpdatedStorageServiceKey,
+                tx: transaction,
+            ) ?? false
         }
 
         guard !hasUpdated else {
@@ -656,15 +656,15 @@ extension OWSProfileManager: ProfileManager {
         }
 
         databaseStorage.write { transaction in
-            storageServiceStore.setBool(
+            storageServiceStore.writeValue(
                 true,
-                key: Self.hasUpdatedStorageServiceKey,
-                transaction: transaction,
+                forKey: Self.hasUpdatedStorageServiceKey,
+                tx: transaction,
             )
         }
     }
 
-    private static let storageServiceStore = KeyValueStore(collection: "OWSProfileManager.storageServiceStore")
+    private static let storageServiceStore = NewKeyValueStore(collection: "OWSProfileManager.storageServiceStore")
     private static let hasUpdatedStorageServiceKey = "hasUpdatedStorageServiceKey"
 
     // MARK: - Other User's Profiles
@@ -971,32 +971,32 @@ extension OWSProfileManager: ProfileManager {
         }
     }
 
-    private static let maxAvatarRepairAttempts = 5
+    private static let maxAvatarRepairAttempts: Int64 = 5
 
-    private func avatairRepairAttemptCount(_ transaction: DBReadTransaction) -> Int {
-        let store = KeyValueStore(collection: GRDBSchemaMigrator.migrationSideEffectsCollectionName)
-        return store.getInt(
-            GRDBSchemaMigrator.avatarRepairAttemptCount,
-            defaultValue: Self.maxAvatarRepairAttempts,
-            transaction: transaction,
-        )
+    private func avatarRepairAttemptCount(tx: DBReadTransaction) -> Int64 {
+        let store = NewKeyValueStore(collection: GRDBSchemaMigrator.migrationSideEffectsCollectionName)
+        return store.fetchValue(
+            Int64.self,
+            forKey: GRDBSchemaMigrator.avatarRepairAttemptCount,
+            tx: tx,
+        ) ?? Self.maxAvatarRepairAttempts
     }
 
     private func avatarRepairNeeded() -> Bool {
-        return SSKEnvironment.shared.databaseStorageRef.read { transaction in
-            let count = avatairRepairAttemptCount(transaction)
+        return SSKEnvironment.shared.databaseStorageRef.read { tx in
+            let count = avatarRepairAttemptCount(tx: tx)
             return count < Self.maxAvatarRepairAttempts
         }
     }
 
     private func incrementAvatarRepairAttempts(tx: DBWriteTransaction) {
-        let store = KeyValueStore(collection: GRDBSchemaMigrator.migrationSideEffectsCollectionName)
-        store.setInt(avatairRepairAttemptCount(tx) + 1, key: GRDBSchemaMigrator.avatarRepairAttemptCount, transaction: tx)
+        let store = NewKeyValueStore(collection: GRDBSchemaMigrator.migrationSideEffectsCollectionName)
+        store.writeValue(avatarRepairAttemptCount(tx: tx) + 1, forKey: GRDBSchemaMigrator.avatarRepairAttemptCount, tx: tx)
     }
 
     private func clearAvatarRepairNeeded(tx: DBWriteTransaction) {
-        let store = KeyValueStore(collection: GRDBSchemaMigrator.migrationSideEffectsCollectionName)
-        store.removeValue(forKey: GRDBSchemaMigrator.avatarRepairAttemptCount, transaction: tx)
+        let store = NewKeyValueStore(collection: GRDBSchemaMigrator.migrationSideEffectsCollectionName)
+        store.removeValue(forKey: GRDBSchemaMigrator.avatarRepairAttemptCount, tx: tx)
     }
 
     private func updateProfileOnService(

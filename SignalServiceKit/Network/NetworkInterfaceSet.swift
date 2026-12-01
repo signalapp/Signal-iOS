@@ -5,7 +5,7 @@
 
 import Foundation
 
-enum NetworkInterface: UInt, Equatable, CaseIterable {
+enum NetworkInterface: UInt64, Equatable, CaseIterable {
     case cellular = 0
     case wifi
 
@@ -15,8 +15,8 @@ enum NetworkInterface: UInt, Equatable, CaseIterable {
 }
 
 public struct NetworkInterfaceSet: OptionSet, Equatable {
-    public let rawValue: UInt
-    public init(rawValue: UInt) {
+    public let rawValue: UInt64
+    public init(rawValue: UInt64) {
         self.rawValue = rawValue
     }
 

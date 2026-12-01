@@ -38,7 +38,7 @@ public class PaymentsCurrenciesImpl: PaymentsCurrenciesSwift, PaymentsCurrencies
 
     static let defaultCurrencyCode = PaymentsConstants.currencyCodeGBP
 
-    private static let keyValueStore = KeyValueStore(collection: "PaymentsCurrencies")
+    private static let keyValueStore = NewKeyValueStore(collection: "PaymentsCurrencies")
 
     private static let currentCurrencyCodeKey = "currentCurrencyCodeKey"
 
@@ -60,9 +60,10 @@ public class PaymentsCurrenciesImpl: PaymentsCurrenciesSwift, PaymentsCurrencies
 
     private static func loadCurrentCurrencyCode(transaction: DBReadTransaction) -> Currency.Code {
         if
-            let currencyCode = Self.keyValueStore.getString(
-                Self.currentCurrencyCodeKey,
-                transaction: transaction,
+            let currencyCode = Self.keyValueStore.fetchValue(
+                String.self,
+                forKey: Self.currentCurrencyCodeKey,
+                tx: transaction,
             )
         {
             return currencyCode
@@ -84,7 +85,7 @@ public class PaymentsCurrenciesImpl: PaymentsCurrenciesSwift, PaymentsCurrencies
     public func setCurrentCurrencyCode(_ currencyCode: Currency.Code, transaction: DBWriteTransaction) {
         self.currentCurrencyCode = currencyCode
 
-        Self.keyValueStore.setString(currencyCode, key: Self.currentCurrencyCodeKey, transaction: transaction)
+        Self.keyValueStore.writeValue(currencyCode, forKey: Self.currentCurrencyCodeKey, tx: transaction)
     }
 
     // Expressed as a ratio:
