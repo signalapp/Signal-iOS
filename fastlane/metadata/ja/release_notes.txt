@@ -1,1 +1,1 @@
-• Chat folders let you organize your organizations, group your groups, and individualize your individuals into unique folders that are easy to customize and rearrange. Display unread messages from your favorite people, filter by chat type (1-on-1 and groups), or create separate folders like "Personal" and "Work" so you can quickly see the messages that are relevant to you.
+• チャットを固有のフォルダに振り分けて整理そ、カスタマイズや並べ替えが簡単にできるようになりました。チャットフォルダを使うと、お気に入りの相手の未読メッセージを表示したり、チャットの種類（1対1やグループ）でフィルタリングしたり、「個人用」や「仕事用」といったフォルダを個別に作成して、自分に関係するメッセージをすばやく確認したりできます。

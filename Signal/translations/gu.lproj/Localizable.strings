@@ -14,7 +14,7 @@
 "ACCESSIBILITY_HINT_STICKER" = "આ સ્ટીકર મોકલો";
 
 /* Accessibility label for a custom featured sticker of an analog clock. */
-"ACCESSIBILITY_LABEL_ANALOG_CLOCK_STICKER" = "Analog Clock Sticker";
+"ACCESSIBILITY_LABEL_ANALOG_CLOCK_STICKER" = "એનાલોગ ઘડિયાળ સ્ટીકર";
 
 /* Accessibility label for attachment. */
 "ACCESSIBILITY_LABEL_ATTACHMENT" = "જોડાણ";
@@ -29,7 +29,7 @@
 "ACCESSIBILITY_LABEL_CONTACT_FORMAT" = "%1$@ માટે સંપર્ક કરો";
 
 /* Accessibility label for a custom featured sticker of a digital clock. */
-"ACCESSIBILITY_LABEL_DIGITAL_CLOCK_STICKER" = "Digital Clock Sticker";
+"ACCESSIBILITY_LABEL_DIGITAL_CLOCK_STICKER" = "ડિજિટલ ઘડિયાળ સ્ટીકર";
 
 /* Accessibility label for media. */
 "ACCESSIBILITY_LABEL_MEDIA" = "મીડિયા";
@@ -566,55 +566,55 @@
 "AUDIO_UNAVAILABLE_SHEET_TITLE" = "વોઇસ મેસેજ ઉપલબ્ધ નથી";
 
 /* Accessibility label for screen where user confirms their TOTP code from their authenticator app. */
-"AUTHENTICATOR_APP_CODE_FIELD_LABEL" = "Authenticator app code";
+"AUTHENTICATOR_APP_CODE_FIELD_LABEL" = "પ્રમાણીકરણ ઍપ કોડ";
 
 /* Instructions for screen where user confirms their TOTP code from their authenticator app. */
-"AUTHENTICATOR_APP_CODE_FOOTER" = "Enter the 6-digit code from your authenticator app.";
+"AUTHENTICATOR_APP_CODE_FOOTER" = "તમારી પ્રમાણીકરણ ઍપમાંથી 6-અંકનો કોડ દાખલ કરો.";
 
 /* Message for the error sheet shown when the TOTP code is wrong. */
-"AUTHENTICATOR_APP_CODE_INCORRECT_MESSAGE" = "Check that you entered the current code for your Signal account and try again.";
+"AUTHENTICATOR_APP_CODE_INCORRECT_MESSAGE" = "ચકાસો કે તમે તમારા Signal એકાઉન્ટ માટે વર્તમાન કોડ દાખલ કર્યો છે અને ફરી પ્રયાસ કરો.";
 
 /* Title of the error sheet shown when the TOTP code is wrong. */
-"AUTHENTICATOR_APP_CODE_INCORRECT_TITLE" = "Incorrect Code";
+"AUTHENTICATOR_APP_CODE_INCORRECT_TITLE" = "ખોટો કોડ";
 
 /* Title for screen where user confirms their TOTP code from their authenticator app. */
-"AUTHENTICATOR_APP_CODE_TITLE" = "Enter Your Code";
+"AUTHENTICATOR_APP_CODE_TITLE" = "તમારો કોડ દાખલ કરો";
 
 /* Explains why the user should name an authenticator app for two-factor authentication. */
-"AUTHENTICATOR_APP_NAME_FOOTER" = "Choose a unique name for this authenticator app to help you identify it later.";
+"AUTHENTICATOR_APP_NAME_FOOTER" = "આ પ્રમાણીકરણ ઍપ માટે એક વિશિષ્ટ નામ પસંદ કરો જેથી તમે તેને પછીથી ઓળખી શકો.";
 
 /* Title for the screen where the user names an authenticator app for two-factor authentication. */
-"AUTHENTICATOR_APP_NAME_TITLE" = "Choose a Name";
+"AUTHENTICATOR_APP_NAME_TITLE" = "નામ પસંદ કરો";
 
 /* Description for step 2 of authenticator app setup */
-"AUTHENTICATOR_APP_SETUP_COPY_KEY_DESCRIPTION" = "Or you can copy this key to manually set it up.";
+"AUTHENTICATOR_APP_SETUP_COPY_KEY_DESCRIPTION" = "અથવા તમે જાતે સેટ અપ કરવા આ કી કૉપિ કરી શકો છો.";
 
 /* Body for the screen that explains how to setup an authenticator app. */
-"AUTHENTICATOR_APP_SETUP_DESCRIPTION" = "Follow these steps to set up your authenticator app.";
+"AUTHENTICATOR_APP_SETUP_DESCRIPTION" = "તમારી પ્રમાણીકરણ ઍપ સેટ કરવા આ પગલાં અનુસરો.";
 
 /* Button in step 2 of setup that opens authenticator app */
-"AUTHENTICATOR_APP_SETUP_OPEN_BUTTON" = "Open";
+"AUTHENTICATOR_APP_SETUP_OPEN_BUTTON" = "ખોલો";
 
 /* Shown when the user taps to open the authenticator, but no installed app can handle it. */
-"AUTHENTICATOR_APP_SETUP_OPEN_FAILED" = "No authenticator app was found. Install one, or copy the setup key into your authenticator app instead.";
+"AUTHENTICATOR_APP_SETUP_OPEN_FAILED" = "કોઈ પ્રમાણીકરણ ઍપ મળી નહીં. એક પ્રમાણીકરણ ઍપ ઇન્સ્ટોલ કરો અથવા તેના બદલે તમારી પ્રમાણીકરણ ઍપમાં સેટઅપ કી કૉપિ કરો.";
 
 /* Instructions for step 1 of authenticator setup. Embeds {{AUTHENTICATOR_APP_SETUP_STEP_1_LINK}}, which links to a list of authenticator apps. */
-"AUTHENTICATOR_APP_SETUP_STEP_1_BODY_FORMAT" = "Install a trusted %1$@ on your device.";
+"AUTHENTICATOR_APP_SETUP_STEP_1_BODY_FORMAT" = "તમારા ડિવાઇસ પર વિશ્વસનીય %1$@ ઇન્સ્ટોલ કરો.";
 
 /* Linked text in step 1 of authenticator setup, embedded in AUTHENTICATOR_APP_SETUP_STEP_1_BODY_FORMAT. */
-"AUTHENTICATOR_APP_SETUP_STEP_1_LINK" = "authenticator app";
+"AUTHENTICATOR_APP_SETUP_STEP_1_LINK" = "પ્રમાણીકરણ ઍપ";
 
 /* Instructions for step 2 of authenticator app setup. */
-"AUTHENTICATOR_APP_SETUP_STEP_2_BODY" = "Open your authenticator app by tapping the button below to add your Signal account.";
+"AUTHENTICATOR_APP_SETUP_STEP_2_BODY" = "તમારું Signal એકાઉન્ટ ઉમેરવા માટે નીચેના બટન પર ટેપ કરીને તમારી પ્રમાણીકરણ ઍપ ખોલો.";
 
 /* Instructions for step 3 of authenticator app setup. */
-"AUTHENTICATOR_APP_SETUP_STEP_3_BODY" = "Copy the 6 digit code generated in the authenticator app and return here to continue.";
+"AUTHENTICATOR_APP_SETUP_STEP_3_BODY" = "ઓથેન્ટિકેટર ઍપમાં જનરેટ થયેલો 6 અંકનો કોડ કૉપિ કરો અને આગળ વધવા માટે અહીં પાછા આવો.";
 
 /* Title for each step of authenticator app setup. Embeds {{step number}}. */
-"AUTHENTICATOR_APP_SETUP_STEP_TITLE_FORMAT" = "Step %1$@";
+"AUTHENTICATOR_APP_SETUP_STEP_TITLE_FORMAT" = "પગલું %1$@";
 
 /* Title for the screen that explains how to setup an authenticator app. */
-"AUTHENTICATOR_APP_SETUP_TITLE" = "Authenticator App";
+"AUTHENTICATOR_APP_SETUP_TITLE" = "પ્રમાણીકરણ ઍપ";
 
 /* Text prompting the user to choose a color when editing their avatar */
 "AVATAR_EDIT_VIEW_CHOOSE_A_COLOR" = "રંગ પસંદ કરો";
@@ -2129,31 +2129,31 @@
 "CHAT_COLORS_AUTO_TOOLTIP" = "વૉલપેપર સાથે રંગને આપમેળે મેળ ખાતો કરે છે";
 
 /* Button to choose chats to include in a chat folder. */
-"CHAT_FOLDERS_ADD_CHATS" = "Add Chats";
+"CHAT_FOLDERS_ADD_CHATS" = "ચેટ ઉમેરો";
 
 /* Chat context menu action that opens the folder selection submenu. */
-"CHAT_FOLDERS_ADD_TO_FOLDER" = "Add to Folder";
+"CHAT_FOLDERS_ADD_TO_FOLDER" = "ફોલ્ડરમાં ઉમેરો";
 
 /* Toast shown after adding a chat to a folder. Embeds {{ folder name }}. */
-"CHAT_FOLDERS_ADDED_TO_FOLDER_TOAST_FORMAT" = "Added to “%1$@”";
+"CHAT_FOLDERS_ADDED_TO_FOLDER_TOAST_FORMAT" = "“%1$@”માં ઉમેર્યું";
 
 /* Name of the default chat folder, which shows every chat. */
 "CHAT_FOLDERS_ALL_CHATS" = "બધી ચેટ";
 
 /* A type of chat a chat folder can include: every group chat. */
-"CHAT_FOLDERS_CHAT_TYPE_GROUPS" = "Groups";
+"CHAT_FOLDERS_CHAT_TYPE_GROUPS" = "ગ્રૂપ";
 
 /* A type of chat a chat folder can include: every 1:1 chat. */
-"CHAT_FOLDERS_CHAT_TYPE_INDIVIDUAL" = "1:1 Chats";
+"CHAT_FOLDERS_CHAT_TYPE_INDIVIDUAL" = "1:1 ચેટ";
 
 /* Header for the chat types that can be included in a chat folder. */
-"CHAT_FOLDERS_CHAT_TYPES_HEADER" = "Chat Types";
+"CHAT_FOLDERS_CHAT_TYPES_HEADER" = "ચેટના પ્રકારો";
 
 /* Header of the chat context submenu for choosing a folder. */
-"CHAT_FOLDERS_CHOOSE_FOLDER" = "Choose Folder";
+"CHAT_FOLDERS_CHOOSE_FOLDER" = "ફોલ્ડર પસંદ કરો";
 
 /* Title for the screen that creates a new chat folder. */
-"CHAT_FOLDERS_CREATE_FOLDER_TITLE" = "Create a Folder";
+"CHAT_FOLDERS_CREATE_FOLDER_TITLE" = "ફોલ્ડર બનાવો";
 
 /* Action that deletes a chat folder. */
 "CHAT_FOLDERS_DELETE_FOLDER" = "ફોલ્ડર ડિલીટ કરો";
@@ -2162,52 +2162,52 @@
 "CHAT_FOLDERS_DELETE_FOLDER_CONFIRMATION_TITLE" = "આ ચેટ ફોલ્ડર ડિલીટ કરવું છે?";
 
 /* Action that edits a chat folder. */
-"CHAT_FOLDERS_EDIT_FOLDER" = "Edit Folder";
+"CHAT_FOLDERS_EDIT_FOLDER" = "ફોલ્ડરમાં ફેરફાર કરો";
 
 /* Title for the screen that edits an existing chat folder. */
-"CHAT_FOLDERS_EDIT_FOLDER_TITLE" = "Edit Folder";
+"CHAT_FOLDERS_EDIT_FOLDER_TITLE" = "ફોલ્ડરમાં ફેરફાર કરો";
 
 /* Button to choose chats to exclude from a chat folder. */
-"CHAT_FOLDERS_EXCLUDE_CHATS" = "Exclude Chats";
+"CHAT_FOLDERS_EXCLUDE_CHATS" = "ચેટ બાકાત કરો";
 
 /* Footer for the list of chats excluded from a chat folder. */
-"CHAT_FOLDERS_EXCLUDED_CHATS_FOOTER" = "Add chats to exclude from this folder.";
+"CHAT_FOLDERS_EXCLUDED_CHATS_FOOTER" = "આ ફોલ્ડરમાંથી બાકાત કરવા માટેની ચેટ ઉમેરો.";
 
 /* Header for the list of chats excluded from a chat folder, and the title of the screen that chooses them. */
-"CHAT_FOLDERS_EXCLUDED_CHATS_HEADER" = "Exceptions";
+"CHAT_FOLDERS_EXCLUDED_CHATS_HEADER" = "અપવાદો";
 
 /* Header for the name field when creating or editing a chat folder. */
-"CHAT_FOLDERS_FOLDER_NAME_HEADER" = "Folder Name";
+"CHAT_FOLDERS_FOLDER_NAME_HEADER" = "ફોલ્ડરનું નામ";
 
 /* Placeholder for the name field when creating or editing a chat folder. */
-"CHAT_FOLDERS_FOLDER_NAME_PLACEHOLDER" = "Folder Name";
+"CHAT_FOLDERS_FOLDER_NAME_PLACEHOLDER" = "ફોલ્ડરનું નામ";
 
 /* All Chats context menu action to open chat folder settings. */
-"CHAT_FOLDERS_FOLDER_SETTINGS" = "Folder Settings";
+"CHAT_FOLDERS_FOLDER_SETTINGS" = "ફોલ્ડરના સેટિંગ્સ";
 
 /* Chat folder setting that shows muted chats in the folder. */
-"CHAT_FOLDERS_INCLUDE_MUTED" = "Include Muted Chats";
+"CHAT_FOLDERS_INCLUDE_MUTED" = "મ્યૂટ કરેલી ચેટ શામેલ કરો";
 
 /* Footer for the list of chats included in a chat folder. */
-"CHAT_FOLDERS_INCLUDED_CHATS_FOOTER" = "Add chats or types of chats to include in this folder.";
+"CHAT_FOLDERS_INCLUDED_CHATS_FOOTER" = "આ ફોલ્ડરમાં શામેલ કરવા માટે ચેટ અથવા ચેટના પ્રકારો ઉમેરો.";
 
 /* Header for the list of chats included in a chat folder, and the title of the screen that chooses them. */
-"CHAT_FOLDERS_INCLUDED_CHATS_HEADER" = "Included Chats";
+"CHAT_FOLDERS_INCLUDED_CHATS_HEADER" = "શામેલ ચેટ";
 
 /* Chat folder context menu action to mark every chat in the folder as read. */
-"CHAT_FOLDERS_MARK_ALL_READ" = "Mark All Read";
+"CHAT_FOLDERS_MARK_ALL_READ" = "બધાને વાંચેલા તરીકે માર્ક કરો";
 
 /* Header for additional chat folder settings. */
-"CHAT_FOLDERS_MORE_OPTIONS_HEADER" = "More Options";
+"CHAT_FOLDERS_MORE_OPTIONS_HEADER" = "વધુ વિકલ્પો";
 
 /* Chat folder context menu action to mute every chat in the folder. */
-"CHAT_FOLDERS_MUTE_ALL" = "Mute All";
+"CHAT_FOLDERS_MUTE_ALL" = "બધાને મ્યૂટ કરો";
 
 /* Chat folder setting that hides chats without unread messages. */
-"CHAT_FOLDERS_ONLY_UNREAD" = "Only Show Unread Chats";
+"CHAT_FOLDERS_ONLY_UNREAD" = "ફક્ત ન વાંચેલી ચેટ જ બતાવો";
 
 /* Footer for the chat folder setting that hides chats without unread messages. */
-"CHAT_FOLDERS_ONLY_UNREAD_FOOTER" = "Only chats with unread messages will be shown in this folder.";
+"CHAT_FOLDERS_ONLY_UNREAD_FOOTER" = "આ ફોલ્ડરમાં ફક્ત ન વાંચેલા મેસેજવાળી ચેટ જ બતાવવામાં આવશે.";
 
 /* Button in chat folder settings to add a suggested chat folder. */
 "CHAT_FOLDERS_SETTINGS_ADD_SUGGESTED_FOLDER" = "ઉમેરો";
@@ -2249,7 +2249,7 @@
 "CHAT_FOLDERS_SUGGESTED_UNREAD_NAME" = "ન વંચાયેલ";
 
 /* Chat folder context menu action to unmute every chat in the folder. */
-"CHAT_FOLDERS_UNMUTE_ALL" = "Unmute All";
+"CHAT_FOLDERS_UNMUTE_ALL" = "તમામ અનમ્યૂટ કરો";
 
 /* Name shown for a chat folder whose name is empty. */
 "CHAT_FOLDERS_UNNAMED_FOLDER" = "અનામી ફોલ્ડર";
@@ -4811,7 +4811,7 @@
 "GROUP_LOCAL_USER_REMOVED_BY_UNKNOWN_USER" = "તમને ગ્રુપમાંથી દૂર કરવામાં આવ્યા હતા.";
 
 /* Message indicating that the local user was removed from the group by another user, who also deleted the group's messages from the local user's device. Embeds {{remote user name}}. */
-"GROUP_LOCAL_USER_REMOVED_WITH_DATA_DELETION_BY_REMOTE_USER_FORMAT" = "%1$@ removed you and deleted the group messages on your device.";
+"GROUP_LOCAL_USER_REMOVED_WITH_DATA_DELETION_BY_REMOTE_USER_FORMAT" = "%1$@એ તમને દૂર કર્યા અને તમારા ડિવાઇસ પરથી ગ્રૂપ મેસેજ ડિલીટ કર્યા.";
 
 /* Message indicating that the local user's request to join the group was approved. */
 "GROUP_LOCAL_USER_REQUEST_APPROVED" = "ગ્રૂપમાં જોડાવાની તમારી વિનંતી મંજૂર કરવામાં આવી છે.";
@@ -5042,10 +5042,10 @@
 "GROUP_TERMINATED_MESSAGE_SEND_ERROR" = "તમે મેસેજ મોકલી શકતા નથી કારણ કે ગ્રૂપ સમાપ્ત કરવામાં આવ્યું છે.";
 
 /* Message indicating that the group was terminated by the local user, who also deleted the group's messages. */
-"GROUP_TERMINATED_WITH_DATA_DELETION_BY_LOCAL_USER" = "You ended the group and deleted the group messages";
+"GROUP_TERMINATED_WITH_DATA_DELETION_BY_LOCAL_USER" = "તમે ગ્રૂપ સમાપ્ત કર્યું અને ગ્રૂપ મેસેજ ડિલીટ કર્યા";
 
 /* Message indicating that the group was terminated by a remote user, who also deleted the group's messages from the local user's device. Embeds {{ user who terminated the group }}. */
-"GROUP_TERMINATED_WITH_DATA_DELETION_BY_OTHER_USER" = "%1$@ ended the group and deleted the group messages on your device";
+"GROUP_TERMINATED_WITH_DATA_DELETION_BY_OTHER_USER" = "%1$@એ ગ્રૂપ સમાપ્ત કર્યું અને તમારા ડિવાઇસ પરથી ગ્રૂપ મેસેજ ડિલીટ કર્યા";
 
 /* Info message indicating that the group was updated by an unknown user. */
 "GROUP_UPDATED" = "ગ્રુપ અપડેટ કર્યું.";
@@ -7166,25 +7166,25 @@
 "OVERSIZE_TEXT_UNAVAILABLE_SHEET_TITLE" = "પૂર્ણ મેસેજ ઉપલબ્ધ નથી";
 
 /* Description introducing passkeys. Followed by a 'Learn more' link. */
-"PASSKEY_EDUCATION_BODY" = "With passkeys you can easily add a secure second form of authentication to your account. Passkeys can use your device’s biometrics or a compatible FIDO2 security key.";
+"PASSKEY_EDUCATION_BODY" = "પાસકી વડે તમે તમારા એકાઉન્ટમાં પ્રમાણીકરણનો બીજો સુરક્ષિત પ્રકાર સરળતાથી ઉમેરી શકો છો. પાસકી તમારા ડિવાઇસના બાયોમેટ્રિક્સ કે સુસંગત FIDO2 સુરક્ષા કીનો ઉપયોગ કરી શકે છે.";
 
 /* Bullet point explaining that passkeys can be added or removed. */
-"PASSKEY_EDUCATION_BULLET_MANAGE" = "Add or remove passkeys at anytime.";
+"PASSKEY_EDUCATION_BULLET_MANAGE" = "કોઈ પણ સમયે પાસકી ઉમેરો અથવા દૂર કરો.";
 
 /* Bullet point explaining that a passkey can be given a name. */
-"PASSKEY_EDUCATION_BULLET_NAME" = "Give your passkey a friendly name to identify it";
+"PASSKEY_EDUCATION_BULLET_NAME" = "તમારી પાસકીને ઓળખવા માટે તેને એક મૈત્રીપૂર્ણ નામ આપો";
 
 /* Bullet point explaining where a passkey is stored. */
-"PASSKEY_EDUCATION_BULLET_STORAGE" = "Use your device’s biometrics or a FIDO2 security key to store your passkey";
+"PASSKEY_EDUCATION_BULLET_STORAGE" = "તમારી પાસકી સ્ટોર કરવા માટે તમારા ડિવાઇસના બાયોમેટ્રિક્સ કે FIDO2 સુરક્ષા કીનો ઉપયોગ કરો";
 
 /* Link at the end of the view introducing passkeys. */
-"PASSKEY_EDUCATION_LEARN_MORE" = "Learn more";
+"PASSKEY_EDUCATION_LEARN_MORE" = "વધુ જાણો";
 
 /* Button on a view introducing passkeys that starts setting up a passkey. */
-"PASSKEY_EDUCATION_SET_UP_BUTTON" = "Set Up Passkey";
+"PASSKEY_EDUCATION_SET_UP_BUTTON" = "પાસકી સેટઅપ કરો";
 
 /* Title for a view introducing passkeys. */
-"PASSKEY_EDUCATION_TITLE" = "Passkeys";
+"PASSKEY_EDUCATION_TITLE" = "પાસકી";
 
 /* The name of the Signal app, used as the title for an entry in a user's password manager for their Signal Recovery Key. Should be localized with the same value as the app's name in the iOS App Store. */
 "PASSWORD_MANAGER_SIGNAL_APP_NAME" = "Signal Private Messenger";
@@ -10436,10 +10436,10 @@
 "SETTINGS_SHARING_SUGGESTIONS_NOTIFICATIONS_FOOTER" = "શેરિંગ સૂચનો અને નોટિફિકેશન જેવા ફીચર માટે iOSને Signal સંપર્કો અને ચેટ પર ઍક્સેસ આપો.";
 
 /* Label for the row in the 'Signal Login' section of the account settings. */
-"SETTINGS_SIGNAL_LOGIN_ACCOUNT_AND_RECOVERY" = "Account & Recovery";
+"SETTINGS_SIGNAL_LOGIN_ACCOUNT_AND_RECOVERY" = "એકાઉન્ટ અને રિકવરી";
 
 /* Footer for the 'Signal Login' section of the account settings. */
-"SETTINGS_SIGNAL_LOGIN_FOOTER" = "Your Signal Login is used to recover and restore your account. Keep your login info stored safely in a password manager you trust.";
+"SETTINGS_SIGNAL_LOGIN_FOOTER" = "તમારા Signal Loginનો ઉપયોગ તમારા એકાઉન્ટને રિકવર અને રિસ્ટોર કરવા માટે થાય છે. તમારી લૉગ ઇન માહિતી કોઈ એવા પાસવર્ડ મેનેજરમાં સુરક્ષિત રીતે સાચવી રાખો જેના પર તમને ભરોસો હોય.";
 
 /* Title for the 'Signal Login' section of the account settings. */
 "SETTINGS_SIGNAL_LOGIN_TITLE" = "Signal Login";
@@ -10448,55 +10448,55 @@
 "SETTINGS_TWO_FACTOR_AUTH_SWITCH_LABEL" = "રજીસ્ટ્રેશન લૉક";
 
 /* Shows when a two-factor authentication method was added. Embeds {{date}}. */
-"SETTINGS_TWO_FACTOR_METHODS_ADDED_FORMAT" = "Added %1$@";
+"SETTINGS_TWO_FACTOR_METHODS_ADDED_FORMAT" = "\"%1$@\" ઉમેર્યા";
 
 /* Menu option to set up an authenticator app for two-factor authentication. */
-"SETTINGS_TWO_FACTOR_METHODS_AUTHENTICATOR_APP" = "Authenticator App";
+"SETTINGS_TWO_FACTOR_METHODS_AUTHENTICATOR_APP" = "પ્રમાણીકરણ ઍપ";
 
 /* Subtitle for the menu option to set up an authenticator app for two-factor authentication. */
-"SETTINGS_TWO_FACTOR_METHODS_AUTHENTICATOR_APP_SUBTITLE" = "One-time verification codes";
+"SETTINGS_TWO_FACTOR_METHODS_AUTHENTICATOR_APP_SUBTITLE" = "એક-વખતનો વેરિફિકેશન કોડ";
 
 /* Footer for the 'Two-Factor Authentication' section of the account settings. */
-"SETTINGS_TWO_FACTOR_METHODS_FOOTER" = "Use a second form of authentication to protect your account when using your Signal Login on a new device.";
+"SETTINGS_TWO_FACTOR_METHODS_FOOTER" = "નવા ડિવાઇસ પર તમારા Signal Loginનો ઉપયોગ કરતી વખતે તમારા એકાઉન્ટને સુરક્ષિત રાખવા માટે પ્રમાણીકરણના બીજા સ્વરૂપનો ઉપયોગ કરો.";
 
 /* Describes a two-factor authentication method that is an authenticator app. */
-"SETTINGS_TWO_FACTOR_METHODS_KIND_AUTHENTICATOR_APP" = "Authenticator app";
+"SETTINGS_TWO_FACTOR_METHODS_KIND_AUTHENTICATOR_APP" = "પ્રમાણીકરણ ઍપ";
 
 /* Describes a webauthn two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_KIND_WEBAUTHN" = "Passkey";
+"SETTINGS_TWO_FACTOR_METHODS_KIND_WEBAUTHN" = "પાસકી";
 
 /* Accessibility label for the button for renaming a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_MORE_OPTIONS" = "More options";
+"SETTINGS_TWO_FACTOR_METHODS_MORE_OPTIONS" = "વધુ વિકલ્પો";
 
 /* Placeholder for the field where the user names a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_NAME_PLACEHOLDER" = "Name";
+"SETTINGS_TWO_FACTOR_METHODS_NAME_PLACEHOLDER" = "નામ";
 
 /* Menu option to remove a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE" = "Remove";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE" = "દૂર કરો";
 
 /* Message for the sheet confirming removal of a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_CONFIRMATION_MESSAGE" = "You won't be able to use it to verify your account on a new device.";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_CONFIRMATION_MESSAGE" = "તમે નવા ડિવાઇસ પર તમારું એકાઉન્ટ વેરિફાય કરવા તેનો ઉપયોગ નહીં કરી શકો.";
 
 /* Title for the sheet confirming removal of a two-factor authentication method. Embeds {{the method's name}}. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_CONFIRMATION_TITLE_FORMAT" = "Remove %1$@?";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_CONFIRMATION_TITLE_FORMAT" = "%1$@ને દૂર કરવા છે?";
 
 /* Menu option to rename a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_RENAME" = "Rename";
+"SETTINGS_TWO_FACTOR_METHODS_RENAME" = "નામ બદલો";
 
 /* Title for the alert to rename a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_RENAME_TITLE" = "Rename";
+"SETTINGS_TWO_FACTOR_METHODS_RENAME_TITLE" = "નામ બદલો";
 
 /* Row Label for the 'Two-Factor Authentication' section that adds a new two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_SET_UP" = "Set Up";
+"SETTINGS_TWO_FACTOR_METHODS_SET_UP" = "સેટ કરો";
 
 /* Title for the 'Two-Factor Authentication' section of the account settings. */
-"SETTINGS_TWO_FACTOR_METHODS_TITLE" = "Two-Factor Authentication";
+"SETTINGS_TWO_FACTOR_METHODS_TITLE" = "બે-પગલાંની ખાતરી";
 
 /* Menu option to set up webauthn for two-factor authentication. */
-"SETTINGS_TWO_FACTOR_METHODS_WEBAUTHN" = "Passkeys";
+"SETTINGS_TWO_FACTOR_METHODS_WEBAUTHN" = "પાસકી";
 
 /* Subtitle for the menu option to set up webauthn for two-factor authentication. */
-"SETTINGS_TWO_FACTOR_METHODS_WEBAUTHN_SUBTITLE" = "Biometrics or FIDO2 security key";
+"SETTINGS_TWO_FACTOR_METHODS_WEBAUTHN_SUBTITLE" = "બાયોમેટ્રિક્સ કે FIDO2 સુરક્ષા કી";
 
 /* Footer for the 'two factor auth' section of the privacy settings when Signal PINs are available. */
 "SETTINGS_TWO_FACTOR_PINS_AUTH_FOOTER" = "Signal સાથે તમારો ફોન નંબર ફરીથી રજીસ્ટર કરવા માટે તમારા Signal PIN ની આવશ્યકતા છે.";
@@ -10691,7 +10691,7 @@
 "STICKER_KEYBOARD_NO_PACKS_ADD_BUTTON" = "સ્ટીકર ઉમેરો";
 
 /* Toast shown when user tries to tap Recents in sticker keyboard but has none */
-"STICKER_KEYBOARD_NO_RECENTS_TOAST" = "No recent stickers";
+"STICKER_KEYBOARD_NO_RECENTS_TOAST" = "કોઈ તાજેતરના સ્ટીકર નથી";
 
 /* Section header for favorites in the sticker keyboard */
 "STICKER_KEYBOARD_SECTION_HEADER_LABEL_FAVORITES" = "મનપસંદ";

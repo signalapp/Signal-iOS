@@ -1,1 +1,1 @@
-• Chat folders let you organize your organizations, group your groups, and individualize your individuals into unique folders that are easy to customize and rearrange. Display unread messages from your favorite people, filter by chat type (1-on-1 and groups), or create separate folders like "Personal" and "Work" so you can quickly see the messages that are relevant to you.
+• 现在您可以将聊天整理到易于自定义和重新排列的特定文件夹中。您可以使用聊天文件夹显示收藏用户的未读消息，按聊天类型（私聊和群组聊天）筛选聊天，或创建“个人”和“工作”等独立文件夹，以便快速查看与您相关的消息。

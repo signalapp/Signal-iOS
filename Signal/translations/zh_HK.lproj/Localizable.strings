@@ -14,7 +14,7 @@
 "ACCESSIBILITY_HINT_STICKER" = "發送此貼圖";
 
 /* Accessibility label for a custom featured sticker of an analog clock. */
-"ACCESSIBILITY_LABEL_ANALOG_CLOCK_STICKER" = "Analog Clock Sticker";
+"ACCESSIBILITY_LABEL_ANALOG_CLOCK_STICKER" = "類比時鐘貼圖";
 
 /* Accessibility label for attachment. */
 "ACCESSIBILITY_LABEL_ATTACHMENT" = "附件";
@@ -29,7 +29,7 @@
 "ACCESSIBILITY_LABEL_CONTACT_FORMAT" = "聯絡人 %1$@";
 
 /* Accessibility label for a custom featured sticker of a digital clock. */
-"ACCESSIBILITY_LABEL_DIGITAL_CLOCK_STICKER" = "Digital Clock Sticker";
+"ACCESSIBILITY_LABEL_DIGITAL_CLOCK_STICKER" = "數字時鐘貼圖";
 
 /* Accessibility label for media. */
 "ACCESSIBILITY_LABEL_MEDIA" = "媒體";
@@ -566,55 +566,55 @@
 "AUDIO_UNAVAILABLE_SHEET_TITLE" = "無法取得語音訊息";
 
 /* Accessibility label for screen where user confirms their TOTP code from their authenticator app. */
-"AUTHENTICATOR_APP_CODE_FIELD_LABEL" = "Authenticator app code";
+"AUTHENTICATOR_APP_CODE_FIELD_LABEL" = "驗證應用程式代碼";
 
 /* Instructions for screen where user confirms their TOTP code from their authenticator app. */
-"AUTHENTICATOR_APP_CODE_FOOTER" = "Enter the 6-digit code from your authenticator app.";
+"AUTHENTICATOR_APP_CODE_FOOTER" = "請輸入驗證應用程式中的 6 位數驗證碼。";
 
 /* Message for the error sheet shown when the TOTP code is wrong. */
-"AUTHENTICATOR_APP_CODE_INCORRECT_MESSAGE" = "Check that you entered the current code for your Signal account and try again.";
+"AUTHENTICATOR_APP_CODE_INCORRECT_MESSAGE" = "請檢查你是否輸入了 Signal 帳戶最新驗證碼，然後重試。";
 
 /* Title of the error sheet shown when the TOTP code is wrong. */
-"AUTHENTICATOR_APP_CODE_INCORRECT_TITLE" = "Incorrect Code";
+"AUTHENTICATOR_APP_CODE_INCORRECT_TITLE" = "錯誤編號";
 
 /* Title for screen where user confirms their TOTP code from their authenticator app. */
-"AUTHENTICATOR_APP_CODE_TITLE" = "Enter Your Code";
+"AUTHENTICATOR_APP_CODE_TITLE" = "輸入你的驗證碼";
 
 /* Explains why the user should name an authenticator app for two-factor authentication. */
-"AUTHENTICATOR_APP_NAME_FOOTER" = "Choose a unique name for this authenticator app to help you identify it later.";
+"AUTHENTICATOR_APP_NAME_FOOTER" = "為此驗證應用程式選擇一個獨特的名稱，助你日後辨識。";
 
 /* Title for the screen where the user names an authenticator app for two-factor authentication. */
-"AUTHENTICATOR_APP_NAME_TITLE" = "Choose a Name";
+"AUTHENTICATOR_APP_NAME_TITLE" = "選擇一個名稱";
 
 /* Description for step 2 of authenticator app setup */
-"AUTHENTICATOR_APP_SETUP_COPY_KEY_DESCRIPTION" = "Or you can copy this key to manually set it up.";
+"AUTHENTICATOR_APP_SETUP_COPY_KEY_DESCRIPTION" = "或你可以複製此金鑰來手動進行設定。";
 
 /* Body for the screen that explains how to setup an authenticator app. */
-"AUTHENTICATOR_APP_SETUP_DESCRIPTION" = "Follow these steps to set up your authenticator app.";
+"AUTHENTICATOR_APP_SETUP_DESCRIPTION" = "依照以下步驟設定你的驗證應用程式。";
 
 /* Button in step 2 of setup that opens authenticator app */
-"AUTHENTICATOR_APP_SETUP_OPEN_BUTTON" = "Open";
+"AUTHENTICATOR_APP_SETUP_OPEN_BUTTON" = "開啟";
 
 /* Shown when the user taps to open the authenticator, but no installed app can handle it. */
-"AUTHENTICATOR_APP_SETUP_OPEN_FAILED" = "No authenticator app was found. Install one, or copy the setup key into your authenticator app instead.";
+"AUTHENTICATOR_APP_SETUP_OPEN_FAILED" = "找不到驗證應用程式。請安裝一個驗證應用程式，或改為將設定金鑰手動輸入至你的驗證應用程式中。";
 
 /* Instructions for step 1 of authenticator setup. Embeds {{AUTHENTICATOR_APP_SETUP_STEP_1_LINK}}, which links to a list of authenticator apps. */
-"AUTHENTICATOR_APP_SETUP_STEP_1_BODY_FORMAT" = "Install a trusted %1$@ on your device.";
+"AUTHENTICATOR_APP_SETUP_STEP_1_BODY_FORMAT" = "請在你的裝置上安裝一款可信賴的%1$@。";
 
 /* Linked text in step 1 of authenticator setup, embedded in AUTHENTICATOR_APP_SETUP_STEP_1_BODY_FORMAT. */
-"AUTHENTICATOR_APP_SETUP_STEP_1_LINK" = "authenticator app";
+"AUTHENTICATOR_APP_SETUP_STEP_1_LINK" = "驗證應用程式";
 
 /* Instructions for step 2 of authenticator app setup. */
-"AUTHENTICATOR_APP_SETUP_STEP_2_BODY" = "Open your authenticator app by tapping the button below to add your Signal account.";
+"AUTHENTICATOR_APP_SETUP_STEP_2_BODY" = "點按下方的按鈕開啟驗證應用程式，以新增你的 Signal 帳戶。";
 
 /* Instructions for step 3 of authenticator app setup. */
-"AUTHENTICATOR_APP_SETUP_STEP_3_BODY" = "Copy the 6 digit code generated in the authenticator app and return here to continue.";
+"AUTHENTICATOR_APP_SETUP_STEP_3_BODY" = "複製驗證應用程式所生成的 6 位數驗證碼，然後返回此處繼續。";
 
 /* Title for each step of authenticator app setup. Embeds {{step number}}. */
-"AUTHENTICATOR_APP_SETUP_STEP_TITLE_FORMAT" = "Step %1$@";
+"AUTHENTICATOR_APP_SETUP_STEP_TITLE_FORMAT" = "步驟 %1$@";
 
 /* Title for the screen that explains how to setup an authenticator app. */
-"AUTHENTICATOR_APP_SETUP_TITLE" = "Authenticator App";
+"AUTHENTICATOR_APP_SETUP_TITLE" = "驗證應用程式";
 
 /* Text prompting the user to choose a color when editing their avatar */
 "AVATAR_EDIT_VIEW_CHOOSE_A_COLOR" = "選擇一種色彩";
@@ -2129,31 +2129,31 @@
 "CHAT_COLORS_AUTO_TOOLTIP" = "自動按背景配選色彩";
 
 /* Button to choose chats to include in a chat folder. */
-"CHAT_FOLDERS_ADD_CHATS" = "Add Chats";
+"CHAT_FOLDERS_ADD_CHATS" = "新增聊天";
 
 /* Chat context menu action that opens the folder selection submenu. */
-"CHAT_FOLDERS_ADD_TO_FOLDER" = "Add to Folder";
+"CHAT_FOLDERS_ADD_TO_FOLDER" = "新增至資料夾";
 
 /* Toast shown after adding a chat to a folder. Embeds {{ folder name }}. */
-"CHAT_FOLDERS_ADDED_TO_FOLDER_TOAST_FORMAT" = "Added to “%1$@”";
+"CHAT_FOLDERS_ADDED_TO_FOLDER_TOAST_FORMAT" = "已新增至「%1$@」";
 
 /* Name of the default chat folder, which shows every chat. */
 "CHAT_FOLDERS_ALL_CHATS" = "所有聊天";
 
 /* A type of chat a chat folder can include: every group chat. */
-"CHAT_FOLDERS_CHAT_TYPE_GROUPS" = "Groups";
+"CHAT_FOLDERS_CHAT_TYPE_GROUPS" = "群組";
 
 /* A type of chat a chat folder can include: every 1:1 chat. */
-"CHAT_FOLDERS_CHAT_TYPE_INDIVIDUAL" = "1:1 Chats";
+"CHAT_FOLDERS_CHAT_TYPE_INDIVIDUAL" = "1 對 1 聊天";
 
 /* Header for the chat types that can be included in a chat folder. */
-"CHAT_FOLDERS_CHAT_TYPES_HEADER" = "Chat Types";
+"CHAT_FOLDERS_CHAT_TYPES_HEADER" = "聊天類型";
 
 /* Header of the chat context submenu for choosing a folder. */
-"CHAT_FOLDERS_CHOOSE_FOLDER" = "Choose Folder";
+"CHAT_FOLDERS_CHOOSE_FOLDER" = "請選擇資料夾";
 
 /* Title for the screen that creates a new chat folder. */
-"CHAT_FOLDERS_CREATE_FOLDER_TITLE" = "Create a Folder";
+"CHAT_FOLDERS_CREATE_FOLDER_TITLE" = "建立資料夾";
 
 /* Action that deletes a chat folder. */
 "CHAT_FOLDERS_DELETE_FOLDER" = "刪除資料夾";
@@ -2162,52 +2162,52 @@
 "CHAT_FOLDERS_DELETE_FOLDER_CONFIRMATION_TITLE" = "要刪除此聊天資料夾嗎？";
 
 /* Action that edits a chat folder. */
-"CHAT_FOLDERS_EDIT_FOLDER" = "Edit Folder";
+"CHAT_FOLDERS_EDIT_FOLDER" = "編輯資料夾";
 
 /* Title for the screen that edits an existing chat folder. */
-"CHAT_FOLDERS_EDIT_FOLDER_TITLE" = "Edit Folder";
+"CHAT_FOLDERS_EDIT_FOLDER_TITLE" = "編輯資料夾";
 
 /* Button to choose chats to exclude from a chat folder. */
-"CHAT_FOLDERS_EXCLUDE_CHATS" = "Exclude Chats";
+"CHAT_FOLDERS_EXCLUDE_CHATS" = "排除聊天";
 
 /* Footer for the list of chats excluded from a chat folder. */
-"CHAT_FOLDERS_EXCLUDED_CHATS_FOOTER" = "Add chats to exclude from this folder.";
+"CHAT_FOLDERS_EXCLUDED_CHATS_FOOTER" = "新增要由此資料夾排除的聊天或聊天類型。";
 
 /* Header for the list of chats excluded from a chat folder, and the title of the screen that chooses them. */
-"CHAT_FOLDERS_EXCLUDED_CHATS_HEADER" = "Exceptions";
+"CHAT_FOLDERS_EXCLUDED_CHATS_HEADER" = "例外";
 
 /* Header for the name field when creating or editing a chat folder. */
-"CHAT_FOLDERS_FOLDER_NAME_HEADER" = "Folder Name";
+"CHAT_FOLDERS_FOLDER_NAME_HEADER" = "資料夾名稱";
 
 /* Placeholder for the name field when creating or editing a chat folder. */
-"CHAT_FOLDERS_FOLDER_NAME_PLACEHOLDER" = "Folder Name";
+"CHAT_FOLDERS_FOLDER_NAME_PLACEHOLDER" = "資料夾名稱";
 
 /* All Chats context menu action to open chat folder settings. */
-"CHAT_FOLDERS_FOLDER_SETTINGS" = "Folder Settings";
+"CHAT_FOLDERS_FOLDER_SETTINGS" = "資料夾設定";
 
 /* Chat folder setting that shows muted chats in the folder. */
-"CHAT_FOLDERS_INCLUDE_MUTED" = "Include Muted Chats";
+"CHAT_FOLDERS_INCLUDE_MUTED" = "包括靜音聊天";
 
 /* Footer for the list of chats included in a chat folder. */
-"CHAT_FOLDERS_INCLUDED_CHATS_FOOTER" = "Add chats or types of chats to include in this folder.";
+"CHAT_FOLDERS_INCLUDED_CHATS_FOOTER" = "新增要納入此資料夾的聊天或聊天類型。";
 
 /* Header for the list of chats included in a chat folder, and the title of the screen that chooses them. */
-"CHAT_FOLDERS_INCLUDED_CHATS_HEADER" = "Included Chats";
+"CHAT_FOLDERS_INCLUDED_CHATS_HEADER" = "包含的聊天";
 
 /* Chat folder context menu action to mark every chat in the folder as read. */
-"CHAT_FOLDERS_MARK_ALL_READ" = "Mark All Read";
+"CHAT_FOLDERS_MARK_ALL_READ" = "全部標記為已讀";
 
 /* Header for additional chat folder settings. */
-"CHAT_FOLDERS_MORE_OPTIONS_HEADER" = "More Options";
+"CHAT_FOLDERS_MORE_OPTIONS_HEADER" = "更多選項";
 
 /* Chat folder context menu action to mute every chat in the folder. */
-"CHAT_FOLDERS_MUTE_ALL" = "Mute All";
+"CHAT_FOLDERS_MUTE_ALL" = "全部靜音";
 
 /* Chat folder setting that hides chats without unread messages. */
-"CHAT_FOLDERS_ONLY_UNREAD" = "Only Show Unread Chats";
+"CHAT_FOLDERS_ONLY_UNREAD" = "僅顯示未讀的聊天";
 
 /* Footer for the chat folder setting that hides chats without unread messages. */
-"CHAT_FOLDERS_ONLY_UNREAD_FOOTER" = "Only chats with unread messages will be shown in this folder.";
+"CHAT_FOLDERS_ONLY_UNREAD_FOOTER" = "此資料夾只會顯示含有未讀訊息的聊天。";
 
 /* Button in chat folder settings to add a suggested chat folder. */
 "CHAT_FOLDERS_SETTINGS_ADD_SUGGESTED_FOLDER" = "新增";
@@ -2249,7 +2249,7 @@
 "CHAT_FOLDERS_SUGGESTED_UNREAD_NAME" = "標記為未讀";
 
 /* Chat folder context menu action to unmute every chat in the folder. */
-"CHAT_FOLDERS_UNMUTE_ALL" = "Unmute All";
+"CHAT_FOLDERS_UNMUTE_ALL" = "全部取消靜音";
 
 /* Name shown for a chat folder whose name is empty. */
 "CHAT_FOLDERS_UNNAMED_FOLDER" = "未命名的資料夾";
@@ -4811,7 +4811,7 @@
 "GROUP_LOCAL_USER_REMOVED_BY_UNKNOWN_USER" = "您已被此群組移除。";
 
 /* Message indicating that the local user was removed from the group by another user, who also deleted the group's messages from the local user's device. Embeds {{remote user name}}. */
-"GROUP_LOCAL_USER_REMOVED_WITH_DATA_DELETION_BY_REMOTE_USER_FORMAT" = "%1$@ removed you and deleted the group messages on your device.";
+"GROUP_LOCAL_USER_REMOVED_WITH_DATA_DELETION_BY_REMOTE_USER_FORMAT" = "%1$@已將你移除，並刪除了你裝置上的群組訊息。";
 
 /* Message indicating that the local user's request to join the group was approved. */
 "GROUP_LOCAL_USER_REQUEST_APPROVED" = "你加入群組的請求已被批准。";
@@ -5042,10 +5042,10 @@
 "GROUP_TERMINATED_MESSAGE_SEND_ERROR" = "你無法傳送訊息，因為群組已解散。";
 
 /* Message indicating that the group was terminated by the local user, who also deleted the group's messages. */
-"GROUP_TERMINATED_WITH_DATA_DELETION_BY_LOCAL_USER" = "You ended the group and deleted the group messages";
+"GROUP_TERMINATED_WITH_DATA_DELETION_BY_LOCAL_USER" = "你已解散群組並刪除了群組訊息";
 
 /* Message indicating that the group was terminated by a remote user, who also deleted the group's messages from the local user's device. Embeds {{ user who terminated the group }}. */
-"GROUP_TERMINATED_WITH_DATA_DELETION_BY_OTHER_USER" = "%1$@ ended the group and deleted the group messages on your device";
+"GROUP_TERMINATED_WITH_DATA_DELETION_BY_OTHER_USER" = "%1$@已解散群組，並刪除了你裝置上的群組訊息";
 
 /* Info message indicating that the group was updated by an unknown user. */
 "GROUP_UPDATED" = "群組已更新。";
@@ -7166,25 +7166,25 @@
 "OVERSIZE_TEXT_UNAVAILABLE_SHEET_TITLE" = "無法取得完整訊息";
 
 /* Description introducing passkeys. Followed by a 'Learn more' link. */
-"PASSKEY_EDUCATION_BODY" = "With passkeys you can easily add a secure second form of authentication to your account. Passkeys can use your device’s biometrics or a compatible FIDO2 security key.";
+"PASSKEY_EDUCATION_BODY" = "透過通行密鑰，你可以輕鬆為帳戶新增安全的第二重驗證方式。通行密鑰可使用裝置的生物辨識，或相容的 FIDO2 安全金鑰。";
 
 /* Bullet point explaining that passkeys can be added or removed. */
-"PASSKEY_EDUCATION_BULLET_MANAGE" = "Add or remove passkeys at anytime.";
+"PASSKEY_EDUCATION_BULLET_MANAGE" = "隨時新增或移除通行密鑰。";
 
 /* Bullet point explaining that a passkey can be given a name. */
-"PASSKEY_EDUCATION_BULLET_NAME" = "Give your passkey a friendly name to identify it";
+"PASSKEY_EDUCATION_BULLET_NAME" = "為你的通行密鑰設定一個易於辨識的名稱";
 
 /* Bullet point explaining where a passkey is stored. */
-"PASSKEY_EDUCATION_BULLET_STORAGE" = "Use your device’s biometrics or a FIDO2 security key to store your passkey";
+"PASSKEY_EDUCATION_BULLET_STORAGE" = "使用裝置的生物辨識或 FIDO2 安全金鑰來儲存你的通行密鑰";
 
 /* Link at the end of the view introducing passkeys. */
-"PASSKEY_EDUCATION_LEARN_MORE" = "Learn more";
+"PASSKEY_EDUCATION_LEARN_MORE" = "了解更多";
 
 /* Button on a view introducing passkeys that starts setting up a passkey. */
-"PASSKEY_EDUCATION_SET_UP_BUTTON" = "Set Up Passkey";
+"PASSKEY_EDUCATION_SET_UP_BUTTON" = "設定通行密鑰";
 
 /* Title for a view introducing passkeys. */
-"PASSKEY_EDUCATION_TITLE" = "Passkeys";
+"PASSKEY_EDUCATION_TITLE" = "通行密鑰";
 
 /* The name of the Signal app, used as the title for an entry in a user's password manager for their Signal Recovery Key. Should be localized with the same value as the app's name in the iOS App Store. */
 "PASSWORD_MANAGER_SIGNAL_APP_NAME" = "Signal 私密通訊軟體";
@@ -10436,10 +10436,10 @@
 "SETTINGS_SHARING_SUGGESTIONS_NOTIFICATIONS_FOOTER" = "允許 iOS 存取 Signal 聯絡人和聊天以便用於分享建議和通知等功能。";
 
 /* Label for the row in the 'Signal Login' section of the account settings. */
-"SETTINGS_SIGNAL_LOGIN_ACCOUNT_AND_RECOVERY" = "Account & Recovery";
+"SETTINGS_SIGNAL_LOGIN_ACCOUNT_AND_RECOVERY" = "帳戶與恢復金鑰";
 
 /* Footer for the 'Signal Login' section of the account settings. */
-"SETTINGS_SIGNAL_LOGIN_FOOTER" = "Your Signal Login is used to recover and restore your account. Keep your login info stored safely in a password manager you trust.";
+"SETTINGS_SIGNAL_LOGIN_FOOTER" = "你的 Signal Login 是用來恢復及還原帳戶。請將登入資訊安全地儲存在你信任的密碼管理器中。";
 
 /* Title for the 'Signal Login' section of the account settings. */
 "SETTINGS_SIGNAL_LOGIN_TITLE" = "Signal Login";
@@ -10448,55 +10448,55 @@
 "SETTINGS_TWO_FACTOR_AUTH_SWITCH_LABEL" = "註冊鎖定";
 
 /* Shows when a two-factor authentication method was added. Embeds {{date}}. */
-"SETTINGS_TWO_FACTOR_METHODS_ADDED_FORMAT" = "Added %1$@";
+"SETTINGS_TWO_FACTOR_METHODS_ADDED_FORMAT" = "已新增「%1$@」";
 
 /* Menu option to set up an authenticator app for two-factor authentication. */
-"SETTINGS_TWO_FACTOR_METHODS_AUTHENTICATOR_APP" = "Authenticator App";
+"SETTINGS_TWO_FACTOR_METHODS_AUTHENTICATOR_APP" = "驗證應用程式";
 
 /* Subtitle for the menu option to set up an authenticator app for two-factor authentication. */
-"SETTINGS_TWO_FACTOR_METHODS_AUTHENTICATOR_APP_SUBTITLE" = "One-time verification codes";
+"SETTINGS_TWO_FACTOR_METHODS_AUTHENTICATOR_APP_SUBTITLE" = "一次性驗證碼";
 
 /* Footer for the 'Two-Factor Authentication' section of the account settings. */
-"SETTINGS_TWO_FACTOR_METHODS_FOOTER" = "Use a second form of authentication to protect your account when using your Signal Login on a new device.";
+"SETTINGS_TWO_FACTOR_METHODS_FOOTER" = "當你在新裝置上使用 Signal Login 時，請啟用第二種驗證方式來保護你的帳戶。";
 
 /* Describes a two-factor authentication method that is an authenticator app. */
-"SETTINGS_TWO_FACTOR_METHODS_KIND_AUTHENTICATOR_APP" = "Authenticator app";
+"SETTINGS_TWO_FACTOR_METHODS_KIND_AUTHENTICATOR_APP" = "驗證應用程式";
 
 /* Describes a webauthn two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_KIND_WEBAUTHN" = "Passkey";
+"SETTINGS_TWO_FACTOR_METHODS_KIND_WEBAUTHN" = "通行密鑰";
 
 /* Accessibility label for the button for renaming a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_MORE_OPTIONS" = "More options";
+"SETTINGS_TWO_FACTOR_METHODS_MORE_OPTIONS" = "更多選項";
 
 /* Placeholder for the field where the user names a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_NAME_PLACEHOLDER" = "Name";
+"SETTINGS_TWO_FACTOR_METHODS_NAME_PLACEHOLDER" = "姓名";
 
 /* Menu option to remove a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE" = "Remove";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE" = "移除";
 
 /* Message for the sheet confirming removal of a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_CONFIRMATION_MESSAGE" = "You won't be able to use it to verify your account on a new device.";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_CONFIRMATION_MESSAGE" = "你將無法在新裝置上使用它來驗證帳戶。";
 
 /* Title for the sheet confirming removal of a two-factor authentication method. Embeds {{the method's name}}. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_CONFIRMATION_TITLE_FORMAT" = "Remove %1$@?";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_CONFIRMATION_TITLE_FORMAT" = "要移除 %1$@ 嗎？";
 
 /* Menu option to rename a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_RENAME" = "Rename";
+"SETTINGS_TWO_FACTOR_METHODS_RENAME" = "重新命名";
 
 /* Title for the alert to rename a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_RENAME_TITLE" = "Rename";
+"SETTINGS_TWO_FACTOR_METHODS_RENAME_TITLE" = "重新命名";
 
 /* Row Label for the 'Two-Factor Authentication' section that adds a new two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_SET_UP" = "Set Up";
+"SETTINGS_TWO_FACTOR_METHODS_SET_UP" = "設定";
 
 /* Title for the 'Two-Factor Authentication' section of the account settings. */
-"SETTINGS_TWO_FACTOR_METHODS_TITLE" = "Two-Factor Authentication";
+"SETTINGS_TWO_FACTOR_METHODS_TITLE" = "雙重驗證";
 
 /* Menu option to set up webauthn for two-factor authentication. */
-"SETTINGS_TWO_FACTOR_METHODS_WEBAUTHN" = "Passkeys";
+"SETTINGS_TWO_FACTOR_METHODS_WEBAUTHN" = "通行密鑰";
 
 /* Subtitle for the menu option to set up webauthn for two-factor authentication. */
-"SETTINGS_TWO_FACTOR_METHODS_WEBAUTHN_SUBTITLE" = "Biometrics or FIDO2 security key";
+"SETTINGS_TWO_FACTOR_METHODS_WEBAUTHN_SUBTITLE" = "生物辨識或 FIDO2 安全金鑰";
 
 /* Footer for the 'two factor auth' section of the privacy settings when Signal PINs are available. */
 "SETTINGS_TWO_FACTOR_PINS_AUTH_FOOTER" = "要求輸入您的 Signal PIN 碼，才可在 Signal 重新註冊您的電話號碼。";
@@ -10691,7 +10691,7 @@
 "STICKER_KEYBOARD_NO_PACKS_ADD_BUTTON" = "新增貼圖";
 
 /* Toast shown when user tries to tap Recents in sticker keyboard but has none */
-"STICKER_KEYBOARD_NO_RECENTS_TOAST" = "No recent stickers";
+"STICKER_KEYBOARD_NO_RECENTS_TOAST" = "沒有近期的貼圖";
 
 /* Section header for favorites in the sticker keyboard */
 "STICKER_KEYBOARD_SECTION_HEADER_LABEL_FAVORITES" = "最愛";

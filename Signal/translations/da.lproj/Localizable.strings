@@ -14,7 +14,7 @@
 "ACCESSIBILITY_HINT_STICKER" = "Sender dette klistermærke";
 
 /* Accessibility label for a custom featured sticker of an analog clock. */
-"ACCESSIBILITY_LABEL_ANALOG_CLOCK_STICKER" = "Analog Clock Sticker";
+"ACCESSIBILITY_LABEL_ANALOG_CLOCK_STICKER" = "Analogt ur-klistermærke";
 
 /* Accessibility label for attachment. */
 "ACCESSIBILITY_LABEL_ATTACHMENT" = "Vedhæftet fil";
@@ -29,7 +29,7 @@
 "ACCESSIBILITY_LABEL_CONTACT_FORMAT" = "Kontakt for %1$@";
 
 /* Accessibility label for a custom featured sticker of a digital clock. */
-"ACCESSIBILITY_LABEL_DIGITAL_CLOCK_STICKER" = "Digital Clock Sticker";
+"ACCESSIBILITY_LABEL_DIGITAL_CLOCK_STICKER" = "Digitalt ur-klistermærke";
 
 /* Accessibility label for media. */
 "ACCESSIBILITY_LABEL_MEDIA" = "Mediefil";
@@ -566,55 +566,55 @@
 "AUDIO_UNAVAILABLE_SHEET_TITLE" = "Stemmebeskeden er ikke tilgængelig";
 
 /* Accessibility label for screen where user confirms their TOTP code from their authenticator app. */
-"AUTHENTICATOR_APP_CODE_FIELD_LABEL" = "Authenticator app code";
+"AUTHENTICATOR_APP_CODE_FIELD_LABEL" = "Kode fra godkendelsesapp";
 
 /* Instructions for screen where user confirms their TOTP code from their authenticator app. */
-"AUTHENTICATOR_APP_CODE_FOOTER" = "Enter the 6-digit code from your authenticator app.";
+"AUTHENTICATOR_APP_CODE_FOOTER" = "Angiv den sekscifrede kode fra din godkendelsesapp.";
 
 /* Message for the error sheet shown when the TOTP code is wrong. */
-"AUTHENTICATOR_APP_CODE_INCORRECT_MESSAGE" = "Check that you entered the current code for your Signal account and try again.";
+"AUTHENTICATOR_APP_CODE_INCORRECT_MESSAGE" = "Kontrollér, at du har indtastet den aktuelle kode til din Signal-konto, og prøv igen.";
 
 /* Title of the error sheet shown when the TOTP code is wrong. */
-"AUTHENTICATOR_APP_CODE_INCORRECT_TITLE" = "Incorrect Code";
+"AUTHENTICATOR_APP_CODE_INCORRECT_TITLE" = "Forkert kode";
 
 /* Title for screen where user confirms their TOTP code from their authenticator app. */
-"AUTHENTICATOR_APP_CODE_TITLE" = "Enter Your Code";
+"AUTHENTICATOR_APP_CODE_TITLE" = "Angiv din kode";
 
 /* Explains why the user should name an authenticator app for two-factor authentication. */
-"AUTHENTICATOR_APP_NAME_FOOTER" = "Choose a unique name for this authenticator app to help you identify it later.";
+"AUTHENTICATOR_APP_NAME_FOOTER" = "Vælg et unikt navn til denne godkendelsesapp, så du nemt kan genkende den senere.";
 
 /* Title for the screen where the user names an authenticator app for two-factor authentication. */
-"AUTHENTICATOR_APP_NAME_TITLE" = "Choose a Name";
+"AUTHENTICATOR_APP_NAME_TITLE" = "Skriv et navn";
 
 /* Description for step 2 of authenticator app setup */
-"AUTHENTICATOR_APP_SETUP_COPY_KEY_DESCRIPTION" = "Or you can copy this key to manually set it up.";
+"AUTHENTICATOR_APP_SETUP_COPY_KEY_DESCRIPTION" = "Eller du kan kopiere denne nøgle til manuel opsætning.";
 
 /* Body for the screen that explains how to setup an authenticator app. */
-"AUTHENTICATOR_APP_SETUP_DESCRIPTION" = "Follow these steps to set up your authenticator app.";
+"AUTHENTICATOR_APP_SETUP_DESCRIPTION" = "Følg disse trin til opsætning af din godkendelsesapp.";
 
 /* Button in step 2 of setup that opens authenticator app */
-"AUTHENTICATOR_APP_SETUP_OPEN_BUTTON" = "Open";
+"AUTHENTICATOR_APP_SETUP_OPEN_BUTTON" = "Åbn";
 
 /* Shown when the user taps to open the authenticator, but no installed app can handle it. */
-"AUTHENTICATOR_APP_SETUP_OPEN_FAILED" = "No authenticator app was found. Install one, or copy the setup key into your authenticator app instead.";
+"AUTHENTICATOR_APP_SETUP_OPEN_FAILED" = "Ingen godkendelsesapp fundet. Installér en godkendelsesapp, eller kopiér i stedet opsætningsnøglen til din godkendelsesapp.";
 
 /* Instructions for step 1 of authenticator setup. Embeds {{AUTHENTICATOR_APP_SETUP_STEP_1_LINK}}, which links to a list of authenticator apps. */
-"AUTHENTICATOR_APP_SETUP_STEP_1_BODY_FORMAT" = "Install a trusted %1$@ on your device.";
+"AUTHENTICATOR_APP_SETUP_STEP_1_BODY_FORMAT" = "Installer en godkendt %1$@ på din enhed.";
 
 /* Linked text in step 1 of authenticator setup, embedded in AUTHENTICATOR_APP_SETUP_STEP_1_BODY_FORMAT. */
-"AUTHENTICATOR_APP_SETUP_STEP_1_LINK" = "authenticator app";
+"AUTHENTICATOR_APP_SETUP_STEP_1_LINK" = "Godkendelsesapp";
 
 /* Instructions for step 2 of authenticator app setup. */
-"AUTHENTICATOR_APP_SETUP_STEP_2_BODY" = "Open your authenticator app by tapping the button below to add your Signal account.";
+"AUTHENTICATOR_APP_SETUP_STEP_2_BODY" = "Åbn din godkendelsesapp ved at trykke på knappen nedenfor for at tilføje din Signal-konto.";
 
 /* Instructions for step 3 of authenticator app setup. */
-"AUTHENTICATOR_APP_SETUP_STEP_3_BODY" = "Copy the 6 digit code generated in the authenticator app and return here to continue.";
+"AUTHENTICATOR_APP_SETUP_STEP_3_BODY" = "Kopiér den sekscifrede kode fra din godkendelsesapp, og vend tilbage hertil for at fortsætte.";
 
 /* Title for each step of authenticator app setup. Embeds {{step number}}. */
-"AUTHENTICATOR_APP_SETUP_STEP_TITLE_FORMAT" = "Step %1$@";
+"AUTHENTICATOR_APP_SETUP_STEP_TITLE_FORMAT" = "Trin %1$@";
 
 /* Title for the screen that explains how to setup an authenticator app. */
-"AUTHENTICATOR_APP_SETUP_TITLE" = "Authenticator App";
+"AUTHENTICATOR_APP_SETUP_TITLE" = "Godkendelsesapp";
 
 /* Text prompting the user to choose a color when editing their avatar */
 "AVATAR_EDIT_VIEW_CHOOSE_A_COLOR" = "Vælg en farve";
@@ -2129,31 +2129,31 @@
 "CHAT_COLORS_AUTO_TOOLTIP" = "Auto-tilstanden matcher farven til baggrunden";
 
 /* Button to choose chats to include in a chat folder. */
-"CHAT_FOLDERS_ADD_CHATS" = "Add Chats";
+"CHAT_FOLDERS_ADD_CHATS" = "Tilføj chats";
 
 /* Chat context menu action that opens the folder selection submenu. */
-"CHAT_FOLDERS_ADD_TO_FOLDER" = "Add to Folder";
+"CHAT_FOLDERS_ADD_TO_FOLDER" = "Tilføj til mappe";
 
 /* Toast shown after adding a chat to a folder. Embeds {{ folder name }}. */
-"CHAT_FOLDERS_ADDED_TO_FOLDER_TOAST_FORMAT" = "Added to “%1$@”";
+"CHAT_FOLDERS_ADDED_TO_FOLDER_TOAST_FORMAT" = "Tilføjet til \"%1$@\"";
 
 /* Name of the default chat folder, which shows every chat. */
 "CHAT_FOLDERS_ALL_CHATS" = "Alle chats";
 
 /* A type of chat a chat folder can include: every group chat. */
-"CHAT_FOLDERS_CHAT_TYPE_GROUPS" = "Groups";
+"CHAT_FOLDERS_CHAT_TYPE_GROUPS" = "Grupper";
 
 /* A type of chat a chat folder can include: every 1:1 chat. */
-"CHAT_FOLDERS_CHAT_TYPE_INDIVIDUAL" = "1:1 Chats";
+"CHAT_FOLDERS_CHAT_TYPE_INDIVIDUAL" = "1:1-chats";
 
 /* Header for the chat types that can be included in a chat folder. */
-"CHAT_FOLDERS_CHAT_TYPES_HEADER" = "Chat Types";
+"CHAT_FOLDERS_CHAT_TYPES_HEADER" = "Chattyper";
 
 /* Header of the chat context submenu for choosing a folder. */
-"CHAT_FOLDERS_CHOOSE_FOLDER" = "Choose Folder";
+"CHAT_FOLDERS_CHOOSE_FOLDER" = "Vælg mappe";
 
 /* Title for the screen that creates a new chat folder. */
-"CHAT_FOLDERS_CREATE_FOLDER_TITLE" = "Create a Folder";
+"CHAT_FOLDERS_CREATE_FOLDER_TITLE" = "Opret en mappe";
 
 /* Action that deletes a chat folder. */
 "CHAT_FOLDERS_DELETE_FOLDER" = "Slet mappe";
@@ -2162,52 +2162,52 @@
 "CHAT_FOLDERS_DELETE_FOLDER_CONFIRMATION_TITLE" = "Vil du slette denne chatmappe?";
 
 /* Action that edits a chat folder. */
-"CHAT_FOLDERS_EDIT_FOLDER" = "Edit Folder";
+"CHAT_FOLDERS_EDIT_FOLDER" = "Rediger mappe";
 
 /* Title for the screen that edits an existing chat folder. */
-"CHAT_FOLDERS_EDIT_FOLDER_TITLE" = "Edit Folder";
+"CHAT_FOLDERS_EDIT_FOLDER_TITLE" = "Rediger mappe";
 
 /* Button to choose chats to exclude from a chat folder. */
-"CHAT_FOLDERS_EXCLUDE_CHATS" = "Exclude Chats";
+"CHAT_FOLDERS_EXCLUDE_CHATS" = "Ekskluder chats";
 
 /* Footer for the list of chats excluded from a chat folder. */
-"CHAT_FOLDERS_EXCLUDED_CHATS_FOOTER" = "Add chats to exclude from this folder.";
+"CHAT_FOLDERS_EXCLUDED_CHATS_FOOTER" = "Vælg chats, der ikke skal med i denne mappe.";
 
 /* Header for the list of chats excluded from a chat folder, and the title of the screen that chooses them. */
-"CHAT_FOLDERS_EXCLUDED_CHATS_HEADER" = "Exceptions";
+"CHAT_FOLDERS_EXCLUDED_CHATS_HEADER" = "Undtagelser";
 
 /* Header for the name field when creating or editing a chat folder. */
-"CHAT_FOLDERS_FOLDER_NAME_HEADER" = "Folder Name";
+"CHAT_FOLDERS_FOLDER_NAME_HEADER" = "Mappenavn";
 
 /* Placeholder for the name field when creating or editing a chat folder. */
-"CHAT_FOLDERS_FOLDER_NAME_PLACEHOLDER" = "Folder Name";
+"CHAT_FOLDERS_FOLDER_NAME_PLACEHOLDER" = "Mappenavn";
 
 /* All Chats context menu action to open chat folder settings. */
-"CHAT_FOLDERS_FOLDER_SETTINGS" = "Folder Settings";
+"CHAT_FOLDERS_FOLDER_SETTINGS" = "Mappeindstillinger";
 
 /* Chat folder setting that shows muted chats in the folder. */
-"CHAT_FOLDERS_INCLUDE_MUTED" = "Include Muted Chats";
+"CHAT_FOLDERS_INCLUDE_MUTED" = "Inkluder ignorerede chats";
 
 /* Footer for the list of chats included in a chat folder. */
-"CHAT_FOLDERS_INCLUDED_CHATS_FOOTER" = "Add chats or types of chats to include in this folder.";
+"CHAT_FOLDERS_INCLUDED_CHATS_FOOTER" = "Tilføj chats eller chattyper til denne mappe.";
 
 /* Header for the list of chats included in a chat folder, and the title of the screen that chooses them. */
-"CHAT_FOLDERS_INCLUDED_CHATS_HEADER" = "Included Chats";
+"CHAT_FOLDERS_INCLUDED_CHATS_HEADER" = "Inkluderede chats";
 
 /* Chat folder context menu action to mark every chat in the folder as read. */
-"CHAT_FOLDERS_MARK_ALL_READ" = "Mark All Read";
+"CHAT_FOLDERS_MARK_ALL_READ" = "Markér alle som læst";
 
 /* Header for additional chat folder settings. */
-"CHAT_FOLDERS_MORE_OPTIONS_HEADER" = "More Options";
+"CHAT_FOLDERS_MORE_OPTIONS_HEADER" = "Flere muligheder";
 
 /* Chat folder context menu action to mute every chat in the folder. */
-"CHAT_FOLDERS_MUTE_ALL" = "Mute All";
+"CHAT_FOLDERS_MUTE_ALL" = "Sæt alle på lydløs";
 
 /* Chat folder setting that hides chats without unread messages. */
-"CHAT_FOLDERS_ONLY_UNREAD" = "Only Show Unread Chats";
+"CHAT_FOLDERS_ONLY_UNREAD" = "Vis kun ulæste chats";
 
 /* Footer for the chat folder setting that hides chats without unread messages. */
-"CHAT_FOLDERS_ONLY_UNREAD_FOOTER" = "Only chats with unread messages will be shown in this folder.";
+"CHAT_FOLDERS_ONLY_UNREAD_FOOTER" = "Der er kun chats med ulæste beskeder vises i denne mappe.";
 
 /* Button in chat folder settings to add a suggested chat folder. */
 "CHAT_FOLDERS_SETTINGS_ADD_SUGGESTED_FOLDER" = "Tilføj";
@@ -2249,7 +2249,7 @@
 "CHAT_FOLDERS_SUGGESTED_UNREAD_NAME" = "Ulæst";
 
 /* Chat folder context menu action to unmute every chat in the folder. */
-"CHAT_FOLDERS_UNMUTE_ALL" = "Unmute All";
+"CHAT_FOLDERS_UNMUTE_ALL" = "Slå lyd til på alle";
 
 /* Name shown for a chat folder whose name is empty. */
 "CHAT_FOLDERS_UNNAMED_FOLDER" = "Unavngivet mappe";
@@ -4811,7 +4811,7 @@
 "GROUP_LOCAL_USER_REMOVED_BY_UNKNOWN_USER" = "Du er blevet fjernet fra gruppen.";
 
 /* Message indicating that the local user was removed from the group by another user, who also deleted the group's messages from the local user's device. Embeds {{remote user name}}. */
-"GROUP_LOCAL_USER_REMOVED_WITH_DATA_DELETION_BY_REMOTE_USER_FORMAT" = "%1$@ removed you and deleted the group messages on your device.";
+"GROUP_LOCAL_USER_REMOVED_WITH_DATA_DELETION_BY_REMOTE_USER_FORMAT" = "%1$@ har fjernet dig fra gruppen og slettet gruppebeskederne på din enhed.";
 
 /* Message indicating that the local user's request to join the group was approved. */
 "GROUP_LOCAL_USER_REQUEST_APPROVED" = "Din anmodning om at blive medlem af gruppen blev godkendt.";
@@ -5042,10 +5042,10 @@
 "GROUP_TERMINATED_MESSAGE_SEND_ERROR" = "Du kan ikke sende beskeder, fordi denne gruppe er afsluttet.";
 
 /* Message indicating that the group was terminated by the local user, who also deleted the group's messages. */
-"GROUP_TERMINATED_WITH_DATA_DELETION_BY_LOCAL_USER" = "You ended the group and deleted the group messages";
+"GROUP_TERMINATED_WITH_DATA_DELETION_BY_LOCAL_USER" = "Du har afsluttet gruppen og slettet gruppebeskederne";
 
 /* Message indicating that the group was terminated by a remote user, who also deleted the group's messages from the local user's device. Embeds {{ user who terminated the group }}. */
-"GROUP_TERMINATED_WITH_DATA_DELETION_BY_OTHER_USER" = "%1$@ ended the group and deleted the group messages on your device";
+"GROUP_TERMINATED_WITH_DATA_DELETION_BY_OTHER_USER" = "%1$@ har afsluttet gruppen og slettet gruppebeskederne på din enhed";
 
 /* Info message indicating that the group was updated by an unknown user. */
 "GROUP_UPDATED" = "Gruppe opdateret";
@@ -7166,25 +7166,25 @@
 "OVERSIZE_TEXT_UNAVAILABLE_SHEET_TITLE" = "Hele beskeden er ikke tilgængelig";
 
 /* Description introducing passkeys. Followed by a 'Learn more' link. */
-"PASSKEY_EDUCATION_BODY" = "With passkeys you can easily add a secure second form of authentication to your account. Passkeys can use your device’s biometrics or a compatible FIDO2 security key.";
+"PASSKEY_EDUCATION_BODY" = "Med adgangsnøgler kan du nemt tilføje en sikker ekstra godkendelsesmetode til din konto. Adgangsnøgler kan bruge din enheds biometriske godkendelse eller en kompatibel FIDO2-sikkerhedsnøgle.";
 
 /* Bullet point explaining that passkeys can be added or removed. */
-"PASSKEY_EDUCATION_BULLET_MANAGE" = "Add or remove passkeys at anytime.";
+"PASSKEY_EDUCATION_BULLET_MANAGE" = "Du kan altid tilføje eller fjerne adgangsnøgler.";
 
 /* Bullet point explaining that a passkey can be given a name. */
-"PASSKEY_EDUCATION_BULLET_NAME" = "Give your passkey a friendly name to identify it";
+"PASSKEY_EDUCATION_BULLET_NAME" = "Giv din adgangsnøgle et navn, så du nemt kan genkende den";
 
 /* Bullet point explaining where a passkey is stored. */
-"PASSKEY_EDUCATION_BULLET_STORAGE" = "Use your device’s biometrics or a FIDO2 security key to store your passkey";
+"PASSKEY_EDUCATION_BULLET_STORAGE" = "Brug din enheds biometriske godkendelse eller en FIDO2-sikkerhedsnøgle til at gemme din adgangsnøgle";
 
 /* Link at the end of the view introducing passkeys. */
-"PASSKEY_EDUCATION_LEARN_MORE" = "Learn more";
+"PASSKEY_EDUCATION_LEARN_MORE" = "Få mere at vide";
 
 /* Button on a view introducing passkeys that starts setting up a passkey. */
-"PASSKEY_EDUCATION_SET_UP_BUTTON" = "Set Up Passkey";
+"PASSKEY_EDUCATION_SET_UP_BUTTON" = "Opsæt en adgangsnøgle";
 
 /* Title for a view introducing passkeys. */
-"PASSKEY_EDUCATION_TITLE" = "Passkeys";
+"PASSKEY_EDUCATION_TITLE" = "Adgangsnøgler";
 
 /* The name of the Signal app, used as the title for an entry in a user's password manager for their Signal Recovery Key. Should be localized with the same value as the app's name in the iOS App Store. */
 "PASSWORD_MANAGER_SIGNAL_APP_NAME" = "Signal – Privat messenger";
@@ -10436,10 +10436,10 @@
 "SETTINGS_SHARING_SUGGESTIONS_NOTIFICATIONS_FOOTER" = "Giv iOS adgang til Signal-kontakter og chats for at få adgang til funktioner såsom delingsforslag og notifikationer.";
 
 /* Label for the row in the 'Signal Login' section of the account settings. */
-"SETTINGS_SIGNAL_LOGIN_ACCOUNT_AND_RECOVERY" = "Account & Recovery";
+"SETTINGS_SIGNAL_LOGIN_ACCOUNT_AND_RECOVERY" = "Konto og gendannelse";
 
 /* Footer for the 'Signal Login' section of the account settings. */
-"SETTINGS_SIGNAL_LOGIN_FOOTER" = "Your Signal Login is used to recover and restore your account. Keep your login info stored safely in a password manager you trust.";
+"SETTINGS_SIGNAL_LOGIN_FOOTER" = "Dit Signal Login bruges til at gendanne og genoprette din konto. Opbevar dine loginoplysninger sikkert i en adgangskodeadministrator, du har tillid til.";
 
 /* Title for the 'Signal Login' section of the account settings. */
 "SETTINGS_SIGNAL_LOGIN_TITLE" = "Signal Login";
@@ -10448,55 +10448,55 @@
 "SETTINGS_TWO_FACTOR_AUTH_SWITCH_LABEL" = "Registreringslås";
 
 /* Shows when a two-factor authentication method was added. Embeds {{date}}. */
-"SETTINGS_TWO_FACTOR_METHODS_ADDED_FORMAT" = "Added %1$@";
+"SETTINGS_TWO_FACTOR_METHODS_ADDED_FORMAT" = "\"%1$@\" tilføjet";
 
 /* Menu option to set up an authenticator app for two-factor authentication. */
-"SETTINGS_TWO_FACTOR_METHODS_AUTHENTICATOR_APP" = "Authenticator App";
+"SETTINGS_TWO_FACTOR_METHODS_AUTHENTICATOR_APP" = "Godkendelsesapp";
 
 /* Subtitle for the menu option to set up an authenticator app for two-factor authentication. */
-"SETTINGS_TWO_FACTOR_METHODS_AUTHENTICATOR_APP_SUBTITLE" = "One-time verification codes";
+"SETTINGS_TWO_FACTOR_METHODS_AUTHENTICATOR_APP_SUBTITLE" = "Engangsbekræftelseskoder";
 
 /* Footer for the 'Two-Factor Authentication' section of the account settings. */
-"SETTINGS_TWO_FACTOR_METHODS_FOOTER" = "Use a second form of authentication to protect your account when using your Signal Login on a new device.";
+"SETTINGS_TWO_FACTOR_METHODS_FOOTER" = "Brug en ekstra godkendelsesmetode til at beskytte din konto, når du bruger dit Signal Login på en ny enhed.";
 
 /* Describes a two-factor authentication method that is an authenticator app. */
-"SETTINGS_TWO_FACTOR_METHODS_KIND_AUTHENTICATOR_APP" = "Authenticator app";
+"SETTINGS_TWO_FACTOR_METHODS_KIND_AUTHENTICATOR_APP" = "Godkendelsesapp";
 
 /* Describes a webauthn two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_KIND_WEBAUTHN" = "Passkey";
+"SETTINGS_TWO_FACTOR_METHODS_KIND_WEBAUTHN" = "Adgangsnøgle";
 
 /* Accessibility label for the button for renaming a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_MORE_OPTIONS" = "More options";
+"SETTINGS_TWO_FACTOR_METHODS_MORE_OPTIONS" = "Flere muligheder";
 
 /* Placeholder for the field where the user names a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_NAME_PLACEHOLDER" = "Name";
+"SETTINGS_TWO_FACTOR_METHODS_NAME_PLACEHOLDER" = "Navn";
 
 /* Menu option to remove a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE" = "Remove";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE" = "Fjern";
 
 /* Message for the sheet confirming removal of a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_CONFIRMATION_MESSAGE" = "You won't be able to use it to verify your account on a new device.";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_CONFIRMATION_MESSAGE" = "Du kan ikke bruge det til at bekræfte din konto på en ny enhed.";
 
 /* Title for the sheet confirming removal of a two-factor authentication method. Embeds {{the method's name}}. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_CONFIRMATION_TITLE_FORMAT" = "Remove %1$@?";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_CONFIRMATION_TITLE_FORMAT" = "Fjern %1$@?";
 
 /* Menu option to rename a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_RENAME" = "Rename";
+"SETTINGS_TWO_FACTOR_METHODS_RENAME" = "Omdøb";
 
 /* Title for the alert to rename a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_RENAME_TITLE" = "Rename";
+"SETTINGS_TWO_FACTOR_METHODS_RENAME_TITLE" = "Omdøb";
 
 /* Row Label for the 'Two-Factor Authentication' section that adds a new two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_SET_UP" = "Set Up";
+"SETTINGS_TWO_FACTOR_METHODS_SET_UP" = "Opsæt";
 
 /* Title for the 'Two-Factor Authentication' section of the account settings. */
-"SETTINGS_TWO_FACTOR_METHODS_TITLE" = "Two-Factor Authentication";
+"SETTINGS_TWO_FACTOR_METHODS_TITLE" = "Tofaktorgodkendelse";
 
 /* Menu option to set up webauthn for two-factor authentication. */
-"SETTINGS_TWO_FACTOR_METHODS_WEBAUTHN" = "Passkeys";
+"SETTINGS_TWO_FACTOR_METHODS_WEBAUTHN" = "Adgangsnøgler";
 
 /* Subtitle for the menu option to set up webauthn for two-factor authentication. */
-"SETTINGS_TWO_FACTOR_METHODS_WEBAUTHN_SUBTITLE" = "Biometrics or FIDO2 security key";
+"SETTINGS_TWO_FACTOR_METHODS_WEBAUTHN_SUBTITLE" = "Biometrisk godkendelse eller FIDO2-sikkerhedsnøgle";
 
 /* Footer for the 'two factor auth' section of the privacy settings when Signal PINs are available. */
 "SETTINGS_TWO_FACTOR_PINS_AUTH_FOOTER" = "Kræv din Signal-pinkode for at registrere dit telefonnummer med Signal igen.";
@@ -10691,7 +10691,7 @@
 "STICKER_KEYBOARD_NO_PACKS_ADD_BUTTON" = "Tilføj klistermærke";
 
 /* Toast shown when user tries to tap Recents in sticker keyboard but has none */
-"STICKER_KEYBOARD_NO_RECENTS_TOAST" = "No recent stickers";
+"STICKER_KEYBOARD_NO_RECENTS_TOAST" = "Inden seneste klistermærker";
 
 /* Section header for favorites in the sticker keyboard */
 "STICKER_KEYBOARD_SECTION_HEADER_LABEL_FAVORITES" = "Favoritter";
@@ -10808,7 +10808,7 @@
 "STICKERS_MANAGE_VIEW_FILTER_TAB_ALL" = "Alle";
 
 /* An option in the sticker management screen allowing the user to select the filter option 'my stickers'; i.e., their installed packs. */
-"STICKERS_MANAGE_VIEW_FILTER_TAB_MY_STICKERS" = "Mine klistermærker";
+"STICKERS_MANAGE_VIEW_FILTER_TAB_MY_STICKERS" = "Mærker";
 
 /* Label indicating that one or more known sticker packs is loading. */
 "STICKERS_MANAGE_VIEW_LOADING_KNOWN_PACKS" = "Indlæser…";
