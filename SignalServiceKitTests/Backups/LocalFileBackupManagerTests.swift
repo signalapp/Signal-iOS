@@ -335,7 +335,7 @@ struct LocalFileBackupManagerTests {
     @Test
     func testWriteQueuedAttachmentsAcrossMultipleBatches() async throws {
         // Larger than batch count so it spans multiple manifestStream writes.
-        let attachmentCount = await LocalFileBackupManager.attachmentBatchSize + 1
+        let attachmentCount = LocalFileBackupManager.attachmentBatchSize + 1
 
         var mockAttachments: [Attachment] = []
         for _ in 0..<attachmentCount {

@@ -7,6 +7,7 @@ import SignalServiceKit
 import SignalUI
 
 enum LocalFileBackupArchiveFolderPicker {
+    @MainActor
     static func present(
         fromViewController: UIViewController,
         manager: LocalFileBackupManager,

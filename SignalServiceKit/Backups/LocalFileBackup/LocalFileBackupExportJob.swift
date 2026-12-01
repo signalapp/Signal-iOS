@@ -107,7 +107,7 @@ class LocalFileBackupExportJob {
 
             logger.info("Starting. Resumption point: \(resumptionPoint as Optional)")
 
-            guard let resolvedURL = try await localFileBackupManager.getSavedSecurityScopedBookmark(type: .archive) else {
+            guard let resolvedURL = try localFileBackupManager.getSavedSecurityScopedBookmark(type: .archive) else {
                 throw OWSAssertionError("No local file backup location bookmark data stored")
             }
 

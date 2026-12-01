@@ -31,7 +31,7 @@ public enum LocalFileBackupError: Error {
 
 /// Manager to handle local file backup logic, including file I/O, UIDocumentPicker logic, and security-scoped bookmark handling.
 /// Actual archiving of the backup is handled by BackupArchiveManager.
-public class LocalFileBackupManager: NSObject, UIDocumentPickerDelegate {
+public class LocalFileBackupManager: NSObject {
     public enum FileStructure: String {
         case rootDirectory = "SignalBackups"
         case attachmentDirectory = "files"
@@ -74,12 +74,13 @@ public class LocalFileBackupManager: NSObject, UIDocumentPickerDelegate {
     private let attachmentValidator: AttachmentContentValidator
     private let orphanedAttachmentCleaner: OrphanedAttachmentCleaner
     private let localFileBackupAttachmentMetadataStore: LocalFileBackupAttachmentMetadataStore
-    private nonisolated let localFileBackupStore: LocalFileBackupStore
-    private nonisolated let securityScopedBookmarkAccess: SecurityScopedBookmarkAccess
+    private let localFileBackupStore: LocalFileBackupStore
+    private let securityScopedBookmarkAccess: SecurityScopedBookmarkAccess
     private let restoreProgress: LocalFileBackupAttachmentRestoreProgress
 
     private static let maxAllowedNumberOfBackups: Int = 2
 
+    @MainActor
     private var folderPickerCompletion: ((FolderPickerResult) -> Void)?
 
     public static let attachmentBatchSize = 50
@@ -258,7 +259,7 @@ public class LocalFileBackupManager: NSObject, UIDocumentPickerDelegate {
                     continue
                 }
 
-                db.write { tx in
+                await db.awaitableWrite { tx in
                     attachmentStore.updateLocalFileBackupAttachmentAsTransferred(
                         attachment: attachmentWithMetadata.attachment,
                         streamInfo: Attachment.StreamInfo(pendingAttachment: pendingAttachment),
@@ -367,15 +368,7 @@ public class LocalFileBackupManager: NSObject, UIDocumentPickerDelegate {
                 .appendingPathComponent(currentBackupDirectoryName)
                 .appendingPathComponent(FileStructure.attachmentDirectory.rawValue)
 
-            guard let outputStream = OutputStream(url: attachmentMetadataFile, append: true) else {
-                throw OWSAssertionError("Unable to initalize output stream")
-            }
-            outputStream.open()
-
-            let manifestStream = TransformingOutputStream(
-                transforms: [ChunkedOutputStreamTransform()],
-                outputStream: outputStream,
-            )
+            var attachmentManifestData = Data()
 
             for attachmentWithMetadata in attachmentsWithMetadata {
                 let attachmentByteCount = UInt64(safeCast: attachmentWithMetadata.metadata.unencryptedByteCount)
@@ -396,7 +389,7 @@ public class LocalFileBackupManager: NSObject, UIDocumentPickerDelegate {
 
                     var fileProto = LocalBackupProto_FilesFrame()
                     fileProto.item = .mediaName(localFileBackupMediaName)
-                    try manifestStream.write(data: fileProto.serializedData(), options: [:])
+                    attachmentManifestData.append(try fileProto.serializedData().prefixedWithVarintLength())
                     source?.incrementCompletedUnitCount(by: attachmentByteCount)
                     continue
                 }
@@ -425,9 +418,7 @@ public class LocalFileBackupManager: NSObject, UIDocumentPickerDelegate {
                 try fileCoordinator.coordinateThrows(
                     writingItemAt: attachmentSubDirectory,
                     options: [],
-                    writingItemAt: attachmentMetadataFile,
-                    options: [],
-                ) { attachmentDirUrl, metadataURL in
+                ) { attachmentDirUrl in
                     try FileManager.default.createDirectory(at: attachmentDirUrl, withIntermediateDirectories: true)
                     let destination = attachmentDirUrl.appendingPathComponent(localFileBackupMediaName)
 
@@ -440,14 +431,23 @@ public class LocalFileBackupManager: NSObject, UIDocumentPickerDelegate {
 
                     var fileProto = LocalBackupProto_FilesFrame()
                     fileProto.item = .mediaName(localFileBackupMediaName)
-                    try manifestStream.write(data: fileProto.serializedData(), options: [:])
+                    let data = try fileProto.serializedData().prefixedWithVarintLength()
+                    attachmentManifestData.append(data)
 
                     source?.incrementCompletedUnitCount(by: attachmentByteCount)
                 }
                 await Task.yield()
             }
 
-            try manifestStream.close()
+            try fileCoordinator.coordinateThrows(writingItemAt: attachmentMetadataFile) { manifestURL in
+                if !FileManager.default.fileExists(atPath: manifestURL.path) {
+                    FileManager.default.createFile(atPath: manifestURL.path, contents: nil)
+                }
+                let fileHandle = try FileHandle(forWritingTo: manifestURL)
+                defer { try? fileHandle.close() }
+                try fileHandle.seekToEnd()
+                try fileHandle.write(contentsOf: attachmentManifestData)
+            }
 
             await db.awaitableWrite { tx in
                 failIfThrows {
@@ -685,7 +685,7 @@ public class LocalFileBackupManager: NSObject, UIDocumentPickerDelegate {
 
     @concurrent
     public func deleteLocalFileBackup() async throws {
-        guard let bookmarkUrl = try await getSavedSecurityScopedBookmark(type: .archive) else {
+        guard let bookmarkUrl = try getSavedSecurityScopedBookmark(type: .archive) else {
             throw OWSAssertionError("Failed to find backup root directory")
         }
 
@@ -714,6 +714,7 @@ public class LocalFileBackupManager: NSObject, UIDocumentPickerDelegate {
 
     /// This should only be used when choosing a file location for archiving a local file backup.
     /// When the file is chosen, it will be stored with an archive-specific DB key.
+    @MainActor
     public func promptUserToChooseFileLocationForArchiving(fromViewController: UIViewController, completion: ((FolderPickerResult) -> Void)?) {
         let pickerController = UIDocumentPickerViewController(
             forOpeningContentTypes: [.folder],
@@ -773,8 +774,36 @@ public class LocalFileBackupManager: NSObject, UIDocumentPickerDelegate {
         }
     }
 
-    // MARK: - UIDocumentPickerDelegate
+    // MARK: - Prompt user to enable local backups, e.g. after restoring
 
+    public func shouldPromptUserToEnableLocalBackups(tx: DBReadTransaction) -> Bool {
+        localFileBackupStore.shouldPromptUserToEnableLocalBackups(tx: tx)
+    }
+
+    public func clearShouldPromptUserToEnableLocalBackups(tx: DBWriteTransaction) {
+        localFileBackupStore.clearShouldPromptUserToEnableLocalBackups(tx: tx)
+    }
+
+    public func setShouldPromptUserToEnableLocalBackups(tx: DBWriteTransaction) {
+        localFileBackupStore.setShouldPromptUserToEnableLocalBackups(tx: tx)
+    }
+
+    // MARK: - Prompt user to choose new local backup location, e.g. if there was an error archiving
+
+    public func shouldPromptUserToChooseNewLocalBackupLocation(tx: DBReadTransaction) -> Bool {
+        localFileBackupStore.shouldPromptUserToChooseNewLocalBackupLocation(tx: tx)
+    }
+
+    public func clearChooseNewLocalBackupLocation(tx: DBWriteTransaction) {
+        localFileBackupStore.clearChooseNewLocalBackupLocation(tx: tx)
+    }
+
+    public func setChooseNewLocalBackupLocation(tx: DBWriteTransaction) {
+        localFileBackupStore.setChooseNewLocalBackupLocation(tx: tx)
+    }
+}
+
+extension LocalFileBackupManager: UIDocumentPickerDelegate {
     public func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentAt url: URL) {
         // The bookmark data has to be written when we have access to the security scoped resource.
         guard securityScopedBookmarkAccess.startAccessToSecurityScopedBookmark(url: url) else {
@@ -802,33 +831,5 @@ public class LocalFileBackupManager: NSObject, UIDocumentPickerDelegate {
         let completion = folderPickerCompletion
         folderPickerCompletion = nil
         completion?(.cancelled)
-    }
-
-    // MARK: - Prompt user to enable local backups, e.g. after restoring
-
-    public nonisolated func shouldPromptUserToEnableLocalBackups(tx: DBReadTransaction) -> Bool {
-        localFileBackupStore.shouldPromptUserToEnableLocalBackups(tx: tx)
-    }
-
-    public nonisolated func clearShouldPromptUserToEnableLocalBackups(tx: DBWriteTransaction) {
-        localFileBackupStore.clearShouldPromptUserToEnableLocalBackups(tx: tx)
-    }
-
-    public nonisolated func setShouldPromptUserToEnableLocalBackups(tx: DBWriteTransaction) {
-        localFileBackupStore.setShouldPromptUserToEnableLocalBackups(tx: tx)
-    }
-
-    // MARK: - Prompt user to choose new local backup location, e.g. if there was an error archiving
-
-    public nonisolated func shouldPromptUserToChooseNewLocalBackupLocation(tx: DBReadTransaction) -> Bool {
-        localFileBackupStore.shouldPromptUserToChooseNewLocalBackupLocation(tx: tx)
-    }
-
-    public nonisolated func clearChooseNewLocalBackupLocation(tx: DBWriteTransaction) {
-        localFileBackupStore.clearChooseNewLocalBackupLocation(tx: tx)
-    }
-
-    public nonisolated func setChooseNewLocalBackupLocation(tx: DBWriteTransaction) {
-        localFileBackupStore.setChooseNewLocalBackupLocation(tx: tx)
     }
 }
