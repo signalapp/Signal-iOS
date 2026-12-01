@@ -52,7 +52,13 @@ final class BackupArchivePinMessageChatUpdateArchiver {
             return .messageFailure([archiveFrameError])
         }
 
-        pinMessageChatUpdate.targetSentTimestamp = UInt64(pinMessageItem.timestamp)
+        guard
+            let targetSentTimestamp = UInt64(exactly: pinMessageItem.timestamp),
+            BackupArchive.Timestamps.isValid(targetSentTimestamp)
+        else {
+            return .skippableInteraction(.timestampTooLarge)
+        }
+        pinMessageChatUpdate.targetSentTimestamp = targetSentTimestamp
 
         var chatUpdateMessage = BackupProto_ChatUpdateMessage()
         chatUpdateMessage.update = .pinMessage(pinMessageChatUpdate)

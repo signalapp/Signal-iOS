@@ -176,7 +176,7 @@ public class MessageSendLog {
 
         // We can't possibly have a payload for a such-huge timestamp, and we'll
         // crash trying to query for it.
-        guard SDS.fitsInInt64(timestamp) else {
+        guard Timestamp.isValid(timestamp) else {
             return nil
         }
 

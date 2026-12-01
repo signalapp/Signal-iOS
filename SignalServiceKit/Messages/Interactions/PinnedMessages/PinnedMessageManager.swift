@@ -67,7 +67,7 @@ public class PinnedMessageManager {
     private func validateInputsForPinMessage(
         pinMessageProto: SSKProtoDataMessagePinMessage,
     ) throws {
-        guard SDS.fitsInInt64(pinMessageProto.targetSentTimestamp) else {
+        guard Timestamp.isValid(pinMessageProto.targetSentTimestamp) else {
             throw OWSAssertionError("Invalid timestamp.")
         }
 
@@ -190,7 +190,7 @@ public class PinnedMessageManager {
         threadUniqueId: String,
         transaction: DBWriteTransaction,
     ) throws -> TSInteraction {
-        guard SDS.fitsInInt64(unpinMessageProto.targetSentTimestamp) else {
+        guard Timestamp.isValid(unpinMessageProto.targetSentTimestamp) else {
             throw OWSAssertionError("Invalid timestamp.")
         }
 

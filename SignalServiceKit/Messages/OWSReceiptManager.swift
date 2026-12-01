@@ -532,7 +532,7 @@ public class OWSReceiptManager: NSObject {
                 continue
             }
             let messageTimestamp = receiptProto[keyPath: messageTimestamp]
-            guard messageTimestamp > 0, SDS.fitsInInt64(messageTimestamp) else {
+            guard messageTimestamp > 0, Timestamp.isValid(messageTimestamp) else {
                 owsFailDebug("Invalid timestamp.")
                 continue
             }

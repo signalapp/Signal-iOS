@@ -255,7 +255,7 @@ public final class MessageReceiver {
         // was delivered. We use the current time as a good-enough guess. We could
         // also use the envelope's serverTimestamp.
         let deliveryTimestamp = NSDate.ows_millisecondTimeStamp()
-        guard SDS.fitsInInt64(deliveryTimestamp) else {
+        guard Timestamp.isValid(deliveryTimestamp) else {
             owsFailDebug("Invalid timestamp.")
             return
         }
@@ -373,7 +373,7 @@ public final class MessageReceiver {
 
         let envelope = decryptedEnvelope.envelope
         if let sent = syncMessage.sent {
-            guard SDS.fitsInInt64(sent.timestamp) else {
+            guard Timestamp.isValid(sent.timestamp) else {
                 owsFailDebug("Invalid timestamp.")
                 return
             }
@@ -381,7 +381,7 @@ public final class MessageReceiver {
             if let dataMessage = sent.message {
                 let groupId: GroupIdentifier? = groupId(for: dataMessage)
 
-                guard SDS.fitsInInt64(sent.expirationStartTimestamp) else {
+                guard Timestamp.isValid(sent.expirationStartTimestamp) else {
                     owsFailDebug("Invalid expirationStartTimestamp.")
                     return
                 }
@@ -1033,7 +1033,7 @@ public final class MessageReceiver {
         registeredState: RegisteredState,
         tx: DBWriteTransaction,
     ) {
-        guard SDS.fitsInInt64(dataMessage.timestamp) else {
+        guard Timestamp.isValid(dataMessage.timestamp) else {
             Logger.warn("Ignoring dataMessage with too-large timestamp.")
             return
         }
@@ -1464,7 +1464,7 @@ public final class MessageReceiver {
             storyContext.hasSentTimestamp,
             storyContext.hasAuthorAci || storyContext.hasAuthorAciBinary
         {
-            guard SDS.fitsInInt64(storyContext.sentTimestamp) else {
+            guard Timestamp.isValid(storyContext.sentTimestamp) else {
                 Logger.warn("Discarding story reply with too-large storyTimestamp.")
                 return nil
             }
@@ -2039,7 +2039,7 @@ public final class MessageReceiver {
 
         let sentTimestamps = receiptMessage.timestamp
         for sentTimestamp in sentTimestamps {
-            guard SDS.fitsInInt64(sentTimestamp) else {
+            guard Timestamp.isValid(sentTimestamp) else {
                 owsFailDebug("Invalid timestamp.")
                 return
             }
@@ -2128,7 +2128,7 @@ public final class MessageReceiver {
 
             let errorMessage = try DecryptionErrorMessage(bytes: decryptionErrorMessage)
 
-            guard SDS.fitsInInt64(errorMessage.timestamp) else {
+            guard Timestamp.isValid(errorMessage.timestamp) else {
                 Logger.warn("Received a DecryptionError message with an invalid timestamp. Ignoring.")
                 return
             }
@@ -2226,7 +2226,7 @@ public final class MessageReceiver {
         transaction tx: DBWriteTransaction,
     ) -> EditProcessingResult {
 
-        guard SDS.fitsInInt64(editMessage.targetSentTimestamp) else {
+        guard Timestamp.isValid(editMessage.targetSentTimestamp) else {
             Logger.error("Edit message target was invalid timestamp!")
             return .invalidEdit
         }
@@ -2291,7 +2291,7 @@ public final class MessageReceiver {
         editMessage: SSKProtoEditMessage,
         tx: DBWriteTransaction,
     ) -> EditProcessingResult {
-        guard SDS.fitsInInt64(editMessage.targetSentTimestamp) else {
+        guard Timestamp.isValid(editMessage.targetSentTimestamp) else {
             Logger.error("Edit message target was invalid timestamp!")
             return .invalidEdit
         }
@@ -2372,7 +2372,7 @@ public final class MessageReceiver {
         guard let dataMessage = editMessage.dataMessage else {
             throw OWSAssertionError("Missing dataMessage in edit")
         }
-        guard SDS.fitsInInt64(dataMessage.timestamp) else {
+        guard Timestamp.isValid(dataMessage.timestamp) else {
             throw OWSAssertionError("dataMessage in edit had too-large timestamp! \(dataMessage.timestamp)")
         }
 

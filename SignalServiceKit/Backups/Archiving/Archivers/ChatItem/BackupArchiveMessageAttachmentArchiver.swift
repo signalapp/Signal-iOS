@@ -496,6 +496,13 @@ extension ReferencedAttachment {
             transitTierInfoToExport = nil
         }
 
+        if
+            let uploadTimestamp = transitTierInfoToExport?.uploadTimestamp,
+            !BackupArchive.Timestamps.isValid(uploadTimestamp)
+        {
+            transitTierInfoToExport = nil
+        }
+
         if let transitTierInfoToExport {
             locatorInfo.transitCdnKey = transitTierInfoToExport.cdnKey
             locatorInfo.transitCdnNumber = transitTierInfoToExport.cdnNumber

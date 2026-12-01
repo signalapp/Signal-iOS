@@ -6,16 +6,9 @@
 extension BackupArchive {
 
     enum Timestamps {
-        private static let maxTimestampValue: UInt64 = 8640000000000000
-
         static func isValid(_ timestamp: UInt64?) -> Bool {
-            // The max limit is imposed by desktop and is lower than
-            // the limit the iOS client requires, but we should keep
-            // checking that this doesn't change and our own limit
-            // (<= Int64.max) is enforced.
-            owsPrecondition(maxTimestampValue <= Int64.max)
             guard let timestamp else { return true }
-            return timestamp <= maxTimestampValue
+            return Timestamp.isValid(timestamp)
         }
 
         static func setTimestampIfValid<Source, Proto>(

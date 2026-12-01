@@ -56,7 +56,13 @@ final class BackupArchivePollTerminateChatUpdateArchiver {
 
         var pollTerminateChatUpdate = BackupProto_PollTerminateUpdate()
         pollTerminateChatUpdate.question = question
-        pollTerminateChatUpdate.targetSentTimestamp = UInt64(endPollItem.timestamp)
+        guard
+            let targetSentTimestamp = UInt64(exactly: endPollItem.timestamp),
+            BackupArchive.Timestamps.isValid(targetSentTimestamp)
+        else {
+            return .skippableInteraction(.timestampTooLarge)
+        }
+        pollTerminateChatUpdate.targetSentTimestamp = targetSentTimestamp
 
         var chatUpdateMessage = BackupProto_ChatUpdateMessage()
         chatUpdateMessage.update = .pollTerminate(pollTerminateChatUpdate)

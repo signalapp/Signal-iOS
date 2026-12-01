@@ -51,7 +51,7 @@ public struct IncomingCallEventSyncMessageParams {
             let callDirection = CallRecord.CallDirection(protoCallDirection: callEventProto.direction),
             callEventProto.hasCallID,
             callEventProto.hasTimestamp,
-            SDS.fitsInInt64(callEventProto.timestamp)
+            Timestamp.isValid(callEventProto.timestamp)
         else {
             throw ParseError.missingOrInvalidParameters
         }

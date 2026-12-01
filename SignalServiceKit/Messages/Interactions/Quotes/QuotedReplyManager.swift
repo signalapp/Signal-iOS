@@ -88,7 +88,7 @@ public struct QuotedReplyManager {
         tx: DBReadTransaction,
     ) throws -> ValidatedQuotedReply {
         let timestamp = quoteProto.id
-        guard timestamp != 0, SDS.fitsInInt64(timestamp) else {
+        guard timestamp != 0, Timestamp.isValid(timestamp) else {
             throw OWSAssertionError("Quoted message invalid timestamp! \(timestamp)")
         }
 

@@ -486,14 +486,6 @@ public func DEBUG_INDEXED_BY(_ indexName: @autoclosure () -> String, or oldIndex
 
 // MARK: -
 
-public enum SDS {
-    public static func fitsInInt64(_ value: UInt64) -> Bool {
-        return value <= Int64.max
-    }
-}
-
-// MARK: -
-
 extension SDSDatabaseStorage {
     public func logFileSizes() {
         Logger.info("Database: \(databaseFileSize), WAL: \(databaseWALFileSize), SHM: \(databaseSHMFileSize)")

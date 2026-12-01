@@ -131,7 +131,7 @@ public class PollMessageManager {
         threadUniqueId: String,
         transaction: DBWriteTransaction,
     ) throws -> (TSMessage, shouldNotifyAuthorOfVote: Bool)? {
-        guard SDS.fitsInInt64(pollVoteProto.targetSentTimestamp) else {
+        guard Timestamp.isValid(pollVoteProto.targetSentTimestamp) else {
             throw OWSAssertionError("Invalid timestamp.")
         }
 
@@ -187,7 +187,7 @@ public class PollMessageManager {
         threadUniqueId: String,
         transaction: DBWriteTransaction,
     ) throws -> TSMessage? {
-        guard SDS.fitsInInt64(pollTerminateProto.targetSentTimestamp) else {
+        guard Timestamp.isValid(pollTerminateProto.targetSentTimestamp) else {
             throw OWSAssertionError("Invalid timestamp.")
         }
 

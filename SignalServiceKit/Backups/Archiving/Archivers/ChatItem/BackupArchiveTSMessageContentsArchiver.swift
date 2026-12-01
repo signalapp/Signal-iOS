@@ -1679,7 +1679,7 @@ class BackupArchiveTSMessageContentsArchiver {
         if
             quote.hasTargetSentTimestamp,
             quote.targetSentTimestamp > 0,
-            SDS.fitsInInt64(quote.targetSentTimestamp)
+            Timestamp.isValid(quote.targetSentTimestamp)
         {
             targetMessageTimestamp = NSNumber(value: quote.targetSentTimestamp)
             // non-nil timestamp means the client that created the backup had

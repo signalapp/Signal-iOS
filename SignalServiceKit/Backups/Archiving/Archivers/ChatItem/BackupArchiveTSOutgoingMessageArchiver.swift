@@ -275,7 +275,13 @@ extension BackupArchiveTSOutgoingMessageArchiver: BackupArchive.TSMessageEditHis
 
             var sendStatus = BackupProto_SendStatus()
             sendStatus.recipientID = recipientId.value
-            sendStatus.timestamp = sendState.statusTimestamp
+            BackupArchive.Timestamps.setTimestampIfValid(
+                from: sendState,
+                \.statusTimestamp,
+                on: &sendStatus,
+                \.timestamp,
+                allowZero: true,
+            )
             sendStatus.deliveryStatus = deliveryStatus
 
             outgoingDetails.sendStatus.append(sendStatus)
@@ -436,11 +442,6 @@ extension BackupArchiveTSOutgoingMessageArchiver: BackupArchive.TSMessageEditHis
         context: BackupArchive.ChatItemRestoringContext,
         chatThread: BackupArchive.ChatThread,
     ) -> BackupArchive.RestoreInteractionResult<TSOutgoingMessage> {
-        // We don't _really_ need to check the upper limit here because
-        // its enforced by the validator, but it doesn't hurt.
-        guard SDS.fitsInInt64(chatItem.dateSent), chatItem.dateSent > 0 else {
-            return .messageFailure([.restoreFrameError(.invalidProtoData(.chatItemInvalidDateSent))])
-        }
 
         var partialErrors = [RestoreFrameError]()
 

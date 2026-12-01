@@ -33,7 +33,7 @@ public struct EditMessageStore {
         threadUniqueId: String,
         tx: DBReadTransaction,
     ) -> EditMessageTarget? {
-        guard SDS.fitsInInt64(timestamp) else {
+        guard Timestamp.isValid(timestamp) else {
             owsFailDebug("Received invalid timestamp!")
             return nil
         }

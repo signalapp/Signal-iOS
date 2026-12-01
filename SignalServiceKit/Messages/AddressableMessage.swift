@@ -48,7 +48,7 @@ struct AddressableMessage {
     }
 
     init?(proto: SSKProtoAddressableMessage) {
-        guard proto.hasSentTimestamp, SDS.fitsInInt64(proto.sentTimestamp) else {
+        guard proto.hasSentTimestamp, Timestamp.isValid(proto.sentTimestamp) else {
             return nil
         }
 

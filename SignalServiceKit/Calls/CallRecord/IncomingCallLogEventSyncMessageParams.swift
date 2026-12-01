@@ -41,7 +41,7 @@ struct IncomingCallLogEventSyncMessageParams {
         guard
             let eventType = callLogEvent.type.map({ EventType(protoEventType: $0) }),
             callLogEvent.hasTimestamp,
-            SDS.fitsInInt64(callLogEvent.timestamp)
+            Timestamp.isValid(callLogEvent.timestamp)
         else {
             throw ParseError.missingOrInvalidParams
         }

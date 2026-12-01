@@ -234,7 +234,7 @@ class LinkPreviewManagerImpl: LinkPreviewManager {
         // Zero check required. Some devices in the wild will explicitly set zero to mean "no date"
         let date: Date?
         if proto.hasDate, proto.date > 0 {
-            guard SDS.fitsInInt64(proto.date) else {
+            guard Timestamp.isValid(proto.date) else {
                 Logger.error("Invalid preview date.")
                 throw LinkPreviewError.invalidPreview
             }

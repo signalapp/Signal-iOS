@@ -109,7 +109,7 @@ public class MessageProcessor {
             return
         }
 
-        guard SDS.fitsInInt64(serverDeliveryTimestamp) else {
+        guard Timestamp.isValid(serverDeliveryTimestamp) else {
             owsFailDebug("Invalid serverDeliveryTimestamp, envelopeSource: \(envelopeSource).")
             completion()
             return

@@ -29,12 +29,12 @@ class ValidatedIncomingEnvelope {
     init(_ envelope: SSKProtoEnvelope, localIdentifiers: LocalIdentifiers) throws {
         self.envelope = envelope
 
-        guard envelope.timestamp >= 1, SDS.fitsInInt64(envelope.timestamp) else {
+        guard envelope.timestamp >= 1, Timestamp.isValid(envelope.timestamp) else {
             throw OWSAssertionError("Invalid timestamp.")
         }
         self.timestamp = envelope.timestamp
 
-        guard envelope.hasServerTimestamp, SDS.fitsInInt64(envelope.serverTimestamp) else {
+        guard envelope.hasServerTimestamp, Timestamp.isValid(envelope.serverTimestamp) else {
             throw OWSAssertionError("Invalid serverTimestamp.")
         }
         self.serverTimestamp = envelope.serverTimestamp

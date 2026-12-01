@@ -69,7 +69,7 @@ public class AdminDeleteManager {
         serverTimestamp: UInt64,
         transaction: DBWriteTransaction,
     ) throws(TSMessage.RemoteDeleteError) {
-        guard SDS.fitsInInt64(sentAtTimestamp) else {
+        guard Timestamp.isValid(sentAtTimestamp) else {
             owsFailDebug("Unable to delete a message with invalid sentAtTimestamp: \(sentAtTimestamp)")
             throw .invalidDelete
         }

@@ -184,7 +184,7 @@ public class ViewOnceMessages: NSObject {
             return .invalidSyncMessage
         }
         let messageIdTimestamp: UInt64 = message.timestamp
-        guard messageIdTimestamp > 0, SDS.fitsInInt64(messageIdTimestamp) else {
+        guard messageIdTimestamp > 0, Timestamp.isValid(messageIdTimestamp) else {
             owsFailDebug("Invalid messageIdTimestamp.")
             return .invalidSyncMessage
         }

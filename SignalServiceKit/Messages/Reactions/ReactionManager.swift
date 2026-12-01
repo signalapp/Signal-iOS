@@ -135,7 +135,7 @@ public class ReactionManager: NSObject {
         registeredState: RegisteredState,
         transaction: DBWriteTransaction,
     ) -> ReactionProcessingResult {
-        guard SDS.fitsInInt64(reaction.timestamp) else {
+        guard Timestamp.isValid(reaction.timestamp) else {
             Logger.warn("Ignoring reaction with too-large target timestamp.")
             return .invalidReaction
         }

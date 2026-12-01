@@ -281,6 +281,9 @@ public class AttachmentManagerImpl: AttachmentManager {
         guard let ciphertextDigest = proto.digest?.nilIfEmpty else {
             throw OWSAssertionError("Missing digest")
         }
+        guard Timestamp.isValid(proto.uploadTimestamp) else {
+            throw OWSAssertionError("Invalid upload timestamp")
+        }
 
         return Attachment.TransitTierInfo(
             cdnNumber: cdnNumber,

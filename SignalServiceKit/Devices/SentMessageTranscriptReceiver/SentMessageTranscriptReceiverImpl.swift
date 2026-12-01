@@ -59,7 +59,7 @@ public class SentMessageTranscriptReceiverImpl: SentMessageTranscriptReceiver {
     ) -> Result<TSOutgoingMessage?, Error> {
 
         func validateTimestampInt64() -> Bool {
-            guard SDS.fitsInInt64(transcript.timestamp) else {
+            guard Timestamp.isValid(transcript.timestamp) else {
                 owsFailDebug("Invalid timestamp.")
                 return false
             }
@@ -431,7 +431,7 @@ public class SentMessageTranscriptReceiverImpl: SentMessageTranscriptReceiver {
         if timestamp < 1 {
             return .failure(OWSAssertionError("'recipient update' transcript has invalid timestamp."))
         }
-        if !SDS.fitsInInt64(timestamp) {
+        if !Timestamp.isValid(timestamp) {
             return .failure(OWSAssertionError("Invalid timestamp."))
         }
 
