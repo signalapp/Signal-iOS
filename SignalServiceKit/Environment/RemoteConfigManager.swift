@@ -834,7 +834,7 @@ private enum ValueFlag: String, FlagType {
     case backupAttachmentMaxEncryptedBytes = "ios.backupAttachments.maxBytes"
     case backupListMediaDefaultRefreshIntervalMs = "ios.backupListMediaDefaultRefreshIntervalMs"
     case backupListMediaOutOfQuotaRefreshIntervalMs = "ios.backupListMediaOutOfQuotaRefreshIntervalMs"
-    case callQualitySurveyPPM = "ios.callQualitySurveyPPM"
+    case callQualitySurveyPPM = "ios.callQualitySurveyPPM2"
     case cdsSyncInterval = "cds.syncInterval.seconds"
     case clientExpiration = "ios.clientExpiration"
     case creditAndDebitCardDisabledRegions = "global.donations.ccDisabledRegions"
