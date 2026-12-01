@@ -1663,7 +1663,46 @@ extension ChatListViewController: UIScrollViewDelegate {
     }
 
     func scrollViewWillEndDragging(_ scrollView: UIScrollView, withVelocity velocity: CGPoint, targetContentOffset: UnsafeMutablePointer<CGPoint>) {
+        correctSearchBarSnapping(in: scrollView, velocity: velocity, targetContentOffset: targetContentOffset)
         filterControl?.draggingWillEnd(in: scrollView)
+    }
+
+    /// UIKit normally snaps the scrolling around the search bar, but adding to
+    /// the top safe area bugs that, so here we're manually recalculating it.
+    ///
+    /// The chat folder picker is added to the top safe area to make it stay
+    /// pinned to the top of the view even when scrolling down. Pinning it
+    /// _below_ the top safe area and adding content inset doesn't work here
+    /// either because that puts the pull-to-filter UI in the wrong place.
+    private func correctSearchBarSnapping(
+        in scrollView: UIScrollView,
+        velocity: CGPoint,
+        targetContentOffset: UnsafeMutablePointer<CGPoint>,
+    ) {
+        let ignoredInset = additionalSafeAreaInsets.top + scrollView.contentInset.top
+        guard ignoredInset > 0 else {
+            return
+        }
+        if
+            #available(iOS 26, *),
+            navigationItem.searchBarPlacement != .stacked
+        {
+            return
+        }
+
+        let searchBarMinY = searchBar.convert(CGPoint.zero, to: scrollView).y - scrollView.contentOffset.y
+        let hiddenOffsetY = -(searchBarMinY + ignoredInset)
+        let shownOffsetY = hiddenOffsetY - searchBar.intrinsicContentSize.height
+
+        let decelerationRate = scrollView.decelerationRate.rawValue
+        let restingOffsetY = scrollView.contentOffset.y + velocity.y * decelerationRate / (1 - decelerationRate)
+
+        if restingOffsetY > shownOffsetY, restingOffsetY < hiddenOffsetY {
+            let midpointY = (shownOffsetY + hiddenOffsetY) / 2
+            targetContentOffset.pointee.y = restingOffsetY > midpointY ? hiddenOffsetY : shownOffsetY
+        } else if restingOffsetY >= hiddenOffsetY, restingOffsetY < hiddenOffsetY + ignoredInset {
+            targetContentOffset.pointee.y = restingOffsetY
+        }
     }
 
     func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate: Bool) {
