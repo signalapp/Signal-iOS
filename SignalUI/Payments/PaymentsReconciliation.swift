@@ -78,7 +78,7 @@ public class PaymentsReconciliation {
         await Self.reconcileIfNecessary(transactionHistory: accountActivity)
     }
 
-    private static let schedulingStore = KeyValueStore(collection: "PaymentsReconciliation.schedulingStore")
+    private static let schedulingStore = NewKeyValueStore(collection: "PaymentsReconciliation.schedulingStore")
     private static let successDateKey = "successDateKey"
     private static let lastKnownBlockCountKey = "lastKnownBlockCountKey"
     private static let lastKnownReceivedTXOCountKey = "lastKnownReceivedTXOCountKey"
@@ -92,7 +92,7 @@ public class PaymentsReconciliation {
     }
 
     private static func shouldReconcileByDate(transaction: DBReadTransaction) -> Bool {
-        guard let date = Self.schedulingStore.getDate(Self.successDateKey, transaction: transaction) else {
+        guard let date = Self.schedulingStore.fetchValue(Date.self, forKey: Self.successDateKey, tx: transaction) else {
             return true
         }
         return abs(date.timeIntervalSinceNow) >= .hour
@@ -119,29 +119,29 @@ public class PaymentsReconciliation {
         let receivedTXOCount = transactionHistory.receivedItems.count
 
         guard
-            lastKnownBlockCount == Self.schedulingStore.getUInt64(
-                Self.lastKnownBlockCountKey,
-                defaultValue: 0,
-                transaction: transaction,
-            )
+            lastKnownBlockCount == Self.schedulingStore.fetchValue(
+                UInt64.self,
+                forKey: Self.lastKnownBlockCountKey,
+                tx: transaction,
+            ) ?? 0
         else {
             return true
         }
         guard
-            spentTXOCount == Self.schedulingStore.getUInt(
-                Self.lastKnownSpentTXOCountKey,
-                defaultValue: 0,
-                transaction: transaction,
-            )
+            spentTXOCount == Self.schedulingStore.fetchValue(
+                UInt64.self,
+                forKey: Self.lastKnownSpentTXOCountKey,
+                tx: transaction,
+            ) ?? 0
         else {
             return true
         }
         guard
-            receivedTXOCount == Self.schedulingStore.getUInt(
-                Self.lastKnownReceivedTXOCountKey,
-                defaultValue: 0,
-                transaction: transaction,
-            )
+            receivedTXOCount == Self.schedulingStore.fetchValue(
+                UInt64.self,
+                forKey: Self.lastKnownReceivedTXOCountKey,
+                tx: transaction,
+            ) ?? 0
         else {
             return true
         }
@@ -152,36 +152,36 @@ public class PaymentsReconciliation {
         transaction: DBWriteTransaction,
         transactionHistory: MCTransactionHistory,
     ) {
-        Self.schedulingStore.setDate(Date(), key: Self.successDateKey, transaction: transaction)
+        Self.schedulingStore.writeValue(Date(), forKey: Self.successDateKey, tx: transaction)
 
         let lastKnownBlockCount = transactionHistory.blockCount
         let spentItemsCount = transactionHistory.spentItems.count
         let receivedItemsCount = transactionHistory.receivedItems.count
 
-        Self.schedulingStore.setUInt64(
+        Self.schedulingStore.writeValue(
             lastKnownBlockCount,
-            key: Self.lastKnownBlockCountKey,
-            transaction: transaction,
+            forKey: Self.lastKnownBlockCountKey,
+            tx: transaction,
         )
-        Self.schedulingStore.setInt(
-            spentItemsCount,
-            key: Self.lastKnownSpentTXOCountKey,
-            transaction: transaction,
+        Self.schedulingStore.writeValue(
+            UInt64(spentItemsCount),
+            forKey: Self.lastKnownSpentTXOCountKey,
+            tx: transaction,
         )
-        Self.schedulingStore.setInt(
-            receivedItemsCount,
-            key: Self.lastKnownReceivedTXOCountKey,
-            transaction: transaction,
+        Self.schedulingStore.writeValue(
+            UInt64(receivedItemsCount),
+            forKey: Self.lastKnownReceivedTXOCountKey,
+            tx: transaction,
         )
-        Self.schedulingStore.setBool(
+        Self.schedulingStore.writeValue(
             true,
-            key: Self.hasReconciledPreviously,
-            transaction: transaction,
+            forKey: Self.hasReconciledPreviously,
+            tx: transaction,
         )
     }
 
     public func scheduleReconciliationNow(transaction: DBWriteTransaction) {
-        Self.schedulingStore.removeAll(transaction: transaction)
+        Self.schedulingStore.removeAll(tx: transaction)
 
         transaction.addSyncCompletion {
             Task {
@@ -309,11 +309,11 @@ public class PaymentsReconciliation {
 
         Logger.info("")
 
-        let hasReconciledOnce = Self.schedulingStore.getBool(
-            Self.hasReconciledPreviously,
-            defaultValue: false,
-            transaction: transaction,
-        )
+        let hasReconciledOnce = Self.schedulingStore.fetchValue(
+            Bool.self,
+            forKey: Self.hasReconciledPreviously,
+            tx: transaction,
+        ) ?? false
         let isPrimaryDevice = DependenciesBridge.shared.tsAccountManager.registrationState(tx: transaction).isPrimaryDevice ?? true
 
         // If payments have reconciled once, or if this is a primary device, default to marking

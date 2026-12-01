@@ -384,6 +384,7 @@ public class GRDBSchemaMigrator {
         case removeUsernameChangeSyncMessageCapableKey
         case addUninstalledToStickerPack
         case addHiddenToStickerPack
+        case migrateSomeKeyValueStores3
 
         // NOTE: Every time we add a migration id, consider
         // incrementing grdbSchemaVersionLatest.
@@ -519,7 +520,7 @@ public class GRDBSchemaMigrator {
     }
 
     public static let grdbSchemaVersionDefault: UInt = 0
-    public static let grdbSchemaVersionLatest: UInt = 172
+    public static let grdbSchemaVersionLatest: UInt = 173
 
     private class DatabaseMigratorWrapper {
         // Run with immediate (or disabled) foreign key checks so that pre-existing
@@ -6024,6 +6025,108 @@ public class GRDBSchemaMigrator {
             return .success(())
         }
 
+        migrator.registerMigration(.migrateSomeKeyValueStores3) { tx in
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "PaymentsReconciliation.schedulingStore")
+                try migrator.migrateBool("hasReconciledPreviously", tx: tx)
+                try migrator.migrateDate("successDateKey", tx: tx)
+                try migrator.migrateUInt64("lastKnownBlockCountKey", tx: tx)
+                try migrator.migrateUInt64("lastKnownReceivedTXOCountKey", tx: tx)
+                try migrator.migrateUInt64("lastKnownSpentTXOCountKey", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "AuthorMergeMetadata")
+                try migrator.migrateInt64("current", tx: tx)
+                try migrator.migrateInt64("next", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "AuthorMergeNextRowId")
+                try migrator.fetchKeys(tx: tx).forEach { try migrator.migrateInt64($0, tx: tx) }
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "kTSStorageManagerOWSSyncManagerCollection")
+                try migrator.migrateString("SyncRequestedAppVersion", tx: tx)
+                try migrator.migrateString("FullSyncRequestId", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "InactiveLinkedDeviceFinderImpl")
+                try migrator.migrateBool("isPermanentlyDisabled", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "InactivePrimaryDeviceStore")
+                try migrator.migrateBool("hasInactivePrimaryDevice", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "SVR2AuthCredential")
+                try migrator.migrateString("username", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "AttachmentValidationBackfillStore")
+                try migrator.migrateInt64("enqueuedUpToBackfillKey", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "StoryManager")
+                try migrator.migrateBool("areStoriesEnabled", tx: tx)
+                try migrator.migrateBool("areViewReceiptsEnabledKey", tx: tx)
+                try migrator.migrateBool("hasSetMyStoriesPrivacyKey", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "OnboardingStory")
+                try migrator.migrateBool("OnboardingStoryIsRead", tx: tx)
+                try migrator.migrateBool("SystemStoriesAreHidden", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "StoryViewerOnboardingOverlay")
+                try migrator.migrateBool("hasSeenStoryViewerOnboardingOverlay", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "GroupStoryEducation")
+                try migrator.migrateBool("GroupStoryEducationSheetViewed", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "kUDCollection")
+                try migrator.migrateBool("kUDUnrestrictedAccessKey", tx: tx)
+                try migrator.migrateInt64("phoneNumberSharingMode", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "kUnidentifiedAccessUUIDCollection")
+                try migrator.fetchKeys(tx: tx).forEach { try migrator.migrateInt64($0, tx: tx) }
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "EarlyMessageManager.metadata")
+                try migrator.migrateBool("trimmedReceiptsKey", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "kOWSBlockingManager_BlockedPhoneNumbersCollection")
+                try migrator.migrateUInt64("kOWSBlockingManager_ChangeTokenKey", tx: tx)
+                try migrator.migrateUInt64("kOWSBlockingManager_LastSyncedChangeTokenKey", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "OWSMessageDecrypter+NullMessage")
+                try migrator.fetchKeys(tx: tx).forEach { try migrator.migrateDate($0, tx: tx) }
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "OWSMessageDecrypter+ReactiveProfileKey")
+                try migrator.fetchKeys(tx: tx).forEach { try migrator.migrateDate($0, tx: tx) }
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "OWSReadReceiptManagerCollection")
+                try migrator.migrateBool("areReadReceiptsEnabled", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "SignalProxy")
+                try migrator.migrateString("proxyHostKey", tx: tx)
+                try migrator.migrateBool("proxyUseKey", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "kTSStorageManager_OWSSignalService")
+                try migrator.migrateBool("kTSStorageManager_isCensorshipCircumventionManuallyActivated", tx: tx)
+                try migrator.migrateBool("kTSStorageManager_isCensorshipCircumventionManuallyDisabled", tx: tx)
+                try migrator.migrateString("kTSStorageManager_ManualCensorshipCircumventionCountryCode", tx: tx)
+            }
+            return .success(())
+        }
+
         // MARK: - Schema Migration Insertion Point
     }
 
@@ -6293,7 +6396,7 @@ public class GRDBSchemaMigrator {
             ]
 
             for collection in keyValueCollections {
-                KeyValueStore(collection: collection).removeAll(transaction: tx)
+                NewKeyValueStore(collection: collection).removeAll(tx: tx)
             }
             return .success(())
         }

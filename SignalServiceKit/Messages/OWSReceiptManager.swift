@@ -78,7 +78,7 @@ public class OWSReceiptManager: NSObject {
 
     private var isProcessing = AtomicValue(false, lock: .init())
 
-    static let keyValueStore = KeyValueStore(collection: "OWSReadReceiptManagerCollection")
+    private static let keyValueStore = NewKeyValueStore(collection: "OWSReadReceiptManagerCollection")
     private static let toLinkedDevicesReadReceiptMapStore = NewKeyValueStore(collection: "OWSReceiptManager.toLinkedDevicesReadReceiptMapStore")
     private static let toLinkedDevicesViewedReceiptMapStore = NewKeyValueStore(collection: "OWSReceiptManager.toLinkedDevicesViewedReceiptMapStore")
 
@@ -243,7 +243,7 @@ public class OWSReceiptManager: NSObject {
     // MARK: - Settings
 
     public static func areReadReceiptsEnabled(transaction: DBReadTransaction) -> Bool {
-        keyValueStore.getBool(kOwsReceiptManagerAreReadReceiptsEnabled, defaultValue: false, transaction: transaction)
+        return keyValueStore.fetchValue(Bool.self, forKey: kOwsReceiptManagerAreReadReceiptsEnabled, tx: transaction) ?? false
     }
 
     public func setAreReadReceiptsEnabledWithSneakyTransactionAndSyncConfiguration(_ value: Bool) {
@@ -261,7 +261,7 @@ public class OWSReceiptManager: NSObject {
     }
 
     public func setAreReadReceiptsEnabled(_ value: Bool, transaction: DBWriteTransaction) {
-        Self.keyValueStore.setBool(value, key: Self.kOwsReceiptManagerAreReadReceiptsEnabled, transaction: transaction)
+        Self.keyValueStore.writeValue(value, forKey: Self.kOwsReceiptManagerAreReadReceiptsEnabled, tx: transaction)
     }
 
     // MARK: -

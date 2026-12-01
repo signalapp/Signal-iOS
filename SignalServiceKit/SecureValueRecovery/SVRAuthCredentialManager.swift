@@ -31,11 +31,11 @@ extension SVR {
 public struct SVRAuthCredentialManager {
 
     private let credentialStores: [any SVRAuthCredentialStore]
-    private let usernameStore: KeyValueStore
+    private let usernameStore: NewKeyValueStore
 
     init(
         credentialStores: [any SVRAuthCredentialStore],
-        usernameStore: KeyValueStore,
+        usernameStore: NewKeyValueStore,
     ) {
         self.credentialStores = credentialStores
         self.usernameStore = usernameStore
@@ -46,7 +46,7 @@ public struct SVRAuthCredentialManager {
     static func mock(storeCount: Int = 1) -> Self {
         owsPrecondition(storeCount >= 1)
         let kvStores = (1...storeCount).map {
-            return KeyValueStore(collection: "SVRAuthCredential.Mock.\($0)")
+            return NewKeyValueStore(collection: "SVRAuthCredential.Mock.\($0)")
         }
         return Self(
             credentialStores: kvStores.map(SVRAuthCredentialLocalStore.init(kvStore:)),
@@ -140,11 +140,11 @@ public struct SVRAuthCredentialManager {
     private static let usernameKey = "username"
 
     private func currentUsername(_ transaction: DBReadTransaction) -> String? {
-        return usernameStore.getString(Self.usernameKey, transaction: transaction)
+        return usernameStore.fetchValue(String.self, forKey: Self.usernameKey, tx: transaction)
     }
 
     private func setCurrentUsername(_ newValue: String?, _ transaction: DBWriteTransaction) {
-        usernameStore.setString(newValue, key: Self.usernameKey, transaction: transaction)
+        usernameStore.writeValue(newValue, forKey: Self.usernameKey, tx: transaction)
     }
 
     private func getCredentials(in credentialStore: any SVRAuthCredentialStore, tx: DBReadTransaction) -> [AuthCredential] {

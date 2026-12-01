@@ -27,7 +27,7 @@ public protocol AttachmentValidationBackfillMigrator {
     func runNextBatch() async -> Bool
 }
 
-enum ValidationBackfill: Int, CaseIterable {
+enum ValidationBackfill: Int64, CaseIterable {
 
     case recomputeAudioDurations = 1
 

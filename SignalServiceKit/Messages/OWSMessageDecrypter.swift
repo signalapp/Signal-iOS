@@ -50,9 +50,9 @@ class OWSMessageDecrypter {
             return
         }
 
-        let store = KeyValueStore(collection: "OWSMessageDecrypter+NullMessage")
+        let store = NewKeyValueStore(collection: "OWSMessageDecrypter+NullMessage")
 
-        let lastNullMessageDate = store.getDate(senderId, transaction: transaction)
+        let lastNullMessageDate = store.fetchValue(Date.self, forKey: senderId, tx: transaction)
         let timeSinceNullMessage = abs(lastNullMessageDate?.timeIntervalSinceNow ?? .infinity)
         guard timeSinceNullMessage > RemoteConfig.current.automaticSessionResetAttemptInterval else {
             Logger.warn(
@@ -63,7 +63,7 @@ class OWSMessageDecrypter {
         }
 
         Logger.info("Sending null message to reset session after undecryptable message from: \(senderId)")
-        store.setDate(Date(), key: senderId, transaction: transaction)
+        store.writeValue(Date(), forKey: senderId, tx: transaction)
 
         transaction.addSyncCompletion {
             Task {
@@ -103,9 +103,9 @@ class OWSMessageDecrypter {
     }
 
     private func trySendReactiveProfileKey(to sourceAci: Aci, tx transaction: DBWriteTransaction) {
-        let store = KeyValueStore(collection: "OWSMessageDecrypter+ReactiveProfileKey")
+        let store = NewKeyValueStore(collection: "OWSMessageDecrypter+ReactiveProfileKey")
 
-        let lastProfileKeyMessageDate = store.getDate(sourceAci.serviceIdUppercaseString, transaction: transaction)
+        let lastProfileKeyMessageDate = store.fetchValue(Date.self, forKey: sourceAci.serviceIdUppercaseString, tx: transaction)
         let timeSinceProfileKeyMessage = abs(lastProfileKeyMessageDate?.timeIntervalSinceNow ?? .infinity)
         guard timeSinceProfileKeyMessage > RemoteConfig.current.reactiveProfileKeyAttemptInterval else {
             Logger.warn("Skipping reactive profile key for \(sourceAci), last reactive profile key message sent \(lastProfileKeyMessageDate!.ows_millisecondsSince1970).")
@@ -113,7 +113,7 @@ class OWSMessageDecrypter {
         }
 
         Logger.info("Sending reactive profile key to \(sourceAci)")
-        store.setDate(Date(), key: sourceAci.serviceIdUppercaseString, transaction: transaction)
+        store.writeValue(Date(), forKey: sourceAci.serviceIdUppercaseString, tx: transaction)
 
         let contactThread = TSContactThread.getOrCreateThread(
             withContactAddress: SignalServiceAddress(sourceAci),

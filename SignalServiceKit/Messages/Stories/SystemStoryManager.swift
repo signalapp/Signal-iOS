@@ -66,9 +66,9 @@ public class SystemStoryManager: SystemStoryManagerProtocol {
     private let messageProcessor: any Shims.MessageProcessor
     private let storyMessageFactory: OnboardingStoryManagerStoryMessageFactory.Type
 
-    private let kvStore = KeyValueStore(collection: "OnboardingStory")
-    private let overlayKvStore = KeyValueStore(collection: "StoryViewerOnboardingOverlay")
-    private let groupStoryEducationStore = KeyValueStore(collection: "GroupStoryEducation")
+    private let kvStore = NewKeyValueStore(collection: "OnboardingStory")
+    private let overlayKvStore = NewKeyValueStore(collection: "StoryViewerOnboardingOverlay")
+    private let groupStoryEducationStore = NewKeyValueStore(collection: "GroupStoryEducation")
 
     private let taskQueue = SerialTaskQueue()
 
@@ -180,24 +180,25 @@ public class SystemStoryManager: SystemStoryManagerProtocol {
     // MARK: Group story education
 
     public func isGroupStoryEducationSheetViewed(tx: DBReadTransaction) -> Bool {
-        return groupStoryEducationStore.hasValue(
-            Constants.kvStoreGroupStoryEducationSheetViewedKey,
-            transaction: tx,
-        )
+        return groupStoryEducationStore.fetchValue(
+            Bool.self,
+            forKey: Constants.kvStoreGroupStoryEducationSheetViewedKey,
+            tx: tx,
+        ) == true
     }
 
     public func setGroupStoryEducationSheetViewed(tx: DBWriteTransaction) {
-        groupStoryEducationStore.setBool(
+        groupStoryEducationStore.writeValue(
             true,
-            key: Constants.kvStoreGroupStoryEducationSheetViewedKey,
-            transaction: tx,
+            forKey: Constants.kvStoreGroupStoryEducationSheetViewedKey,
+            tx: tx,
         )
     }
 
     // MARK: OnboardingOverlay state
 
     public func isOnboardingOverlayViewed(transaction: DBReadTransaction) -> Bool {
-        if overlayKvStore.getBool(Constants.kvStoreOnboardingOverlayViewedKey, defaultValue: false, transaction: transaction) {
+        if overlayKvStore.fetchValue(Bool.self, forKey: Constants.kvStoreOnboardingOverlayViewedKey, tx: transaction) == true {
             return true
         }
 
@@ -211,7 +212,7 @@ public class SystemStoryManager: SystemStoryManagerProtocol {
     }
 
     public func setOnboardingOverlayViewed(value: Bool, transaction: DBWriteTransaction) {
-        overlayKvStore.setBool(value, key: Constants.kvStoreOnboardingOverlayViewedKey, transaction: transaction)
+        overlayKvStore.writeValue(value, forKey: Constants.kvStoreOnboardingOverlayViewedKey, tx: transaction)
     }
 
     // MARK: Hidden State
@@ -583,14 +584,14 @@ public class SystemStoryManager: SystemStoryManagerProtocol {
     // MARK: Onboarding Story Read Status
 
     private func onboardingStoryReadStatus(transaction: DBReadTransaction) -> Bool {
-        return kvStore.getBool(Constants.kvStoreOnboardingStoryIsReadKey, defaultValue: false, transaction: transaction)
+        return kvStore.fetchValue(Bool.self, forKey: Constants.kvStoreOnboardingStoryIsReadKey, tx: transaction) ?? false
     }
 
     private func setOnboardingStoryRead(transaction: DBWriteTransaction, updateStorageService: Bool) throws {
         guard !onboardingStoryReadStatus(transaction: transaction) else {
             return
         }
-        kvStore.setBool(true, key: Constants.kvStoreOnboardingStoryIsReadKey, transaction: transaction)
+        kvStore.writeValue(true, forKey: Constants.kvStoreOnboardingStoryIsReadKey, tx: transaction)
         if updateStorageService {
             SSKEnvironment.shared.storageServiceManagerRef.recordPendingLocalAccountUpdates()
         }
@@ -613,8 +614,7 @@ public class SystemStoryManager: SystemStoryManagerProtocol {
 
     private func onboardingStoryViewStatus(transaction: DBReadTransaction) -> OnboardingStoryViewStatus {
         guard
-            let rawStatus = kvStore.getData(Constants.kvStoreOnboardingStoryViewStatusKey, transaction: transaction),
-            let status = try? JSONDecoder().decode(OnboardingStoryViewStatus.self, from: rawStatus)
+            let status = try? kvStore.fetchJSONAsValue(OnboardingStoryViewStatus.self, forKey: Constants.kvStoreOnboardingStoryViewStatusKey, tx: transaction)
         else {
             return OnboardingStoryViewStatus(status: .notViewed, viewedTimestamp: nil)
         }
@@ -622,10 +622,10 @@ public class SystemStoryManager: SystemStoryManagerProtocol {
     }
 
     private func setOnboardingStoryViewedOnAnotherDevice(transaction: DBWriteTransaction) throws {
-        try kvStore.setData(
-            JSONEncoder().encode(OnboardingStoryViewStatus(status: .viewedOnAnotherDevice, viewedTimestamp: nil)),
-            key: Constants.kvStoreOnboardingStoryViewStatusKey,
-            transaction: transaction,
+        kvStore.writeValueAsJSON(
+            OnboardingStoryViewStatus(status: .viewedOnAnotherDevice, viewedTimestamp: nil),
+            forKey: Constants.kvStoreOnboardingStoryViewStatusKey,
+            tx: transaction,
         )
         NotificationCenter.default.postOnMainThread(name: .onboardingStoryStateDidChange, object: nil)
     }
@@ -639,10 +639,10 @@ public class SystemStoryManager: SystemStoryManagerProtocol {
         guard oldStatus.status == .notViewed else {
             return
         }
-        try kvStore.setData(
-            JSONEncoder().encode(OnboardingStoryViewStatus(status: .viewedOnThisDevice, viewedTimestamp: timestamp)),
-            key: Constants.kvStoreOnboardingStoryViewStatusKey,
-            transaction: transaction,
+        kvStore.writeValueAsJSON(
+            OnboardingStoryViewStatus(status: .viewedOnThisDevice, viewedTimestamp: timestamp),
+            forKey: Constants.kvStoreOnboardingStoryViewStatusKey,
+            tx: transaction,
         )
         if shouldUpdateStorageService {
             SSKEnvironment.shared.storageServiceManagerRef.recordPendingLocalAccountUpdates()
@@ -662,8 +662,7 @@ public class SystemStoryManager: SystemStoryManagerProtocol {
 
     private func onboardingStoryDownloadStatus(transaction: DBReadTransaction) -> OnboardingStoryDownloadStatus {
         guard
-            let rawStatus = kvStore.getData(Constants.kvStoreOnboardingStoryDownloadStatusKey, transaction: transaction),
-            let status = try? JSONDecoder().decode(OnboardingStoryDownloadStatus.self, from: rawStatus)
+            let status = try? kvStore.fetchJSONAsValue(OnboardingStoryDownloadStatus.self, forKey: Constants.kvStoreOnboardingStoryDownloadStatusKey, tx: transaction)
         else {
             return .requiresDownload
         }
@@ -675,10 +674,10 @@ public class SystemStoryManager: SystemStoryManagerProtocol {
         transaction: DBWriteTransaction,
     ) throws {
         let status = OnboardingStoryDownloadStatus(messageUniqueIds: messageUniqueIds)
-        try kvStore.setData(
-            JSONEncoder().encode(status),
-            key: Constants.kvStoreOnboardingStoryDownloadStatusKey,
-            transaction: transaction,
+        kvStore.writeValueAsJSON(
+            status,
+            forKey: Constants.kvStoreOnboardingStoryDownloadStatusKey,
+            tx: transaction,
         )
         DispatchQueue.main.async {
             self.beginObservingOnboardingStoryEventsIfNeeded(downloadStatus: status)
@@ -690,11 +689,11 @@ public class SystemStoryManager: SystemStoryManagerProtocol {
 
     public func areSystemStoriesHidden(transaction: DBReadTransaction) -> Bool {
         // No need to make this serial with the other calls, db transactions cover us.
-        kvStore.getBool(Constants.kvStoreHiddenStateKey, defaultValue: false, transaction: transaction)
+        return kvStore.fetchValue(Bool.self, forKey: Constants.kvStoreHiddenStateKey, tx: transaction) ?? false
     }
 
     private func setSystemStoryHidden(_ hidden: Bool, transaction: DBWriteTransaction) {
-        kvStore.setBool(hidden, key: Constants.kvStoreHiddenStateKey, transaction: transaction)
+        kvStore.writeValue(hidden, forKey: Constants.kvStoreHiddenStateKey, tx: transaction)
         NotificationCenter.default.postOnMainThread(name: .onboardingStoryStateDidChange, object: nil)
     }
 

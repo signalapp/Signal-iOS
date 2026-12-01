@@ -55,9 +55,7 @@ public protocol SyncManager {
 // MARK: -
 
 public class SyncManagerImpl: SyncManager {
-    private static var keyValueStore: KeyValueStore {
-        KeyValueStore(collection: "kTSStorageManagerOWSSyncManagerCollection")
-    }
+    private static let keyValueStore = NewKeyValueStore(collection: "kTSStorageManagerOWSSyncManagerCollection")
 
     private let contactSyncQueue = ConcurrentTaskQueue(concurrentLimit: 1)
 
@@ -182,9 +180,10 @@ public class SyncManagerImpl: SyncManager {
         let completionGuarantees = await databaseStorage.awaitableWrite { transaction -> [Guarantee<Notification>] in
             let currentAppVersion = AppVersionImpl.shared.currentAppVersion
             let syncRequestedAppVersion = {
-                Self.keyValueStore.getString(
-                    Constants.syncRequestedAppVersionKey,
-                    transaction: transaction,
+                Self.keyValueStore.fetchValue(
+                    String.self,
+                    forKey: Constants.syncRequestedAppVersionKey,
+                    tx: transaction,
                 )
             }
 
@@ -199,10 +198,10 @@ public class SyncManagerImpl: SyncManager {
             self.sendSyncRequestMessage(.contacts, transaction: transaction)
             self.sendSyncRequestMessage(.keys, transaction: transaction)
 
-            Self.keyValueStore.setString(
+            Self.keyValueStore.writeValue(
                 currentAppVersion,
-                key: Constants.syncRequestedAppVersionKey,
-                transaction: transaction,
+                forKey: Constants.syncRequestedAppVersionKey,
+                tx: transaction,
             )
 
             return [
@@ -541,7 +540,7 @@ public class SyncManagerImpl: SyncManager {
             // main app can send that request the next time in runs.
             if mode == .allSignalAccounts {
                 await SSKEnvironment.shared.databaseStorageRef.awaitableWrite { tx in
-                    Self.keyValueStore.setString(UUID().uuidString, key: Constants.fullSyncRequestIdKey, transaction: tx)
+                    Self.keyValueStore.writeValue(UUID().uuidString, forKey: Constants.fullSyncRequestIdKey, tx: tx)
                 }
             }
             return
@@ -606,7 +605,7 @@ public class SyncManagerImpl: SyncManager {
         }.awaitable()
 
         await SSKEnvironment.shared.databaseStorageRef.awaitableWrite { tx in
-            Self.keyValueStore.setData(messageHash, key: Constants.lastContactSyncKey, transaction: tx)
+            Self.keyValueStore.writeValue(messageHash, forKey: Constants.lastContactSyncKey, tx: tx)
             self.clearFullSyncRequestId(ifMatches: result.fullSyncRequestId, tx: tx)
         }
     }
@@ -625,7 +624,7 @@ public class SyncManagerImpl: SyncManager {
         // Check if there's a pending request from the NSE. Any full sync in the
         // main app can clear this flag, even if it's not started in response to
         // calling syncAllContactsIfFullSyncRequested.
-        let fullSyncRequestId = Self.keyValueStore.getString(Constants.fullSyncRequestIdKey, transaction: tx)
+        let fullSyncRequestId = Self.keyValueStore.fetchValue(String.self, forKey: Constants.fullSyncRequestIdKey, tx: tx)
 
         // However, only syncAllContactsIfFullSyncRequested-initiated requests
         // should be skipped if there's no request.
@@ -645,7 +644,7 @@ public class SyncManagerImpl: SyncManager {
         return BuildContactSyncMessageResult(
             syncFileUrl: syncFileUrl,
             fullSyncRequestId: fullSyncRequestId,
-            previousMessageHash: Self.keyValueStore.getData(Constants.lastContactSyncKey, transaction: tx),
+            previousMessageHash: Self.keyValueStore.fetchValue(Data.self, forKey: Constants.lastContactSyncKey, tx: tx),
         )
     }
 
@@ -653,13 +652,13 @@ public class SyncManagerImpl: SyncManager {
         guard let requestId else {
             return
         }
-        let storedRequestId = Self.keyValueStore.getString(Constants.fullSyncRequestIdKey, transaction: tx)
+        let storedRequestId = Self.keyValueStore.fetchValue(String.self, forKey: Constants.fullSyncRequestIdKey, tx: tx)
         // If the requestId we just finished matches the one in the database, we've
         // fulfilled the contract with the NSE. If the NSE triggers *another* sync
         // while this is outstanding, the match will fail, and we'll kick off
         // another sync at the next opportunity.
         if storedRequestId == requestId {
-            Self.keyValueStore.removeValue(forKey: Constants.fullSyncRequestIdKey, transaction: tx)
+            Self.keyValueStore.removeValue(forKey: Constants.fullSyncRequestIdKey, tx: tx)
         }
     }
 

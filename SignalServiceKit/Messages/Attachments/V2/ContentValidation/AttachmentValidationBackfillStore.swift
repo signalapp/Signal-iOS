@@ -8,7 +8,7 @@ import GRDB
 
 public class AttachmentValidationBackfillStore {
 
-    private let kvStore = KeyValueStore(collection: "AttachmentValidationBackfillStore")
+    private let kvStore = NewKeyValueStore(collection: "AttachmentValidationBackfillStore")
 
     public init() {}
 
@@ -37,12 +37,12 @@ public class AttachmentValidationBackfillStore {
     }
 
     func getLastEnqueuedBackfill(tx: DBReadTransaction) -> ValidationBackfill? {
-        return (kvStore.getInt(Constants.enqueuedUpToBackfillKey, transaction: tx))
+        return (kvStore.fetchValue(Int64.self, forKey: Constants.enqueuedUpToBackfillKey, tx: tx))
             .map(ValidationBackfill.init(rawValue:)) ?? nil
     }
 
     func setLastEnqueuedBackfill(_ newValue: ValidationBackfill, tx: DBWriteTransaction) {
-        kvStore.setInt(newValue.rawValue, key: Constants.enqueuedUpToBackfillKey, transaction: tx)
+        kvStore.writeValue(newValue.rawValue, forKey: Constants.enqueuedUpToBackfillKey, tx: tx)
     }
 
     func enqueue(attachmentId: Attachment.IDType, tx: DBWriteTransaction) {

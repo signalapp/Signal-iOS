@@ -23,7 +23,7 @@ public class SignalProxy: NSObject {
 
     private static let relayServer = RelayServer()
 
-    private static let keyValueStore = KeyValueStore(collection: "SignalProxy")
+    private static let keyValueStore = NewKeyValueStore(collection: "SignalProxy")
     private static let proxyHostKey = "proxyHostKey"
     private static let proxyUseKey = "proxyUseKey"
 
@@ -32,8 +32,8 @@ public class SignalProxy: NSObject {
         let useProxyToStore = hostToStore == nil ? false : useProxy
         owsAssertDebug(useProxyToStore == useProxy)
 
-        keyValueStore.setString(hostToStore, key: proxyHostKey, transaction: transaction)
-        keyValueStore.setBool(useProxyToStore, key: proxyUseKey, transaction: transaction)
+        keyValueStore.writeValue(hostToStore, forKey: proxyHostKey, tx: transaction)
+        keyValueStore.writeValue(useProxyToStore, forKey: proxyUseKey, tx: transaction)
 
         transaction.addSyncCompletion {
             self.host = hostToStore
@@ -50,8 +50,8 @@ public class SignalProxy: NSObject {
     public class func warmCaches(appReadiness: AppReadiness) {
         appReadiness.runNowOrWhenAppWillBecomeReady {
             SSKEnvironment.shared.databaseStorageRef.read { transaction in
-                host = keyValueStore.getString(proxyHostKey, transaction: transaction)
-                useProxy = keyValueStore.getBool(proxyUseKey, defaultValue: false, transaction: transaction)
+                host = keyValueStore.fetchValue(String.self, forKey: proxyHostKey, tx: transaction)
+                useProxy = keyValueStore.fetchValue(Bool.self, forKey: proxyUseKey, tx: transaction) ?? false
             }
 
             if !didAddObserver {

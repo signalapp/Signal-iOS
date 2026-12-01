@@ -13,11 +13,11 @@ public enum OWSUDError: Error {
 
 // MARK: -
 
-public enum UnidentifiedAccessMode: Int {
-    case unknown
-    case enabled
-    case disabled
-    case unrestricted
+public enum UnidentifiedAccessMode: Int64 {
+    case unknown = 0
+    case enabled = 1
+    case disabled = 2
+    case unrestricted = 3
 }
 
 // MARK: -
@@ -110,8 +110,8 @@ public protocol OWSUDManager {
 
 public class OWSUDManagerImpl: OWSUDManager {
 
-    private let keyValueStore = KeyValueStore(collection: "kUDCollection")
-    private let aciAccessStore = KeyValueStore(collection: "kUnidentifiedAccessUUIDCollection")
+    private let keyValueStore = NewKeyValueStore(collection: "kUDCollection")
+    private let aciAccessStore = NewKeyValueStore(collection: "kUnidentifiedAccessUUIDCollection")
 
     // MARK: Local Configuration State
 
@@ -153,7 +153,7 @@ public class OWSUDManagerImpl: OWSUDManager {
 
     private func unidentifiedAccessMode(for aci: Aci, tx: DBReadTransaction) -> UnidentifiedAccessMode {
         let existingValue: UnidentifiedAccessMode? = {
-            guard let rawValue = aciAccessStore.getInt(aci.serviceIdUppercaseString, transaction: tx) else {
+            guard let rawValue = aciAccessStore.fetchValue(Int64.self, forKey: aci.serviceIdUppercaseString, tx: tx) else {
                 return nil
             }
             return UnidentifiedAccessMode(rawValue: rawValue)
@@ -166,11 +166,11 @@ public class OWSUDManagerImpl: OWSUDManager {
         for aci: Aci,
         tx: DBWriteTransaction,
     ) {
-        aciAccessStore.setInt(mode.rawValue, key: aci.serviceIdUppercaseString, transaction: tx)
+        aciAccessStore.writeValue(mode.rawValue, forKey: aci.serviceIdUppercaseString, tx: tx)
     }
 
     public func fetchAllAciUakPairs(tx: DBReadTransaction) -> [Aci: SMKUDAccessKey] {
-        let acis: [Aci] = aciAccessStore.allKeys(transaction: tx).compactMap { aciString in
+        let acis: [Aci] = aciAccessStore.fetchKeys(tx: tx).compactMap { aciString in
             guard let aci = Aci.parseFrom(aciString: aciString) else {
                 return nil
             }
@@ -229,7 +229,7 @@ public class OWSUDManagerImpl: OWSUDManager {
 
     private func loadSenderCertificate(aciOnly: Bool) -> SenderCertificate? {
         let dataValue = self.db.read { tx in
-            return self.keyValueStore.getData(self.senderCertificateKey(aciOnly: aciOnly), transaction: tx)
+            return self.keyValueStore.fetchValue(Data.self, forKey: self.senderCertificateKey(aciOnly: aciOnly), tx: tx)
         }
 
         guard let dataValue else {
@@ -248,13 +248,13 @@ public class OWSUDManagerImpl: OWSUDManager {
 
     func setSenderCertificate(aciOnly: Bool, certificateData: Data) async {
         await SSKEnvironment.shared.databaseStorageRef.awaitableWrite { tx in
-            self.keyValueStore.setData(certificateData, key: self.senderCertificateKey(aciOnly: aciOnly), transaction: tx)
+            self.keyValueStore.writeValue(certificateData, forKey: self.senderCertificateKey(aciOnly: aciOnly), tx: tx)
         }
     }
 
     public func removeSenderCertificates(transaction: DBWriteTransaction) {
-        keyValueStore.removeValue(forKey: senderCertificateKey(aciOnly: true), transaction: transaction)
-        keyValueStore.removeValue(forKey: senderCertificateKey(aciOnly: false), transaction: transaction)
+        keyValueStore.removeValue(forKey: senderCertificateKey(aciOnly: true), tx: transaction)
+        keyValueStore.removeValue(forKey: senderCertificateKey(aciOnly: false), tx: transaction)
     }
 
     public func removeSenderCertificates(tx: DBWriteTransaction) {
@@ -392,7 +392,7 @@ public class OWSUDManagerImpl: OWSUDManager {
     }
 
     public func shouldAllowUnrestrictedAccessLocal(transaction: DBReadTransaction) -> Bool {
-        return self.keyValueStore.getBool(self.kUDUnrestrictedAccessKey, defaultValue: false, transaction: transaction)
+        return self.keyValueStore.fetchValue(Bool.self, forKey: self.kUDUnrestrictedAccessKey, tx: transaction) ?? false
     }
 
     public func setShouldAllowUnrestrictedAccessLocal(_ value: Bool) {
@@ -402,7 +402,7 @@ public class OWSUDManagerImpl: OWSUDManager {
     }
 
     public func setShouldAllowUnrestrictedAccessLocal(_ value: Bool, tx: DBWriteTransaction) {
-        self.keyValueStore.setBool(value, key: self.kUDUnrestrictedAccessKey, transaction: tx)
+        self.keyValueStore.writeValue(value, forKey: self.kUDUnrestrictedAccessKey, tx: tx)
 
         let accountAttributesUpdater = DependenciesBridge.shared.accountAttributesUpdater
         accountAttributesUpdater.scheduleAccountAttributesUpdate(authedAccount: .implicit, tx: tx)
@@ -413,7 +413,7 @@ public class OWSUDManagerImpl: OWSUDManager {
     private static var phoneNumberSharingModeKey: String { "phoneNumberSharingMode" }
 
     public func phoneNumberSharingMode(tx: DBReadTransaction) -> PhoneNumberSharingMode? {
-        guard let rawMode = keyValueStore.getInt(Self.phoneNumberSharingModeKey, transaction: tx) else {
+        guard let rawMode = keyValueStore.fetchValue(Int64.self, forKey: Self.phoneNumberSharingModeKey, tx: tx) else {
             return nil
         }
         return PhoneNumberSharingMode(rawValue: rawMode)
@@ -424,7 +424,7 @@ public class OWSUDManagerImpl: OWSUDManager {
         updateStorageServiceAndProfile: Bool,
         tx: DBWriteTransaction,
     ) {
-        keyValueStore.setInt(mode.rawValue, key: Self.phoneNumberSharingModeKey, transaction: tx)
+        keyValueStore.writeValue(mode.rawValue, forKey: Self.phoneNumberSharingModeKey, tx: tx)
 
         if updateStorageServiceAndProfile {
             tx.addSyncCompletion {
@@ -443,7 +443,7 @@ public class OWSUDManagerImpl: OWSUDManager {
 // MARK: -
 
 /// These are persisted to disk, so they must remain stable.
-public enum PhoneNumberSharingMode: Int {
+public enum PhoneNumberSharingMode: Int64 {
     case everybody = 0
     case nobody = 2
 

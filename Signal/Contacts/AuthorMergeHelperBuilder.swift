@@ -64,7 +64,7 @@ final class AuthorMergeHelperBuilder {
         }
     }
 
-    private func processBatch(table: AuthorDatabaseTable, nextVersion: Int) async throws -> Bool {
+    private func processBatch(table: AuthorDatabaseTable, nextVersion: Int64) async throws -> Bool {
         try await Preconditions([AppActivePrecondition(appContext: appContext)]).waitUntilSatisfied()
         let backgroundTask = OWSBackgroundTask(label: #function)
         defer { backgroundTask.end() }
@@ -73,7 +73,7 @@ final class AuthorMergeHelperBuilder {
         }
     }
 
-    private func _processBatch(table: AuthorDatabaseTable, nextVersion: Int, tx: DBWriteTransaction) throws -> Bool {
+    private func _processBatch(table: AuthorDatabaseTable, nextVersion: Int64, tx: DBWriteTransaction) throws -> Bool {
         let startTime = CACurrentMediaTime()
 
         try authorMergeHelper.checkNextVersion(nextVersion, tx: tx)
@@ -110,7 +110,7 @@ final class AuthorMergeHelperBuilder {
         }
 
         if let mostRecentRowId {
-            authorMergeHelper.nextRowIdStore.setInt64(mostRecentRowId, key: table.name, transaction: tx)
+            authorMergeHelper.nextRowIdStore.writeValue(mostRecentRowId, forKey: table.name, tx: tx)
         }
 
         let formattedDuration = String(format: "%0.1fms", (CACurrentMediaTime() - startTime) * 1000)
@@ -122,7 +122,7 @@ final class AuthorMergeHelperBuilder {
     }
 
     private func cursorForBatch(table: AuthorDatabaseTable, tx: DBReadTransaction) throws -> RowCursor {
-        let nextRowId = authorMergeHelper.nextRowIdStore.getInt64(table.name, transaction: tx)
+        let nextRowId = authorMergeHelper.nextRowIdStore.fetchValue(Int64.self, forKey: table.name, tx: tx)
         let (sqlQuery, sqlArguments) = sqlQueryForBatch(table: table, nextRowId: nextRowId)
         return try Row.fetchCursor(tx.database, sql: sqlQuery, arguments: sqlArguments)
     }

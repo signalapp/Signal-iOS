@@ -8,27 +8,28 @@ public class InactivePrimaryDeviceStore: NSObject {
         static let hasInactivePrimaryDeviceAlert: String = "hasInactivePrimaryDevice"
     }
 
-    private let kvStore: KeyValueStore
+    private let kvStore: NewKeyValueStore
 
     override public init() {
-        self.kvStore = KeyValueStore(collection: "InactivePrimaryDeviceStore")
+        self.kvStore = NewKeyValueStore(collection: "InactivePrimaryDeviceStore")
     }
 
     public func setValueForInactivePrimaryDeviceAlert(
         value: Bool,
         transaction: DBWriteTransaction,
     ) {
-        kvStore.setBool(
+        kvStore.writeValue(
             value,
-            key: StoreKeys.hasInactivePrimaryDeviceAlert,
-            transaction: transaction,
+            forKey: StoreKeys.hasInactivePrimaryDeviceAlert,
+            tx: transaction,
         )
     }
 
     public func valueForInactivePrimaryDeviceAlert(transaction: DBReadTransaction) -> Bool {
-        return kvStore.getBool(
-            StoreKeys.hasInactivePrimaryDeviceAlert,
-            transaction: transaction,
+        return kvStore.fetchValue(
+            Bool.self,
+            forKey: StoreKeys.hasInactivePrimaryDeviceAlert,
+            tx: transaction,
         ) ?? false
     }
 }

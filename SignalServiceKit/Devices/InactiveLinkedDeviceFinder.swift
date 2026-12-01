@@ -50,7 +50,7 @@ class InactiveLinkedDeviceFinderImpl: InactiveLinkedDeviceFinder {
     private let dateProvider: DateProvider
     private let db: any DB
     private let deviceStore: OWSDeviceStore
-    private let kvStore: KeyValueStore
+    private let kvStore: NewKeyValueStore
     private let remoteConfigProvider: any RemoteConfigProvider
     private let tsAccountManager: TSAccountManager
 
@@ -72,13 +72,13 @@ class InactiveLinkedDeviceFinderImpl: InactiveLinkedDeviceFinder {
         self.dateProvider = dateProvider
         self.db = db
         self.deviceStore = deviceStore
-        self.kvStore = KeyValueStore(collection: "InactiveLinkedDeviceFinderImpl")
+        self.kvStore = NewKeyValueStore(collection: "InactiveLinkedDeviceFinderImpl")
         self.remoteConfigProvider = remoteConfigProvider
         self.tsAccountManager = tsAccountManager
     }
 
     func findLeastActiveLinkedDevice(tx: DBReadTransaction) -> InactiveLinkedDevice? {
-        if kvStore.hasValue(StoreKeys.isPermanentlyDisabled, transaction: tx) {
+        if kvStore.fetchValue(Bool.self, forKey: StoreKeys.isPermanentlyDisabled, tx: tx) == true {
             // Short-circuit if we've been disabled.
             return nil
         }
@@ -111,12 +111,12 @@ class InactiveLinkedDeviceFinderImpl: InactiveLinkedDeviceFinder {
     }
 
     func permanentlyDisableFinders(tx: DBWriteTransaction) {
-        kvStore.setBool(true, key: StoreKeys.isPermanentlyDisabled, transaction: tx)
+        kvStore.writeValue(true, forKey: StoreKeys.isPermanentlyDisabled, tx: tx)
     }
 
 #if TESTABLE_BUILD
     func reenablePermanentlyDisabledFinders(tx: DBWriteTransaction) {
-        kvStore.removeValue(forKey: StoreKeys.isPermanentlyDisabled, transaction: tx)
+        kvStore.removeValue(forKey: StoreKeys.isPermanentlyDisabled, tx: tx)
     }
 #endif
 }

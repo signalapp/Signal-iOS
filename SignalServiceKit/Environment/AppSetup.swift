@@ -424,7 +424,7 @@ extension AppSetup.GlobalsContinuation {
         let accountKeyStore = AccountKeyStore(
             backupSettingsStore: backupSettingsStore,
         )
-        let svrAuthCredentialKvStore = KeyValueStore(collection: "SVR2AuthCredential")
+        let svrAuthCredentialKvStore = NewKeyValueStore(collection: "SVR2AuthCredential")
         let svrAuthCredentialLocalStore = SVRAuthCredentialLocalStore(kvStore: svrAuthCredentialKvStore)
         let svrAuthCredentialCloudStore = SVRAuthCredentialCloudStore(credentialsKey: "signal_svr2_credentials")
         let svrAuthCredentialManager = SVRAuthCredentialManager(

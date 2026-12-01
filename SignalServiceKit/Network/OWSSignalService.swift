@@ -11,7 +11,7 @@ extension Notification.Name {
 }
 
 public class OWSSignalService: OWSSignalServiceProtocol {
-    private let keyValueStore = KeyValueStore(collection: "kTSStorageManager_OWSSignalService")
+    private let keyValueStore = NewKeyValueStore(collection: "kTSStorageManager_OWSSignalService")
     private let libsignalNet: Net?
 
     @Atomic public private(set) var isCensorshipCircumventionActive: Bool = false {
@@ -430,59 +430,60 @@ public class OWSSignalService: OWSSignalServiceProtocol {
 
     private func readIsCensorshipCircumventionManuallyActivated() -> Bool {
         return SSKEnvironment.shared.databaseStorageRef.read { transaction in
-            return self.keyValueStore.getBool(
-                Constants.isCensorshipCircumventionManuallyActivatedKey,
-                defaultValue: false,
-                transaction: transaction,
-            )
+            return self.keyValueStore.fetchValue(
+                Bool.self,
+                forKey: Constants.isCensorshipCircumventionManuallyActivatedKey,
+                tx: transaction,
+            ) ?? false
         }
     }
 
     private func writeIsCensorshipCircumventionManuallyActivated(_ value: Bool) {
         SSKEnvironment.shared.databaseStorageRef.write { transaction in
-            self.keyValueStore.setBool(
+            self.keyValueStore.writeValue(
                 value,
-                key: Constants.isCensorshipCircumventionManuallyActivatedKey,
-                transaction: transaction,
+                forKey: Constants.isCensorshipCircumventionManuallyActivatedKey,
+                tx: transaction,
             )
         }
     }
 
     private func readIsCensorshipCircumventionManuallyDisabled() -> Bool {
         return SSKEnvironment.shared.databaseStorageRef.read { transaction in
-            return self.keyValueStore.getBool(
-                Constants.isCensorshipCircumventionManuallyDisabledKey,
-                defaultValue: false,
-                transaction: transaction,
-            )
+            return self.keyValueStore.fetchValue(
+                Bool.self,
+                forKey: Constants.isCensorshipCircumventionManuallyDisabledKey,
+                tx: transaction,
+            ) ?? false
         }
     }
 
     private func writeIsCensorshipCircumventionManuallyDisabled(_ value: Bool) {
         SSKEnvironment.shared.databaseStorageRef.write { transaction in
-            self.keyValueStore.setBool(
+            self.keyValueStore.writeValue(
                 value,
-                key: Constants.isCensorshipCircumventionManuallyDisabledKey,
-                transaction: transaction,
+                forKey: Constants.isCensorshipCircumventionManuallyDisabledKey,
+                tx: transaction,
             )
         }
     }
 
     private func readCensorshipCircumventionCountryCode() -> String? {
         return SSKEnvironment.shared.databaseStorageRef.read { transaction in
-            return self.keyValueStore.getString(
-                Constants.manualCensorshipCircumventionCountryCodeKey,
-                transaction: transaction,
+            return self.keyValueStore.fetchValue(
+                String.self,
+                forKey: Constants.manualCensorshipCircumventionCountryCodeKey,
+                tx: transaction,
             )
         }
     }
 
     private func writeManualCensorshipCircumventionCountryCode(_ value: String?) {
         SSKEnvironment.shared.databaseStorageRef.write { transaction in
-            self.keyValueStore.setString(
+            self.keyValueStore.writeValue(
                 value,
-                key: Constants.manualCensorshipCircumventionCountryCodeKey,
-                transaction: transaction,
+                forKey: Constants.manualCensorshipCircumventionCountryCodeKey,
+                tx: transaction,
             )
         }
     }

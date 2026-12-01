@@ -45,14 +45,14 @@ import GRDB
 /// we can run our non-blocking migration again, such that by the time we
 /// get to (2), the phone number no longer requires a migration.
 public struct AuthorMergeHelper {
-    private let metadataStore: KeyValueStore
-    public let nextRowIdStore: KeyValueStore
+    private let metadataStore: NewKeyValueStore
+    public let nextRowIdStore: NewKeyValueStore
     private let phoneNumberMissingAciStore: NewKeyValueStore
     private let phoneNumberJustLearnedAciStore: NewKeyValueStore
 
     public init() {
-        self.metadataStore = KeyValueStore(collection: "AuthorMergeMetadata")
-        self.nextRowIdStore = KeyValueStore(collection: "AuthorMergeNextRowId")
+        self.metadataStore = NewKeyValueStore(collection: "AuthorMergeMetadata")
+        self.nextRowIdStore = NewKeyValueStore(collection: "AuthorMergeNextRowId")
         self.phoneNumberMissingAciStore = NewKeyValueStore(collection: "AuthorMergeMissingAci")
         self.phoneNumberJustLearnedAciStore = NewKeyValueStore(collection: "AuthorMergeJustLearnedAci")
     }
@@ -93,10 +93,10 @@ public struct AuthorMergeHelper {
         phoneNumberJustLearnedAciStore.writeValue(Data(), forKey: phoneNumber, tx: tx)
         // We increment the next version, thereby invalidating the current version
         // (if it matches) and any in-progress operation (which must be restarted).
-        metadataStore.setInt(nextVersion(tx: tx) + 1, key: Constants.nextVersionKey, transaction: tx)
+        metadataStore.writeValue(nextVersion(tx: tx) + 1, forKey: Constants.nextVersionKey, tx: tx)
         // We also clear `nextRowIdStore` so that we start at the beginning of each
         // table on the next attempt.
-        nextRowIdStore.removeAll(transaction: tx)
+        nextRowIdStore.removeAll(tx: tx)
     }
 
     /// We found a `phoneNumber` without an ACI, so add it to the lookup table.
@@ -122,24 +122,24 @@ public struct AuthorMergeHelper {
     /// the phone numbers can be trusted for skipping blocking migrations. If
     /// `nextVersion > currentVersion`, then there might be some phone numbers
     /// we're in the process of cleaning up in a background migration.
-    public func currentVersion(tx: DBReadTransaction) -> Int {
-        return metadataStore.getInt(Constants.currentVersionKey, defaultValue: 0, transaction: tx)
+    public func currentVersion(tx: DBReadTransaction) -> Int64 {
+        return metadataStore.fetchValue(Int64.self, forKey: Constants.currentVersionKey, tx: tx) ?? 0
     }
 
     /// Marks that we just finished a particular version of the table.
-    public func setCurrentVersion(nextVersion: Int, tx: DBWriteTransaction) throws {
+    public func setCurrentVersion(nextVersion: Int64, tx: DBWriteTransaction) throws {
         try checkNextVersion(nextVersion, tx: tx)
-        metadataStore.setInt(nextVersion, key: Constants.currentVersionKey, transaction: tx)
+        metadataStore.writeValue(nextVersion, forKey: Constants.currentVersionKey, tx: tx)
         for key in phoneNumberJustLearnedAciStore.fetchKeys(tx: tx) {
             phoneNumberMissingAciStore.removeValue(forKey: key, tx: tx)
         }
     }
 
-    public func nextVersion(tx: DBReadTransaction) -> Int {
-        return metadataStore.getInt(Constants.nextVersionKey, defaultValue: 1, transaction: tx)
+    public func nextVersion(tx: DBReadTransaction) -> Int64 {
+        return metadataStore.fetchValue(Int64.self, forKey: Constants.nextVersionKey, tx: tx) ?? 1
     }
 
-    public func checkNextVersion(_ nextVersion: Int, tx: DBReadTransaction) throws {
+    public func checkNextVersion(_ nextVersion: Int64, tx: DBReadTransaction) throws {
         guard nextVersion == self.nextVersion(tx: tx) else {
             throw VersionError.nextVersionChanged
         }
