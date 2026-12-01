@@ -74,24 +74,26 @@ final class CallQualitySurveyRatingViewController: CallQualitySurveySheetViewCon
         tintColor: UIColor,
         label text: String,
         action: @escaping () -> Void,
-    ) -> UIView {
-        var config = UIButton.Configuration.gray()
+    ) -> UIStackView {
+        let buttonImageSize: CGFloat = 36
+        let buttonSize: CGFloat = 72
+
+        var config: UIButton.Configuration
+        if #available(iOS 26, *) {
+            config = .prominentClearGlass()
+        } else {
+            config = .gray()
+            config.baseBackgroundColor = .Signal.secondaryGroupedBackground
+        }
         config.cornerStyle = .capsule
-        config.baseBackgroundColor = .Signal.secondaryGroupedBackground
+        config.setImage(UIImage(resource: image), imageSize: .square(buttonImageSize))
+        config.baseForegroundColor = tintColor
+        config.contentInsets = .init(margin: (buttonSize - buttonImageSize) / 2)
 
         let button = UIButton(
             configuration: config,
             primaryAction: .init { _ in action() },
         )
-        button.autoSetDimensions(to: .square(72))
-
-        let imageView = UIImageView(image: UIImage(resource: image))
-        button.addSubview(imageView)
-        imageView.autoCenterInSuperview()
-        imageView.autoSetDimensions(to: .square(36))
-        imageView.contentMode = .scaleAspectFit
-        imageView.tintColor = tintColor
-        imageView.isUserInteractionEnabled = false
 
         let label = UILabel()
         label.text = text
@@ -99,7 +101,7 @@ final class CallQualitySurveyRatingViewController: CallQualitySurveySheetViewCon
         label.textColor = .Signal.label
         label.numberOfLines = 2
         label.textAlignment = .center
-        label.autoSetDimension(.width, toSize: 144)
+        label.autoSetDimension(.width, toSize: buttonSize * 2)
 
         let stackView = UIStackView(arrangedSubviews: [button, label])
         stackView.axis = .vertical

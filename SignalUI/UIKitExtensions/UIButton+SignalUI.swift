@@ -338,6 +338,21 @@ public extension UIButton.Configuration {
 
         return configuration
     }
+
+    /// Use this method when you need button's image to have a size other than button's native size.
+    /// - parameter image Source image. Image resource should have `Preserve Vector Data` checked for best results.
+    /// - parameter imageSize New image size in points.
+    /// - parameter renderingMode Specify a non-nil value if you want to override source image's rendering mode.
+    mutating func setImage(_ image: UIImage, imageSize: CGSize, renderingModeOverride: UIImage.RenderingMode? = nil) {
+        guard image.size != imageSize, renderingModeOverride == nil else {
+            self.image = image
+            return
+        }
+        let imageRenderer = UIGraphicsImageRenderer(size: imageSize)
+        self.image = imageRenderer.image { _ in
+            image.draw(in: CGRect(origin: .zero, size: imageSize))
+        }.withRenderingMode(renderingModeOverride ?? image.renderingMode)
+    }
 }
 
 // MARK: - UIBarButtonItem
