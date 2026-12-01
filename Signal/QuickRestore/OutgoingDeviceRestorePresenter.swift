@@ -116,7 +116,7 @@ class OutgoingDeviceRestorePresenter: OutgoingDeviceRestoreInitialPresenter {
     }
 
     @MainActor
-    private func pushBackupPropmtViewController(presentingViewController: UIViewController) async -> Bool {
+    private func pushBackupPromptViewController(presentingViewController: UIViewController) async -> Bool {
 
         let (
             backupPlan,
@@ -230,7 +230,7 @@ class OutgoingDeviceRestorePresenter: OutgoingDeviceRestoreInitialPresenter {
                 return
             }
 
-            if await pushBackupPropmtViewController(presentingViewController: presentingViewController) {
+            if await pushBackupPromptViewController(presentingViewController: presentingViewController) {
                 internalNavigationController.dismiss(animated: true)
                 Task { @MainActor [self] in
                     SignalApp.shared.showAppSettings(
