@@ -188,7 +188,7 @@ public class SignalApp {
     func presentConversationForThread(
         threadUniqueId: String,
         action: ConversationViewAction = .none,
-        focusMessageId: String? = nil,
+        focusMessage: ConversationFocusMessage? = nil,
         animated: Bool,
     ) {
         guard let homeTabBarController else {
@@ -202,7 +202,7 @@ public class SignalApp {
             homeTabBarController.presentThread(
                 threadUniqueId: threadUniqueId,
                 action: action,
-                focusMessageId: focusMessageId,
+                focusMessage: focusMessage,
                 animated: animated,
             )
         }
@@ -232,7 +232,7 @@ public class SignalApp {
             homeTabBarController.presentThread(
                 threadUniqueId: threadUniqueId,
                 action: .none,
-                focusMessageId: nil,
+                focusMessage: nil,
                 animated: false,
             )
             sendMediaNavigationController.dismiss(animated: animated)
@@ -243,7 +243,7 @@ public class SignalApp {
         homeTabBarController.presentThread(
             threadUniqueId: threadUniqueId,
             action: .none,
-            focusMessageId: nil,
+            focusMessage: nil,
             animated: animated,
         )
     }

@@ -487,7 +487,7 @@ class HomeTabBarController: UITabBarController, UINavigationControllerDelegate, 
     func presentThread(
         threadUniqueId: String,
         action: ConversationViewAction,
-        focusMessageId: String?,
+        focusMessage: ConversationFocusMessage?,
         animated: Bool,
     ) {
         if selectedHomeTab != .chatList {
@@ -496,7 +496,7 @@ class HomeTabBarController: UITabBarController, UINavigationControllerDelegate, 
                     self.presentThread(
                         threadUniqueId: threadUniqueId,
                         action: action,
-                        focusMessageId: focusMessageId,
+                        focusMessage: focusMessage,
                         animated: animated,
                     )
                 }
@@ -516,11 +516,12 @@ class HomeTabBarController: UITabBarController, UINavigationControllerDelegate, 
                 navigationController.popToViewController(selectedConversationVC, animated: animated)
             }
 
-            if let focusMessageId {
+            if let focusMessage {
                 selectedConversationVC.ensureInteractionLoadedThenScrollToInteraction(
-                    focusMessageId,
+                    focusMessage.messageId,
                     alignment: .centerIfNotEntirelyOnScreen,
                     isAnimated: animated,
+                    shouldHighlight: focusMessage.shouldHighlight,
                 )
             }
 
@@ -544,7 +545,7 @@ class HomeTabBarController: UITabBarController, UINavigationControllerDelegate, 
                     transaction: tx,
                 ),
                 action: action,
-                focusMessageId: focusMessageId,
+                focusMessage: focusMessage,
                 tx: tx,
             )
         }

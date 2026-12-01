@@ -414,6 +414,7 @@ class CVLoadCoordinator: NSObject {
         onScreenPercentage: CGFloat,
         alignment: ScrollAlignment,
         isAnimated: Bool,
+        shouldHighlight: Bool,
     ) {
         AssertIsOnMainThread()
 
@@ -422,6 +423,7 @@ class CVLoadCoordinator: NSObject {
             onScreenPercentage: onScreenPercentage,
             alignment: alignment,
             isAnimated: isAnimated,
+            shouldHighlight: shouldHighlight,
         )
         loadIfNecessary()
     }

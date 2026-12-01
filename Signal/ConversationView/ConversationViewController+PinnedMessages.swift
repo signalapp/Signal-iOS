@@ -54,6 +54,7 @@ extension ConversationViewController {
             currentPin.uniqueId,
             alignment: .centerIfNotEntirelyOnScreen,
             isAnimated: true,
+            shouldHighlight: true,
         )
     }
 
@@ -353,6 +354,7 @@ extension ConversationViewController {
             targetMessage.uniqueId,
             alignment: .centerIfNotEntirelyOnScreen,
             isAnimated: true,
+            shouldHighlight: true,
         )
     }
 

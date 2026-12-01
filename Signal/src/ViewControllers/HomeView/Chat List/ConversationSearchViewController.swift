@@ -313,7 +313,7 @@ class ConversationSearchViewController:
             let threadViewModel = searchResult.threadViewModel
             SignalApp.shared.presentConversationForThread(
                 threadUniqueId: threadViewModel.threadUniqueId,
-                focusMessageId: searchResult.messageId,
+                focusMessage: searchResult.messageId.map { ConversationFocusMessage(messageId: $0, shouldHighlight: true) },
                 animated: true,
             )
         }

@@ -207,6 +207,7 @@ struct CVLoadRequest {
             onScreenPercentage: CGFloat,
             alignment: ScrollAlignment,
             isAnimated: Bool,
+            shouldHighlight: Bool,
         ) {
             AssertIsOnMainThread()
 
@@ -215,6 +216,7 @@ struct CVLoadRequest {
                     interactionId: interactionId,
                     onScreenPercentage: onScreenPercentage,
                     alignment: alignment,
+                    shouldHighlight: shouldHighlight,
                 ),
                 isAnimated: isAnimated,
             )

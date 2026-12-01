@@ -368,6 +368,7 @@ extension ConversationViewController {
             onScreenPercentage: 1,
             alignment: .centerIfNotEntirelyOnScreen,
             isAnimated: true,
+            shouldHighlight: true,
         )
     }
 

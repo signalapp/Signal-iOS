@@ -1471,6 +1471,7 @@ extension ConversationViewController: CVComponentDelegate {
             pollInteractionUniqueId,
             alignment: .centerIfNotEntirelyOnScreen,
             isAnimated: true,
+            shouldHighlight: true,
         )
     }
 
@@ -1529,6 +1530,7 @@ extension ConversationViewController: CVComponentDelegate {
             pinnedMessageUniqueId,
             alignment: .centerIfNotEntirelyOnScreen,
             isAnimated: true,
+            shouldHighlight: true,
         )
     }
 

@@ -217,7 +217,7 @@ public class NotificationActionHandler {
         }
         SignalApp.shared.presentConversationForThread(
             threadUniqueId: threadId,
-            focusMessageId: userInfo.messageId,
+            focusMessage: userInfo.messageId.map { ConversationFocusMessage(messageId: $0, shouldHighlight: false) },
             animated: CurrentAppContext().isMainAppAndActiveIsolated,
         )
     }

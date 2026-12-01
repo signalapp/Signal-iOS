@@ -451,6 +451,7 @@ class CVMessageSwipeActionState {
 // CVC.viewDidAppear() is called.
 struct CVInitialScrollState {
     let focusMessageId: String?
+    var needsFocusMessageHighlight: Bool
 }
 
 // Records whether or not the conversation view

@@ -45,13 +45,13 @@ extension ChatListViewController {
     func presentThread(
         threadUniqueId: String,
         action: ConversationViewAction = .none,
-        focusMessageId: String? = nil,
+        focusMessage: ConversationFocusMessage? = nil,
         animated: Bool,
     ) {
         homeTabBarController?.presentThread(
             threadUniqueId: threadUniqueId,
             action: action,
-            focusMessageId: focusMessageId,
+            focusMessage: focusMessage,
             animated: animated,
         )
     }

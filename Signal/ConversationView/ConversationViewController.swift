@@ -33,6 +33,11 @@ enum ConversationViewAction {
     case privateReply
 }
 
+struct ConversationFocusMessage {
+    let messageId: String
+    let shouldHighlight: Bool
+}
+
 final class ConversationViewController: OWSViewController, OWSNavigationChildController,
     UIAdaptivePresentationControllerDelegate, UIContextMenuInteractionDelegate, UIDocumentPickerDelegate,
     UINavigationControllerDelegate, UIScrollViewDelegate, UIGestureRecognizerDelegate,
@@ -80,7 +85,7 @@ final class ConversationViewController: OWSViewController, OWSNavigationChildCon
     static func load(
         threadViewModel: ThreadViewModel,
         action: ConversationViewAction,
-        focusMessageId: String?,
+        focusMessage: ConversationFocusMessage?,
         tx: DBReadTransaction,
     ) -> ConversationViewController {
         let thread = threadViewModel.threadRecord
@@ -90,22 +95,16 @@ final class ConversationViewController: OWSViewController, OWSNavigationChildCon
         let interactionFinder = InteractionFinder(threadUniqueId: thread.uniqueId)
         let oldestUnreadMessage = try? interactionFinder.oldestUnreadInteraction(transaction: tx)
 
+        // In order of priority, scroll to focus message, unread divider,
+        // or latest visible interaction.
         let loadAroundMessageId: String?
-        let scrollToMessageId: String?
 
-        if let focusMessageId {
-            loadAroundMessageId = focusMessageId
-            scrollToMessageId = focusMessageId
+        if let focusMessage {
+            loadAroundMessageId = focusMessage.messageId
         } else if let oldestUnreadMessage {
             loadAroundMessageId = oldestUnreadMessage.uniqueId
-            // Set this to `nil` so that we scroll to the unread divider.
-            scrollToMessageId = nil
         } else {
-            // If we're not scrolling to a specific message AND we don't have any
-            // unread messages, try to focus on the last visible interaction.
-            let lastVisibleMessageId = Self.lastVisibleInteractionId(for: threadViewModel.threadRecord, tx: tx)
-            loadAroundMessageId = lastVisibleMessageId
-            scrollToMessageId = lastVisibleMessageId
+            loadAroundMessageId = Self.lastVisibleInteractionId(for: threadViewModel.threadRecord, tx: tx)
         }
 
         let chatColor = Self.loadChatColor(for: thread, tx: tx)
@@ -124,7 +123,7 @@ final class ConversationViewController: OWSViewController, OWSNavigationChildCon
             action: action,
             conversationStyle: conversationStyle,
             loadAroundMessageId: loadAroundMessageId,
-            scrollToMessageId: scrollToMessageId,
+            focusMessage: focusMessage,
             oldestUnreadMessage: oldestUnreadMessage,
             chatColor: chatColor,
             wallpaperViewBuilder: wallpaperViewBuilder,
@@ -150,7 +149,7 @@ final class ConversationViewController: OWSViewController, OWSNavigationChildCon
         action: ConversationViewAction,
         conversationStyle: ConversationStyle,
         loadAroundMessageId: String?,
-        scrollToMessageId: String?,
+        focusMessage: ConversationFocusMessage?,
         oldestUnreadMessage: TSInteraction?,
         chatColor: ColorOrGradientSetting,
         wallpaperViewBuilder: WallpaperViewBuilder?,
@@ -182,7 +181,7 @@ final class ConversationViewController: OWSViewController, OWSNavigationChildCon
 
         actionOnOpen = action
 
-        recordInitialScrollState(scrollToMessageId)
+        recordInitialScrollState(focusMessage)
 
         loadCoordinator.configure(
             delegate: self,

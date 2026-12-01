@@ -597,7 +597,7 @@ class MediaPageViewController: UIPageViewController {
         dismissSelf(animated: true) {
             SignalApp.shared.presentConversationForThread(
                 threadUniqueId: mediaItem.message.uniqueThreadId,
-                focusMessageId: mediaItem.message.uniqueId,
+                focusMessage: ConversationFocusMessage(messageId: mediaItem.message.uniqueId, shouldHighlight: true),
                 animated: true,
             )
         }

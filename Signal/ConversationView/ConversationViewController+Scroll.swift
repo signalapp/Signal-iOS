@@ -37,7 +37,7 @@ struct CVScrollAction: Equatable, CustomStringConvertible {
     // or that implicit in the value?
     enum Action: Equatable, CustomStringConvertible {
         case none
-        case scrollTo(interactionId: String, onScreenPercentage: CGFloat, alignment: ScrollAlignment)
+        case scrollTo(interactionId: String, onScreenPercentage: CGFloat, alignment: ScrollAlignment, shouldHighlight: Bool)
         case bottomOfLoadWindow
         case initialPosition
         case bottomForNewMessage
@@ -48,7 +48,7 @@ struct CVScrollAction: Equatable, CustomStringConvertible {
             switch self {
             case .none:
                 return "none"
-            case .scrollTo(let interactionId, _, _):
+            case .scrollTo(let interactionId, _, _, _):
                 return "scrollTo(\(interactionId))"
             case .bottomOfLoadWindow:
                 return "bottomOfLoadWindow"
@@ -82,9 +82,11 @@ extension ConversationViewController {
         switch scrollAction.action {
         case .none:
             break
-        case .scrollTo(let interactionId, let onScreenPercentage, let alignment):
+        case .scrollTo(let interactionId, let onScreenPercentage, let alignment, let shouldHighlight):
             if let indexPath = self.indexPath(forInteractionUniqueId: interactionId) {
-                viewState.highlightedMessageId = interactionId
+                if shouldHighlight {
+                    viewState.highlightedMessageId = interactionId
+                }
 
                 // TODO: Set position and animated.
                 scrollToInteraction(
@@ -130,16 +132,14 @@ extension ConversationViewController {
 
         // TODO: Should we load any of these interactions before we scroll?
         if let focusMessageId = initialScrollState.focusMessageId {
-            if focusMessageId == lastVisibleInteractionWithSneakyTransaction()?.uniqueId {
-                scrollToLastVisibleInteraction(animated: animated)
-                return
-            } else if let indexPath = indexPath(forInteractionUniqueId: focusMessageId) {
+            if let indexPath = indexPath(forInteractionUniqueId: focusMessageId) {
                 scrollToInteraction(
                     indexPath: indexPath,
                     interactionUniqueId: focusMessageId,
-                    alignment: .top,
+                    alignment: .centerIfNotEntirelyOnScreen,
                     animated: animated,
                 )
+                highlightInitialFocusMessageIfNeeded(focusMessageId)
                 return
             } else if hasRenderState {
                 owsFailDebug("focusMessageId not in the load window.")
@@ -156,6 +156,17 @@ extension ConversationViewController {
         } else {
             scrollToLastVisibleInteraction(animated: animated)
         }
+    }
+
+    private func highlightInitialFocusMessageIfNeeded(_ focusMessageId: String) {
+        guard initialScrollState?.needsFocusMessageHighlight == true, isViewCompletelyAppeared else {
+            return
+        }
+        initialScrollState?.needsFocusMessageHighlight = false
+        // Make sure the cell exists at the new content offset
+        collectionView.layoutIfNeeded()
+        viewState.highlightedMessageId = focusMessageId
+        performMessageHighlightAnimationIfNeeded()
     }
 
     // This method scrolls to the bottom of the _conversation_,
@@ -314,6 +325,7 @@ extension ConversationViewController {
                 message.uniqueId,
                 alignment: .centerIfNotEntirelyOnScreen,
                 isAnimated: isAnimated,
+                shouldHighlight: true,
             )
         case .remotelyDeleted:
             presentMissingQuotedReplyToast()
@@ -341,7 +353,7 @@ extension ConversationViewController {
         case .found(let message):
             SignalApp.shared.presentConversationForThread(
                 threadUniqueId: message.uniqueThreadId,
-                focusMessageId: message.uniqueId,
+                focusMessage: ConversationFocusMessage(messageId: message.uniqueId, shouldHighlight: true),
                 animated: true,
             )
         case .remotelyDeleted:
@@ -356,9 +368,12 @@ extension ConversationViewController {
         onScreenPercentage: CGFloat = 1,
         alignment: ScrollAlignment,
         isAnimated: Bool = true,
+        shouldHighlight: Bool,
     ) {
         if let indexPath = self.indexPath(forInteractionUniqueId: interactionId) {
-            viewState.highlightedMessageId = interactionId
+            if shouldHighlight {
+                viewState.highlightedMessageId = interactionId
+            }
             scrollToInteraction(
                 indexPath: indexPath,
                 interactionUniqueId: interactionId,
@@ -373,6 +388,7 @@ extension ConversationViewController {
                 onScreenPercentage: onScreenPercentage,
                 alignment: alignment,
                 isAnimated: isAnimated,
+                shouldHighlight: shouldHighlight,
             )
         }
     }
@@ -427,6 +443,7 @@ extension ConversationViewController {
                     interactionId: renderedId,
                     onScreenPercentage: lastVisibleInteraction.onScreenPercentage,
                     alignment: .bottom,
+                    shouldHighlight: false,
                 ),
                 isAnimated: false,
             )
@@ -478,8 +495,11 @@ extension ConversationViewController {
         scrollToBottomOfConversation(animated: true)
     }
 
-    func recordInitialScrollState(_ focusMessageId: String?) {
-        initialScrollState = CVInitialScrollState(focusMessageId: focusMessageId)
+    func recordInitialScrollState(_ focusMessage: ConversationFocusMessage?) {
+        initialScrollState = CVInitialScrollState(
+            focusMessageId: focusMessage?.messageId,
+            needsFocusMessageHighlight: focusMessage?.shouldHighlight ?? false,
+        )
     }
 
     func clearInitialScrollState() {
@@ -492,6 +512,7 @@ extension ConversationViewController {
                 nextMessageId,
                 alignment: .bottomIfNotEntirelyOnScreen,
                 isAnimated: true,
+                shouldHighlight: true,
             )
         }
     }
@@ -653,7 +674,7 @@ extension ConversationViewController {
             var contentOffset = self.contentOffset(forLastKnownDistanceFromBottom: 0)
             contentOffset.y = max(minContentOffsetY, contentOffset.y)
             return contentOffset
-        case .scrollTo(let referenceUniqueId, let onScreenPercentage, _):
+        case .scrollTo(let referenceUniqueId, let onScreenPercentage, _, _):
 
             // Start with a content offset for being scrolled to the bottom.
             var contentOffset = self.contentOffset(forLastKnownDistanceFromBottom: 0)

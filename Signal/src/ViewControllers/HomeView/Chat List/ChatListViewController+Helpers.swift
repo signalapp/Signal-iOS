@@ -183,7 +183,7 @@ extension ChatListViewController {
             ConversationViewController.load(
                 threadViewModel: threadViewModel,
                 action: .none,
-                focusMessageId: nil,
+                focusMessage: nil,
                 tx: tx,
             )
         }
