@@ -242,6 +242,15 @@ class HomeTabBarController: UITabBarController, UINavigationControllerDelegate, 
 
         NotificationCenter.default.addObserver(self, selector: #selector(storiesEnabledStateDidChange), name: .storiesEnabledStateDidChange, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(didEnterForeground), name: .OWSApplicationWillEnterForeground, object: nil)
+    }
+
+    /// Set up the home tabs.
+    ///
+    /// - Important: must be called only once this controller has a window. If
+    /// called before, UIKit may not account for the floating tab bar, which can
+    /// cover elements (e.g., nav bars) in the tabs' views.
+    func setUpTabs() {
+        owsAssertDebug(view.window != nil, "Setting up tabs before being added to a window!")
 
         // We read directly from the database here, as the cache may not have been warmed by the time
         // this view is loaded (since it's the very first thing to load). Otherwise, there can be a

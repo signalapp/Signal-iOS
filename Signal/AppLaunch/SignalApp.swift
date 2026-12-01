@@ -26,6 +26,7 @@ public class SignalApp {
         }
         let tabBarController = HomeTabBarController()
         window.rootViewController = tabBarController
+        tabBarController.setUpTabs()
         self.homeTabBarController = tabBarController
     }
 
