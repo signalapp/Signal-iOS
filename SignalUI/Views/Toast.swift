@@ -300,6 +300,8 @@ private class ToastView: UIView, UIGestureRecognizerDelegate {
 
         if #unavailable(iOS 26.3) {
             let darkThemeBackgroundOverlay = UIView()
+            // Pass taps through
+            darkThemeBackgroundOverlay.isUserInteractionEnabled = false
             addSubview(darkThemeBackgroundOverlay)
             darkThemeBackgroundOverlay.autoPinEdgesToSuperviewEdges()
             darkThemeBackgroundOverlay.backgroundColor = UIColor(
