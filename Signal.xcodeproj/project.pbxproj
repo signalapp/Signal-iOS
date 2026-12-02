@@ -3601,7 +3601,7 @@
 			repositoryURL = "https://github.com/signalapp/Signal-Message-Backup-Tests";
 			requirement = {
 				kind = revision;
-				revision = a76aa2831427b86059d12bf8bc9db2370430b003;
+				revision = d611c6ce3833d6b6cee282019958c3ba644895a4;
 			};
 		};
 		7B851A5C216FD130C3E4EE2E /* XCRemoteSwiftPackageReference "ringrtc" */ = {

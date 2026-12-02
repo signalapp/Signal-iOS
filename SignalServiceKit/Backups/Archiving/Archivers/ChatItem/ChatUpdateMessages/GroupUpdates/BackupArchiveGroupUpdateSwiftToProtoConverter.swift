@@ -1317,6 +1317,7 @@ final class BackupArchiveGroupUpdateSwiftToProtoConverter {
                 setFields: {
                     $0.removedAci = localAciData
                     $0.removerAci = aciData(removerAci)
+                    $0.deleteData = true
                 },
                 asUpdate: { .groupMemberRemovedUpdate($0) },
             )
@@ -1326,6 +1327,7 @@ final class BackupArchiveGroupUpdateSwiftToProtoConverter {
                 setFields: {
                     $0.removedAci = aciData(userAci)
                     $0.removerAci = localAciData
+                    $0.deleteData = true
                 },
                 asUpdate: { .groupMemberRemovedUpdate($0) },
             )
@@ -1335,6 +1337,7 @@ final class BackupArchiveGroupUpdateSwiftToProtoConverter {
                 setFields: {
                     $0.removedAci = aciData(userAci)
                     $0.removerAci = aciData(removerAci)
+                    $0.deleteData = true
                 },
                 asUpdate: { .groupMemberRemovedUpdate($0) },
             )
@@ -1343,6 +1346,7 @@ final class BackupArchiveGroupUpdateSwiftToProtoConverter {
                 BackupProto_GroupTerminateChangeUpdate(),
                 setFields: {
                     $0.updaterAci = localAciData
+                    $0.deleteData = true
                 },
                 asUpdate: { .groupTerminateChangeUpdate($0) },
             )
@@ -1351,6 +1355,7 @@ final class BackupArchiveGroupUpdateSwiftToProtoConverter {
                 BackupProto_GroupTerminateChangeUpdate(),
                 setFields: {
                     $0.updaterAci = aciData(updaterAci)
+                    $0.deleteData = true
                 },
                 asUpdate: { .groupTerminateChangeUpdate($0) },
             )

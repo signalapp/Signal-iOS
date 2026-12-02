@@ -291,12 +291,18 @@ final class BackupArchiveGroupUpdateProtoToSwiftConverter {
                 return .success([.localUserRemovedByUnknownUser])
             case (.localUser, .localUser):
                 return .success([.localUserLeft])
+            case (.otherUser(let removerAci), .localUser) where proto.deleteData:
+                return .success([.localUserRemovedWithDataDeletion(removerAci: removerAci)])
             case (.otherUser(let removerAci), .localUser):
                 return .success([.localUserRemoved(removerAci: removerAci)])
             case (.unknown, .otherUser(let removedAci)):
                 return .success([.otherUserRemovedByUnknownUser(userAci: removedAci)])
+            case (.localUser, .otherUser(let removedAci)) where proto.deleteData:
+                return .success([.otherUserRemovedWithDataDeletionByLocalUser(userAci: removedAci)])
             case (.localUser, .otherUser(let removedAci)):
                 return .success([.otherUserRemovedByLocalUser(userAci: removedAci)])
+            case (.otherUser(let removerAci), .otherUser(let removedAci)) where proto.deleteData:
+                return .success([.otherUserRemovedWithDataDeletion(removerAci: removerAci, userAci: removedAci)])
             case (.otherUser(let removerAci), .otherUser(let removedAci)):
                 return .success([.otherUserRemoved(removerAci: removerAci, userAci: removedAci)])
             case (_, .invalidAci(let error)), (.invalidAci(let error), _):
@@ -651,8 +657,12 @@ final class BackupArchiveGroupUpdateProtoToSwiftConverter {
             switch unwrapOptionalAci(proto, \.updaterAci) {
             case .unknown:
                 return .success([.groupTerminatedByUnknownUser])
+            case .localUser where proto.deleteData:
+                return .success([.groupTerminatedWithDataDeletionByLocalUser])
             case .localUser:
                 return .success([.groupTerminatedByLocalUser])
+            case .otherUser(let aci) where proto.deleteData:
+                return .success([.groupTerminatedWithDataDeletionByOtherUser(updaterAci: aci)])
             case .otherUser(let aci):
                 return .success([.groupTerminatedByOtherUser(updaterAci: aci)])
             case .invalidAci(let error):

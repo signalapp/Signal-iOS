@@ -190,7 +190,10 @@ class BackupArchiveGroupRecipientArchiver {
             ).asBackupProtoAvatarColor
 
             let groupModel = groupPair.model
-            let groupMembership = groupModel.groupMembership
+
+            // When backing up a deleted tombstone, do not backup the group membership which may
+            // temporarily exist while we are notifying the other members about this termination.
+            let groupMembership = groupModel.isDeletedTombstone ? GroupMembership() : groupModel.groupMembership
 
             var groupSnapshot = BackupProto_Group.GroupSnapshot()
             groupSnapshot.avatarURL = groupModel.avatarUrlPath ?? ""
@@ -210,7 +213,9 @@ class BackupArchiveGroupRecipientArchiver {
                 let durationSeconds = dmConfiguration.durationSeconds
                 groupSnapshot.disappearingMessagesTimer = .buildDisappearingMessageTimer(durationSeconds)
             }
-            groupSnapshot.accessControl = groupModel.access.asBackupProtoAccessControl
+            if !groupModel.isDeletedTombstone {
+                groupSnapshot.accessControl = groupModel.access.asBackupProtoAccessControl
+            }
             groupSnapshot.members = groupMembership.fullMembers.compactMap { address -> BackupProto_Group.Member? in
                 guard
                     let aci = address.aci,
@@ -269,6 +274,7 @@ class BackupArchiveGroupRecipientArchiver {
             groupSnapshot.terminated = groupModel.isTerminated
 
             group.snapshot = groupSnapshot
+            group.deletedTombstone = groupModel.isDeletedTombstone
         } else {
             group.snapshot = BackupProto_Group.GroupSnapshot()
         }
@@ -413,10 +419,11 @@ class BackupArchiveGroupRecipientArchiver {
             groupModelBuilder.avatarDataState = .missing
             groupModelBuilder.avatarUrlPath = groupSnapshot.avatarURL.nilIfEmpty
             groupModelBuilder.groupMembership = groupMembershipBuilder.build()
-            groupModelBuilder.groupAccess = GroupAccess(backupProtoAccessControl: groupSnapshot.accessControl)
+            groupModelBuilder.groupAccess = groupProto.deletedTombstone ? .defaultForV2 : GroupAccess(backupProtoAccessControl: groupSnapshot.accessControl)
             groupModelBuilder.inviteLinkPassword = groupSnapshot.inviteLinkPassword.nilIfEmpty
             groupModelBuilder.isAnnouncementsOnly = groupSnapshot.announcementsOnly
             groupModelBuilder.isTerminated = groupSnapshot.terminated
+            groupModelBuilder.isDeletedTombstone = groupProto.deletedTombstone
 
             guard let groupModel: TSGroupModelV2 = try? groupModelBuilder.buildAsV2() else {
                 return restoreFrameError(.invalidProtoData(.failedToBuildGV2GroupModel))

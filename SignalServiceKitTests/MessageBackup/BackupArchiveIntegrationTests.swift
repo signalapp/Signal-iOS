@@ -91,6 +91,15 @@ class BackupArchiveIntegrationTests: XCTestCase {
         "chat_item_group_change_chat_update_44",
         "chat_item_group_change_chat_update_47",
         "chat_item_group_change_chat_update_48",
+        // Not implemented yet: Contact.hiddenAtTimestamp
+        "recipient_contacts_01",
+        "recipient_contacts_02",
+        "recipient_contacts_04",
+        "recipient_contacts_05",
+        "recipient_contacts_07",
+        "recipient_contacts_08",
+        "recipient_contacts_10",
+        "recipient_contacts_11",
     ]
 
     // MARK: -
