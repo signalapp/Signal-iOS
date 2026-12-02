@@ -388,6 +388,30 @@ public class StickerManager {
         }
     }
 
+    // Removes a hidden pack and replaces it with an unhidden tombstone (similar to a remote unhidden record)
+    public func unhideStickerPack(
+        packInfo: StickerPackInfo,
+        transaction: DBWriteTransaction,
+    ) {
+        guard let stickerPack = fetchStickerPack(stickerPackInfo: packInfo, transaction: transaction), stickerPack.isHidden else {
+            Logger.info("Skipping unhide, pack is not hidden.")
+            return
+        }
+
+        stickerPack.delete(tx: transaction)
+        var tombstone = StickerPackRecord.tombstone(
+            packId: packInfo.packId,
+            uninstalledAt: stickerPack.uninstalledAt,
+            unhiddenAt: Int64(clamping: dateProvider().ows_millisecondsSince1970),
+        )
+        tombstone.insert(tx: transaction)
+
+        transaction.addSyncCompletion {
+            self.storageServiceManager.recordPendingUpdates(hiddenStickerPackIds: [StickerPackId(packId: packInfo.packId)])
+            self.packsDidChangeEvent.requestNotify()
+        }
+    }
+
     public func fetchStickerPack(stickerPackInfo: StickerPackInfo, transaction: DBReadTransaction) -> StickerPackRecord? {
         fetchStickerPack(stickerPackId: stickerPackInfo.packId, transaction: transaction)
     }

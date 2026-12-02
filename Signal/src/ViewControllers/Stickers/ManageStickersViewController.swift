@@ -1260,6 +1260,14 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
                     self.presentToast(
                         text: OWSLocalizedString("STICKER_PACK_HIDE_TOAST", comment: "Toast for when a pack has been hidden."),
                         image: .visibleSlash,
+                        button: ToastController.Button(
+                            title: OWSLocalizedString("STICKER_PACK_HIDE_TOAST_UNDO", comment: "Button in the toast shown after hiding a sticker pack that undoes the hide."),
+                            onPrimaryAction: { [db, stickerManager] in
+                                db.write { transaction in
+                                    stickerManager.unhideStickerPack(packInfo: packInfo, transaction: transaction)
+                                }
+                            },
+                        ),
                     )
                 }
             },

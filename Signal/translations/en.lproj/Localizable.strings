@@ -10855,6 +10855,9 @@
 /* Toast for when a pack has been hidden. */
 "STICKER_PACK_HIDE_TOAST" = "Sticker pack hidden";
 
+/* Button in the toast shown after hiding a sticker pack that undoes the hide. */
+"STICKER_PACK_HIDE_TOAST_UNDO" = "Undo";
+
 /* Label for a button to copy the link of a sticker pack */
 "STICKER_PACK_LINK" = "Link";
 
