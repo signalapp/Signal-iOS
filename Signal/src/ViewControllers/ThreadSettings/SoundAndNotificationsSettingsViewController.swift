@@ -150,69 +150,37 @@ class SoundAndNotificationsSettingsViewController: OWSTableViewController2 {
             return cell
         }))
 
-        if BuildFlags.improvedNotifications {
-            section.add(OWSTableItem(
-                customCellBlock: { [weak self] in
-                    guard let self else {
-                        return OWSTableItem.newCell()
-                    }
+        section.add(OWSTableItem(
+            customCellBlock: { [weak self] in
+                guard let self else {
+                    return OWSTableItem.newCell()
+                }
 
-                    let cell = OWSTableItem.buildCell(
-                        icon: .settingsNotifications,
-                        itemName: NotificationSettingsWhileMutedViewController.titleString,
-                        accessoryText: self.db.read { tx in
-                            self.notificationPreferencesManager.whileMutedEnabledString(
-                                thread: self.threadViewModel.threadRecord,
-                                tx: tx,
-                            )
-                        },
-                        accessoryType: .disclosureIndicator,
-                    )
+                let cell = OWSTableItem.buildCell(
+                    icon: .settingsNotifications,
+                    itemName: NotificationSettingsWhileMutedViewController.titleString,
+                    accessoryText: self.db.read { tx in
+                        self.notificationPreferencesManager.whileMutedEnabledString(
+                            thread: self.threadViewModel.threadRecord,
+                            tx: tx,
+                        )
+                    },
+                    accessoryType: .disclosureIndicator,
+                )
 
-                    return cell
-                },
-                actionBlock: { [weak self] in
-                    guard let self else { return }
-                    let vc = NotificationSettingsWhileMutedViewController(thread: self.threadViewModel.threadRecord)
-                    self.navigationController?.pushViewController(vc, animated: true)
-                },
-            ))
-        }
-
-        if !BuildFlags.improvedNotifications, threadViewModel.threadRecord.allowsMentionSend {
-            section.add(OWSTableItem(
-                customCellBlock: { [weak self] in
-                    guard let self else {
-                        owsFailDebug("Missing self")
-                        return OWSTableItem.newCell()
-                    }
-
-                    let cell = OWSTableItem.buildCell(
-                        icon: .chatSettingsMentions,
-                        itemName: OWSLocalizedString(
-                            "CONVERSATION_SETTINGS_MENTIONS_LABEL",
-                            comment: "label for 'mentions' cell in conversation settings",
-                        ),
-                        accessoryText: self.nameForShouldNotifyForMentionsWhenMuted(
-                            self.threadViewModel.threadRecord.shouldNotifyForMentionsWhenMutedLegacy,
-                        ),
-                        accessoryType: .disclosureIndicator,
-                    )
-
-                    cell.accessibilityIdentifier = UIView.accessibilityIdentifier(in: self, name: "mentions")
-
-                    return cell
-                },
-                actionBlock: { [weak self] in
-                    self?.showMentionNotificationModeActionSheet()
-                },
-            ))
-        }
+                return cell
+            },
+            actionBlock: { [weak self] in
+                guard let self else { return }
+                let vc = NotificationSettingsWhileMutedViewController(thread: self.threadViewModel.threadRecord)
+                self.navigationController?.pushViewController(vc, animated: true)
+            },
+        ))
 
         contents.add(section)
 
         let thread = threadViewModel.threadRecord
-        if BuildFlags.improvedNotifications, !thread.isNoteToSelf, !thread.isReleaseNotesThread {
+        if !thread.isNoteToSelf, !thread.isReleaseNotesThread {
             contents.add(buildUnreadRemindersSection())
         }
 
@@ -253,50 +221,5 @@ class SoundAndNotificationsSettingsViewController: OWSTableViewController2 {
             self?.updateTableContents()
         }
         presentFormSheet(OWSNavigationController(rootViewController: vc), animated: true)
-    }
-
-    func showMentionNotificationModeActionSheet() {
-        let actionSheet = ActionSheetController(
-            title: OWSLocalizedString(
-                "CONVERSATION_SETTINGS_MENTION_NOTIFICATION_MODE_ACTION_SHEET_TITLE",
-                comment: "Title of the 'mention notification mode' action sheet.",
-            ),
-        )
-
-        for shouldNotify in [true, false] {
-            let action = ActionSheetAction(title: nameForShouldNotifyForMentionsWhenMuted(shouldNotify)) { [weak self] _ in
-                self?.setShouldNotifyForMentionsWhenMuted(shouldNotify)
-            }
-            actionSheet.addAction(action)
-        }
-
-        actionSheet.addAction(OWSActionSheets.cancelAction)
-        presentActionSheet(actionSheet)
-    }
-
-    private func setShouldNotifyForMentionsWhenMuted(_ value: Bool) {
-        db.write { transaction in
-            DependenciesBridge.shared.notificationPreferencesManager.setNotifyForMentionsWhenMutedFromLegacyUI(
-                value,
-                thread: self.threadViewModel.threadRecord,
-                tx: transaction,
-            )
-        }
-
-        updateTableContents()
-    }
-
-    func nameForShouldNotifyForMentionsWhenMuted(_ shouldNotifyForMentionsWhenMuted: Bool) -> String {
-        if shouldNotifyForMentionsWhenMuted {
-            return OWSLocalizedString(
-                "CONVERSATION_SETTINGS_MENTION_MODE_AlWAYS",
-                comment: "label for 'always' option for mention notifications in conversation settings",
-            )
-        } else {
-            return OWSLocalizedString(
-                "CONVERSATION_SETTINGS_MENTION_MODE_NEVER",
-                comment: "label for 'never' option for mention notifications in conversation settings",
-            )
-        }
     }
 }

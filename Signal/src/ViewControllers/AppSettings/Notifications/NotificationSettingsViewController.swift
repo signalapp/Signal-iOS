@@ -26,10 +26,8 @@ class NotificationSettingsViewController: OWSTableViewController2 {
 
         contents.add(buildSoundsSection())
         contents.add(buildNotificationsSection())
-        if BuildFlags.improvedNotifications {
-            contents.add(buildUnreadRemindersSection())
-            contents.add(buildReactionsSection())
-        }
+        contents.add(buildUnreadRemindersSection())
+        contents.add(buildReactionsSection())
         contents.add(buildContactJoinedSignalSection())
         contents.add(buildAppBadgeSection())
         contents.add(buildReregisterPushSection())
@@ -115,18 +113,16 @@ class NotificationSettingsViewController: OWSTableViewController2 {
                 self?.navigationController?.pushViewController(vc, animated: true)
             },
         ))
-        if BuildFlags.improvedNotifications {
-            notificationsSection.add(.disclosureItem(
-                withText: NotificationSettingsWhileMutedViewController.titleString,
-                accessoryText: DependenciesBridge.shared.db.read { tx in
-                    DependenciesBridge.shared.notificationPreferencesManager.whileMutedEnabledString(tx: tx)
-                },
-                actionBlock: { [weak self] in
-                    let vc = NotificationSettingsWhileMutedViewController()
-                    self?.navigationController?.pushViewController(vc, animated: true)
-                },
-            ))
-        }
+        notificationsSection.add(.disclosureItem(
+            withText: NotificationSettingsWhileMutedViewController.titleString,
+            accessoryText: DependenciesBridge.shared.db.read { tx in
+                DependenciesBridge.shared.notificationPreferencesManager.whileMutedEnabledString(tx: tx)
+            },
+            actionBlock: { [weak self] in
+                let vc = NotificationSettingsWhileMutedViewController()
+                self?.navigationController?.pushViewController(vc, animated: true)
+            },
+        ))
         return notificationsSection
     }
 
@@ -196,21 +192,19 @@ class NotificationSettingsViewController: OWSTableViewController2 {
             "SETTINGS_NOTIFICATIONS_APP_BADGE_SECTION",
             comment: "Header for the section of notification settings controlling the app icon's badge.",
         )
-        if BuildFlags.improvedNotifications {
-            appBadgeSection.add(.disclosureItem(
-                withText: OWSLocalizedString(
-                    "SETTINGS_NOTIFICATION_BADGE_COUNT",
-                    comment: "Label for the setting controlling whether the app icon badge counts unread messages or unread chats.",
-                ),
-                accessoryText: db.read { tx in
-                    DependenciesBridge.shared.notificationPreferencesManager.badgeCountType(tx: tx).title
-                },
-                actionBlock: { [weak self] in
-                    let vc = NotificationSettingsBadgeCountViewController()
-                    self?.navigationController?.pushViewController(vc, animated: true)
-                },
-            ))
-        }
+        appBadgeSection.add(.disclosureItem(
+            withText: OWSLocalizedString(
+                "SETTINGS_NOTIFICATION_BADGE_COUNT",
+                comment: "Label for the setting controlling whether the app icon badge counts unread messages or unread chats.",
+            ),
+            accessoryText: db.read { tx in
+                DependenciesBridge.shared.notificationPreferencesManager.badgeCountType(tx: tx).title
+            },
+            actionBlock: { [weak self] in
+                let vc = NotificationSettingsBadgeCountViewController()
+                self?.navigationController?.pushViewController(vc, animated: true)
+            },
+        ))
         appBadgeSection.add(.switch(
             withText: OWSLocalizedString(
                 "SETTINGS_NOTIFICATION_BADGE_COUNT_INCLUDES_MUTED_CONVERSATIONS",

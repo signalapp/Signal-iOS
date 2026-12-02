@@ -117,10 +117,7 @@ public struct UnreadReminderManager {
     // MARK: - Scheduling
 
     private func scheduleReminderIfNeeded(thread: TSThread, tx: DBWriteTransaction) {
-        guard
-            BuildFlags.improvedNotifications,
-            notificationPreferencesManager.showUnreadReminders(thread: thread, tx: tx)
-        else {
+        guard notificationPreferencesManager.showUnreadReminders(thread: thread, tx: tx) else {
             return
         }
 

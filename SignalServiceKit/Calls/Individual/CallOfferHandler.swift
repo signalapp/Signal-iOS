@@ -167,7 +167,6 @@ public class CallOfferHandlerImpl {
         }
 
         if
-            BuildFlags.improvedNotifications,
             thread.isMuted,
             !notificationPreferencesManager.notifyForCallsWhenMuted(thread: thread, tx: tx)
         {

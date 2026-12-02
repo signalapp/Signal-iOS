@@ -32,12 +32,7 @@ public struct BadgeCountFetcher {
     }
 
     public func fetchBadgeCount(includingChatFolders: Bool, tx: DBReadTransaction) -> BadgeCount {
-        let badgeCountType: BadgeCountType
-        if BuildFlags.improvedNotifications {
-            badgeCountType = notificationPreferencesManager.badgeCountType(tx: tx)
-        } else {
-            badgeCountType = .unreadMessages
-        }
+        let badgeCountType = notificationPreferencesManager.badgeCountType(tx: tx)
 
         let chatFolders: [ChatFolder]
         if includingChatFolders, BuildFlags.chatFolders {

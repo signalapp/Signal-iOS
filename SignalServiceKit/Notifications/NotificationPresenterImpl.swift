@@ -406,7 +406,6 @@ public class NotificationPresenterImpl: NotificationPresenter {
         let thread = notificationInfo.thread
 
         if
-            BuildFlags.improvedNotifications,
             thread.isMuted,
             !notificationPreferencesManager.notifyForCallsWhenMuted(thread: thread, tx: tx)
         {
@@ -586,22 +585,12 @@ public class NotificationPresenterImpl: NotificationPresenter {
             let localUserIsMentioned = mentionedAcis.contains(localIdentifiers.aci)
             let localUserIsQuoted = incomingMessage.quotedMessage?.authorAddress.isEqualToAddress(localIdentifiers.aciAddress) ?? false
 
-            let notifyForMentions = if BuildFlags.improvedNotifications {
-                notificationPreferencesManager.notifyForMentionsWhenMuted(thread: thread, tx: transaction)
-            } else {
-                thread.shouldNotifyForMentionsWhenMutedLegacy
-            }
-
-            if localUserIsMentioned, notifyForMentions {
+            if localUserIsMentioned, notificationPreferencesManager.notifyForMentionsWhenMuted(thread: thread, tx: transaction) {
                 return true
             }
 
             if localUserIsQuoted {
-                if BuildFlags.improvedNotifications {
-                    return notificationPreferencesManager.notifyForRepliesWhenMuted(thread: thread, tx: transaction)
-                } else {
-                    return thread.shouldNotifyForMentionsWhenMutedLegacy
-                }
+                return notificationPreferencesManager.notifyForRepliesWhenMuted(thread: thread, tx: transaction)
             }
 
             return false

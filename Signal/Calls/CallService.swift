@@ -1668,7 +1668,6 @@ extension CallService: CallManagerDelegate {
             }
 
             if
-                BuildFlags.improvedNotifications,
                 thread.isMuted,
                 !DependenciesBridge.shared.notificationPreferencesManager.notifyForCallsWhenMuted(thread: thread, tx: transaction)
             {

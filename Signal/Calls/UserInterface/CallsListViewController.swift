@@ -1120,8 +1120,7 @@ class CallsListViewController: OWSViewController, HomeTabViewController, CallSer
             else {
                 owsFail("Missing thread for call record! This should be impossible, per the DB schema.")
             }
-            isMuted = BuildFlags.improvedNotifications
-                && callThread.isMuted
+            isMuted = callThread.isMuted
                 && !deps.notificationPreferencesManager.notifyForCallsWhenMuted(thread: callThread, tx: tx)
             switch callThread {
             case let contactThread as TSContactThread:

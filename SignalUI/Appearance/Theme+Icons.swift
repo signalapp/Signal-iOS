@@ -38,7 +38,6 @@ public enum ThemeIcon: UInt {
     case chatSettingsMessageSound
     case chatSettingsBlock
     case chatSettingsMute
-    case chatSettingsMentions
     case contactInfoSafetyNumber
     case contactInfoUserInContacts
     case contactInfoAddToContacts
@@ -274,8 +273,6 @@ public extension Theme {
             return "block"
         case .chatSettingsMute:
             return "bell-slash"
-        case .chatSettingsMentions:
-            return "at"
         case .contactInfoSafetyNumber:
             return "safety-number"
         case .contactInfoUserInContacts:

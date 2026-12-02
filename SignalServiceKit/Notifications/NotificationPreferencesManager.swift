@@ -247,15 +247,6 @@ public struct NotificationPreferencesManager {
         thread.shouldNotifyForMentionsWhenMuted ?? globalNotifyForMentionsWhenMuted(tx: tx)
     }
 
-    public func setNotifyForMentionsWhenMutedFromLegacyUI(
-        _ value: Bool,
-        thread: TSThread,
-        tx: DBWriteTransaction,
-    ) {
-        setNotifyForMentionsWhenMuted(value, thread: thread, updateStorageService: false, tx: tx)
-        setNotifyForRepliesWhenMuted(value, thread: thread, updateStorageService: true, tx: tx)
-    }
-
     /// `nil` inherits the global setting
     public func setNotifyForMentionsWhenMuted(
         _ value: Bool?,
