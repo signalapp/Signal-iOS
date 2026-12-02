@@ -69,11 +69,9 @@ final class ContactDiscoveryTaskQueueImpl: ContactDiscoveryTaskQueue {
         var registeredRecipients = [SignalRecipient]()
 
         try await TimeGatedBatch.enumerateObjects(discoveryResults, db: db) { discoveryResult, tx in
-            guard let localIdentifiers = tsAccountManager.localIdentifiers(tx: tx) else {
-                throw OWSAssertionError("Not registered.")
-            }
+            let registeredState = try tsAccountManager.registeredState(tx: tx)
             let recipient = recipientMerger.applyMergeFromContactDiscovery(
-                localIdentifiers: localIdentifiers,
+                localIdentifiers: registeredState.localIdentifiers,
                 phoneNumber: discoveryResult.e164,
                 pni: discoveryResult.pni,
                 aci: discoveryResult.aci,
