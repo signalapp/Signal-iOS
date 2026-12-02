@@ -615,7 +615,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     private func restoreFromMessageBackup(
         type: PersistedState.RestoreMethod.BackupType,
         accountEntropyPool: SignalServiceKit.AccountEntropyPool,
-        identity: AccountIdentity,
+        authedAccount: AuthedAccount.Explicit,
         progress: OWSSequentialProgressRootSink<BackupRestoreProgressPhase>?,
     ) async {
         logger.info("Restoring from a \(type) message backup [\(accountEntropyPool.getLoggingKey())]")
@@ -630,7 +630,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 unitCount: 100,
             )
 
-            let backupKey = MessageRootBackupKey(accountEntropyPool: accountEntropyPool, aci: identity.localIdentifiers.aci)
+            let backupKey = MessageRootBackupKey(accountEntropyPool: accountEntropyPool, aci: authedAccount.aci)
             let fileUrl: URL
             switch type {
             case .local:
@@ -718,7 +718,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
 
                 try await self.deps.backupArchiveManager.importEncryptedBackup(
                     fileUrl: fileUrl,
-                    localIdentifiers: identity.localIdentifiers,
+                    localIdentifiers: authedAccount.localIdentifiers,
                     isPrimaryDevice: true,
                     source: .local(backupKey: backupKey.backupKey, backupId: recoveredBackupId),
                     progress: importProgress,
@@ -732,7 +732,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             case .remote:
                 let backupServiceAuth = try await self.fetchBackupServiceAuth(
                     accountEntropyPool: accountEntropyPool,
-                    accountIdentity: identity,
+                    authedAccount: authedAccount,
                 )
                 fileUrl = try await self.deps.backupArchiveManager.downloadEncryptedBackup(
                     backupKey: backupKey,
@@ -773,12 +773,12 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                     }
                 }
             } else if let metadataHeader = self.inMemoryState.backupMetadataHeader {
-                nonceSource = .svrB(header: metadataHeader, auth: identity.chatServiceAuth)
+                nonceSource = .svrB(header: metadataHeader, auth: authedAccount.chatServiceAuth)
             } else {
                 self.logger.info("Missing metadata header; refetching from cdn")
                 let backupServiceAuth = try await self.fetchBackupServiceAuth(
                     accountEntropyPool: accountEntropyPool,
-                    accountIdentity: identity,
+                    authedAccount: authedAccount,
                 )
                 let metadataHeader = try await self.deps.backupArchiveManager.backupCdnInfo(
                     backupKey: backupKey,
@@ -786,12 +786,12 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                     logger: self.logger,
                 ).metadataHeader
                 self.inMemoryState.backupMetadataHeader = metadataHeader
-                nonceSource = .svrB(header: metadataHeader, auth: identity.chatServiceAuth)
+                nonceSource = .svrB(header: metadataHeader, auth: authedAccount.chatServiceAuth)
             }
 
             try await self.deps.backupArchiveManager.importEncryptedBackup(
                 fileUrl: fileUrl,
-                localIdentifiers: identity.localIdentifiers,
+                localIdentifiers: authedAccount.localIdentifiers,
                 isPrimaryDevice: true,
                 source: .remote(key: backupKey, nonceSource: nonceSource),
                 progress: importProgress,
@@ -800,9 +800,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         }
     }
 
-    private func finalizeRestoreFromMessageBackup(
-        identity: AccountIdentity,
-    ) async {
+    private func finalizeRestoreFromMessageBackup() async {
         logger.info("Finalizing the backup import")
         return await _doBackupRestoreStep {
             try await self.deps.backupArchiveManager.finalizeBackupImport(progress: nil)
@@ -864,12 +862,11 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     public func setPhoneNumberDiscoverability(_ phoneNumberDiscoverability: PhoneNumberDiscoverability) {
         logger.info("User chose phone number discoverability: \(phoneNumberDiscoverability)")
 
-        let accountIdentity = persistedState.accountIdentity.owsFailUnwrap("must exist")
-
-        updatePhoneNumberDiscoverability(
-            accountIdentity: accountIdentity,
-            phoneNumberDiscoverability: phoneNumberDiscoverability,
+        let authedAccount = _authedAccount(
+            accountIdentity: persistedState.accountIdentity.owsFailUnwrap("must exist"),
         )
+
+        updatePhoneNumberDiscoverability(phoneNumberDiscoverability, authedAccount: authedAccount)
     }
 
     public func setProfileInfo(
@@ -886,15 +883,14 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 + " discoverability: \(phoneNumberDiscoverability.map { $0.isDiscoverable ? "on" : "off" } ?? "none")",
         )
 
-        let accountIdentity = persistedState.accountIdentity.owsFailUnwrap("must exist")
+        let authedAccount = _authedAccount(
+            accountIdentity: persistedState.accountIdentity.owsFailUnwrap("must exist"),
+        )
 
         inMemoryState.pendingProfileInfo = (givenName: givenName, familyName: familyName, avatarData: avatarData)
 
         if let phoneNumberDiscoverability {
-            updatePhoneNumberDiscoverability(
-                accountIdentity: accountIdentity,
-                phoneNumberDiscoverability: phoneNumberDiscoverability,
-            )
+            updatePhoneNumberDiscoverability(phoneNumberDiscoverability, authedAccount: authedAccount)
         }
     }
 
@@ -1500,18 +1496,18 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     /// Once this is done, we can wipe the internal state of this class so that we get a fresh
     /// registration if we ever re-register while in the same app session.
     private func exportAndWipeState(
-        accountIdentity: AccountIdentity,
         accountState: AccountState?,
         aep: SignalServiceKit.AccountEntropyPool,
+        authedAccount: AuthedAccount.Explicit,
     ) async {
         logger.info("")
 
         switch mode {
         case .registering:
             await self.finalize(
-                accountIdentity: accountIdentity,
                 accountState: accountState,
                 aep: aep,
+                authedAccount: authedAccount,
             ) { tx in
                 /// For new registrations, we want to force-set some state.
                 if self.persistedState.restoreMethod?.backupType == nil {
@@ -1526,9 +1522,9 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
 
         case .reRegistering:
             await finalize(
-                accountIdentity: accountIdentity,
                 accountState: accountState,
                 aep: aep,
+                authedAccount: authedAccount,
             )
 
         case .changingNumber:
@@ -1550,7 +1546,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
 
     func restoreBackupIfNecessary(
         accountEntropyPool: SignalServiceKit.AccountEntropyPool,
-        accountIdentity: AccountIdentity,
+        authedAccount: AuthedAccount.Explicit,
         progress: OWSSequentialProgressRootSink<BackupRestoreProgressPhase>?,
     ) async {
         switch inMemoryState.backupRestoreState {
@@ -1558,15 +1554,13 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             break
         case .unfinalized:
             // Unconditionally finalize
-            return await finalizeRestoreFromMessageBackup(
-                identity: accountIdentity,
-            )
+            return await finalizeRestoreFromMessageBackup()
         case .none:
             if let backupType = persistedState.restoreMethod?.backupType {
                 return await restoreFromMessageBackup(
                     type: backupType,
                     accountEntropyPool: accountEntropyPool,
-                    identity: accountIdentity,
+                    authedAccount: authedAccount,
                     progress: progress,
                 )
             }
@@ -1574,9 +1568,9 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     }
 
     private func finalize(
-        accountIdentity: AccountIdentity,
         accountState: AccountState?,
         aep: SignalServiceKit.AccountEntropyPool,
+        authedAccount: AuthedAccount.Explicit,
         block: (DBWriteTransaction) -> Void = { _ in },
     ) async {
         await db.awaitableWrite { tx in
@@ -1597,10 +1591,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             deps.svr.invalidateBackupAttemptForEveryEnclave(tx: tx)
 
             deps.preKeyManager.resetOneTimePreKeyCheckTimestamp()
-            deps.registrationStateChangeManager.didRegisterOrProvision(
-                account: accountIdentity.authedAccountExplicit,
-                tx: tx,
-            )
+            deps.registrationStateChangeManager.didRegisterOrProvision(account: authedAccount, tx: tx)
 
             guard let accountState else {
                 // New registrations don't set these values (accountState should always be
@@ -1614,7 +1605,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             deps.registrationIdentityManager.saveGeneratedIdentity(aciIdentity.asRegistrationIdentity, forIdentity: .aci, tx: tx)
 
             var pniIdentity = accountState.pniIdentity
-            if !accountIdentity.localIdentifiers.hasPhoneNumber {
+            if !authedAccount.localIdentifiers.hasPhoneNumber {
                 // When re-registering a numberless account, we provide an ephemeral PNI
                 // identity that we throw away. This is where we throw it away.
                 pniIdentity = nil
@@ -1638,10 +1629,10 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
 
         try? await deps.storageServiceManager.rotateManifest(
             mode: .preservingRecordsIfPossible,
-            authedAccount: accountIdentity.authedAccount,
+            authedAccount: .implicit,
         )
 
-        await finish(accountIdentity: accountIdentity)
+        await finish()
     }
 
     private func lastLocalBackupDates(
@@ -1683,7 +1674,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     private typealias AvailableBackup = RegistrationRestoreFromBackupConfirmationState.AvailableBackup
     private func fetchBackupCdnInfo(
         accountEntropyPool: SignalServiceKit.AccountEntropyPool,
-        accountIdentity: AccountIdentity,
+        authedAccount: AuthedAccount.Explicit,
     ) async -> RegistrationStep {
         logger.info("")
 
@@ -1694,10 +1685,10 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 availableBackups = dates.suffix(2).map { .local($0) }
             } else {
                 // For manual restore, fetch the backup info
-                let backupKey = MessageRootBackupKey(accountEntropyPool: accountEntropyPool, aci: accountIdentity.localIdentifiers.aci)
+                let backupKey = MessageRootBackupKey(accountEntropyPool: accountEntropyPool, aci: authedAccount.aci)
                 let backupServiceAuth = try await self.fetchBackupServiceAuth(
                     accountEntropyPool: accountEntropyPool,
-                    accountIdentity: accountIdentity,
+                    authedAccount: authedAccount,
                 )
                 let cdnInfo = try await self.deps.backupArchiveManager.backupCdnInfo(
                     backupKey: backupKey,
@@ -1747,16 +1738,16 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     /// If the fetch still fails, throw an error.
     private func fetchBackupServiceAuth(
         accountEntropyPool: SignalServiceKit.AccountEntropyPool,
-        accountIdentity: AccountIdentity,
+        authedAccount: AuthedAccount.Explicit,
     ) async throws -> BackupServiceAuth {
-        let backupKey = MessageRootBackupKey(accountEntropyPool: accountEntropyPool, aci: accountIdentity.localIdentifiers.aci)
+        let backupKey = MessageRootBackupKey(accountEntropyPool: accountEntropyPool, aci: authedAccount.aci)
         logger.info("Fetching backup auth [\(accountEntropyPool.getLoggingKey())]")
 
         func fetchBackupServiceAuth() async throws -> BackupServiceAuth {
             return try await self.deps.backupRequestManager.fetchBackupServiceAuthForRegistration(
                 key: backupKey,
-                localAci: accountIdentity.localIdentifiers.aci,
-                chatServiceAuth: accountIdentity.chatServiceAuth,
+                localAci: authedAccount.aci,
+                chatServiceAuth: authedAccount.chatServiceAuth,
                 logger: logger,
             )
         }
@@ -1766,14 +1757,14 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         } catch SignalError.verificationFailed {
             try await self.deps.backupIdService.updateMessageBackupIdForRegistration(
                 key: backupKey,
-                auth: accountIdentity.chatServiceAuth,
+                auth: authedAccount.chatServiceAuth,
                 logger: logger,
             )
             return try await fetchBackupServiceAuth()
         }
     }
 
-    private func finish(accountIdentity: AccountIdentity) async {
+    private func finish() async {
         logger.info("")
         // We are done! Wipe everything
         self.inMemoryState = InMemoryState()
@@ -1781,9 +1772,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             self.wipePersistedState(tx)
         }
         // Do any storage service backups we have pending.
-        self.deps.storageServiceManager.backupPendingChanges(
-            authedAccount: accountIdentity.authedAccount,
-        )
+        self.deps.storageServiceManager.backupPendingChanges(authedAccount: .implicit)
     }
 
     private func wipePersistedState(_ tx: DBWriteTransaction) {
@@ -3871,16 +3860,17 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                     newPhoneNumber: LocalIdentifiers.PhoneNumber(e164: newPhoneNumber, pni: newPni),
                 )
             }
-            await finish(accountIdentity: accountIdentity)
+            await finish()
             return .done
         case .registering, .reRegistering:
             break
         }
 
         let accountState = persistedState.accountState
+        let authedAccount = _authedAccount(accountIdentity: accountIdentity)
 
         if !inMemoryState.hasOpenedConnection {
-            await deps.registrationWebSocketManager.acquireRestrictedWebSocket(chatServiceAuth: accountIdentity.chatServiceAuth)
+            await deps.registrationWebSocketManager.acquireRestrictedWebSocket(chatServiceAuth: authedAccount.chatServiceAuth)
             inMemoryState.hasOpenedConnection = true
         }
 
@@ -3891,12 +3881,14 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             // Need to preserve the key recovered by registration and use this for storage service restore
             // If already restored due to AEP change, this step will be skipped
             return try await restoreFromStorageService(
-                accountIdentity: accountIdentity,
                 masterKeySource: .explicit(restoredKey),
+                authedAccount: authedAccount,
             )
         }
 
         let isBackup = persistedState.restoreMethod?.isBackup == true
+
+        let mightHaveDataInSvr = accountIdentity.hasPreviouslyUsedSVR
 
         // This step is here to attempt to restore the PIN after an SMS-based registration, and then possibly
         // restore from storage service. If the user is attempting a backup restore, skip restoring from
@@ -3904,7 +3896,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         // the entered/generated AEP.
         // (See comment below for more details)
         if !isBackup {
-            if let restoreStepNextStep = try await performSVRRestoreStepsIfNeeded(accountIdentity: accountIdentity) {
+            if let restoreStepNextStep = try await performSVRRestoreStepsIfNeeded(mightHaveDataInSvr: mightHaveDataInSvr, authedAccount: authedAccount) {
                 return restoreStepNextStep
             }
         }
@@ -3947,7 +3939,8 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 let backupStepNextStep = await performSVRBackupStepsIfNeeded(
                     resetPINReminderInterval: true,
                     accountEntropyPool: accountEntropyPool,
-                    accountIdentity: accountIdentity,
+                    mightHaveDataInSvr: mightHaveDataInSvr,
+                    authedAccount: authedAccount,
                 )
             {
                 return backupStepNextStep
@@ -3957,8 +3950,8 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         // This will restore after backup, _or_ it will rotate to the new AEP derived key
         if shouldRestoreFromStorageService() {
             return try await restoreFromStorageService(
-                accountIdentity: accountIdentity,
                 masterKeySource: .explicit(accountEntropyPool.getMasterKey()),
+                authedAccount: authedAccount,
             )
         }
 
@@ -3972,7 +3965,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                         givenName: profileInfo.givenName,
                         familyName: profileInfo.familyName,
                         avatarData: profileInfo.avatarData,
-                        authedAccount: accountIdentity.authedAccount,
+                        authedAccount: .explicit(authedAccount),
                         tx: tx,
                     )
                 }
@@ -4005,7 +3998,8 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         let finalizeProgress: OWSProgressSource?
         switch await self.confirmAndRestoreFromBackupIfNeeded(
             accountEntropyPool: accountEntropyPool,
-            accountIdentity: accountIdentity,
+            mightHaveDataInSvr: mightHaveDataInSvr,
+            authedAccount: authedAccount,
         ) {
         case .restored:
             finalizeProgress = inMemoryState.restoreFromBackupProgressSink?
@@ -4031,9 +4025,9 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         // so we can re-register later if desired.
         let finalStep = {
             await self.exportAndWipeState(
-                accountIdentity: accountIdentity,
                 accountState: accountState,
                 aep: accountEntropyPool,
+                authedAccount: authedAccount,
             )
         }
 
@@ -4048,6 +4042,15 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         return .done
     }
 
+    private func _authedAccount(accountIdentity: AccountIdentity) -> AuthedAccount.Explicit {
+        return AuthedAccount.Explicit(
+            aci: accountIdentity.localIdentifiers.aci,
+            accountType: accountIdentity.localIdentifiers.accountType,
+            deviceId: .primary,
+            authPassword: accountIdentity.authPassword,
+        )
+    }
+
     private enum BackupResult {
         case restored
         case stepRequired(RegistrationStep)
@@ -4056,7 +4059,8 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
 
     private func confirmAndRestoreFromBackupIfNeeded(
         accountEntropyPool: SignalServiceKit.AccountEntropyPool,
-        accountIdentity: AccountIdentity,
+        mightHaveDataInSvr: Bool,
+        authedAccount: AuthedAccount.Explicit,
     ) async -> BackupResult {
 
         if
@@ -4065,7 +4069,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         {
             let step = await fetchBackupCdnInfo(
                 accountEntropyPool: accountEntropyPool,
-                accountIdentity: accountIdentity,
+                authedAccount: authedAccount,
             )
             return .stepRequired(step)
         }
@@ -4073,7 +4077,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         if needsToRestoreBackup() {
             await self.restoreBackupIfNecessary(
                 accountEntropyPool: accountEntropyPool,
-                accountIdentity: accountIdentity,
+                authedAccount: authedAccount,
                 progress: inMemoryState.restoreFromBackupProgressSink,
             )
 
@@ -4097,7 +4101,8 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             let step = await performSVRBackupStepsIfNeeded(
                 resetPINReminderInterval: false,
                 accountEntropyPool: accountEntropyPool,
-                accountIdentity: accountIdentity,
+                mightHaveDataInSvr: mightHaveDataInSvr,
+                authedAccount: authedAccount,
             )
         {
             return .stepRequired(step)
@@ -4126,13 +4131,11 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     }
 
     // returns nil if no steps performed.
-    private func showPinEntryIfNeeded(
-        accountIdentity: AccountIdentity,
-    ) -> RegistrationStep? {
+    private func showPinEntryIfNeeded(mightHaveDataInSvr: Bool) -> RegistrationStep? {
         logger.info("")
 
         let isRestoringPinBackup: Bool = (
-            accountIdentity.hasPreviouslyUsedSVR &&
+            mightHaveDataInSvr &&
                 !persistedState.hasGivenUpTryingToRestoreWithSVR &&
                 persistedState.restoreMethod?.isBackup != true,
         )
@@ -4169,29 +4172,30 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
 
     // returns nil if no steps performed.
     private func performSVRRestoreStepsIfNeeded(
-        accountIdentity: AccountIdentity,
+        mightHaveDataInSvr: Bool,
+        authedAccount: AuthedAccount.Explicit,
     ) async throws -> RegistrationStep? {
         guard inMemoryState.shouldRestoreSVRMasterKeyAfterRegistration else {
             return nil
         }
 
-        guard accountIdentity.localIdentifiers.hasPhoneNumber else {
+        guard authedAccount.localIdentifiers.hasPhoneNumber else {
             owsFailDebug("shouldn't be trying to restore SVR without a phone number")
             return nil
         }
 
         logger.info("")
         guard let pin = inMemoryState.pinFromUser ?? inMemoryState.pinFromDisk else {
-            return showPinEntryIfNeeded(accountIdentity: accountIdentity)
+            return showPinEntryIfNeeded(mightHaveDataInSvr: mightHaveDataInSvr)
         }
 
         if
             !persistedState.hasSkippedPinEntry,
-            accountIdentity.hasPreviouslyUsedSVR,
+            mightHaveDataInSvr,
             !persistedState.hasGivenUpTryingToRestoreWithSVR
         {
             // If we have no SVR data, fetch it.
-            return try await self.restoreSVRBackupPostRegistration(pin: pin, accountIdentity: accountIdentity)
+            return try await self.restoreSVRBackupPostRegistration(pin: pin, authedAccount: authedAccount)
         }
         return nil
     }
@@ -4200,18 +4204,19 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     private func performSVRBackupStepsIfNeeded(
         resetPINReminderInterval: Bool,
         accountEntropyPool: SignalServiceKit.AccountEntropyPool,
-        accountIdentity: AccountIdentity,
+        mightHaveDataInSvr: Bool,
+        authedAccount: AuthedAccount.Explicit,
     ) async -> RegistrationStep? {
         logger.info("")
 
-        guard let phoneNumber = accountIdentity.localIdentifiers.phoneNumber else {
+        guard let phoneNumber = authedAccount.localIdentifiers.phoneNumber else {
             logger.info("[SVR] Skip: no phone number")
             return nil
         }
 
         guard let pin = inMemoryState.pinFromUser ?? inMemoryState.pinFromDisk else {
             logger.info("[SVR] Show PIN entry")
-            return showPinEntryIfNeeded(accountIdentity: accountIdentity)
+            return showPinEntryIfNeeded(mightHaveDataInSvr: mightHaveDataInSvr)
         }
 
         if !persistedState.hasSkippedPinEntry {
@@ -4241,11 +4246,11 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
 
     private func restoreSVRBackupPostRegistration(
         pin: String,
-        accountIdentity: AccountIdentity,
+        authedAccount: AuthedAccount.Explicit,
     ) async throws -> RegistrationStep {
         logger.info("")
 
-        let backupAuthMethod = SVR.AuthMethod.chatServerAuth(accountIdentity.authedAccount)
+        let backupAuthMethod = SVR.AuthMethod.chatServerAuth(.explicit(authedAccount))
         let authMethod: SVR.AuthMethod
         if let svrAuthCredential = inMemoryState.svrAuthCredential {
             authMethod = .svrAuth(svrAuthCredential, backup: backupAuthMethod)
@@ -4293,7 +4298,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         } catch where error.isNetworkFailureOrTimeout {
             throw error
         } catch where error.isPostRegDeregisteredError {
-            throw await becameDeregisteredBeforeCompleting(accountIdentity: accountIdentity)
+            throw await becameDeregisteredBeforeCompleting(authedAccount: authedAccount)
         } catch {
             self.inMemoryState.pinFromUser = nil
             return .pinEntry(RegistrationPinState(
@@ -4330,8 +4335,8 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     }
 
     private func restoreFromStorageService(
-        accountIdentity: AccountIdentity,
         masterKeySource: StorageService.MasterKeySource,
+        authedAccount: AuthedAccount.Explicit,
     ) async throws -> RegistrationStep {
         switch mode {
         case .registering, .reRegistering:
@@ -4344,7 +4349,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         do {
             try await withUncooperativeTimeout(seconds: 120) {
                 try await self.deps.storageServiceManager.restoreOrCreateManifestIfNecessary(
-                    authedAccount: accountIdentity.authedAccount,
+                    authedAccount: .explicit(authedAccount),
                     masterKeySource: masterKeySource,
                 )
             }
@@ -4353,12 +4358,12 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             }
             if inMemoryState.hasProfileName {
                 db.write { tx in
-                    scheduleReuploadProfileState(accountIdentity: accountIdentity, tx: tx)
+                    scheduleReuploadProfileState(authedAccount: authedAccount, tx: tx)
                 }
             }
             inMemoryState.hasRestoredFromStorageService = true
         } catch where error.isPostRegDeregisteredError {
-            throw await becameDeregisteredBeforeCompleting(accountIdentity: accountIdentity)
+            throw await becameDeregisteredBeforeCompleting(authedAccount: authedAccount)
         } catch {
             inMemoryState.hasSkippedRestoreFromStorageService = true
         }
@@ -4451,14 +4456,13 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         }
     }
 
-    private func scheduleReuploadProfileState(accountIdentity: AccountIdentity, tx: DBWriteTransaction) {
+    private func scheduleReuploadProfileState(authedAccount: AuthedAccount.Explicit, tx: DBWriteTransaction) {
         // if we don't have a `localGivenName`, there's nothing to upload, and trying
         // to upload would fail.
 
         // Note we *don't* block on the update. There's no need to block registration on
         // it completing, and if there are any errors, it's durable.
-        self.deps.profileManager
-            .scheduleReuploadLocalProfile(authedAccount: accountIdentity.authedAccount, tx: tx)
+        self.deps.profileManager.scheduleReuploadLocalProfile(authedAccount: .explicit(authedAccount), tx: tx)
     }
 
     private func loadProfileState(tx: DBReadTransaction) {
@@ -4471,7 +4475,10 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         inMemoryState.usernameReclamationState = .localUsernameStateLoaded(deps.localUsernameManager.usernameState(tx: tx))
     }
 
-    private func updatePhoneNumberDiscoverability(accountIdentity: AccountIdentity, phoneNumberDiscoverability: PhoneNumberDiscoverability) {
+    private func updatePhoneNumberDiscoverability(
+        _ phoneNumberDiscoverability: PhoneNumberDiscoverability,
+        authedAccount: AuthedAccount.Explicit,
+    ) {
         logger.info("")
 
         self.inMemoryState.phoneNumberDiscoverability = phoneNumberDiscoverability
@@ -4482,7 +4489,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 phoneNumberDiscoverability,
                 updateAccountAttributes: false,
                 updateStorageService: false,
-                authedAccount: accountIdentity.authedAccount,
+                authedAccount: .explicit(authedAccount),
                 tx: tx,
             )
         }
@@ -4879,7 +4886,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     // MARK: - Becoming deregistered while registering
 
     private func becameDeregisteredBeforeCompleting(
-        accountIdentity: AccountIdentity,
+        authedAccount: AuthedAccount.Explicit,
     ) async -> Registration.BecameDeregisteredError {
         logger.info("")
 
@@ -4900,7 +4907,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         await deps.registrationWebSocketManager.releaseRestrictedWebSocket(isRegistered: false)
         inMemoryState.hasOpenedConnection = false
 
-        return Registration.BecameDeregisteredError(localIdentifiers: accountIdentity.localIdentifiers.asReregisteringLocalIdentifiers)
+        return Registration.BecameDeregisteredError(localIdentifiers: authedAccount.localIdentifiers.asReregisteringLocalIdentifiers)
     }
 
     // MARK: - Account objects
@@ -5001,27 +5008,6 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             }
             try container.encode(self.authPassword, forKey: .authPassword)
             try container.encode(self.hasPreviouslyUsedSVR, forKey: .hasPreviouslyUsedSVR)
-        }
-
-        var authUsername: String {
-            return self.localIdentifiers.aci.serviceIdString
-        }
-
-        var authedAccount: AuthedAccount {
-            return .explicit(authedAccountExplicit)
-        }
-
-        var authedAccountExplicit: AuthedAccount.Explicit {
-            return AuthedAccount.Explicit(
-                aci: self.localIdentifiers.aci,
-                accountType: self.localIdentifiers.accountType,
-                deviceId: .primary,
-                authPassword: self.authPassword,
-            )
-        }
-
-        var chatServiceAuth: ChatServiceAuth {
-            return authedAccount.chatServiceAuth
         }
     }
 
