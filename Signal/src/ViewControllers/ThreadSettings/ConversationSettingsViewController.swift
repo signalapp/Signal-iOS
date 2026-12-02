@@ -688,14 +688,14 @@ class ConversationSettingsViewController: OWSTableViewController2, BadgeCollecti
             groupModelV2.groupNameOrDefault,
         )
 
-        if BuildFlags.groupDataDeletionSend {
+        if RemoteConfig.current.groupDataDeletionSend {
             presentEndGroupActionSheet(title: confirmationTitle, groupModel: groupModelV2)
         } else {
             presentEndGroupWithoutDeleteActionSheet(title: confirmationTitle, groupModel: groupModelV2)
         }
     }
 
-    // Can be deleted when BuildFlags.groupDataDeletionSend fully rolls out
+    // Can be deleted when RemoteConfig.groupDataDeletionSend fully rolls out
     private func presentEndGroupWithoutDeleteActionSheet(title: String, groupModel: TSGroupModelV2) {
         let confirmationDescription1 = OWSLocalizedString(
             "END_GROUP_DESCRIPTION",
@@ -780,7 +780,13 @@ class ConversationSettingsViewController: OWSTableViewController2, BadgeCollecti
         presentActionSheet(actionSheet)
     }
 
+    // Can be deleted when RemoteConfig.groupDataDeletionSkipCapabilityCheck fully rolls out
     private func endGroupAndDeleteMessagesUnlessUnsupported(groupModel: TSGroupModelV2) {
+        guard !RemoteConfig.current.groupDataDeletionSkipCapabilityCheck else {
+            endGroup(groupModel: groupModel, requestDataDeletion: true)
+            return
+        }
+
         let unsupportedMembersView = DependenciesBridge.shared.db.read { tx -> GroupDataDeletionUnsupportedMembersView? in
             let fullMemberAcis = Set(groupModel.groupMembership.fullMembers.compactMap(\.aci))
             let recipientStore = RecipientStore()

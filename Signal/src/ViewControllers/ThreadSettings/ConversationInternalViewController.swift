@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
 
-import LibSignalClient
 import SignalServiceKit
 public import SignalUI
 
@@ -167,81 +166,7 @@ public class ConversationInternalViewController: OWSTableViewController2 {
             contents.add(sessionSection)
         }
 
-        if BuildFlags.groupDataDeletionSend, let groupDataDeletionSection = buildGroupDataDeletionSection() {
-            contents.add(groupDataDeletionSection)
-        }
-
         self.contents = contents
-    }
-
-    // MARK: - Group Data Deletion
-
-    private func buildGroupDataDeletionSection() -> OWSTableSection? {
-        let databaseStorage = SSKEnvironment.shared.databaseStorageRef
-        let fetched: (groupModel: TSGroupModelV2, removableMembers: [(aci: Aci, name: String)])? = databaseStorage.read { tx in
-            guard
-                let groupThread = TSThread.fetchViaCache(uniqueId: thread.uniqueId, transaction: tx) as? TSGroupThread,
-                let groupModel = groupThread.groupModel as? TSGroupModelV2,
-                groupModel.groupMembership.isLocalUserFullMemberAndAdministrator,
-                !groupModel.isTerminated
-            else {
-                return nil
-            }
-            let contactManager = SSKEnvironment.shared.contactManagerRef
-            let removableMembers = groupModel.groupMembership.fullMembers
-                .compactMap { address -> (aci: Aci, name: String)? in
-                    guard let aci = address.aci, !address.isLocalAddress else {
-                        return nil
-                    }
-                    return (aci, contactManager.displayName(for: address, tx: tx).resolvedValue())
-                }
-                .sorted { $0.name < $1.name }
-            return (groupModel, removableMembers)
-        }
-        guard let fetched else {
-            return nil
-        }
-        let groupModel = fetched.groupModel
-
-        let section = OWSTableSection(title: "Group Data Deletion")
-        section.add(.actionItem(withText: "End Group and Delete Data") { [weak self] in
-            self?.confirmGroupUpdate(title: "End group and delete data?", actionTitle: "End Group") {
-                try await GroupManager.terminateGroup(groupModel: groupModel, requestDataDeletion: true)
-            }
-        })
-        for member in fetched.removableMembers {
-            section.add(.actionItem(withText: "Remove \(member.name) and Delete Data") { [weak self] in
-                self?.confirmGroupUpdate(title: "Remove \(member.name) and delete data?", actionTitle: "Remove") {
-                    try await GroupManager.removeFromGroupOrRevokeInviteV2(
-                        secretParams: try groupModel.secretParams(),
-                        serviceIds: [member.aci],
-                        requestDataDeletion: true,
-                    )
-                }
-            })
-        }
-        return section
-    }
-
-    private func confirmGroupUpdate(title: String, actionTitle: String, update: @escaping () async throws -> Void) {
-        let actionSheet = ActionSheetController(title: title)
-        actionSheet.addAction(ActionSheetAction(title: actionTitle, style: .destructive) { [weak self] _ in
-            guard let self else { return }
-            Task { @MainActor in
-                do {
-                    try await ModalActivityIndicatorViewController.presentAndPropagateResult(
-                        from: self,
-                        title: CommonStrings.updatingModal,
-                        wrappedAsyncBlock: update,
-                    )
-                    self.navigationController?.popViewController(animated: true)
-                } catch {
-                    OWSActionSheets.showActionSheet(title: "Update Failed", message: "\(error)")
-                }
-            }
-        })
-        actionSheet.addAction(OWSActionSheets.cancelAction)
-        presentActionSheet(actionSheet)
     }
 
     // MARK: - Helpers

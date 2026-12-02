@@ -212,7 +212,7 @@ extension GroupViewHelper {
         )
 
         if
-            BuildFlags.groupDataDeletionSend,
+            RemoteConfig.current.groupDataDeletionSend,
             let groupModel = delegate?.currentGroupModel as? TSGroupModelV2,
             let aci = address.aci,
             groupModel.groupMembership.isFullMember(aci)
@@ -246,13 +246,17 @@ extension GroupViewHelper {
                         title: Self.removeAndDeleteMessagesButtonTitle,
                         style: .destructive,
                         handler: { [self] _ in
-                            let canDeleteGroupData = SSKEnvironment.shared.databaseStorageRef.read { tx in
-                                Self.canDeleteGroupData(aci: aci, tx: tx)
-                            }
-                            if canDeleteGroupData {
+                            if RemoteConfig.current.groupDataDeletionSkipCapabilityCheck {
                                 presentRemoveAndDeleteMessagesConfirmation(address: address, groupModel: groupModel)
                             } else {
-                                presentDeleteMessagesUnavailableActionSheet(address: address)
+                                let canDeleteGroupData = DependenciesBridge.shared.db.read { tx in
+                                    Self.canDeleteGroupData(aci: aci, tx: tx)
+                                }
+                                if canDeleteGroupData {
+                                    presentRemoveAndDeleteMessagesConfirmation(address: address, groupModel: groupModel)
+                                } else {
+                                    presentDeleteMessagesUnavailableActionSheet(address: address)
+                                }
                             }
                         },
                     ),
@@ -310,6 +314,7 @@ extension GroupViewHelper {
         )
     }
 
+    // Can be deleted when RemoteConfig.groupDataDeletionSkipCapabilityCheck fully rolls out
     @MainActor
     private func presentDeleteMessagesUnavailableActionSheet(address: SignalServiceAddress) {
         guard
@@ -351,6 +356,7 @@ extension GroupViewHelper {
         }
     }
 
+    // Can be deleted when RemoteConfig.groupDataDeletionSkipCapabilityCheck fully rolls out
     private static func canDeleteGroupData(aci: Aci, tx: DBReadTransaction) -> Bool {
         guard let recipient = RecipientStore().fetchRecipient(serviceId: aci, transaction: tx) else {
             return false

@@ -429,6 +429,16 @@ public class RemoteConfig {
 
     // MARK: -
 
+    public var groupDataDeletionSend: Bool {
+        return BuildFlags.groupDataDeletionSend && isEnabled(.groupDataDeletionSend)
+    }
+
+    public var groupDataDeletionSkipCapabilityCheck: Bool {
+        return isEnabled(.groupDataDeletionSkipCapabilityCheck)
+    }
+
+    // MARK: -
+
     public var maxMfaKeys: Int {
         let value = getUInt32Value(
             forFlag: .maxMfaKeys,
@@ -774,6 +784,8 @@ private enum IsEnabledFlag: String, FlagType {
     case enableAutoAPNSRotation = "ios.enableAutoAPNSRotation"
     case enableGifSearch = "global.gifSearch"
     case enableScreenshotBlocking = "ios.enableScreenshotBlocking"
+    case groupDataDeletionSend = "ios.groupDeleteData.send"
+    case groupDataDeletionSkipCapabilityCheck = "ios.groupDeleteData.skipCapabilityCheck"
     case messageResendKillSwitch = "ios.messageResendKillSwitch"
     case paymentsResetKillSwitch = "ios.paymentsResetKillSwitch"
     case paypalGiftDonationKillSwitch = "ios.paypalGiftDonationKillSwitch"
@@ -805,6 +817,8 @@ private enum IsEnabledFlag: String, FlagType {
         case .enableAutoAPNSRotation: false
         case .enableGifSearch: false
         case .enableScreenshotBlocking: true
+        case .groupDataDeletionSend: true
+        case .groupDataDeletionSkipCapabilityCheck: true
         case .messageResendKillSwitch: false
         case .paymentsResetKillSwitch: false
         case .paypalGiftDonationKillSwitch: false
