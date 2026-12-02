@@ -400,6 +400,8 @@ public class GroupsV2Impl: GroupsV2 {
         isDeletingAccount: Bool,
         groupV2Params: GroupV2Params,
     ) async throws -> [Promise<Void>] {
+        let tsAccountManager = DependenciesBridge.shared.tsAccountManager
+
         guard let changeProto = changeResponse.groupChange else {
             throw OWSAssertionError("Missing groupChange.")
         }
@@ -416,7 +418,7 @@ public class GroupsV2Impl: GroupsV2 {
 
         var dataDeletionHandling: DataDeletionHandling?
         if let dataDeletionRequest {
-            guard let localIdentifiers = DependenciesBridge.shared.tsAccountManager.localIdentifiersWithMaybeSneakyTransaction else {
+            guard let localIdentifiers = tsAccountManager.localIdentifiersWithMaybeSneakyTransaction else {
                 throw OWSAssertionError("Missing localIdentifiers.")
             }
             dataDeletionHandling = DataDeletionHandling(
@@ -442,6 +444,10 @@ public class GroupsV2Impl: GroupsV2 {
             break
         }
 
+        guard let localIdentifiers = tsAccountManager.localIdentifiersWithMaybeSneakyTransaction else {
+            throw OWSAssertionError("Missing localIdentifiers.")
+        }
+
         let groupChangeProtoData = try changeProto.serializedData()
 
         var sendPromises = [Promise<Void>]()
@@ -459,6 +465,7 @@ public class GroupsV2Impl: GroupsV2 {
             groupChangeProtoData: groupChangeProtoData,
             deleteData: dataDeletionRequest?.asProto,
             groupV2Params: groupV2Params,
+            localIdentifiers: localIdentifiers,
         ))
 
         return sendPromises
@@ -510,11 +517,14 @@ public class GroupsV2Impl: GroupsV2 {
         groupChangeProtoData: Data,
         deleteData: SSKProtoGroupContextV2DeleteData?,
         groupV2Params: GroupV2Params,
+        localIdentifiers: LocalIdentifiers,
     ) async -> [Promise<Void>] {
-        let serviceIds = membersRemovedByChangeActions(
+        var serviceIds = membersRemovedByChangeActions(
             groupChangeActionsProto: changeActionsProto,
             groupV2Params: groupV2Params,
         )
+        // We learn about it from the sync sent message for the group update.
+        serviceIds.removeAll(where: { localIdentifiers.contains(serviceId: $0) })
 
         if serviceIds.isEmpty {
             return []
