@@ -163,7 +163,6 @@ public class BackupArchiveManagerImpl: BackupArchiveManager {
     // MARK: - Remote backups
 
     public func downloadEncryptedBackup(
-        backupKey: MessageRootBackupKey,
         backupAuth: BackupServiceAuth,
         progress: OWSProgressSink?,
         logger: PrefixedLogger,
@@ -183,7 +182,6 @@ public class BackupArchiveManagerImpl: BackupArchiveManager {
     }
 
     public func backupCdnInfo(
-        backupKey: MessageRootBackupKey,
         backupAuth: BackupServiceAuth,
         logger: PrefixedLogger,
     ) async throws -> BackupCdnInfo {
@@ -1687,7 +1685,6 @@ public class BackupArchiveManagerImpl: BackupArchiveManager {
         let metadataHeader: BackupNonce.MetadataHeader
         do {
             metadataHeader = try await backupCdnInfo(
-                backupKey: key,
                 backupAuth: backupServiceAuth,
                 logger: logger,
             ).metadataHeader

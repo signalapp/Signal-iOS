@@ -730,7 +730,6 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                     authedAccount: authedAccount,
                 )
                 fileUrl = try await self.deps.backupArchiveManager.downloadEncryptedBackup(
-                    backupKey: backupKey,
                     backupAuth: backupServiceAuth,
                     progress: downloadProgress,
                     logger: self.logger,
@@ -776,7 +775,6 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                     authedAccount: authedAccount,
                 )
                 let metadataHeader = try await self.deps.backupArchiveManager.backupCdnInfo(
-                    backupKey: backupKey,
                     backupAuth: backupServiceAuth,
                     logger: self.logger,
                 ).metadataHeader
@@ -1683,13 +1681,11 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 availableBackups = dates.suffix(2).map { .local($0) }
             } else {
                 // For manual restore, fetch the backup info
-                let backupKey = MessageRootBackupKey(accountEntropyPool: accountEntropyPool, aci: authedAccount.aci)
                 let backupServiceAuth = try await self.fetchBackupServiceAuth(
                     accountEntropyPool: accountEntropyPool,
                     authedAccount: authedAccount,
                 )
                 let cdnInfo = try await self.deps.backupArchiveManager.backupCdnInfo(
-                    backupKey: backupKey,
                     backupAuth: backupServiceAuth,
                     logger: logger,
                 )

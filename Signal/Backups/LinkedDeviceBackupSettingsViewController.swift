@@ -384,7 +384,6 @@ final class LinkedDeviceBackupSettingsViewController: OWSTableViewController2 {
                 logger: logger,
             )
             let cdnInfo = try await backupArchiveManager.backupCdnInfo(
-                backupKey: backupKey,
                 backupAuth: backupAuth,
                 logger: logger,
             )

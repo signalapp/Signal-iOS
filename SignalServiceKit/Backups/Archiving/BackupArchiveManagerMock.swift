@@ -10,7 +10,6 @@ import LibSignalClient
 
 class BackupArchiveManagerMock: BackupArchiveManager {
     func backupCdnInfo(
-        backupKey: MessageRootBackupKey,
         backupAuth: BackupServiceAuth,
         logger: PrefixedLogger,
     ) async throws -> BackupCdnInfo {
@@ -21,7 +20,6 @@ class BackupArchiveManagerMock: BackupArchiveManager {
     }
 
     func downloadEncryptedBackup(
-        backupKey: MessageRootBackupKey,
         backupAuth: BackupServiceAuth,
         progress: OWSProgressSink?,
         logger: PrefixedLogger,
