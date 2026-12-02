@@ -9,17 +9,12 @@ import SignalServiceKit
 import SignalUI
 import UIKit
 
-class CallLinkBulkApprovalSheet: InteractiveSheetViewController {
+class CallLinkBulkApprovalSheet: InteractiveSheetViewController, UITableViewDelegate {
     fileprivate enum Constants {
-        static let backgroundColor = UIColor.Signal.secondaryBackground
         static let sheetHeaderBottomPadding: CGFloat = 8
         static let avatarSizeClass = ConversationAvatarView.Configuration.SizeClass.thirtySix
         static var avatarWidth: CGFloat { avatarSizeClass.size.width }
         static let avatarSpacing: CGFloat = 12
-        static let buttonSpacing: CGFloat = 16
-        static var buttonSize: CGFloat {
-            max(UIFont.dynamicTypeTitle1Clamped.pointSize, 28)
-        }
 
         static let denyButtonColor = UIColor.Signal.red
         static let approveButtonColor = UIColor.Signal.green
@@ -36,13 +31,12 @@ class CallLinkBulkApprovalSheet: InteractiveSheetViewController {
     }
 
     override var interactiveScrollViews: [UIScrollView] { [tableView] }
+
     override var sheetBackgroundColor: UIColor {
-        Constants.backgroundColor
+        UIColor.Signal.secondaryBackground
     }
 
-    override var handleBackgroundColor: UIColor {
-        UIColor.Signal.transparentSeparator
-    }
+    override var placeOnGlassIfAvailable: Bool { true }
 
     typealias Request = CallLinkApprovalRequest
 
@@ -63,52 +57,62 @@ class CallLinkBulkApprovalSheet: InteractiveSheetViewController {
         return label
     }()
 
-    private let sheetFooter: UIStackView = {
+    private lazy var sheetFooter: UIStackView = {
         let stackView = UIStackView()
         stackView.axis = .horizontal
         stackView.isLayoutMarginsRelativeArrangement = true
-        stackView.layoutMargins = .init(
-            top: 8,
-            leading: 16,
-            bottom: 16,
-            trailing: 16,
-        )
+        stackView.preservesSuperviewLayoutMargins = true
+        stackView.directionalLayoutMargins.top = 8
+        stackView.directionalLayoutMargins.bottom = 0
         return stackView
     }()
 
     private lazy var tableView: UITableView = {
         let tableView = UITableView(frame: .zero, style: .insetGrouped)
         tableView.delegate = self
-        tableView.backgroundColor = Constants.backgroundColor
-        tableView.separatorInset.leading += Constants.avatarWidth + Constants.avatarSpacing
+        tableView.backgroundColor = .clear
+        tableView.preservesSuperviewLayoutMargins = true
+        tableView.separatorInsetReference = .fromAutomaticInsets
+        tableView.separatorInset.leading = Constants.avatarWidth + Constants.avatarSpacing
         return tableView
     }()
 
-    private lazy var tableHeader = TableHeader()
+    private lazy var tableHeader = TableHeader(frame: .zero)
 
     private class TableHeader: UIView {
         var requestCount: Int = 0 {
-            didSet { self.updateText() }
+            didSet { updateText() }
+        }
+
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+
+            preservesSuperviewLayoutMargins = true
+            directionalLayoutMargins.top = 36
+
+            addSubview(label)
+            label.autoPinEdgesToSuperviewMargins()
+        }
+
+        required init?(coder: NSCoder) {
+            fatalError("init(coder:) has not been implemented")
         }
 
         private lazy var label: UILabel = {
             let label = UILabel()
-            self.addSubview(label)
-            self.layoutMargins.top = 36
-            label.autoPinEdgesToSuperviewMargins()
             label.font = .dynamicTypeHeadline
             label.textColor = .Signal.label
             return label
         }()
 
         private func updateText() {
-            self.label.text = String.localizedStringWithFormat(
+            label.text = String.localizedStringWithFormat(
                 OWSLocalizedString(
                     "CALL_LINK_REQUEST_HEADER_COUNT_%d",
                     tableName: "PluralAware",
                     comment: "Header for a table section which lists users requesting to join a call. Embeds {{ number of requests }}",
                 ),
-                self.requestCount,
+                requestCount,
             )
         }
     }
@@ -118,30 +122,37 @@ class CallLinkBulkApprovalSheet: InteractiveSheetViewController {
     init(viewModel: CallLinkApprovalViewModel) {
         self.viewModel = viewModel
         super.init()
-        self.overrideUserInterfaceStyle = .dark
 
-        self.contentView.addSubview(sheetHeader)
+        overrideUserInterfaceStyle = .dark
+
+        contentView.addSubview(sheetHeader)
         sheetHeader.autoPinEdges(toSuperviewMarginsExcludingEdge: .bottom)
 
-        self.contentView.addSubview(tableView)
+        contentView.addSubview(tableView)
         tableView.autoPinEdge(.top, to: .bottom, of: sheetHeader, withOffset: Constants.sheetHeaderBottomPadding)
         tableView.autoPinWidthToSuperview()
 
-        let denyAllButton = bulkActionButton(
-            title: Constants.denyAllButtonTitle,
-            color: .clear,
-        ) { [weak self] in
-            self?.didTapDenyAll()
-        }
+        let denyAllButton = UIButton(
+            configuration: Self.bulkActionButtonConfiguration(
+                title: Constants.denyAllButtonTitle,
+                backgroundColor: .clear,
+            ),
+            primaryAction: UIAction { [weak self] _ in
+                self?.didTapDenyAll()
+            },
+        )
 
-        let approveAllButton = bulkActionButton(
-            title: Constants.approveAllButtonTitle,
-            color: .Signal.tertiaryFill,
-        ) { [weak self] in
-            self?.didTapApproveAll()
-        }
+        let approveAllButton = UIButton(
+            configuration: Self.bulkActionButtonConfiguration(
+                title: Constants.approveAllButtonTitle,
+                backgroundColor: .Signal.accent,
+            ),
+            primaryAction: UIAction { [weak self] _ in
+                self?.didTapApproveAll()
+            },
+        )
 
-        self.contentView.addSubview(sheetFooter)
+        contentView.addSubview(sheetFooter)
         sheetFooter.autoPinEdge(.top, to: .bottom, of: tableView)
         sheetFooter.autoPinEdge(toSuperviewMargin: .bottom)
         sheetFooter.autoPinWidthToSuperview()
@@ -167,22 +178,23 @@ class CallLinkBulkApprovalSheet: InteractiveSheetViewController {
             .store(in: &subscriptions)
     }
 
-    private func bulkActionButton(
+    private static func bulkActionButtonConfiguration(
         title: String,
-        color: UIColor,
-        action: @escaping () -> Void,
-    ) -> UIButton {
-        var configuration = UIButton.Configuration.gray()
-        configuration.background.cornerRadius = 12
-        configuration.baseBackgroundColor = color
+        backgroundColor: UIColor,
+    ) -> UIButton.Configuration {
+        var configuration: UIButton.Configuration
+        if #available(iOS 26, *) {
+            configuration = .prominentGlass()
+        } else {
+            configuration = .filled()
+        }
+        configuration.title = title
+        configuration.cornerStyle = .capsule
+        configuration.baseBackgroundColor = backgroundColor
         configuration.baseForegroundColor = .Signal.label
         configuration.titleTextAttributesTransformer = .defaultFont(.dynamicTypeHeadlineClamped)
-        configuration.contentInsets = .init(hMargin: 16, vMargin: 14)
-
-        return UIButton(
-            configuration: configuration,
-            primaryAction: .init(title: title) { _ in action() },
-        )
+        configuration.contentInsets = .init(hMargin: 16, vMargin: 15) // `largeButtonContentInsets`
+        return configuration
     }
 
     // MARK: Presentation
@@ -387,11 +399,9 @@ class CallLinkBulkApprovalSheet: InteractiveSheetViewController {
         snapshot.appendItems(requests, toSection: .requests)
         dataSource.apply(snapshot)
     }
-}
 
-// MARK: UITableViewDelegate
+    // MARK: UITableViewDelegate
 
-extension CallLinkBulkApprovalSheet: UITableViewDelegate {
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
         self.tableHeader
     }
@@ -439,22 +449,44 @@ private class RequestCell: UITableViewCell, ReusableTableViewCell {
         return label
     }()
 
-    private lazy var denyButton = ActionButton(icon: .xBold) { [weak self] in
-        if let request = self?.rowModel?.request {
-            self?.approvalViewModel?.performRequestAction.send((.deny, request))
-            self?.rowModel?.status = .denied
+    private static func approveRejectButtonConfiguration(image: UIImage) -> UIButton.Configuration {
+        var configuration: UIButton.Configuration
+        if #available(iOS 26, *) {
+            configuration = .prominentGlass()
+        } else {
+            configuration = .filled()
         }
+        configuration.image = image
+        configuration.baseForegroundColor = .Signal.label
+        configuration.contentInsets = .init(margin: 6)
+        configuration.cornerStyle = .capsule
+        return configuration
     }
 
-    private lazy var approveButton = ActionButton(icon: .checkmarkBold) { [weak self] in
-        if let request = self?.rowModel?.request {
-            self?.approvalViewModel?.performRequestAction.send((.approve, request))
-            self?.rowModel?.status = .approved
-        }
-    }
+    private lazy var denyButton = UIButton(
+        configuration: RequestCell.approveRejectButtonConfiguration(image: .xBold),
+        primaryAction: UIAction { [weak self] _ in
+            if let request = self?.rowModel?.request {
+                self?.approvalViewModel?.performRequestAction.send((.deny, request))
+                self?.rowModel?.status = .denied
+            }
+        },
+    )
+
+    private lazy var approveButton = UIButton(
+        configuration: RequestCell.approveRejectButtonConfiguration(image: .checkBold),
+        primaryAction: UIAction { [weak self] _ in
+            if let request = self?.rowModel?.request {
+                self?.approvalViewModel?.performRequestAction.send((.approve, request))
+                self?.rowModel?.status = .approved
+            }
+        },
+    )
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
+
+        backgroundConfiguration = .clear()
 
         let hStack = UIStackView()
         hStack.alignment = .center
@@ -467,11 +499,20 @@ private class RequestCell: UITableViewCell, ReusableTableViewCell {
         hStack.addArrangedSubview(nameLabel)
 
         hStack.addArrangedSubview(denyButton)
-        hStack.setCustomSpacing(Constants.buttonSpacing, after: denyButton)
+        hStack.setCustomSpacing(16, after: denyButton)
         hStack.addArrangedSubview(approveButton)
 
         contentView.addSubview(hStack)
         hStack.autoPinEdgesToSuperviewMargins()
+
+        denyButton.accessibilityLabel = OWSLocalizedString(
+            "CALL_LINK_JOIN_REQUEST_DENY_BUTTON",
+            comment: "Button on an action sheet to deny a request to join a call link.",
+        )
+        approveButton.accessibilityLabel = OWSLocalizedString(
+            "CALL_LINK_JOIN_REQUEST_APPROVE_BUTTON",
+            comment: "Button on an action sheet to approve a request to join a call link.",
+        )
     }
 
     required init?(coder: NSCoder) {
@@ -498,41 +539,23 @@ private class RequestCell: UITableViewCell, ReusableTableViewCell {
     private func statusDidChange(to status: RowModel.Status) {
         switch status {
         case .pending:
-            self.denyButton.layer.opacity = 1
-            self.approveButton.layer.opacity = 1
-            self.denyButton.backgroundColor = Constants.denyButtonColor
-            self.approveButton.backgroundColor = Constants.approveButtonColor
+            denyButton.alpha = 1
+            denyButton.configuration?.baseBackgroundColor = Constants.denyButtonColor
+
+            approveButton.alpha = 1
+            approveButton.configuration?.baseBackgroundColor = Constants.approveButtonColor
+
         case .approved:
-            self.denyButton.layer.opacity = 0
-            self.approveButton.layer.opacity = 1
-            self.approveButton.backgroundColor = Constants.selectedButtonColor
+            denyButton.alpha = 0
+
+            approveButton.alpha = 1
+            approveButton.configuration?.baseBackgroundColor = Constants.selectedButtonColor
+
         case .denied:
-            self.denyButton.layer.opacity = 1
-            self.denyButton.backgroundColor = Constants.selectedButtonColor
-            self.approveButton.layer.opacity = 0
-        }
-    }
+            denyButton.alpha = 1
+            denyButton.configuration?.baseBackgroundColor = Constants.selectedButtonColor
 
-    // MARK: ActionButton
-
-    private class ActionButton: UIButton {
-        private var sizeConstraints: [NSLayoutConstraint] = []
-
-        convenience init(icon: ThemeIcon, action: @escaping () -> Void) {
-            self.init(primaryAction: .init(image: Theme.iconImage(icon)) { _ in
-                action()
-            })
-            self.titleLabel?.font = .dynamicTypeBody.bold()
-            self.ows_imageEdgeInsets = .init(margin: 6)
-            self.tintColor = .Signal.label
-            self.sizeConstraints = self.autoSetDimensions(to: .square(Constants.buttonSize))
-            self.layer.cornerRadius = Constants.buttonSize / 2
-        }
-
-        override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-            super.traitCollectionDidChange(previousTraitCollection)
-            self.sizeConstraints.forEach { $0.constant = Constants.buttonSize }
-            self.layer.cornerRadius = Constants.buttonSize / 2
+            approveButton.alpha = 0
         }
     }
 }
