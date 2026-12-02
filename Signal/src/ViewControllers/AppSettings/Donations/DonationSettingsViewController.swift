@@ -496,8 +496,8 @@ class DonationSettingsViewController: OWSTableViewController2 {
 
         Logger.info("[Gifting] Showing badge gift expiration sheet (hasCurrentSubscription: \(hasCurrentSubscription))")
         let sheet = BadgeIssueSheet(badge: profileBadge, mode: .giftBadgeExpired(hasCurrentSubscription: hasCurrentSubscription))
-        sheet.delegate = self
-        self.present(sheet, animated: true)
+        sheet.badgeIssueDelegate = self
+        self.present(sheet.wrappedInSheet(), animated: true)
 
         // We've shown it, so don't show it again.
         donationSubscriptionManager.clearMostRecentlyExpiredGiftBadgeIDWithSneakyTransaction()

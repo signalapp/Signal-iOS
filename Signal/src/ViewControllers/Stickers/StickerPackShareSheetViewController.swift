@@ -6,7 +6,7 @@
 import SignalServiceKit
 import SignalUI
 
-class StickerPackShareSheetViewController: OWSTableSheetViewController {
+class StickerPackShareSheetViewController: NavTableSheetViewController {
 
     private let stickerPack: StickerPackRecord
     private let stickerPackDataSource: StickerPackDataSource
@@ -26,9 +26,17 @@ class StickerPackShareSheetViewController: OWSTableSheetViewController {
         self.onSendInSignal = onSendInSignal
         self.onCopyLink = onCopyLink
         self.onShare = onShare
+        super.init()
     }
 
-    override func tableContents() -> OWSTableContents {
+    override var prefersNavigationBarHidden: Bool { true }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        setContents(tableContents())
+    }
+
+    private func tableContents() -> OWSTableContents {
         let contents = OWSTableContents()
 
         let packPreviewSection = OWSTableSection(

@@ -51,15 +51,7 @@ struct ProfileSheetSheetCoordinator {
     }
 }
 
-class MemberActionSheet: OWSTableSheetViewController {
-    override var sheetBackgroundColor: UIColor {
-        if #available(iOS 26, *) {
-            .clear
-        } else {
-            super.sheetBackgroundColor
-        }
-    }
-
+class MemberActionSheet: NavTableSheetViewController {
     private var groupViewHelper: GroupViewHelper?
 
     var avatarView: ConversationAvatarView?
@@ -82,15 +74,9 @@ class MemberActionSheet: OWSTableSheetViewController {
         self.spoilerState = spoilerState
         self.memberLabel = memberLabel
 
-        if #available(iOS 26.0, *) {
-            super.init(visualEffect: UIGlassEffect())
-            self.topCornerRadius = 40
-            self.tableViewController.backgroundStyle = .clear
-        } else {
-            super.init()
-        }
+        super.init()
 
-        tableViewController.defaultSeparatorInsetLeading =
+        defaultSeparatorInsetLeading =
             OWSTableViewController2.cellHInnerMargin + 24 + OWSTableItem.iconSpacing
 
         NotificationCenter.default.addObserver(
@@ -132,14 +118,25 @@ class MemberActionSheet: OWSTableSheetViewController {
         return threadViewModel
     }
 
+    override var prefersNavigationBarHidden: Bool { true }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        updateTableContents()
+    }
+
+    func updateTableContents(shouldReload: Bool = true) {
+        setContents(tableContents(), shouldReload: shouldReload)
+    }
+
     private weak var fromViewController: UIViewController?
 
     fileprivate func present(from viewController: UIViewController) {
         fromViewController = viewController
-        viewController.present(self, animated: true)
+        viewController.present(self.wrappedInSheet(), animated: true)
     }
 
-    override func tableContents() -> OWSTableContents {
+    private func tableContents() -> OWSTableContents {
         let contents = OWSTableContents()
 
         let topSpacerSection = OWSTableSection()
@@ -418,6 +415,8 @@ class MemberActionSheet: OWSTableSheetViewController {
 }
 
 extension MemberActionSheet: ConversationHeaderDelegate {
+    var tableViewController: OWSTableViewController2 { self }
+
     var isGroupV1Thread: Bool { groupViewHelper?.isGroupV1Thread == true }
 
     func presentStoryViewController() {

@@ -11,7 +11,7 @@ protocol MessageEditHistoryViewDelegate: AnyObject {
     func editHistoryMessageWasDeleted()
 }
 
-class EditHistoryTableSheetViewController: OWSTableSheetViewController, CVComponentDelegate, DatabaseChangeDelegate,
+class EditHistoryTableSheetViewController: NavTableSheetViewController, CVComponentDelegate, DatabaseChangeDelegate,
     LongTextViewDelegate
 {
 
@@ -19,7 +19,7 @@ class EditHistoryTableSheetViewController: OWSTableSheetViewController, CVCompon
         static let cellSpacing: CGFloat = 12.0
     }
 
-    weak var delegate: MessageEditHistoryViewDelegate?
+    weak var editHistoryDelegate: MessageEditHistoryViewDelegate?
 
     var parentRenderItems: [CVRenderItem]?
     var renderItems = [CVRenderItem]()
@@ -45,6 +45,13 @@ class EditHistoryTableSheetViewController: OWSTableSheetViewController, CVCompon
         super.init()
 
         databaseChangeObserver.appendDatabaseChangeDelegate(self)
+    }
+
+    override var prefersNavigationBarHidden: Bool { true }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        reloadTableContents()
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -74,7 +81,7 @@ class EditHistoryTableSheetViewController: OWSTableSheetViewController, CVCompon
         let newWidth = conversationSnippetViewWidth()
         if newWidth != currentConversationSnippetViewWidth {
             currentConversationSnippetViewWidth = newWidth
-            updateTableContents()
+            reloadTableContents()
         }
     }
 
@@ -83,7 +90,7 @@ class EditHistoryTableSheetViewController: OWSTableSheetViewController, CVCompon
     private lazy var currentConversationSnippetViewWidth = conversationSnippetViewWidth()
 
     private func conversationSnippetViewWidth() -> CGFloat {
-        tableViewController.tableViewContentWidth
+        tableViewContentWidth
     }
 
     private func loadEditHistory() {
@@ -130,11 +137,15 @@ class EditHistoryTableSheetViewController: OWSTableSheetViewController, CVCompon
         }
 
         if !messageStillExists {
-            delegate?.editHistoryMessageWasDeleted()
+            editHistoryDelegate?.editHistoryMessageWasDeleted()
         }
     }
 
-    override func tableContents() -> OWSTableContents {
+    private func reloadTableContents() {
+        setContents(tableContents())
+    }
+
+    private func tableContents() -> OWSTableContents {
         loadEditHistory()
 
         let contents = OWSTableContents()
@@ -287,15 +298,15 @@ class EditHistoryTableSheetViewController: OWSTableSheetViewController, CVCompon
             return
         }
 
-        updateTableContents()
+        reloadTableContents()
     }
 
     func databaseChangesDidUpdateExternally() {
-        updateTableContents()
+        reloadTableContents()
     }
 
     func databaseChangesDidReset() {
-        updateTableContents()
+        reloadTableContents()
     }
 
     // MARK: - CVComponentDelegate

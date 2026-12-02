@@ -25,7 +25,7 @@ public class MyStorySettingsViewController: OWSTableViewController2, MyStorySett
     }
 }
 
-public class MyStorySettingsSheetViewController: OWSTableSheetViewController, MyStorySettingsDataSourceDelegate {
+public class MyStorySettingsSheetViewController: NavTableSheetViewController, MyStorySettingsDataSourceDelegate {
 
     private lazy var dataSource = MyStorySettingsDataSource(delegate: self)
 
@@ -36,20 +36,20 @@ public class MyStorySettingsSheetViewController: OWSTableSheetViewController, My
         super.init()
     }
 
+    override public var prefersNavigationBarHidden: Bool { true }
+
+    override public func viewDidLoad() {
+        super.viewDidLoad()
+        reloadTableContents()
+    }
+
     override public func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         willDisappear?()
     }
 
-    override public func updateTableContents(shouldReload: Bool = true) {
-        tableViewController.setContents(
-            dataSource.generateTableContents(style: .sheet),
-            shouldReload: shouldReload,
-        )
-    }
-
     func reloadTableContents() {
-        self.updateTableContents(shouldReload: true)
+        setContents(dataSource.generateTableContents(style: .sheet))
     }
 }
 

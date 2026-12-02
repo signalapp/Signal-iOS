@@ -48,11 +48,24 @@ open class SheetNavigationController: UINavigationController {
         let hidesNavigationBar = rootViewController.prefersNavigationBarHidden
         setNavigationBarHidden(hidesNavigationBar, animated: false)
         sheetPresentationController?.prefersGrabberVisible = hidesNavigationBar
+        inheritUserInterfaceStyle(page: rootViewController)
         viewControllers = [rootViewController]
     }
 
     public required init?(coder aDecoder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    private func inheritUserInterfaceStyle(page: UIViewController) {
+        let style = page.overrideUserInterfaceStyle
+        guard style != .unspecified else { return }
+        overrideUserInterfaceStyle = style
+        guard let sheetPresentationController else { return }
+        if #available(iOS 17, *) {
+            sheetPresentationController.traitOverrides.userInterfaceStyle = style
+        } else {
+            sheetPresentationController.overrideTraitCollection = UITraitCollection(userInterfaceStyle: style)
+        }
     }
 
     override open func viewDidLoad() {

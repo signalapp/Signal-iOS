@@ -442,8 +442,8 @@ class MessageDetailViewController: OWSTableViewController2 {
                     database: SSKEnvironment.shared.databaseStorageRef,
                     databaseChangeObserver: DependenciesBridge.shared.databaseChangeObserver,
                 )
-                sheet.delegate = self.detailDelegate
-                self.present(sheet, animated: true)
+                sheet.editHistoryDelegate = self.detailDelegate
+                self.present(sheet.wrappedInSheet(), animated: true)
             },
         ))
         return section

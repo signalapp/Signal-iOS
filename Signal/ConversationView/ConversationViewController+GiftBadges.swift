@@ -92,8 +92,8 @@ extension ConversationViewController {
                 mode = .giftNotRedeemed(fullName: fullName)
             }
             let sheet = BadgeIssueSheet(badge: profileBadge, mode: mode)
-            sheet.delegate = self
-            return sheet
+            sheet.badgeIssueDelegate = self
+            return sheet.wrappedInSheet()
         }
         if isRedeemed {
             let shortName = SSKEnvironment.shared.databaseStorageRef.read { transaction -> String in

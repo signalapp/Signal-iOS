@@ -117,7 +117,7 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
             // Set root view's background color to match table view's
             // because table view isn't going to extend to the top of the view.
             // We don't set background color by default because that'll interfere
-            // with glass background of OWSTableSheetViewController.
+            // with backgrounds provided by a container, like a glass sheet.
             if backgroundStyle != .none {
                 view.backgroundColor = .Signal.groupedBackground
             }
@@ -158,7 +158,7 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
             // Set root view's background color to match table view's
             // because table view isn't going to extend to the bottom of the view.
             // We don't set background color by default because that'll interfere
-            // with glass background of OWSTableSheetViewController.
+            // with backgrounds provided by a container, like a glass sheet.
             if backgroundStyle != .none {
                 view.backgroundColor = .Signal.groupedBackground
             }

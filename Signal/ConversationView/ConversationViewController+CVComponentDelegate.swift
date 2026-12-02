@@ -410,8 +410,8 @@ extension ConversationViewController: CVComponentDelegate {
             database: SSKEnvironment.shared.databaseStorageRef,
             databaseChangeObserver: DependenciesBridge.shared.databaseChangeObserver,
         )
-        sheet.delegate = self
-        self.present(sheet, animated: true)
+        sheet.editHistoryDelegate = self
+        self.present(sheet.wrappedInSheet(), animated: true)
     }
 
     // MARK: -
@@ -772,7 +772,7 @@ extension ConversationViewController: CVComponentDelegate {
             stickerManager: stickerManager,
             actions: actions,
         )
-        present(stickerDetailsSheet, animated: true)
+        present(stickerDetailsSheet.wrappedInSheet(), animated: true)
     }
 
     func didTapPayment(_ payment: PaymentsHistoryItem) {

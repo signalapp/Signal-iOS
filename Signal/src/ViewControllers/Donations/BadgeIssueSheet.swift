@@ -263,10 +263,10 @@ public class BadgeIssueSheetState {
     }
 }
 
-class BadgeIssueSheet: OWSTableSheetViewController {
+class BadgeIssueSheet: NavTableSheetViewController {
     private let state: BadgeIssueSheetState
 
-    weak var delegate: BadgeIssueSheetDelegate?
+    weak var badgeIssueDelegate: BadgeIssueSheetDelegate?
 
     init(badge: ProfileBadge, mode: BadgeIssueSheetState.Mode) {
         let tsAccountManager = DependenciesBridge.shared.tsAccountManager
@@ -282,11 +282,16 @@ class BadgeIssueSheet: OWSTableSheetViewController {
         )
 
         super.init()
-
-        updateTableContents()
     }
 
-    override func tableContents() -> OWSTableContents {
+    override var prefersNavigationBarHidden: Bool { true }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        setContents(tableContents())
+    }
+
+    private func tableContents() -> OWSTableContents {
         let headerSection = OWSTableSection()
         headerSection.hasBackground = false
         headerSection.customHeaderHeight = 1
@@ -298,7 +303,7 @@ class BadgeIssueSheet: OWSTableSheetViewController {
             let stackView = UIStackView()
             stackView.axis = .vertical
             stackView.alignment = .center
-            stackView.layoutMargins = .init(top: 24, left: 24, bottom: 0, right: 24)
+            stackView.layoutMargins = .init(margin: 24)
             stackView.isLayoutMarginsRelativeArrangement = true
 
             cell.contentView.addSubview(stackView)
@@ -348,7 +353,6 @@ class BadgeIssueSheet: OWSTableSheetViewController {
                 bodyLabel = label
             }
             stackView.addArrangedSubview(bodyLabel)
-            stackView.setCustomSpacing(24, after: bodyLabel)
 
             return cell
         }))
@@ -386,14 +390,9 @@ class BadgeIssueSheet: OWSTableSheetViewController {
         return OWSTableContents(sections: [headerSection, buttonSection])
     }
 
-    override func willDismissInteractively() {
-        dismiss()
-        super.willDismissInteractively()
-    }
-
     private func didTapAction() {
         dismiss()
-        delegate?.badgeIssueSheetActionTapped(state.actionButton.action)
+        badgeIssueDelegate?.badgeIssueSheetActionTapped(state.actionButton.action)
     }
 
     private func dismiss() {

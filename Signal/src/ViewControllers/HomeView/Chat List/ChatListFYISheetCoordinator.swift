@@ -389,9 +389,9 @@ class ChatListFYISheetCoordinator {
             badge: badge,
             mode: badgeIssueSheetMode,
         )
-        badgeIssueSheet.delegate = chatListViewController
+        badgeIssueSheet.badgeIssueDelegate = chatListViewController
 
-        await chatListViewController.awaitablePresent(badgeIssueSheet, animated: true)
+        await chatListViewController.awaitablePresent(badgeIssueSheet.wrappedInSheet(), animated: true)
 
         await db.awaitableWrite { tx in
             donationReceiptCredentialResultStore.setHasPresentedError(
@@ -422,9 +422,9 @@ class ChatListFYISheetCoordinator {
                 badge: expiredBadge,
                 mode: .boostExpired(hasCurrentSubscription: probablyHasCurrentSubscription),
             )
-            badgeIssueSheet.delegate = chatListViewController
+            badgeIssueSheet.badgeIssueDelegate = chatListViewController
 
-            await chatListViewController.awaitablePresent(badgeIssueSheet, animated: true)
+            await chatListViewController.awaitablePresent(badgeIssueSheet.wrappedInSheet(), animated: true)
 
             await db.awaitableWrite { tx in
                 donationSubscriptionManager.setShowExpirySheetOnHomeScreenKey(show: false, tx: tx)

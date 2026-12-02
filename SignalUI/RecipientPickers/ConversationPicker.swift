@@ -1002,7 +1002,7 @@ open class ConversationPickerViewController: OWSTableViewController2 {
                     }
                 }
                 let sheetController = MyStorySettingsSheetViewController(willDisappear: reloadRowBlock)
-                self.present(sheetController, animated: true, completion: reloadRowBlock)
+                self.present(sheetController.wrappedInSheet(), animated: true, completion: reloadRowBlock)
             } else {
                 selection.add(conversation)
             }

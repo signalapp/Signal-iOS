@@ -518,6 +518,7 @@ public enum DonationViewsUtil {
         viewController.presentActionSheet(actionSheet)
     }
 
+    @MainActor
     private static func presentStillProcessingSheet(
         from viewController: UIViewController,
         badge: ProfileBadge,
@@ -543,7 +544,7 @@ public enum DonationViewsUtil {
                 BadgeIssueSheet(
                     badge: badge,
                     mode: badgeIssueSheetMode,
-                ),
+                ).wrappedInSheet(),
                 animated: true,
             )
         }

@@ -474,7 +474,7 @@ class StickerPackViewController: OWSViewController, StickerPackDataSourceDelegat
                 )
             },
         )
-        present(sheet, animated: true)
+        present(sheet.wrappedInSheet(), animated: true)
     }
 
     private func copyLinkToPasteboard() {
@@ -565,7 +565,7 @@ class StickerPackViewController: OWSViewController, StickerPackDataSourceDelegat
             stickerManager: stickerManager,
             actions: actions,
         )
-        present(stickerDetailsSheet, animated: true)
+        present(stickerDetailsSheet.wrappedInSheet(), animated: true)
     }
 
     // MARK: - StickerPickerContextMenuDelegate

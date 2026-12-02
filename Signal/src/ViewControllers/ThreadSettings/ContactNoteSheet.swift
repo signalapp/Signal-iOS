@@ -6,27 +6,11 @@
 import SignalServiceKit
 import SignalUI
 
-class ContactNoteSheet: OWSTableSheetViewController {
+class ContactNoteSheet: NavTableSheetViewController, TextViewWithPlaceholderDelegate {
     struct Context {
         let db: any DB
         let recipientStore: RecipientStore
         let nicknameManager: any NicknameManager
-    }
-
-    override var sheetBackgroundColor: UIColor {
-        if #available(iOS 26, *) {
-            .clear
-        } else {
-            super.sheetBackgroundColor
-        }
-    }
-
-    override var placeOnGlassIfAvailable: Bool { true }
-
-    private let contactNoteTableViewController: ContactNoteTableViewController
-    override var tableViewController: OWSTableViewController2 {
-        get { contactNoteTableViewController }
-        set { }
     }
 
     private let thread: TSContactThread
@@ -36,23 +20,7 @@ class ContactNoteSheet: OWSTableSheetViewController {
 
     func present(from viewController: UIViewController) {
         fromViewController = viewController
-        viewController.present(self, animated: true)
-    }
-
-    init(thread: TSContactThread, context: Context) {
-        self.thread = thread
-        self.context = context
-        self.contactNoteTableViewController = ContactNoteTableViewController(thread: thread, context: context)
-        super.init()
-        self.tableViewController.backgroundStyle = .clear
-        self.tableViewController.tableView.clipsToBounds = false
-        self.contactNoteTableViewController.didTapEdit = { [weak self] in
-            self?.didTapEdit()
-        }
-    }
-
-    override func tableContents() -> OWSTableContents {
-        return contactNoteTableViewController.tableContents()
+        viewController.present(self.wrappedInSheet(), animated: true)
     }
 
     private func didTapEdit() {
@@ -73,14 +41,6 @@ class ContactNoteSheet: OWSTableSheetViewController {
             fromViewController?.presentFormSheet(navigationController, animated: true)
         }
     }
-}
-
-private class ContactNoteTableViewController: OWSTableViewController2, TextViewWithPlaceholderDelegate {
-    typealias Context = ContactNoteSheet.Context
-
-    private let thread: TSContactThread
-    private let context: Context
-    var didTapEdit: (() -> Void)?
 
     private let noteTextView: TextViewWithPlaceholder = {
         let textView = TextViewWithPlaceholder()
@@ -94,52 +54,24 @@ private class ContactNoteTableViewController: OWSTableViewController2, TextViewW
     init(thread: TSContactThread, context: Context) {
         self.thread = thread
         self.context = context
+        super.init()
     }
 
-    func tableContents() -> OWSTableContents {
-        // This is trying to fake a navigation bar.
-        // TODO: Make a general-purpose, navigable, self-sizing native sheet like what's used in the Call Quality Survey flow
-        let header: UIView = {
-            let headerContainer = UIView()
-            let hMargin: CGFloat = if #available(iOS 26, *) {
-                0
-            } else {
-                16
-            }
-            headerContainer.layoutMargins = .init(
-                top: 0,
-                left: hMargin,
-                bottom: 24,
-                right: hMargin,
-            )
+    override func viewDidLoad() {
+        super.viewDidLoad()
 
-            let titleLabel = UILabel()
-            headerContainer.addSubview(titleLabel)
-            titleLabel.text = OWSLocalizedString(
-                "CONTACT_NOTE_TITLE",
-                comment: "Title for a view showing the note that has been set for a profile.",
-            )
-            titleLabel.font = .dynamicTypeHeadline.semibold()
-            titleLabel.textColor = .Signal.label
-            titleLabel.autoCenterInSuperviewMargins()
-            titleLabel.autoPinHeightToSuperviewMargins()
+        title = OWSLocalizedString(
+            "CONTACT_NOTE_TITLE",
+            comment: "Title for a view showing the note that has been set for a profile.",
+        )
+        navigationItem.rightBarButtonItem = .systemItem(.edit) { [weak self] in
+            self?.didTapEdit()
+        }
 
-            var config = UIButton.Configuration.mediumSecondary(title: CommonStrings.editButton)
-            config.baseForegroundColor = .Signal.label
-            let editButton = UIButton(
-                configuration: config,
-                primaryAction: UIAction { [weak self] _ in
-                    self?.didTapEdit?()
-                },
-            )
-            headerContainer.addSubview(editButton)
-            editButton.autoAlignAxis(.horizontal, toSameAxisOf: titleLabel)
-            editButton.autoPinEdge(toSuperviewMargin: .trailing)
-            editButton.autoPinEdge(.leading, to: .trailing, of: titleLabel, withOffset: 8, relation: .greaterThanOrEqual)
+        setContents(tableContents())
+    }
 
-            return headerContainer
-        }()
-
+    private func tableContents() -> OWSTableContents {
         let note: String? = self.context.db.read { tx in
             guard
                 let recipient = self.context.recipientStore.fetchRecipient(
@@ -163,7 +95,6 @@ private class ContactNoteTableViewController: OWSTableViewController2, TextViewW
                     dataDetectorTypes: .all,
                 ),
             ],
-            headerView: header,
         )
 
         return OWSTableContents(sections: [section])
