@@ -17,24 +17,25 @@ public enum RegistrationSignalLoginSelection {
 
 // MARK: -
 
-@MainActor
-protocol RegistrationSignalLoginSplashPresenter: AnyObject {
-    func exitSignalLogin()
-    func submitLoginSelection(_ selection: RegistrationSignalLoginSelection)
-}
-
-// MARK: -
-
 public struct RegistrationSignalLoginSplashState {
     var formattedPrice: String
     let initialSelection: RegistrationSignalLoginSelection
+    let goBack: @MainActor () -> Void
+    let purchaseLogin: @MainActor () -> Void
+    let useExistingLogin: @MainActor () -> Void
 
     init(
         formattedPrice: String,
         initialSelection: RegistrationSignalLoginSelection = .purchaseLogin,
+        goBack: @escaping @MainActor () -> Void,
+        purchaseLogin: @escaping @MainActor () -> Void,
+        useExistingLogin: @escaping @MainActor () -> Void,
     ) {
         self.formattedPrice = formattedPrice
         self.initialSelection = initialSelection
+        self.goBack = goBack
+        self.purchaseLogin = purchaseLogin
+        self.useExistingLogin = useExistingLogin
     }
 }
 
@@ -52,8 +53,8 @@ final class RegistrationSignalLoginSplashViewController: OWSViewController {
         static let learnMoreURL: URL = .Support.generic
     }
 
-    private let state: RegistrationSignalLoginSplashState
-    private weak var presenter: (any RegistrationSignalLoginSplashPresenter)?
+    private var state: RegistrationSignalLoginSplashState
+    private let goToNextStep: @MainActor () -> Void
 
     private var selection: RegistrationSignalLoginSelection {
         didSet {
@@ -72,11 +73,16 @@ final class RegistrationSignalLoginSplashViewController: OWSViewController {
         fatalError("init(coder:) has not been implemented")
     }
 
-    init(state: RegistrationSignalLoginSplashState, presenter: any RegistrationSignalLoginSplashPresenter) {
+    init(state: RegistrationSignalLoginSplashState, goToNextStep: @escaping @MainActor () -> Void) {
         self.state = state
-        self.presenter = presenter
+        self.goToNextStep = goToNextStep
         self.selection = state.initialSelection
         super.init()
+    }
+
+    func updateState(_ state: RegistrationSignalLoginSplashState) {
+        self.state = state
+        self.selection = state.initialSelection
     }
 
     private let scrollView: UIScrollView = {
@@ -207,9 +213,14 @@ final class RegistrationSignalLoginSplashViewController: OWSViewController {
     private lazy var continueButton = {
         let button = UIButton(
             configuration: .largePrimary(title: payText()),
-            primaryAction: UIAction { [weak self] _ in
-                guard let self else { return }
-                self.presenter?.submitLoginSelection(self.selection)
+            primaryAction: UIAction { [unowned self] _ in
+                switch self.selection {
+                case .purchaseLogin:
+                    self.state.purchaseLogin()
+                case .existingLogin:
+                    self.state.useExistingLogin()
+                }
+                self.goToNextStep()
             },
         )
         button.translatesAutoresizingMaskIntoConstraints = false
@@ -291,8 +302,9 @@ final class RegistrationSignalLoginSplashViewController: OWSViewController {
         ])
 
         navigationItem.hidesBackButton = true
-        navigationItem.leftBarButtonItem = .cancelButton { [weak self] in
-            self?.presenter?.exitSignalLogin()
+        navigationItem.leftBarButtonItem = .cancelButton { [unowned self] in
+            self.state.goBack()
+            self.goToNextStep()
         }
 
         applySelection()
@@ -586,41 +598,38 @@ private class SelectionIndicatorView: UIView {
 
 #if DEBUG
 
-private class PreviewRegistrationSignalLoginSplashPresenter: RegistrationSignalLoginSplashPresenter {
-    func submitLoginSelection(_ selection: RegistrationSignalLoginSelection) {
-        switch selection {
-        case .existingLogin:
-            print("Use Existing Login")
-        case .purchaseLogin:
+private func mockState(initialSelection: RegistrationSignalLoginSelection) -> RegistrationSignalLoginSplashState {
+    return RegistrationSignalLoginSplashState(
+        formattedPrice: "$2.99",
+        initialSelection: initialSelection,
+        goBack: {
+            print("Exit Login")
+        },
+        purchaseLogin: {
             print("Purchase Login")
-        }
-    }
-
-    func exitSignalLogin() {
-        print("Exit Login")
-    }
+        },
+        useExistingLogin: {
+            print("Use Existing Login")
+        },
+    )
 }
 
 @available(iOS 17, *)
 #Preview("Purchase Selected") {
-    let state = RegistrationSignalLoginSplashState(formattedPrice: "$2.99")
-    let presenter = PreviewRegistrationSignalLoginSplashPresenter()
     return UINavigationController(
         rootViewController: RegistrationSignalLoginSplashViewController(
-            state: state,
-            presenter: presenter,
+            state: mockState(initialSelection: .purchaseLogin),
+            goToNextStep: {},
         ),
     )
 }
 
 @available(iOS 17, *)
 #Preview("Existing Login Selected") {
-    let state = RegistrationSignalLoginSplashState(formattedPrice: "$2.99")
-    let presenter = PreviewRegistrationSignalLoginSplashPresenter()
     return UINavigationController(
         rootViewController: RegistrationSignalLoginSplashViewController(
-            state: state,
-            presenter: presenter,
+            state: mockState(initialSelection: .existingLogin),
+            goToNextStep: {},
         ),
     )
 }

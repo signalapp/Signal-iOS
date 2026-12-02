@@ -142,17 +142,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
 
     public func registerWithoutNumber() {
         logger.info("")
-        setSignalLoginState(.splash)
-    }
-
-    public func exitSignalLogin() {
-        logger.info("")
-        setSignalLoginState(nil)
-    }
-
-    public func beginSignalLogin(useExisting: Bool) {
-        logger.info("")
-        setSignalLoginState(useExisting ? .logIn(aci: nil, aep: nil) : .purchase)
+        setSignalLoginState(.splash(initialSelection: .purchaseLogin))
     }
 
     public func submitProspectiveChangeNumberE164(_ e164: E164) {
@@ -3597,10 +3587,20 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
 
     private func _nextStepForSignalLogin(_ currentState: InMemorySignalLoginState) async throws -> NextSignalLoginAction {
         switch currentState {
-        case .splash:
+        case .splash(let initialSelection):
             let product = try await fetchSignalLoginProduct()
             return .registrationStep(.signalLoginSplash(RegistrationSignalLoginSplashState(
                 formattedPrice: product.displayPrice,
+                initialSelection: initialSelection,
+                goBack: { [self] in
+                    setSignalLoginState(nil)
+                },
+                purchaseLogin: { [self] in
+                    setSignalLoginState(.purchase)
+                },
+                useExistingLogin: { [self] in
+                    setSignalLoginState(.logIn(aci: nil, aep: nil))
+                },
             )))
 
         case .purchase:
@@ -3613,14 +3613,14 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             } catch Product.PurchaseError.productUnavailable, StoreKitError.notAvailableInStorefront {
                 owsFail("purchase not available")
             } catch StoreKitError.userCancelled {
-                return .setSignalLoginState(.splash)
+                return .setSignalLoginState(.splash(initialSelection: .purchaseLogin))
             }
             let verificationResult: StoreKit.VerificationResult<StoreKit.Transaction>
             switch purchaseResult {
             case .success(let _verificationResult):
                 verificationResult = _verificationResult
             case .userCancelled:
-                return .setSignalLoginState(.splash)
+                return .setSignalLoginState(.splash(initialSelection: .purchaseLogin))
             case .pending:
                 throw OWSGenericError("purchase pending")
             @unknown default:
@@ -3702,7 +3702,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 canEditAci: !isReregisteringSignalLogin(),
                 aep: aep,
                 backAction: isReregisteringSignalLogin() ? .exitRegistration : .updateStateAndGoToNextStep({ [self] in
-                    setSignalLoginState(.splash)
+                    setSignalLoginState(.splash(initialSelection: .existingLogin))
                 }),
                 submitLogin: { [self] newAci, newAep in
                     setSignalLoginState(.reRegister(aci: newAci, aep: newAep, mfa: nil))
@@ -5355,7 +5355,7 @@ extension Error {
 private enum InMemorySignalLoginState {
     /// The user chose "Register Without Number", but they haven't yet chosen to
     /// purchase a new Signal Login or use an existing Signal Login.
-    case splash
+    case splash(initialSelection: RegistrationSignalLoginSelection)
 
     /// The user chose to purchase a new Signal Login, so we must present the
     /// StoreKit interface for completing a purchase. This state transitions

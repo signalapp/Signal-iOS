@@ -216,9 +216,15 @@ public class RegistrationNavigationController: OWSNavigationController {
             return Controller(
                 type: RegistrationSignalLoginSplashViewController.self,
                 make: { presenter in
-                    return RegistrationSignalLoginSplashViewController(state: state, presenter: presenter)
+                    return RegistrationSignalLoginSplashViewController(
+                        state: state,
+                        goToNextStep: { [unowned presenter] in presenter.pushNextStepController() },
+                    )
                 },
-                update: nil,
+                update: { _, controller in
+                    controller.updateState(state)
+                    return nil
+                },
             )
         case .permissions:
             return Controller(
@@ -881,24 +887,6 @@ extension RegistrationNavigationController: RegistrationRestoreFromBackupConfirm
             }
             coordinator.confirmRestoreFromBackup(progress: progress, selectedBackup: backup)
             pushNextStepController(loadingMode: .restoringBackup(progressModal))
-        }
-    }
-}
-
-extension RegistrationNavigationController: RegistrationSignalLoginSplashPresenter {
-    func exitSignalLogin() {
-        coordinator.exitSignalLogin()
-        pushNextStepController()
-    }
-
-    func submitLoginSelection(_ selection: RegistrationSignalLoginSelection) {
-        switch selection {
-        case .existingLogin:
-            coordinator.beginSignalLogin(useExisting: true)
-            pushNextStepController()
-        case .purchaseLogin:
-            coordinator.beginSignalLogin(useExisting: false)
-            pushNextStepController()
         }
     }
 }
