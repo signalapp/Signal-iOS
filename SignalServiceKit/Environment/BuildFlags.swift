@@ -85,7 +85,7 @@ public enum BuildFlags {
 
     public static let chatFolders = true
 
-    public static let replyPrivatelySend = build <= .dev
+    public static let replyPrivatelySend = build <= .internal
 
     public static let deleteForMeToast = build <= .internal
 
