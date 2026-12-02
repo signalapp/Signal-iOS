@@ -445,6 +445,11 @@ class CVComponentBodyMedia: CVComponentBase, CVComponent {
                 componentDelegate.didTapBrokenVideo()
                 return true
             }
+
+            if mediaView.restartLoopingPlaybackIfStopped() {
+                return true
+            }
+
             componentDelegate.didTapBodyMedia(
                 itemViewModel: itemViewModel,
                 attachment: referencedAttachmentStream,

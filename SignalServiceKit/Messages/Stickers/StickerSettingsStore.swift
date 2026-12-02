@@ -11,12 +11,18 @@ public enum LoopingMediaAutoplay: Equatable {
     /// Conversation view only, sticker and gif autoplay setting is on, we play for `StickerSettingStore.autoplayTimeLimit`.
     case limited
     /// Conversation view, sticker and gif autoplay setting is off: don't autoplay.
+    /// If tapped, we play for `StickerSettingStore.autoplayTimeLimit`.
     case off
 
     public var shouldAutoplay: Bool { self != .off }
 
     public var timeLimit: TimeInterval? {
-        self == .limited ? StickerSettingStore.autoplayTimeLimit : nil
+        switch self {
+        case .limited, .off:
+            return StickerSettingStore.autoplayTimeLimit
+        case .unlimited:
+            return nil
+        }
     }
 }
 

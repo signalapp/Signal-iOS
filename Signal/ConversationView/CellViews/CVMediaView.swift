@@ -23,6 +23,7 @@ class CVMediaView: ManualLayoutViewWithLayer {
     private let isBroken: Bool
     private var reusableMediaView: ReusableMediaView?
     private var progressView: CVAttachmentProgressView?
+    private var gifPlayButtonView: UIView?
 
     // Circular Play / Pause / Download progress etc
     private static let centerButtonSize: CGFloat = 44
@@ -223,12 +224,19 @@ class CVMediaView: ManualLayoutViewWithLayer {
         }
         mediaView.backgroundColor = isBorderless ? .clear : Theme.washColor
 
-        if addProgressViewIfNeeded() == false, reusableMediaView.showsPlayButton {
-            addVideoPlayButton()
+        if addProgressViewIfNeeded() == false {
+            switch reusableMediaView.playButton {
+            case .video:
+                addVideoPlayButton()
+            case .gif:
+                addGifPlayButton()
+            case nil:
+                break
+            }
         }
 
         reusableMediaView.onLoopingPlaybackDidComplete = { [weak self] in
-            self?.addVideoPlayButton()
+            self?.addGifPlayButton()
         }
     }
 
@@ -325,7 +333,22 @@ class CVMediaView: ManualLayoutViewWithLayer {
 
     private func addVideoPlayButton() {
         let playIconImage = isBroken ? UIImage(named: "play-slash-fill")! : UIImage(named: "play-fill")!
-        addIconOverCircularBlurBackground(playIconImage)
+        _ = addIconOverCircularBlurBackground(playIconImage, iconTintColor: .Signal.label)
+    }
+
+    private func addGifPlayButton() {
+        if let gifPlayButtonView {
+            gifPlayButtonView.isHidden = false
+            return
+        }
+
+        let playGifIconImage = UIImage(named: "gif-play-button")!
+
+        gifPlayButtonView = addIconOverCircularBlurBackground(
+            playGifIconImage,
+            iconTintColor: .white,
+            backgroundTintColor: UIColor(rgbHex: 0x3d3932),
+        )
     }
 
     private var hasBlurHash: Bool {
@@ -339,22 +362,45 @@ class CVMediaView: ManualLayoutViewWithLayer {
             backgroundColor = (Theme.isDarkThemeEnabled ? .ows_gray90 : .ows_gray05)
         }
 
-        addIconOverCircularBlurBackground(UIImage(named: "photo-slash")!)
+        _ = addIconOverCircularBlurBackground(UIImage(named: "photo-slash")!, iconTintColor: .Signal.label)
     }
 
-    private func addIconOverCircularBlurBackground(_ image: UIImage) {
+    private func addIconOverCircularBlurBackground(
+        _ image: UIImage,
+        iconTintColor: UIColor,
+        backgroundTintColor: UIColor? = nil,
+    ) -> UIView {
         let circleView = ManualLayoutView.circleView(name: "circleView")
         circleView.clipsToBounds = true
         circleView.isUserInteractionEnabled = false
         addSubviewToCenterOnSuperview(circleView, size: CGSize(square: Self.centerButtonSize))
 
-        let blurView = UIVisualEffectView(effect: UIBlurEffect(style: .systemThinMaterial))
-        circleView.addSubviewToFillSuperviewEdges(blurView)
+        if let backgroundTintColor {
+            circleView.backgroundColor = backgroundTintColor
+        } else {
+            let blurView = UIVisualEffectView(effect: UIBlurEffect(style: .systemThinMaterial))
+            circleView.addSubviewToFillSuperviewEdges(blurView)
+        }
 
         let iconView = CVImageView(image: image)
-        iconView.tintColor = .Signal.label
+        iconView.tintColor = iconTintColor
         iconView.isUserInteractionEnabled = false
         circleView.addSubviewToCenterOnSuperview(iconView, size: image.size)
 
+        return circleView
+    }
+
+    func restartLoopingPlaybackIfStopped() -> Bool {
+        guard
+            let reusableMediaView,
+            reusableMediaView.owner === self,
+            reusableMediaView.playButton == .gif
+        else {
+            return false
+        }
+
+        reusableMediaView.restartLoopingPlayback()
+        gifPlayButtonView?.isHidden = true
+        return true
     }
 }

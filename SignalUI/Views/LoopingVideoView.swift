@@ -141,6 +141,12 @@ private class LoopingVideoPlayer: AVPlayer {
             }
         }
     }
+
+    func restart() {
+        self.completedLoopCount = 0
+        seek(to: .zero)
+        play()
+    }
 }
 
 // MARK: -
@@ -232,5 +238,9 @@ public class LoopingVideoView: UIView {
             }.reduce(.zero) {
                 CGSize.max($0, $1)
             }
+    }
+
+    public func restart() {
+        self.player.restart()
     }
 }
