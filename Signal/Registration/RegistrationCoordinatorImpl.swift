@@ -3695,6 +3695,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 confirmLogin: { [self] in
                     exportSignalLoginState(accountIdentity: accountIdentity, accountState: accountState, aep: aep)
                 },
+                passwordManager: { [self] in self.deps.passwordManager },
             )))
 
         case .logIn(let aci, let aep):
@@ -3707,6 +3708,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 }),
                 submitLogin: { [self] newAci, newAep in
                     setSignalLoginState(.reRegister(aci: newAci, aep: newAep, mfa: nil))
+                    return true
                 },
             )))
 

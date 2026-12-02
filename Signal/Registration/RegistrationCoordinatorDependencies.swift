@@ -29,6 +29,7 @@ public struct RegistrationCoordinatorDependencies {
     public let messageProcessor: RegistrationCoordinatorImpl.Shims.MessageProcessor
     let networkManager: any NetworkManagerProtocol
     public let ows2FAManager: RegistrationCoordinatorImpl.Shims.OWS2FAManager
+    public let passwordManager: PasswordManagerManager
     public let phoneNumberDiscoverabilityManager: PhoneNumberDiscoverabilityManager
     public let preKeyManager: any PreKeyManager
     public let profileManager: RegistrationCoordinatorImpl.Shims.ProfileManager
@@ -77,6 +78,7 @@ public struct RegistrationCoordinatorDependencies {
             messageProcessor: RegistrationCoordinatorImpl.Wrappers.MessageProcessor(SSKEnvironment.shared.messageProcessorRef),
             networkManager: SSKEnvironment.shared.networkManagerRef,
             ows2FAManager: RegistrationCoordinatorImpl.Wrappers.OWS2FAManager(SSKEnvironment.shared.ows2FAManagerRef),
+            passwordManager: AppEnvironment.shared.passwordManagerManager,
             phoneNumberDiscoverabilityManager: DependenciesBridge.shared.phoneNumberDiscoverabilityManager,
             preKeyManager: DependenciesBridge.shared.preKeyManager,
             profileManager: RegistrationCoordinatorImpl.Wrappers.ProfileManager(SSKEnvironment.shared.profileManagerRef),

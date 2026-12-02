@@ -29,6 +29,7 @@ class AccountSettingsViewController: OWSTableViewController2 {
     private var loadTask: Task<Void, Never>?
     private let context: ViewControllerContext
 
+    private var passwordManager: PasswordManagerManager { AppEnvironment.shared.passwordManagerManager }
     private var tsAccountManager: TSAccountManager { DependenciesBridge.shared.tsAccountManager }
     private var serviceProvider: any ServiceProvider { DependenciesBridge.shared.chatConnectionManager }
     private var remoteConfig: RemoteConfig { RemoteConfig.current }
@@ -315,22 +316,24 @@ class AccountSettingsViewController: OWSTableViewController2 {
             guard let self else { return }
             Task {
                 guard await LocalDeviceAuthentication(useCase: .viewRecoveryKey).performBiometricAuth() != nil else { return }
-                let state = RegistrationSignalLoginDetailsState(
+                let state = RegistrationSignalLoginFullDetailsState(
                     aci: registeredState.localIdentifiers.aci,
                     aep: self.getAccountEntropyPool(),
-                    hideBackButton: false,
-                    confirmLogin: {},
+                    detailsDisplayType: .saveToPasswordManager,
+                    passwordManager: { self.passwordManager },
                 )
-                let vc = RegistrationSignalLoginDetailsViewController(
+                let vc = RegistrationSignalLoginFullDetailsViewController(
                     state: state,
                     goToNextStep: {
-                        let viewController = RegistrationSignalLoginFullDetailsViewController(
-                            state: RegistrationSignalLoginFullDetailsState(
-                                aci: state.aci,
-                                aep: state.aep,
+                        guard let topMostView = self.navigationController?.topViewController?.view else { return }
+                        let toast = ToastController(
+                            text: OWSLocalizedString(
+                                "SETTINGS_SIGNAL_LOGIN_SAVED_SUCCESSFULLY_TITLE",
+                                comment: "Title for toast confirming the Signal Login was saved successfully",
                             ),
+                            image: .check,
                         )
-                        self.present(UINavigationController(rootViewController: viewController), animated: true)
+                        toast.presentToastView(from: .bottom, of: topMostView, inset: topMostView.safeAreaInsets.bottom + 8)
                     },
                 )
                 self.navigationController?.pushViewController(vc, animated: true)

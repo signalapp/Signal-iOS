@@ -14,8 +14,8 @@ public struct RegistrationSignalLoginState {
     let aci: Aci?
     let canEditAci: Bool
     let aep: SignalServiceKit.AccountEntropyPool?
-    let backAction: BackAction
-    let submitLogin: @MainActor (_ aci: Aci, _ aep: SignalServiceKit.AccountEntropyPool) -> Void
+    let backAction: BackAction?
+    let submitLogin: @MainActor (_ aci: Aci, _ aep: SignalServiceKit.AccountEntropyPool) -> Bool
 
     enum BackAction {
         case exitRegistration
@@ -65,8 +65,10 @@ class RegistrationSignalLoginViewController: OWSViewController {
 
         // X (cancel) --- "Next"
 
-        navigationItem.leftBarButtonItem = .closeButton { [weak self] in
-            self?.didTapClose()
+        if let action = state.backAction {
+            navigationItem.leftBarButtonItem = .closeButton { [weak self] in
+                self?.didTapClose(backAction: action)
+            }
         }
 
         navigationItem.rightBarButtonItem = .nextButton { [weak self] in
@@ -235,8 +237,8 @@ class RegistrationSignalLoginViewController: OWSViewController {
         owsFail("This should not be called")
     }
 
-    private func didTapClose() {
-        switch state.backAction {
+    private func didTapClose(backAction: RegistrationSignalLoginState.BackAction) {
+        switch backAction {
         case .exitRegistration:
             exitRegistration()
         case .updateStateAndGoToNextStep(let updateState):
@@ -248,8 +250,11 @@ class RegistrationSignalLoginViewController: OWSViewController {
     private func didTapNext() {
         switch loginView.currentLoginValues {
         case (.valid(let aci), .valid(let aep)):
-            state.submitLogin(aci, aep)
-            goToNextStep()
+            if state.submitLogin(aci, aep) {
+                goToNextStep()
+            } else {
+                // display invalid credentials UI
+            }
         case
             (.valid, .partial),
             (.partial, .valid),
@@ -285,9 +290,10 @@ class RegistrationSignalLoginViewController: OWSViewController {
 
 #if DEBUG
 
-private func submitLoginBlock() -> (@MainActor (_ aci: Aci, _ aep: SignalServiceKit.AccountEntropyPool) -> Void) {
+private func submitLoginBlock() -> (@MainActor (_ aci: Aci, _ aep: SignalServiceKit.AccountEntropyPool) -> Bool) {
     return {
         print("ACI: \($0) \n AEP: \($1)")
+        return true
     }
 }
 

@@ -152,6 +152,7 @@ public class RegistrationCoordinatorTest {
             messageProcessor: mockMessageProcessor,
             networkManager: networkManagerMock,
             ows2FAManager: ows2FAManagerMock,
+            passwordManager: PasswordManagerManager(tsAccountManager: tsAccountManagerMock),
             phoneNumberDiscoverabilityManager: phoneNumberDiscoverabilityManagerMock,
             preKeyManager: preKeyManagerMock,
             profileManager: profileManagerMock,
