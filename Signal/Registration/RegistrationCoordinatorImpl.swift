@@ -1019,7 +1019,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         // so that when we complete the challenge we send the code right away.
         var pendingCodeTransport: Registration.CodeTransport?
 
-        var hasMarkedPinEnabled = false
+        var hasSetUpPinAndReglock = false
 
         var backupMetadataHeader: BackupNonce.MetadataHeader?
         var restoreFromBackupProgressSink: OWSSequentialProgressRootSink<BackupRestoreProgressPhase>?
@@ -1031,7 +1031,6 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         // If we are re-registering or changing number and
         // reglock was enabled, we should enable it again when done.
         var wasReglockEnabledBeforeStarting = false
-        var hasSetReglock = false
 
         var pendingProfileInfo: (givenName: OWSUserProfile.NameComponent, familyName: OWSUserProfile.NameComponent?, avatarData: Data?)?
 
@@ -4233,25 +4232,18 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         }
 
         if !persistedState.hasSkippedPinEntry {
-            if !inMemoryState.hasMarkedPinEnabled {
+            if !inMemoryState.hasSetUpPinAndReglock {
+                logger.info("[SVR] Mark PIN enabled")
                 markPinEnabled(
                     pin: pin,
                     resetReminderInterval: resetPINReminderInterval,
                     accountEntropyPool: accountEntropyPool,
                 )
-                inMemoryState.hasMarkedPinEnabled = true
-                logger.info("[SVR] Mark PIN enabled")
-                return await nextStep()
-            }
-
-            if let phoneNumber = E164(phoneNumber), self.reglockToken(for: phoneNumber) != nil {
-                logger.info("[SVR] Mark RegLock enabled")
-                if !inMemoryState.hasSetReglock {
+                if let phoneNumber = E164(phoneNumber), self.reglockToken(for: phoneNumber) != nil {
+                    logger.info("[SVR] Mark RegLock enabled")
                     markRegistrationLockEnabled()
-                    inMemoryState.hasSetReglock = true
                 }
-            } else {
-                logger.info("[SVR] Not enabling reglock because it wasn't enabled to begin with")
+                inMemoryState.hasSetUpPinAndReglock = true
             }
         }
         return nil
@@ -5226,19 +5218,6 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             }
         case .changingNumber:
             return nil
-        }
-    }
-
-    private func shouldRestoreFromMessageBackup() -> Bool {
-        switch mode {
-        case .registering:
-            return
-                inMemoryState.accountEntropyPool != nil
-                    && inMemoryState.hasMarkedPinEnabled
-                    && inMemoryState.backupRestoreState == .none
-                    && !inMemoryState.hasSkippedRestoreFromMessageBackup
-        case .changingNumber, .reRegistering:
-            return false
         }
     }
 
