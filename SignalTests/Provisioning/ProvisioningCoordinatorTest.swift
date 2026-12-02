@@ -25,7 +25,6 @@ public class ProvisioningCoordinatorTest: XCTestCase {
     private var pushRegistrationManagerMock: Mocks.PushRegistrationManager!
     private var receiptManagerMock: Mocks.ReceiptManager!
     private var registrationStateChangeManagerMock: MockRegistrationStateChangeManager!
-    private var signalServiceMock: OWSSignalServiceMock!
     private var storageServiceManagerMock: FakeStorageServiceManager!
     private var svrMock: SecureValueRecoveryMock!
     private var syncManagerMock: OWSMockSyncManager!
@@ -57,7 +56,6 @@ public class ProvisioningCoordinatorTest: XCTestCase {
         self.pushRegistrationManagerMock = .init()
         self.receiptManagerMock = .init()
         self.registrationStateChangeManagerMock = .init()
-        self.signalServiceMock = .init()
         self.storageServiceManagerMock = .init()
         self.svrMock = .init()
         self.syncManagerMock = .init()
@@ -86,7 +84,6 @@ public class ProvisioningCoordinatorTest: XCTestCase {
                 preKeyStore: preKeyStore,
                 sessionStore: sessionStore,
             ),
-            signalService: signalServiceMock,
             storageServiceManager: storageServiceManagerMock,
             svr: svrMock,
             syncManager: syncManagerMock,

@@ -393,15 +393,6 @@ public class OWSSignalService: OWSSignalServiceProtocol {
         updateHasCensoredPhoneNumber(tsAccountManager.localIdentifiersWithMaybeSneakyTransaction?.phoneNumber)
     }
 
-    public func updateHasCensoredPhoneNumberDuringProvisioning(_ e164: E164) {
-        updateHasCensoredPhoneNumber(e164.stringValue)
-    }
-
-    public func resetHasCensoredPhoneNumberFromProvisioning() {
-        self.hasCensoredPhoneNumber = false
-        updateIsCensorshipCircumventionActive()
-    }
-
     private func updateHasCensoredPhoneNumber(_ localNumber: String?) {
         if let localNumber {
             self.hasCensoredPhoneNumber = OWSCensorshipConfiguration.isCensored(e164: localNumber)

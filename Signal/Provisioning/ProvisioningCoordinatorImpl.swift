@@ -24,7 +24,6 @@ class ProvisioningCoordinatorImpl: ProvisioningCoordinator {
     private let registrationStateChangeManager: RegistrationStateChangeManager
     private let registrationWebSocketManager: any RegistrationWebSocketManager
     private let signalProtocolStoreManager: SignalProtocolStoreManager
-    private let signalService: OWSSignalServiceProtocol
     private let storageServiceManager: StorageServiceManager
     private let svr: SecureValueRecovery
     private let syncManager: SyncManager
@@ -46,7 +45,6 @@ class ProvisioningCoordinatorImpl: ProvisioningCoordinator {
         registrationStateChangeManager: RegistrationStateChangeManager,
         registrationWebSocketManager: any RegistrationWebSocketManager,
         signalProtocolStoreManager: SignalProtocolStoreManager,
-        signalService: OWSSignalServiceProtocol,
         storageServiceManager: StorageServiceManager,
         svr: SecureValueRecovery,
         syncManager: SyncManager,
@@ -72,7 +70,6 @@ class ProvisioningCoordinatorImpl: ProvisioningCoordinator {
         self.registrationStateChangeManager = registrationStateChangeManager
         self.registrationWebSocketManager = registrationWebSocketManager
         self.signalProtocolStoreManager = signalProtocolStoreManager
-        self.signalService = signalService
         self.storageServiceManager = storageServiceManager
         self.svr = svr
         self.syncManager = syncManager
@@ -124,7 +121,6 @@ class ProvisioningCoordinatorImpl: ProvisioningCoordinator {
         let ephemeralBackupKey: MessageRootBackupKey
         fileprivate let provisioningResult: ProvisioningResult
         let progressViewModel: LinkAndSyncSecondaryProgressViewModel
-        let signalService: any OWSSignalServiceProtocol
         unowned let provisioningCoordinator: ProvisioningCoordinatorImpl
 
         fileprivate init(
@@ -132,14 +128,12 @@ class ProvisioningCoordinatorImpl: ProvisioningCoordinator {
             ephemeralBackupKey: MessageRootBackupKey,
             provisioningResult: ProvisioningResult,
             progressViewModel: LinkAndSyncSecondaryProgressViewModel,
-            signalService: any OWSSignalServiceProtocol,
             provisioningCoordinator: ProvisioningCoordinatorImpl,
         ) {
             self.error = error
             self.ephemeralBackupKey = ephemeralBackupKey
             self.provisioningResult = provisioningResult
             self.progressViewModel = progressViewModel
-            self.signalService = signalService
             self.provisioningCoordinator = provisioningCoordinator
         }
 
@@ -159,7 +153,6 @@ class ProvisioningCoordinatorImpl: ProvisioningCoordinator {
         }
 
         func restartProvisioning() async throws {
-            signalService.resetHasCensoredPhoneNumberFromProvisioning()
             try await provisioningCoordinator.undoVerifyAndLinkOnServer(
                 authedAccount: provisioningResult.authedAccount,
             )
@@ -200,14 +193,6 @@ class ProvisioningCoordinatorImpl: ProvisioningCoordinator {
         provisionMessage: LinkingProvisioningMessage,
         deviceName: String,
     ) async throws(CompleteProvisioningError) -> ProvisioningResult {
-        // Update censorship circumvention state as E164 could be changing.
-        switch provisionMessage.accountType {
-        case .phoneNumberfull(let phoneNumberState):
-            signalService.updateHasCensoredPhoneNumberDuringProvisioning(phoneNumberState.phoneNumber.e164)
-        case .phoneNumberless:
-            break
-        }
-
         let aciIdentity = registrationIdentityManager.generateIdentity(signedBy: provisionMessage.aciIdentityKeyPair)
         let pniIdentity: RegistrationIdentity?
         switch provisionMessage.accountType {
@@ -276,7 +261,6 @@ class ProvisioningCoordinatorImpl: ProvisioningCoordinator {
                 ephemeralBackupKey: ephemeralBackupKey,
                 provisioningResult: provisioningResult,
                 progressViewModel: progressViewModel,
-                signalService: signalService,
                 provisioningCoordinator: self,
             ))
         }

@@ -47,7 +47,6 @@ class ProvisioningController: NSObject {
             registrationStateChangeManager: DependenciesBridge.shared.registrationStateChangeManager,
             registrationWebSocketManager: registrationWebSocketManager,
             signalProtocolStoreManager: DependenciesBridge.shared.signalProtocolStoreManager,
-            signalService: SSKEnvironment.shared.signalServiceRef,
             storageServiceManager: SSKEnvironment.shared.storageServiceManagerRef,
             svr: DependenciesBridge.shared.svr,
             syncManager: SSKEnvironment.shared.syncManagerRef,
