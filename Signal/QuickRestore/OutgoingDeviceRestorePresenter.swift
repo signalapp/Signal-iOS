@@ -215,86 +215,93 @@ class OutgoingDeviceRestorePresenter: OutgoingDeviceRestoreInitialPresenter {
         defer {
             NotificationCenter.default.post(name: .outgoingDeviceTransferDidEnd, object: self)
         }
-        do {
-            guard
-                let viewModel,
-                let presentingViewController
-            else {
-                // This was called before setting up the transfer.
-                return
-            }
+        guard
+            let viewModel,
+            let presentingViewController
+        else {
+            // This was called before setting up the transfer.
+            return
+        }
 
-            guard await viewModel.confirmTransfer() else {
-                // Silently fail here. The confirmTransfer UI will notify the user of
-                // success/failure (e.g. FaceID UI)
-                return
-            }
+        guard await viewModel.confirmTransfer() else {
+            // Silently fail here. The confirmTransfer UI will notify the user of
+            // success/failure (e.g. FaceID UI)
+            return
+        }
 
-            if await pushBackupPromptViewController(presentingViewController: presentingViewController) {
-                internalNavigationController.dismiss(animated: true)
-                Task { @MainActor [self] in
-                    SignalApp.shared.showAppSettings(
-                        mode: .backups(
-                            page: .remote(
-                                onAppearAction: .automaticallyStartBackup(
-                                    completion: { [weak self] backupSettingsVC in
-                                        guard let self else { return }
-                                        showRestoreReturnSheetAfterBackup(
-                                            presentingViewController: backupSettingsVC,
-                                        )
-                                    },
-                                ),
+        if await pushBackupPromptViewController(presentingViewController: presentingViewController) {
+            internalNavigationController.dismiss(animated: true)
+            Task { @MainActor [self] in
+                SignalApp.shared.showAppSettings(
+                    mode: .backups(
+                        page: .remote(
+                            onAppearAction: .automaticallyStartBackup(
+                                completion: { [weak self] backupSettingsVC in
+                                    guard let self else { return }
+                                    showRestoreReturnSheetAfterBackup(
+                                        presentingViewController: backupSettingsVC,
+                                    )
+                                },
                             ),
                         ),
-                    )
-                }
-                return
-            }
-
-            // Show a sheet while fetching the transfer data
-            presentSheet()
-            let restoreMethod = try await viewModel.waitForRestoreMethodResponse()
-
-            switch restoreMethod {
-            case .remoteBackup, .localBackup:
-                await displayRestoreMessage(isBackup: true, presentingViewController: presentingViewController)
-            case .decline:
-                await displayRestoreMessage(isBackup: false, presentingViewController: presentingViewController)
-            case .deviceTransfer:
-                let selectedPeer = viewModel.transferStatusViewModel.selectedPeer
-                if selectedPeer == nil {
-                    viewModel.transferStatusViewModel.onPeerDiscovered = { [weak self] peer in
-                        self?.logger.info("Peer discovered")
-                        // Only run this if ddwe have the pairing UI presented
-                        guard self?.presentingViewController?.presentedViewController != nil else { return }
-                        Task {
-                            await self?.dismissSystemModalIfPresented(presentingViewController: presentingViewController)
-                            await self?.presentTransferConfirmationSheet(
-                                peer: peer,
-                                presentingViewController: presentingViewController,
-                            ) {
-                                self?.viewModel?.waitForPeerContinuation.swap(nil)?.resume(returning: peer)
-                            }
-                        }
-                    }
-                    viewModel.transferStatusViewModel.onPeerSelected = { [weak self] peer in
-                        self?.logger.info("Peer selected")
-                        Task {
-                            await self?.dismissSystemModalIfPresented(presentingViewController: presentingViewController)
-                            await self?.presentTransferConfirmationSheet(
-                                peer: peer,
-                                presentingViewController: presentingViewController,
-                            ) {
-                                self?.viewModel?.waitForPeerContinuation.swap(nil)?.resume(returning: peer)
-                            }
-                        }
-                    }
-                }
-                await pushProgressViewController(
-                    viewModel: viewModel,
-                    presentingViewController: presentingViewController,
+                    ),
                 )
+            }
+            return
+        }
 
+        // Show a sheet while fetching the transfer data
+        presentSheet()
+        let restoreMethod: QuickRestoreManager.RestoreMethodType
+        do {
+            restoreMethod = try await viewModel.waitForRestoreMethodResponse()
+        } catch {
+            Logger.warn("couldn't transfer: \(error)")
+            await handleRestoreMethodError(error, presentingViewController: presentingViewController)
+            return
+        }
+
+        switch restoreMethod {
+        case .remoteBackup, .localBackup:
+            await displayRestoreMessage(isBackup: true, presentingViewController: presentingViewController)
+        case .decline:
+            await displayRestoreMessage(isBackup: false, presentingViewController: presentingViewController)
+        case .deviceTransfer:
+            let selectedPeer = viewModel.transferStatusViewModel.selectedPeer
+            if selectedPeer == nil {
+                viewModel.transferStatusViewModel.onPeerDiscovered = { [weak self] peer in
+                    self?.logger.info("Peer discovered")
+                    // Only run this if ddwe have the pairing UI presented
+                    guard self?.presentingViewController?.presentedViewController != nil else { return }
+                    Task {
+                        await self?.dismissSystemModalIfPresented(presentingViewController: presentingViewController)
+                        await self?.presentTransferConfirmationSheet(
+                            peer: peer,
+                            presentingViewController: presentingViewController,
+                        ) {
+                            self?.viewModel?.waitForPeerContinuation.swap(nil)?.resume(returning: peer)
+                        }
+                    }
+                }
+                viewModel.transferStatusViewModel.onPeerSelected = { [weak self] peer in
+                    self?.logger.info("Peer selected")
+                    Task {
+                        await self?.dismissSystemModalIfPresented(presentingViewController: presentingViewController)
+                        await self?.presentTransferConfirmationSheet(
+                            peer: peer,
+                            presentingViewController: presentingViewController,
+                        ) {
+                            self?.viewModel?.waitForPeerContinuation.swap(nil)?.resume(returning: peer)
+                        }
+                    }
+                }
+            }
+            await pushProgressViewController(
+                viewModel: viewModel,
+                presentingViewController: presentingViewController,
+            )
+
+            do {
                 let targetPeer: any DeviceTransfer.Peer
                 if let selectedPeer {
                     targetPeer = selectedPeer
@@ -305,10 +312,11 @@ class OutgoingDeviceRestorePresenter: OutgoingDeviceRestoreInitialPresenter {
                 }
                 try await viewModel.waitForDeviceConnection(peer: targetPeer)
                 try await viewModel.startTransfer()
-                await displayTransferComplete(presentingViewController: presentingViewController)
+            } catch {
+                await handleDeviceTransferError(error, presentingViewController: presentingViewController)
+                return
             }
-        } catch {
-            await handleError(error, presentingViewController: presentingViewController)
+            await displayTransferComplete(presentingViewController: presentingViewController)
         }
     }
 
@@ -371,59 +379,92 @@ class OutgoingDeviceRestorePresenter: OutgoingDeviceRestoreInitialPresenter {
         await presentingViewController?.presentedViewController?.awaitablePresent(sheet, animated: true)
     }
 
+    private func couldNotTransferTitle() -> String {
+        return OWSLocalizedString(
+            "OUTGOING_DEVICE_REGISTRATION_FAILED_TRANSFER_TITLE",
+            comment: "Title of prompt notifying transfer failed.",
+        )
+    }
+
+    private func couldNotConnectTitle() -> String {
+        return OWSLocalizedString(
+            "OUTGOING_DEVICE_REGISTRATION_FAILED_CONNECTION_TITLE",
+            comment: "Title of prompt notifying connection failure during restore.",
+        )
+    }
+
+    private func couldNotConnectBody() -> String {
+        return OWSLocalizedString(
+            "OUTGOING_DEVICE_REGISTRATION_FAILED_CONNECTION_BODY",
+            comment: "Body of prompt notifying connection failure during restore.",
+        )
+    }
+
+    private func handleRestoreMethodError(_ error: Error, presentingViewController: UIViewController?) async {
+        let title: String
+        let body: String
+        switch error {
+        case DeviceTransfer.Error.thisDeviceOutOfDate:
+            title = couldNotTransferTitle()
+            body = OWSLocalizedString(
+                "OUTGOING_DEVICE_REGISTRATION_UPDATE_THIS_DEVICE",
+                comment: "Body of prompt notifying that Signal is out of date on this device.",
+            )
+        case DeviceTransfer.Error.otherDeviceOutOfDate:
+            title = couldNotTransferTitle()
+            body = OWSLocalizedString(
+                "OUTGOING_DEVICE_REGISTRATION_UPDATE_OTHER_DEVICE",
+                comment: "Body of prompt notifying that Signal is out of date on the other device.",
+            )
+        case _ where error.isNetworkFailureOrTimeout:
+            title = couldNotConnectTitle()
+            body = couldNotConnectBody()
+        default:
+            title = couldNotTransferTitle()
+            body = OWSLocalizedString(
+                "OUTGOING_DEVICE_REGISTRATION_FAILED_RESTORE_BODY",
+                comment: "Body of prompt notifying restore failed.",
+            )
+        }
+        await _presentError(title: title, body: body, presentingViewController: presentingViewController)
+    }
+
     @MainActor
-    func handleError(_ error: Error, presentingViewController: UIViewController?) async {
+    private func handleDeviceTransferError(_ error: Error, presentingViewController: UIViewController?) async {
+        let title: String
+        let body: String
+        if case DeviceTransfer.Error.connectionTimeout = error {
+            title = couldNotConnectTitle()
+            body = couldNotConnectBody()
+        } else if error is CancellationError {
+            title = OWSLocalizedString(
+                "OUTGOING_DEVICE_REGISTRATION_CANCELLED_RESTORE_TITLE",
+                comment: "Title of prompt notifying restore was cancelled.",
+            )
+            body = OWSLocalizedString(
+                "OUTGOING_DEVICE_REGISTRATION_CANCELLED_RESTORE_BODY",
+                comment: "Body of prompt notifying restore was cancelled.",
+            )
+        } else {
+            Logger.error("Unexpected device transfer error: \(error)")
+            title = OWSLocalizedString(
+                "OUTGOING_DEVICE_REGISTRATION_UNKNOWN_ERROR_TITLE",
+                comment: "Title of prompt notifying restore failed for unknown reasons.",
+            )
+            body = OWSLocalizedString(
+                "OUTGOING_DEVICE_REGISTRATION_UNKNOWN_ERROR_BODY",
+                comment: "Body of prompt notifying restore failed for unknown reasons.",
+            )
+        }
+        await _presentError(title: title, body: body, presentingViewController: presentingViewController)
+    }
+
+    @MainActor
+    private func _presentError(title: String, body: String, presentingViewController: UIViewController?) async {
         guard let presentingViewController else {
             Logger.warn("Cannot display transfer error")
             return
         }
-
-        let (title, body) = switch error {
-        case DeviceRestoreError.invalidRestoreData: (
-                OWSLocalizedString(
-                    "OUTGOING_DEVICE_REGISTRATION_FAILED_RESTORE_TITLE",
-                    comment: "Title of prompt notifying restore failed.",
-                ),
-                OWSLocalizedString(
-                    "OUTGOING_DEVICE_REGISTRATION_FAILED_RESTORE_BODY",
-                    comment: "Body of prompt notifying restore failed.",
-                ),
-            )
-        case DeviceTransfer.Error.connectionTimeout: (
-                OWSLocalizedString(
-                    "OUTGOING_DEVICE_REGISTRATION_FAILED_CONNECTION_TITLE",
-                    comment: "Title of prompt notifying connection failure during restore.",
-                ),
-                OWSLocalizedString(
-                    "OUTGOING_DEVICE_REGISTRATION_FAILED_CONNECTION_BODY",
-                    comment: "Body of prompt notifying connection failure during restore.",
-                ),
-            )
-        case is CancellationError: (
-                OWSLocalizedString(
-                    "OUTGOING_DEVICE_REGISTRATION_CANCELLED_RESTORE_TITLE",
-                    comment: "Title of prompt notifying restore was cancelled.",
-                ),
-                OWSLocalizedString(
-                    "OUTGOING_DEVICE_REGISTRATION_CANCELLED_RESTORE_BODY",
-                    comment: "Body of prompt notifying restore was cancelled.",
-                ),
-            )
-        default: {
-                Logger.error("Unexpected device transfer error: \(error)")
-                return (
-                    OWSLocalizedString(
-                        "OUTGOING_DEVICE_REGISTRATION_UNKNOWN_ERROR_TITLE",
-                        comment: "Title of prompt notifying restore failed for unknown reasons.",
-                    ),
-                    OWSLocalizedString(
-                        "OUTGOING_DEVICE_REGISTRATION_UNKNOWN_ERROR_BODY",
-                        comment: "Body of prompt notifying restore failed for unknown reasons.",
-                    ),
-                )
-            }()
-        }
-
         let sheet = HeroSheetViewController(
             hero: .image(UIImage(resource: .checkCircle)),
             title: title,

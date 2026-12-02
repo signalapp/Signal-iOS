@@ -202,12 +202,7 @@ class WADeviceTransferOutgoingConnection: DeviceTransfer.OutgoingConnection {
             return (item.name, value)
         })
 
-        guard
-            let version = queryItemsDictionary[DeviceTransfer.UrlConstants.versionKey],
-            Int(version) == DeviceTransfer.UrlConstants.currentTransferVersion
-        else {
-            throw DeviceTransfer.Error.unsupportedVersion
-        }
+        try DeviceTransfer.checkVersion(queryItemsDictionary[DeviceTransfer.UrlConstants.versionKey])
 
         let currentMode: DeviceTransfer.Mode = tsAccountManager
             .registrationStateWithMaybeSneakyTransaction.isPrimaryDevice == true ? .primary : .linked

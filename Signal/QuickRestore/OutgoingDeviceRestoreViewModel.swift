@@ -6,10 +6,6 @@
 import Foundation
 import SignalServiceKit
 
-enum DeviceRestoreError: Error {
-    case invalidRestoreData
-}
-
 class OutgoingDeviceRestoreViewModel: ObservableObject {
     private let logger = PrefixedLogger(prefix: "[WiFiAware][Outgoing]")
 
@@ -69,14 +65,8 @@ class OutgoingDeviceRestoreViewModel: ObservableObject {
     /// 4. Parse out the MPC connection information returned in the restore method choice, and return this connection data
     @MainActor
     func waitForRestoreMethodResponse() async throws -> QuickRestoreManager.RestoreMethodType {
-        let restoreMethod: QuickRestoreManager.RestoreMethodType
-        do {
-            let token = try await quickRestoreManager.register(deviceProvisioningUrl: provisioningURL)
-            restoreMethod = try await quickRestoreManager.waitForRestoreMethodChoice(restoreMethodToken: token)
-        } catch {
-            logger.error("Failed to wait for restore method choice: \(error)")
-            throw DeviceRestoreError.invalidRestoreData
-        }
+        let token = try await quickRestoreManager.register(deviceProvisioningUrl: provisioningURL)
+        let restoreMethod = try await quickRestoreManager.waitForRestoreMethodChoice(restoreMethodToken: token)
 
         switch restoreMethod {
         case .localBackup, .remoteBackup, .decline:

@@ -246,7 +246,7 @@ class IncomingDeviceTransferTask {
 
         guard manifest.grdbSchemaVersion <= GRDBSchemaMigrator.grdbSchemaVersionLatest else {
             return await failTransfer(
-                DeviceTransfer.Error.unsupportedVersion,
+                DeviceTransfer.Error.thisDeviceOutOfDate,
                 "Ignoring manifest with unsupported schema version",
             )
         }
