@@ -219,7 +219,9 @@ open class InteractiveSheetViewController: OWSViewController, UIGestureRecognize
 
         if #available(iOS 26.0, *), isOnGlass {
             sheetContainerView.backgroundColor = .clear
-            let glassBackground = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
+            let glassEffect = UIGlassEffect(style: .regular)
+            glassEffect.tintColor = .Signal.glassBackgroundTint
+            let glassBackground = UIVisualEffectView(effect: glassEffect)
             sheetContainerView.insertSubview(glassBackground, at: 0)
             glassBackground.autoPinEdges(toEdgesOf: sheetStackView)
             self.glassBackgroundView = glassBackground
