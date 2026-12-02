@@ -10,14 +10,9 @@ import LibSignalClient
 enum ContactSyncAttachmentBuilder {
     static func buildAttachmentFile(
         contactsManager: OWSContactsManager,
+        localIdentifiers: LocalIdentifiers,
         tx: DBReadTransaction,
     ) -> URL? {
-        let tsAccountManager = DependenciesBridge.shared.tsAccountManager
-        guard let localAddress = tsAccountManager.localIdentifiers(tx: tx)?.aciAddress else {
-            owsFailDebug("Missing localAddress.")
-            return nil
-        }
-
         let fileUrl = OWSFileSystem.temporaryFileUrl(
             fileExtension: nil,
             isAvailableWhileDeviceLocked: true,
@@ -42,7 +37,7 @@ enum ContactSyncAttachmentBuilder {
             }
             try fetchAndWriteContacts(
                 to: ContactOutputStream(outputStream: outputStream),
-                localAddress: localAddress,
+                localAddress: localIdentifiers.aciAddress,
                 contactsManager: contactsManager,
                 tx: tx,
             )
