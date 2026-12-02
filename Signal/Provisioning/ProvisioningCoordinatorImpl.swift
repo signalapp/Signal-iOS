@@ -145,8 +145,8 @@ class ProvisioningCoordinatorImpl: ProvisioningCoordinator {
             )
         }
 
-        func continueWithoutSyncing() async throws(CompleteProvisioningError) {
-            try await provisioningCoordinator.finalizeProvisioning(
+        func continueWithoutSyncing() async {
+            await provisioningCoordinator.finalizeProvisioning(
                 provisioningResult: provisioningResult,
                 didLinkNSync: false,
             )
@@ -174,7 +174,7 @@ class ProvisioningCoordinatorImpl: ProvisioningCoordinator {
             didLinkNSync = true
         }
 
-        try await finalizeProvisioning(
+        await finalizeProvisioning(
             provisioningResult: provisioningResult,
             didLinkNSync: didLinkNSync,
         )
@@ -271,7 +271,7 @@ class ProvisioningCoordinatorImpl: ProvisioningCoordinator {
     private func finalizeProvisioning(
         provisioningResult result: ProvisioningResult,
         didLinkNSync: Bool,
-    ) async throws(CompleteProvisioningError) {
+    ) async {
         await self.db.awaitableWrite { tx in
             self.preKeyManager.resetOneTimePreKeyCheckTimestamp()
             self.registrationStateChangeManager.didRegisterOrProvision(account: result.authedAccount, tx: tx)
@@ -299,18 +299,12 @@ class ProvisioningCoordinatorImpl: ProvisioningCoordinator {
 
         await registrationWebSocketManager.releaseRestrictedWebSocket(isRegistered: true)
 
-        return try await performNecessarySyncsAndRestores(
-            authedAccount: result.authedAccount,
-            didLinkNSync: didLinkNSync,
-        )
+        return await performBestEffortSyncsAndRestores(didLinkNSync: didLinkNSync)
     }
 
-    private func performNecessarySyncsAndRestores(
-        authedAccount: AuthedAccount.Explicit,
-        didLinkNSync: Bool,
-    ) async throws(CompleteProvisioningError) {
-        func doSyncsAndRestores() async throws(CompleteProvisioningError) {
-            try await performInitialStorageServiceRestore(authedAccount: .explicit(authedAccount))
+    private func performBestEffortSyncsAndRestores(didLinkNSync: Bool) async {
+        func doSyncsAndRestores() async throws {
+            try await performInitialStorageServiceRestore()
             try await performInitialContactSync(didLinkNSync: didLinkNSync)
         }
 
@@ -326,25 +320,25 @@ class ProvisioningCoordinatorImpl: ProvisioningCoordinator {
                 }
             }
         } else {
-            try await doSyncsAndRestores()
+            do {
+                try await doSyncsAndRestores()
+            } catch {
+                Logger.warn("continuing despite sync error: \(error)")
+            }
         }
     }
 
-    private func performInitialStorageServiceRestore(
-        authedAccount: AuthedAccount,
-    ) async throws(CompleteProvisioningError) {
+    private func performInitialStorageServiceRestore() async throws {
         do {
             try await withUncooperativeTimeout(seconds: 60) {
-                try await self.storageServiceManager.restoreOrCreateManifestIfNecessary(authedAccount: authedAccount, masterKeySource: .implicit)
+                try await self.storageServiceManager.restoreOrCreateManifestIfNecessary(authedAccount: .implicit, masterKeySource: .implicit)
             }
         } catch is UncooperativeTimeoutError {
-            // OK
-        } catch {
-            throw .genericError(error)
+            Logger.warn("continuing despite storage service timeout")
         }
     }
 
-    private func performInitialContactSync(didLinkNSync: Bool) async throws(CompleteProvisioningError) {
+    private func performInitialContactSync(didLinkNSync: Bool) async throws {
         // we wait a bit for the initial syncs to come in before proceeding to the inbox
         // because we want to present the inbox already populated with groups and contacts,
         // rather than have the trickle in moments later.
@@ -352,13 +346,8 @@ class ProvisioningCoordinatorImpl: ProvisioningCoordinator {
         // TODO: Eventually, we can rely entirely on the storage service and will no longer
         // need to do any initial sync. For now, we try and do both operations in parallel.
 
-        let orderedThreadIds: [String]
-        do {
-            orderedThreadIds = try await syncManager
-                .sendInitialSyncRequestsAwaitingCreatedThreadOrdering(timeoutSeconds: 60).awaitable()
-        } catch {
-            throw .genericError(error)
-        }
+        let orderedThreadIds = try await syncManager
+            .sendInitialSyncRequestsAwaitingCreatedThreadOrdering(timeoutSeconds: 60).awaitable()
 
         if !didLinkNSync {
             // Maintain the remote sort ordering of threads by inserting `syncedThread` messages

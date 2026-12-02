@@ -453,20 +453,14 @@ class ProvisioningController: NSObject {
                     // Don't dismiss the progress view or it will quickly jump
                     // to that before jumping again to the chat list.
                     self.provisioningDidComplete(from: viewController)
-                } catch var error as CompleteProvisioningError {
+                } catch let error as CompleteProvisioningError {
                     if case let .linkAndSyncError(linkAndSyncError) = error {
                         switch linkAndSyncError.error {
                         case SecondaryLinkNSyncError.primaryFailedBackupExport(let continueWithoutSyncing):
                             if continueWithoutSyncing {
-                                do {
-                                    try await linkAndSyncError.continueWithoutSyncing()
-                                    self.provisioningDidComplete(from: viewController)
-                                    return
-                                } catch let innerError as CompleteProvisioningError {
-                                    error = innerError
-                                } catch {
-                                    Logger.error("Encountered unexpected error: \(error)")
-                                }
+                                await linkAndSyncError.continueWithoutSyncing()
+                                self.provisioningDidComplete(from: viewController)
+                                return
                             } else {
                                 // Crash if this fails; things have gone horribly wrong.
                                 try! await linkAndSyncError.restartProvisioning()
@@ -478,15 +472,9 @@ class ProvisioningController: NSObject {
                             }
                         case is CancellationError:
                             // Exit provisioning if we cancelled
-                            do {
-                                try await linkAndSyncError.continueWithoutSyncing()
-                                self.provisioningDidComplete(from: viewController)
-                                return
-                            } catch let innerError as CompleteProvisioningError {
-                                error = innerError
-                            } catch {
-                                Logger.error("Encountered unexpected error: \(error)")
-                            }
+                            await linkAndSyncError.continueWithoutSyncing()
+                            self.provisioningDidComplete(from: viewController)
+                            return
                         default:
                             break
                         }
@@ -617,18 +605,11 @@ class ProvisioningController: NSObject {
                 title: CommonStrings.retryButton,
                 style: .default,
                 handler: { _ in
-                    let isProvisioned = DependenciesBridge.shared.db.read { tx in
-                        DependenciesBridge.shared.tsAccountManager.registrationState(tx: tx).isRegistered
-                    }
-                    if isProvisioned {
-                        self.provisioningDidComplete(from: viewController)
-                    } else {
-                        Task { @MainActor in
-                            await self.resetBackToQrCodeController(
-                                from: viewController,
-                                navigationController: navigationController,
-                            )
-                        }
+                    Task { @MainActor in
+                        await self.resetBackToQrCodeController(
+                            from: viewController,
+                            navigationController: navigationController,
+                        )
                     }
                 },
             ))
@@ -764,7 +745,7 @@ class ProvisioningController: NSObject {
         ) { _ in
             self.performCoordinatorTaskWithModal(
                 task: Task {
-                    try await error.continueWithoutSyncing()
+                    await error.continueWithoutSyncing()
                 },
                 viewController: viewController,
                 navigationController: navigationController,
