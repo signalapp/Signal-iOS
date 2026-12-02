@@ -172,13 +172,11 @@ extension SendMessageFlow {
                 return thread
             }
             Logger.info("Transitioning to single thread.")
-            SignalApp.shared.dismissAllModals(animated: true) {
-                SignalApp.shared.presentConversationForThread(
-                    threadUniqueId: thread.uniqueId,
-                    action: .updateDraft,
-                    animated: true,
-                )
-            }
+            SignalApp.shared.presentConversationForThread(
+                threadUniqueId: thread.uniqueId,
+                action: .updateDraft,
+                animated: true,
+            )
         }
     }
 

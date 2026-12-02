@@ -490,22 +490,16 @@ class HomeTabBarController: UITabBarController, UINavigationControllerDelegate, 
         focusMessage: ConversationFocusMessage?,
         animated: Bool,
     ) {
-        if selectedHomeTab != .chatList {
-            guard presentedViewController == nil else {
-                dismiss(animated: true) {
-                    self.presentThread(
-                        threadUniqueId: threadUniqueId,
-                        action: action,
-                        focusMessage: focusMessage,
-                        animated: animated,
-                    )
-                }
-                return
+        var animated = animated
+        if let presentedViewController {
+            if !presentedViewController.isBeingDismissed {
+                dismiss(animated: animated)
             }
-
-            // Ensure the tab bar is on the chat list.
-            selectedHomeTab = .chatList
+            // The modal covers the thread until its dismissal finishes.
+            animated = false
         }
+
+        selectedHomeTab = .chatList
 
         if
             let selectedConversationVC = selectedConversationViewController,
@@ -551,7 +545,13 @@ class HomeTabBarController: UITabBarController, UINavigationControllerDelegate, 
         }
         conversationViewController.threadActionProviderDelegate = chatListViewController
 
-        chatsSplitViewController.showDetailViewController(conversationViewController, sender: self)
+        if animated {
+            chatsSplitViewController.showDetailViewController(conversationViewController, sender: self)
+        } else {
+            UIView.performWithoutAnimation {
+                chatsSplitViewController.showDetailViewController(conversationViewController, sender: self)
+            }
+        }
     }
 
     func closeSelectedConversation(animated: Bool) {

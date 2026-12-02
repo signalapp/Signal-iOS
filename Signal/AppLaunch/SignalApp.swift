@@ -223,19 +223,10 @@ public class SignalApp {
             return
         }
 
-        if let sendMediaNavigationController = homeTabBarController.selectedConversationViewController?.presentedViewController as? SendMediaNavigationController {
-            if sendMediaNavigationController.hasUnsavedChanges {
-                return
-            }
-
-            AppEnvironment.shared.windowManagerRef.minimizeCallIfNeeded()
-            homeTabBarController.presentThread(
-                threadUniqueId: threadUniqueId,
-                action: .none,
-                focusMessage: nil,
-                animated: false,
-            )
-            sendMediaNavigationController.dismiss(animated: animated)
+        if
+            let sendMediaNavigationController = homeTabBarController.selectedConversationViewController?.presentedViewController as? SendMediaNavigationController,
+            sendMediaNavigationController.hasUnsavedChanges
+        {
             return
         }
 

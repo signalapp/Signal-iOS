@@ -176,10 +176,8 @@ class MessageUserSubsetSheet: OWSTableSheetViewController {
 
                     return cell
                 },
-                actionBlock: { [weak self] in
-                    self?.dismiss(animated: true) {
-                        SignalApp.shared.presentConversationForAddress(address, action: .compose, animated: true)
-                    }
+                actionBlock: {
+                    SignalApp.shared.presentConversationForAddress(address, action: .compose, animated: true)
                 },
             ))
         }

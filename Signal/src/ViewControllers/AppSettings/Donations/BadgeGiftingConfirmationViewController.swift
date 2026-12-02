@@ -57,17 +57,17 @@ class BadgeGiftingConfirmationViewController: OWSTableViewController2, DatabaseC
     // MARK: - Callbacks
 
     func didCompleteDonation() {
-        SignalApp.shared.presentConversationForThread(
-            threadUniqueId: thread.uniqueId,
-            action: .none,
-            animated: false,
-        )
-        dismiss(animated: true) {
+        SignalApp.shared.dismissAllModals(animated: true) {
             SignalApp.shared.homeTabBarController?.present(
                 BadgeGiftingThanksSheet(thread: self.thread, badge: self.badge).wrappedInSheet(),
                 animated: true,
             )
         }
+        SignalApp.shared.presentConversationForThread(
+            threadUniqueId: thread.uniqueId,
+            action: .none,
+            animated: false,
+        )
     }
 
     private func checkRecipientAndPresentChoosePaymentMethodSheet() {

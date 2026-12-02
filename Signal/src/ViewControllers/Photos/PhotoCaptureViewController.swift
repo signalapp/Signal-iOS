@@ -1807,12 +1807,11 @@ class PhotoCaptureViewController: OWSViewController, OWSNavigationChildControlle
                 "PHOTO_CAPTURE_USERNAME_QR_CODE_FOUND_CTA",
                 comment: "Button label for opening the chat on a sheet presented from photo capture view indicating that a username QR code was found.",
             ),
-            proceedAction: { [weak self] _ in
+            proceedAction: { _ in
                 SignalApp.shared.presentConversationForAddress(
                     SignalServiceAddress(aci),
-                    animated: false,
+                    animated: true,
                 )
-                self?.dismiss(animated: true)
             },
             fromViewController: self,
             dismissalDelegate: self,

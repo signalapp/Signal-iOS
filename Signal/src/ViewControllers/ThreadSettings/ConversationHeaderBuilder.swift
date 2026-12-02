@@ -305,13 +305,11 @@ struct ConversationHeaderBuilder {
                 ),
                 action: { [weak delegate] in
                     guard let delegate else { return }
-                    SignalApp.shared.dismissAllModals(animated: true, completion: {
-                        SignalApp.shared.presentConversationForThread(
-                            threadUniqueId: delegate.thread.uniqueId,
-                            action: .compose,
-                            animated: true,
-                        )
-                    })
+                    SignalApp.shared.presentConversationForThread(
+                        threadUniqueId: delegate.thread.uniqueId,
+                        action: .compose,
+                        animated: true,
+                    )
                 },
             ))
         }
