@@ -81,6 +81,7 @@ public enum BuildFlags {
 
     public static let stickerReply = true
     public static let stickerFavorites = true
+    public static let stickerPackHide = build <= .internal
 
     public static let chatFolders = true
 
