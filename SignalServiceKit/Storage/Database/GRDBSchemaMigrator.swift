@@ -6205,9 +6205,9 @@ public class GRDBSchemaMigrator {
             }
             do {
                 let migrator = KeyValueStoreMigrator(collection: "APNSRotationStore")
-                try migrator.migrateString("lastAPNSRotationTimestampKey", tx: tx)
                 try migrator.migrateString("lastKnownWorkingAPNSTokenKey", tx: tx)
                 try migrator.migrateUInt64("apnsRotationAppVersionUpdateTimestampKey", tx: tx)
+                try migrator.migrateUInt64("lastAPNSRotationTimestampKey", tx: tx)
                 try migrator.migrateUInt64("lastKnownWorkingAPNSTokenTimestampKey", tx: tx)
             }
             do {
