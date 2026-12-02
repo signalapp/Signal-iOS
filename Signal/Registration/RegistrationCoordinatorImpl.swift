@@ -796,7 +796,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     private func finalizeRestoreFromMessageBackup() async {
         logger.info("Finalizing the backup import")
         return await _doBackupRestoreStep {
-            try await self.deps.backupArchiveManager.finalizeBackupImport(progress: nil)
+            await self.deps.backupArchiveManager.finalizeBackupImport(progress: nil)
         }
     }
 

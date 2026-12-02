@@ -937,7 +937,7 @@ public class BackupArchiveManagerImpl: BackupArchiveManager {
 
     /// Everything in this method MUST be idempotent, as partial progress can be made
     /// before app termination, which will result in this getting called again.
-    public func finalizeBackupImport(progress: OWSProgressSink?) async throws {
+    public func finalizeBackupImport(progress: OWSProgressSink?) async {
         let oversizedTextProgress: OWSProgressSink?
         if let progress {
             oversizedTextProgress = progress.addChild(
@@ -948,7 +948,7 @@ public class BackupArchiveManagerImpl: BackupArchiveManager {
             oversizedTextProgress = nil
         }
 
-        try await oversizeTextArchiver.finishRestoringOversizedTextAttachments(
+        await oversizeTextArchiver.finishRestoringOversizedTextAttachments(
             progress: oversizedTextProgress,
         )
 
@@ -1041,7 +1041,7 @@ public class BackupArchiveManagerImpl: BackupArchiveManager {
             backupFirstAppVersion: backupInfo.firstAppVersion.nilIfEmpty,
         )
 
-        try await self.finalizeBackupImport(progress: finalizeProgress)
+        await self.finalizeBackupImport(progress: finalizeProgress)
     }
 
     private func _importBackup(

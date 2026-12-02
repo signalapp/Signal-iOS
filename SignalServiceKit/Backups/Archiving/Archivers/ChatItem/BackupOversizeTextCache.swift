@@ -345,7 +345,7 @@ class BackupArchiveInlinedOversizeTextArchiver {
 
     func finishRestoringOversizedTextAttachments(
         progress: OWSProgressSink?,
-    ) async throws {
+    ) async {
         let progressSource: OWSProgressSource?
         if let progress {
             let unitCount = db.read { tx in

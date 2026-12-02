@@ -112,7 +112,7 @@ class BackupArchiveManagerMock: BackupArchiveManager {
         localIdentifiers: LocalIdentifiers,
     ) async throws {}
 
-    func finalizeBackupImport(progress: OWSProgressSink?) async throws {
+    func finalizeBackupImport(progress: OWSProgressSink?) async {
         let source = progress?.addSource(withLabel: "", unitCount: 1)
         source?.incrementCompletedUnitCount(by: 1)
     }

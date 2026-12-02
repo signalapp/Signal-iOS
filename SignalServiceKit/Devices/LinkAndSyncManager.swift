@@ -296,14 +296,7 @@ public class LinkAndSyncManagerImpl: LinkAndSyncManager {
             _ = progress.child(for: .downloadingBackup)
                 .addSource(withLabel: "downloadingBackupSource", unitCount: 0)
 
-            do {
-                try await backupArchiveManager.finalizeBackupImport(progress: progress.child(for: .importingBackup))
-            } catch let error as CancellationError {
-                throw error
-            } catch {
-                owsFailDebug("Unable to finalize link'n'sync backup restore: \(error)", logger: logger)
-                throw SecondaryLinkNSyncError.errorRestoringBackup
-            }
+            await backupArchiveManager.finalizeBackupImport(progress: progress.child(for: .importingBackup))
         case .none:
             break
         }
