@@ -15,108 +15,120 @@ protocol CallControlsDelegate: AnyObject {
 }
 
 class CallControls: UIView {
-    private lazy var topStackView = createTopStackView()
-    private lazy var hangUpButton: CallButton = {
-        let button = createButton(
-            iconName: "phone-down-fill-28",
-            accessibilityLabel: viewModel.hangUpButtonAccessibilityLabel,
-        ) { [viewModel] _ in
-            viewModel.didPressHangup()
-        }
-        button.unselectedBackgroundColor = UIColor(rgbHex: 0xEB5545)
-        return button
+    private lazy var topStackView = {
+        let buttons = [
+            audioSourceButton,
+            flipCameraButton,
+            videoButton,
+            muteButton,
+            moreButton,
+            ringButton,
+            hangUpButton,
+        ]
+        // Don't let the container shrink button's height, which would in turn shrink the width
+        // because buttons are constrained to be square.
+        buttons.forEach { $0.setContentCompressionResistancePriority(.required, for: .vertical) }
+        let stackView = UIStackView(arrangedSubviews: buttons)
+        stackView.axis = .horizontal
+        stackView.distribution = .fill
+        stackView.spacing = LayoutConstants.buttonSpacing
+        return stackView
     }()
 
-    private(set) lazy var audioSourceButton = createButton(
-        iconName: "speaker-fill-28",
+    private lazy var hangUpButton = CallButton(
+        image: .phoneDownFill28,
+        backgroundColor: UIColor(rgbHex: 0xEB5545),
+        accessibilityLabel: viewModel.hangUpButtonAccessibilityLabel,
+        primaryAction: UIAction { [viewModel] _ in viewModel.didPressHangup() },
+    )
+
+    private(set) lazy var audioSourceButton = CallButton(
+        image: .speakerFill28,
         accessibilityLabel: viewModel.audioSourceAccessibilityLabel,
-    ) { [viewModel] _ in
-        viewModel.didPressAudioSource()
-    }
+        primaryAction: UIAction { [viewModel] _ in viewModel.didPressAudioSource() },
+    )
 
-    private lazy var muteButton = createButton(
-        iconName: "mic-fill",
-        selectedIconName: "mic-slash-fill-28",
+    private lazy var muteButton = CallButton(
+        image: .micFill28,
+        selectedImage: .micSlashFill28,
         accessibilityLabel: viewModel.muteButtonAccessibilityLabel,
-    ) { [viewModel] _ in
-        viewModel.didPressMute()
-    }
+        primaryAction: UIAction { [viewModel] _ in viewModel.didPressMute() },
+    )
 
-    private lazy var videoButton = createButton(
-        iconName: "video-fill-28",
-        selectedIconName: "video-slash-fill-28",
+    private lazy var videoButton = CallButton(
+        image: .videoFill28,
+        selectedImage: .videoSlashFill28,
         accessibilityLabel: viewModel.videoButtonAccessibilityLabel,
-    ) { [viewModel] _ in
-        viewModel.didPressVideo()
-    }
+        primaryAction: UIAction { [viewModel] _ in viewModel.didPressVideo() },
+    )
 
-    private lazy var ringButton = createButton(
-        iconName: "bell-ring-fill-28",
-        selectedIconName: "bell-slash-fill",
+    private lazy var ringButton = CallButton(
+        image: .bellRingFill28,
+        selectedImage: .bellSlashFill28,
         accessibilityLabel: viewModel.ringButtonAccessibilityLabel,
-    ) { [viewModel] _ in
-        viewModel.didPressRing()
-    }
+        primaryAction: UIAction { [viewModel] _ in viewModel.didPressRing() },
+    )
 
-    private lazy var flipCameraButton: CallButton = {
-        let button = createButton(
-            iconName: "switch-camera-28",
-            accessibilityLabel: viewModel.flipCameraButtonAccessibilityLabel,
-        ) { [viewModel] _ in
-            viewModel.didPressFlipCamera()
-        }
-        button.selectedIconColor = button.iconColor
-        button.selectedBackgroundColor = button.unselectedBackgroundColor
-        return button
-    }()
+    // stateless
+    private lazy var flipCameraButton = CallButton(
+        image: .switchCamera28,
+        accessibilityLabel: viewModel.flipCameraButtonAccessibilityLabel,
+        primaryAction: UIAction { [viewModel] _ in viewModel.didPressFlipCamera() },
+    )
 
-    private lazy var moreButton = createButton(
-        iconName: "more",
+    // stateless
+    private lazy var moreButton = CallButton(
+        image: .more28,
         accessibilityLabel: viewModel.moreButtonAccessibilityLabel,
-    ) { [viewModel] _ in
-        viewModel.didPressMore()
-    }
+        primaryAction: UIAction { [viewModel] _ in viewModel.didPressMore() },
+    )
 
     /// Not actually shown as part of the controls stack.
     private(set) lazy var internalLogBookmarkButton: CallButton = {
-        let button = createButton(
-            iconName: "error-circle",
+        let button = CallButton(
+            image: .errorCircle,
             accessibilityLabel: "Internal: log call issue",
-        ) { [viewModel] _ in
-            viewModel.didPressLogBookmark()
-        }
-        button.isSmall = true
+            primaryAction: UIAction { [viewModel] _ in viewModel.didPressLogBookmark() },
+        )
+        button.configuration?.contentInsets = .init(margin: 12) // 48 dp button
         return button
     }()
 
     private lazy var joinButtonActivityIndicator = UIActivityIndicatorView(style: .medium)
 
-    private lazy var joinButton: UIButton = {
-        let height: CGFloat = HeightConstants.joinButtonHeight
+    private lazy var joinButton = CallButton(
+        title: " ", // don't allow button to collapse
+        backgroundColor: .Signal.green,
+        primaryAction: UIAction { [weak self] _ in
+            self?.viewModel.didPressJoin()
+        },
+    )
 
-        var buttonConfiguration = UIButton.Configuration.filled()
-        buttonConfiguration.baseForegroundColor = .white
-        buttonConfiguration.baseBackgroundColor = .Signal.green
-        buttonConfiguration.titleTextAttributesTransformer = .defaultFont(.dynamicTypeHeadlineClamped)
-        buttonConfiguration.contentInsets = .init(margin: 17)
-        buttonConfiguration.cornerStyle = .capsule
-        let button = UIButton(
-            configuration: buttonConfiguration,
-            primaryAction: UIAction { [weak self] _ in
-                self?.viewModel.didPressJoin()
-            },
-        )
-        button.addSubview(joinButtonActivityIndicator)
-        joinButtonActivityIndicator.autoCenterInSuperview()
+    private lazy var joinButtonContainer: UIView = {
+        let container = UIView()
 
-        // Expand the button to fit text if necessary.
-        button.autoSetDimension(.width, toSize: 168, relation: .greaterThanOrEqual)
-        button.autoSetDimension(.height, toSize: height)
-        return button
+        joinButton.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(joinButton)
+
+        joinButtonActivityIndicator.translatesAutoresizingMaskIntoConstraints = false
+        joinButton.addSubview(joinButtonActivityIndicator)
+
+        NSLayoutConstraint.activate([
+            joinButtonActivityIndicator.centerXAnchor.constraint(equalTo: joinButton.centerXAnchor),
+            joinButtonActivityIndicator.centerYAnchor.constraint(equalTo: joinButton.centerYAnchor),
+
+            joinButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 168),
+            joinButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 56), // same as typical CallButton
+            joinButton.topAnchor.constraint(equalTo: container.topAnchor),
+            joinButton.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 16),
+            joinButton.centerXAnchor.constraint(equalTo: container.centerXAnchor),
+            joinButton.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+        ])
+        return container
     }()
 
-    static func joinButtonLabel(for call: SignalCall) -> String {
-        return CallControlsViewModel.joinButtonLabel(for: call)
+    static func joinButtonTitle(for call: SignalCall) -> String {
+        CallControlsViewModel.joinButtonLabel(for: call)
     }
 
     private weak var delegate: CallControlsDelegate!
@@ -142,31 +154,28 @@ class CallControls: UIView {
             self?.updateControls()
         }
 
-        let joinButtonContainer = UIView()
-        joinButtonContainer.addSubview(joinButton)
-        joinButtonContainer.layoutMargins = UIEdgeInsets(hMargin: 16, vMargin: 0)
-        joinButton.autoPinWidthToSuperviewMargins(relation: .lessThanOrEqual)
-        joinButton.autoPinHeightToSuperview()
-
-        let controlsStack = UIStackView(arrangedSubviews: [
-            topStackView,
-            joinButtonContainer,
-        ])
+        let controlsStack = UIStackView(arrangedSubviews: [topStackView, joinButtonContainer])
         controlsStack.axis = .vertical
-        controlsStack.spacing = HeightConstants.stackSpacing
+        controlsStack.spacing = LayoutConstants.stackSpacing
         controlsStack.alignment = .center
-
+        controlsStack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(controlsStack)
-        controlsStack.autoPinWidthToSuperview()
-        controlsStack.autoPinEdge(
-            toSuperviewSafeArea: .bottom,
-            withInset: HeightConstants.bottomPadding,
-            relation: .lessThanOrEqual,
+
+        let preferredBottomSpacing = controlsStack.bottomAnchor.constraint(
+            equalTo: safeAreaLayoutGuide.bottomAnchor,
+            constant: -56,
         )
-        NSLayoutConstraint.autoSetPriority(.defaultHigh - 1) {
-            controlsStack.autoPinEdge(toSuperviewSafeArea: .bottom, withInset: 56)
-        }
-        controlsStack.autoPinEdge(toSuperviewEdge: .top)
+        preferredBottomSpacing.priority = .defaultHigh - 1
+        NSLayoutConstraint.activate([
+            controlsStack.topAnchor.constraint(equalTo: topAnchor),
+            controlsStack.leadingAnchor.constraint(equalTo: leadingAnchor),
+            controlsStack.trailingAnchor.constraint(equalTo: trailingAnchor),
+            controlsStack.bottomAnchor.constraint(
+                lessThanOrEqualTo: safeAreaLayoutGuide.bottomAnchor,
+                constant: -LayoutConstants.bottomPadding,
+            ),
+            preferredBottomSpacing,
+        ])
 
         updateControls()
     }
@@ -177,22 +186,6 @@ class CallControls: UIView {
         if traitCollection.horizontalSizeClass != previousTraitCollection?.horizontalSizeClass {
             updateControls()
         }
-    }
-
-    func createTopStackView() -> UIStackView {
-        let stackView = UIStackView()
-        stackView.axis = .horizontal
-        stackView.spacing = 16
-
-        stackView.addArrangedSubview(audioSourceButton)
-        stackView.addArrangedSubview(flipCameraButton)
-        stackView.addArrangedSubview(videoButton)
-        stackView.addArrangedSubview(muteButton)
-        stackView.addArrangedSubview(moreButton)
-        stackView.addArrangedSubview(ringButton)
-        stackView.addArrangedSubview(hangUpButton)
-
-        return stackView
     }
 
     private var heightAfterLastUpdate: CGFloat = 0
@@ -209,55 +202,41 @@ class CallControls: UIView {
         ringButton.isHidden = viewModel.ringButtonIsHidden
 
         // Bottom row
-        joinButton.superview?.isHidden = viewModel.joinButtonIsHidden
+        joinButtonContainer.isHidden = viewModel.joinButtonIsHidden
 
-        // Sizing and spacing
-        let controlCount = topStackView.arrangedSubviews.filter({ !$0.isHidden }).count
-        var controlSpacing: CGFloat = 16
-        var shouldControlButtonsBeSmall = false
-        if traitCollection.horizontalSizeClass == .compact, controlCount > 4 {
+        // Shrink spacing between buttons when screen size is small.
+        let callButtonCount = topStackView.arrangedSubviews.filter({ !$0.isHidden }).count
+        var callButtonSpacing: CGFloat = LayoutConstants.buttonSpacing
+        if traitCollection.horizontalSizeClass == .compact, callButtonCount > 4 {
             // Tighter spacing on old devices narrower than iPhone 6.
             if let windowWidth = window?.width, windowWidth < 375 {
-                controlSpacing = 12
-            }
-            // TODO: adjustable threshold number of controls depending on screen size.
-            shouldControlButtonsBeSmall = true
-        }
-        topStackView.spacing = controlSpacing
-        for view in topStackView.arrangedSubviews {
-            if let button = view as? CallButton {
-                button.isSmall = shouldControlButtonsBeSmall
+                callButtonSpacing = 8
             }
         }
+        topStackView.spacing = callButtonSpacing
 
         videoButton.isSelected = viewModel.videoButtonIsSelected
         muteButton.isSelected = viewModel.muteButtonIsSelected
         audioSourceButton.isSelected = viewModel.audioSourceButtonIsSelected
         ringButton.isSelected = viewModel.ringButtonIsSelected
-        flipCameraButton.isSelected = viewModel.flipCameraButtonIsSelected
-        moreButton.isSelected = viewModel.moreButtonIsSelected
 
         if !viewModel.audioSourceButtonIsHidden {
             let config = viewModel.audioSourceButtonConfiguration
             audioSourceButton.showDropdownArrow = config.showDropdownArrow
-            audioSourceButton.iconName = config.iconName
+            audioSourceButton.content = .image(normal: config.image, selected: nil)
         }
 
         if
             !viewModel.ringButtonIsHidden,
             let ringButtonConfig = viewModel.ringButtonConfiguration
         {
-            ringButton.isUserInteractionEnabled = ringButtonConfig.isUserInteractionEnabled
-            ringButton.isSelected = ringButtonConfig.isSelected
-            ringButton.shouldDrawAsDisabled = ringButtonConfig.shouldDrawAsDisabled
+            ringButton.appearance = ringButtonConfig.appearance
         }
 
         if !viewModel.joinButtonIsHidden {
             let joinButtonConfig = viewModel.joinButtonConfig
-            joinButton.setTitle(joinButtonConfig.label, for: .normal)
-            joinButton.setTitleColor(joinButtonConfig.color, for: .normal)
-            joinButton.ows_adjustsImageWhenHighlighted = joinButtonConfig.adjustsImageWhenHighlighted
-            joinButton.isUserInteractionEnabled = joinButtonConfig.isUserInteractionEnabled
+            joinButton.appearance = joinButtonConfig.appearance
+            joinButton.content = .text(title: joinButtonConfig.title)
             if viewModel.shouldJoinButtonActivityIndicatorBeAnimating {
                 joinButtonActivityIndicator.startAnimating()
             } else {
@@ -273,9 +252,9 @@ class CallControls: UIView {
         flipCameraButton.accessibilityLabel = viewModel.flipCameraButtonAccessibilityLabel
         moreButton.accessibilityLabel = viewModel.moreButtonAccessibilityLabel
 
-        if self.heightAfterLastUpdate != self.currentHeight {
+        if heightAfterLastUpdate != currentHeight {
             // callControlsHeightDidChange will animate changes
-            self.animator?.stopAnimation(true)
+            animator?.stopAnimation(true)
             audioSourceButton.isHiddenInStackView = viewModel.audioSourceButtonIsHidden
 
             callControlsHeightObservers.elements.forEach {
@@ -283,7 +262,7 @@ class CallControls: UIView {
             }
         } else if audioSourceButton.isHiddenInStackView != viewModel.audioSourceButtonIsHidden {
             // Animate audioSourceButton ourselves
-            self.animator?.stopAnimation(true)
+            animator?.stopAnimation(true)
             let animator = UIViewPropertyAnimator(
                 duration: 0.5,
                 controlPoint1: .init(x: 0.25, y: 1),
@@ -296,26 +275,11 @@ class CallControls: UIView {
             self.animator = animator
         }
 
-        self.heightAfterLastUpdate = self.currentHeight
+        heightAfterLastUpdate = currentHeight
     }
 
     required init(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
-    }
-
-    private func createButton(
-        iconName: String,
-        selectedIconName: String? = nil,
-        accessibilityLabel: String? = nil,
-        action: @escaping UIActionHandler,
-    ) -> CallButton {
-        let button = CallButton(iconName: iconName)
-        button.selectedIconName = selectedIconName
-        button.accessibilityLabel = accessibilityLabel
-        button.addAction(UIAction(handler: action), for: .primaryActionTriggered)
-        button.setContentHuggingHorizontalHigh()
-        button.setCompressionResistanceHorizontalLow()
-        return button
     }
 
     // MARK: Height Observing
@@ -327,22 +291,18 @@ class CallControls: UIView {
     }
 
     var currentHeight: CGFloat {
-        var height = self.buttonRowHeight + HeightConstants.bottomPadding
+        let buttonRowHeight = muteButton.intrinsicContentSize.height
+        var height = buttonRowHeight + LayoutConstants.bottomPadding
         if !viewModel.joinButtonIsHidden {
-            height += HeightConstants.joinButtonHeight
-            height += HeightConstants.stackSpacing
+            height += (LayoutConstants.stackSpacing + joinButton.intrinsicContentSize.height)
         }
         return height
     }
 
-    private var buttonRowHeight: CGFloat {
-        self.muteButton.currentIconSize
-    }
-
-    private enum HeightConstants {
-        static let joinButtonHeight: CGFloat = 56
+    private enum LayoutConstants {
         static let stackSpacing: CGFloat = 30
         static let bottomPadding: CGFloat = 40
+        static let buttonSpacing: CGFloat = 16
     }
 }
 
@@ -404,31 +364,31 @@ private class CallControlsViewModel {
 
     struct AudioSourceButtonConfiguration {
         let showDropdownArrow: Bool
-        let iconName: String
+        let image: UIImage
     }
 
     @MainActor
     var audioSourceButtonConfiguration: AudioSourceButtonConfiguration {
         let showDropdownArrow: Bool
-        let iconName: String
+        let image: UIImage
         if
             callService.audioService.hasExternalInputs,
             let audioSource = callService.audioService.currentAudioSource
         {
             showDropdownArrow = true
             if audioSource.isBuiltInEarPiece {
-                iconName = "phone-fill-28"
+                image = .phoneFill28
             } else if audioSource.isBuiltInSpeaker {
-                iconName = "speaker-fill-28"
+                image = .speakerFill28
             } else {
-                iconName = "speaker-bt-fill-28"
+                image = .speakerBtFill28
             }
         } else {
             // No bluetooth audio detected
             showDropdownArrow = false
-            iconName = "speaker-fill-28"
+            image = .speakerFill28
         }
-        return AudioSourceButtonConfiguration(showDropdownArrow: showDropdownArrow, iconName: iconName)
+        return AudioSourceButtonConfiguration(showDropdownArrow: showDropdownArrow, image: image)
     }
 
     var hangUpButtonIsHidden: Bool {
@@ -475,10 +435,8 @@ private class CallControlsViewModel {
     }
 
     struct JoinButtonConfiguration {
-        let label: String
-        let color: UIColor
-        let adjustsImageWhenHighlighted: Bool
-        let isUserInteractionEnabled: Bool
+        let title: String
+        let appearance: CallButton.Appearance
     }
 
     @MainActor
@@ -487,28 +445,22 @@ private class CallControlsViewModel {
             // Make the button look disabled, but don't actually disable it.
             // We want to show a toast if the user taps anyway.
             return JoinButtonConfiguration(
-                label: OWSLocalizedString(
+                title: OWSLocalizedString(
                     "GROUP_CALL_IS_FULL",
                     comment: "Text explaining the group call is full",
                 ),
-                color: .ows_whiteAlpha40,
-                adjustsImageWhenHighlighted: false,
-                isUserInteractionEnabled: true,
+                appearance: .renderAsDisabled,
             )
         }
         if call.joinState == .joining {
             return JoinButtonConfiguration(
-                label: "",
-                color: .ows_whiteAlpha40,
-                adjustsImageWhenHighlighted: false,
-                isUserInteractionEnabled: false,
+                title: " ", // prevent button from collapsing when activity indicator is spinning.
+                appearance: .disabled,
             )
         }
         return JoinButtonConfiguration(
-            label: Self.joinButtonLabel(for: call),
-            color: .white,
-            adjustsImageWhenHighlighted: true,
-            isUserInteractionEnabled: true,
+            title: Self.joinButtonLabel(for: call),
+            appearance: .normal,
         )
     }
 
@@ -558,9 +510,8 @@ private class CallControlsViewModel {
     }
 
     struct RingButtonConfiguration {
-        let isUserInteractionEnabled: Bool
         let isSelected: Bool
-        let shouldDrawAsDisabled: Bool
+        let appearance: CallButton.Appearance
     }
 
     @MainActor
@@ -570,23 +521,21 @@ private class CallControlsViewModel {
             // We never show the ring button for 1:1 calls.
             return nil
         case .groupThread(let call):
-            // Leave the button visible but locked if joining, like the "join call" button.
-            let isUserInteractionEnabled = call.joinState == .notJoined
             let isSelected: Bool
-            if
-                call.ringRestrictions.isEmpty,
-                case .shouldRing = call.groupCallRingState
-            {
+            if call.ringRestrictions.isEmpty, case .shouldRing = call.groupCallRingState {
                 isSelected = false
             } else {
                 isSelected = true
             }
+            // Leave the button visible but locked if joining, like the "join call" button.
+            var appearance: CallButton.Appearance = (call.joinState == .notJoined ? .normal : .disabled)
             // Leave the button enabled so we can present an explanatory toast, but show it disabled.
-            let shouldDrawAsDisabled = !call.ringRestrictions.isEmpty
+            if !call.ringRestrictions.isEmpty, appearance == .normal {
+                appearance = .renderAsDisabled
+            }
             return RingButtonConfiguration(
-                isUserInteractionEnabled: isUserInteractionEnabled,
                 isSelected: isSelected,
-                shouldDrawAsDisabled: shouldDrawAsDisabled,
+                appearance: appearance,
             )
         case .callLink:
             return nil
@@ -622,14 +571,6 @@ private class CallControlsViewModel {
     @MainActor
     var audioSourceButtonIsSelected: Bool {
         return callService.audioService.isSpeakerEnabled
-    }
-
-    var flipCameraButtonIsSelected: Bool {
-        return false
-    }
-
-    var moreButtonIsSelected: Bool {
-        return false
     }
 }
 

@@ -6,7 +6,6 @@
 import SignalRingRTC
 import SignalServiceKit
 import SignalUI
-import UIKit
 import WebRTC
 
 // TODO: Add category so that button handlers can be defined where button is created.
@@ -126,13 +125,24 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
         ],
     )
 
-    private lazy var audioAnswerIncomingButton = createButton(
-        iconName: "phone-fill-28",
-        action: UIAction { [weak self] _ in self?.didPressAnswerCall(audioOnly: false) },
+    private lazy var audioAnswerIncomingButton = CallButtonWithTitle(
+        title: OWSLocalizedString(
+            "CALL_VIEW_ACCEPT_INCOMING_CALL_LABEL",
+            comment: "label for accepting incoming calls",
+        ),
+        image: .phoneFill28,
+        backgroundColor: .Signal.green,
+        primaryAction: UIAction { [weak self] _ in self?.didPressAnswerCall(audioOnly: false) },
     )
-    private lazy var audioDeclineIncomingButton = createButton(
-        iconName: "phone-down-fill-28",
-        action: UIAction { [weak self] _ in self?.didPressDeclineCall() },
+
+    private lazy var audioDeclineIncomingButton = CallButtonWithTitle(
+        title: OWSLocalizedString(
+            "CALL_VIEW_DECLINE_INCOMING_CALL_LABEL",
+            comment: "label for declining incoming calls",
+        ),
+        image: .phoneDownFill28,
+        backgroundColor: .Signal.red,
+        primaryAction: UIAction { [weak self] _ in self?.didPressDeclineCall() },
     )
 
     // MARK: - Incoming Video Call Controls
@@ -154,17 +164,31 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
         ],
     )
 
-    private lazy var videoAnswerIncomingButton = createButton(
-        iconName: "video-fill-28",
-        action: UIAction { [weak self] _ in self?.didPressAnswerCall(audioOnly: false) },
+    private lazy var videoAnswerIncomingButton = CallButtonWithTitle(
+        title: OWSLocalizedString(
+            "CALL_VIEW_ACCEPT_INCOMING_CALL_LABEL",
+            comment: "label for accepting incoming calls",
+        ),
+        image: .videoFill28,
+        backgroundColor: .Signal.green,
+        primaryAction: UIAction { [weak self] _ in self?.didPressAnswerCall(audioOnly: false) },
     )
-    private lazy var videoAnswerIncomingAudioOnlyButton = createButton(
-        iconName: "video-slash-fill-28",
-        action: UIAction { [weak self] _ in self?.didPressAnswerCall(audioOnly: true) },
+    private lazy var videoAnswerIncomingAudioOnlyButton = CallButtonWithTitle(
+        title: OWSLocalizedString(
+            "CALL_VIEW_ACCEPT_INCOMING_CALL_AUDIO_ONLY_LABEL",
+            comment: "label for accepting incoming video calls as audio only",
+        ),
+        image: .videoSlashFill28,
+        primaryAction: UIAction { [weak self] _ in self?.didPressAnswerCall(audioOnly: true) },
     )
-    private lazy var videoDeclineIncomingButton = createButton(
-        iconName: "phone-down-fill-28",
-        action: UIAction { [weak self] _ in self?.didPressDeclineCall() },
+    private lazy var videoDeclineIncomingButton = CallButtonWithTitle(
+        title: OWSLocalizedString(
+            "CALL_VIEW_DECLINE_INCOMING_CALL_LABEL",
+            comment: "label for declining incoming calls",
+        ),
+        image: .phoneDownFill28,
+        backgroundColor: .Signal.red,
+        primaryAction: UIAction { [weak self] _ in self?.didPressDeclineCall() },
     )
 
     // MARK: - Video Views
@@ -446,61 +470,9 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
     }
 
     private func createIncomingCallControls() {
-        audioAnswerIncomingButton.text = OWSLocalizedString(
-            "CALL_VIEW_ACCEPT_INCOMING_CALL_LABEL",
-            comment: "label for accepting incoming calls",
-        )
-        audioAnswerIncomingButton.unselectedBackgroundColor = .Signal.green
-        audioAnswerIncomingButton.accessibilityLabel = OWSLocalizedString(
-            "CALL_VIEW_ACCEPT_INCOMING_CALL_LABEL",
-            comment: "label for accepting incoming calls",
-        )
-
-        audioDeclineIncomingButton.text = OWSLocalizedString(
-            "CALL_VIEW_DECLINE_INCOMING_CALL_LABEL",
-            comment: "label for declining incoming calls",
-        )
-        audioDeclineIncomingButton.unselectedBackgroundColor = .Signal.red
-        audioDeclineIncomingButton.accessibilityLabel = OWSLocalizedString(
-            "CALL_VIEW_DECLINE_INCOMING_CALL_LABEL",
-            comment: "label for declining incoming calls",
-        )
-
         incomingAudioCallControls.axis = .horizontal
         incomingAudioCallControls.alignment = .center
         bottomContainerView.addSubview(incomingAudioCallControls)
-
-        audioAnswerIncomingButton.accessibilityIdentifier = UIView.accessibilityIdentifier(in: self, name: "audioAnswerIncomingButton")
-        audioDeclineIncomingButton.accessibilityIdentifier = UIView.accessibilityIdentifier(in: self, name: "audioDeclineIncomingButton")
-
-        videoAnswerIncomingButton.text = OWSLocalizedString(
-            "CALL_VIEW_ACCEPT_INCOMING_CALL_LABEL",
-            comment: "label for accepting incoming calls",
-        )
-        videoAnswerIncomingButton.unselectedBackgroundColor = .Signal.green
-        videoAnswerIncomingButton.accessibilityLabel = OWSLocalizedString(
-            "CALL_VIEW_ACCEPT_INCOMING_CALL_LABEL",
-            comment: "label for accepting incoming calls",
-        )
-
-        videoAnswerIncomingAudioOnlyButton.text = OWSLocalizedString(
-            "CALL_VIEW_ACCEPT_INCOMING_CALL_AUDIO_ONLY_LABEL",
-            comment: "label for accepting incoming video calls as audio only",
-        )
-        videoAnswerIncomingAudioOnlyButton.accessibilityLabel = OWSLocalizedString(
-            "CALL_VIEW_ACCEPT_INCOMING_CALL_AUDIO_ONLY_LABEL",
-            comment: "label for accepting incoming video calls as audio only",
-        )
-
-        videoDeclineIncomingButton.text = OWSLocalizedString(
-            "CALL_VIEW_DECLINE_INCOMING_CALL_LABEL",
-            comment: "label for declining incoming calls",
-        )
-        videoDeclineIncomingButton.unselectedBackgroundColor = .Signal.red
-        videoDeclineIncomingButton.accessibilityLabel = OWSLocalizedString(
-            "CALL_VIEW_DECLINE_INCOMING_CALL_LABEL",
-            comment: "label for declining incoming calls",
-        )
 
         incomingVideoCallBottomControls.axis = .horizontal
         incomingVideoCallBottomControls.alignment = .center
@@ -516,18 +488,6 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
             }
             leadingSpacer.autoMatch(.width, to: .width, of: trailingSpacer)
         }
-
-        videoAnswerIncomingButton.accessibilityIdentifier = UIView.accessibilityIdentifier(in: self, name: "videoAnswerIncomingButton")
-        videoAnswerIncomingAudioOnlyButton.accessibilityIdentifier = UIView.accessibilityIdentifier(in: self, name: "videoAnswerIncomingAudioOnlyButton")
-        videoDeclineIncomingButton.accessibilityIdentifier = UIView.accessibilityIdentifier(in: self, name: "videoDeclineIncomingButton")
-    }
-
-    private func createButton(iconName: String, action: UIAction) -> CallButton {
-        let button = CallButton(iconName: iconName)
-        button.addAction(action, for: .primaryActionTriggered)
-        button.setContentHuggingHorizontalHigh()
-        button.setCompressionResistanceHorizontalLow()
-        return button
     }
 
     // MARK: - Layout

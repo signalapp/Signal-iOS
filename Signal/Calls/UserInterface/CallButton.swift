@@ -6,159 +6,240 @@
 import SignalServiceKit
 import SignalUI
 
-class CallButton: UIButton {
-    var iconName: String { didSet { updateAppearance() } }
-    var selectedIconName: String? { didSet { updateAppearance() } }
+final class CallButton: UIButton {
 
-    var currentIconName: String {
-        if isSelected, let selectedImageName = selectedIconName {
-            return selectedImageName
-        }
-        return iconName
-    }
+    fileprivate enum Defaults {
+        static let foregroundColor = UIColor.white
+        static let selectedForegroundColor = UIColor.black
 
-    var iconColor: UIColor = .white { didSet { updateAppearance() } }
-    var selectedIconColor: UIColor = .black { didSet { updateAppearance() } }
-    var currentIconColor: UIColor { isSelected ? selectedIconColor : iconColor }
-
-    static let unselectedBackgroundColor = UIColor(rgbHex: 0x4A4A4A).withAlphaComponent(0.63)
-    var unselectedBackgroundColor: UIColor = CallButton.unselectedBackgroundColor { didSet { updateAppearance() } }
-    var selectedBackgroundColor: UIColor = .white { didSet { updateAppearance() } }
-
-    var currentBackgroundColor: UIColor {
-        return isSelected ? selectedBackgroundColor : unselectedBackgroundColor
-    }
-
-    var text: String? { didSet { updateAppearance() } }
-
-    override var isSelected: Bool { didSet { updateAppearance() } }
-    override var isHighlighted: Bool { didSet { updateAppearance() } }
-
-    var shouldDrawAsDisabled = false { didSet { updateAppearance() } }
-
-    var showDropdownArrow = false { didSet { updateDropdownArrow() } }
-
-    var isSmall = false { didSet { updateSizing() } }
-
-    private var currentConstraints = [NSLayoutConstraint]()
-
-    var currentIconSize: CGFloat { isSmall ? 48 : 56 }
-    private var currentIconInsets: UIEdgeInsets {
-        var insets: UIEdgeInsets
-        if isSmall {
-            insets = UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
-        } else {
-            insets = UIEdgeInsets(top: 14, left: 14, bottom: 14, right: 14)
-        }
-
-        if showDropdownArrow {
-            if CurrentAppContext().isRTL {
-                insets.left += 3
-                insets.right -= 3
+        static let backgroundColor: UIColor = {
+            if #available(iOS 26, *) {
+                .clear
             } else {
-                insets.left -= 3
-                insets.right += 3
+                UIColor(rgbHex: 0x4A4A4A).withAlphaComponent(0.63)
             }
-        }
+        }()
 
-        return insets
+        static let selectedBackgroundColor = UIColor.white
+
+        // 56 dp button given 28 dp icon
+        static let imageButtonContentInsets = NSDirectionalEdgeInsets(margin: 14)
+
+        // from `UIButton.Configuration.largePrimary()`
+        static let textButtonContentInsets = NSDirectionalEdgeInsets(hMargin: 16, vMargin: 15)
     }
 
-    private lazy var iconView = UIImageView()
-    private var dropdownIconView: UIImageView?
-    private lazy var circleView = CircleView()
-    private lazy var label = UILabel()
+    // MARK: Content
 
-    init(iconName: String) {
-        self.iconName = iconName
+    enum Content {
+        case image(normal: UIImage, selected: UIImage?)
+        case text(title: String)
+    }
+
+    var content: Content {
+        didSet { setNeedsUpdateConfiguration() }
+    }
+
+    // MARK: Appearance
+
+    enum Appearance {
+        case normal
+        case renderAsDisabled
+        case disabled
+
+        fileprivate func adjustedForegroundColor(_ color: UIColor) -> UIColor {
+            guard self != .normal else { return color }
+            // Match UIKit provided appearance.
+            return .tertiaryLabel
+        }
+
+        fileprivate func adjustedBackgroundColor(_ color: UIColor) -> UIColor {
+            guard self != .normal else { return color }
+            // Match UIKit provided appearance.
+            return .tertiarySystemFill
+        }
+    }
+
+    var appearance = Appearance.normal {
+        didSet {
+            isEnabled = appearance != .disabled
+            setNeedsUpdateConfiguration()
+        }
+    }
+
+    // MARK: Configurations
+
+    static func defaultConfiguration() -> UIButton.Configuration {
+        var configuration: UIButton.Configuration
+        if #available(iOS 26, *) {
+            configuration = .prominentGlass()
+        } else {
+            configuration = .filled()
+        }
+
+        configuration.contentInsets = Defaults.imageButtonContentInsets
+        configuration.cornerStyle = .capsule
+
+        return configuration
+    }
+
+    // MARK: Appearance Properties
+
+    // Tints glass on iOS 26+, solid background on legacy iOS versions.
+    var normalBackgroundColor = Defaults.backgroundColor {
+        didSet { setNeedsUpdateConfiguration() }
+    }
+
+    var showDropdownArrow = false {
+        didSet { setNeedsUpdateConfiguration() }
+    }
+
+    // Remember unmodified insets in case we need to restore them
+    // after adjusting for `showDropdownArrow`.
+    private var originalContentInsets: NSDirectionalEdgeInsets?
+
+    private init(
+        configuration: UIButton.Configuration,
+        content: Content,
+        backgroundColor: UIColor?,
+        primaryAction: UIAction?,
+    ) {
+        self.content = content
 
         super.init(frame: .zero)
 
-        let circleViewContainer = UIView.container()
-        circleViewContainer.addSubview(circleView)
-        circleView.autoPinHeightToSuperview()
-        circleView.autoPinEdge(toSuperviewEdge: .leading, withInset: 0, relation: .greaterThanOrEqual)
-        circleView.autoPinEdge(toSuperviewEdge: .trailing, withInset: 0, relation: .greaterThanOrEqual)
-        circleView.autoHCenterInSuperview()
-        circleView.layer.shadowOffset = .zero
-        circleView.layer.shadowOpacity = 0.25
-        circleView.layer.shadowRadius = 4
+        translatesAutoresizingMaskIntoConstraints = false
 
-        let stackView = UIStackView(arrangedSubviews: [circleViewContainer, label])
-        stackView.axis = .vertical
-        stackView.spacing = 8
-        stackView.isUserInteractionEnabled = false
-        stackView.alignment = .center
+        var config = configuration
+        switch content {
+        case .image:
+            config.contentInsets = Defaults.imageButtonContentInsets
+            // Keep the button circular at all times.
+            NSLayoutConstraint.activate([
+                widthAnchor.constraint(equalTo: heightAnchor),
+            ])
 
-        addSubview(stackView)
-        stackView.autoPinEdgesToSuperviewEdges()
+        case .text(let title):
+            config.title = title
+            config.titleTextAttributesTransformer = .defaultFont(.dynamicTypeHeadlineClamped)
+            config.contentInsets = Defaults.textButtonContentInsets
 
-        label.font = .dynamicTypeFootnote
-        label.textColor = Theme.darkThemePrimaryColor
-        label.textAlignment = .center
-        label.layer.shadowOffset = .zero
-        label.layer.shadowOpacity = 0.25
-        label.layer.shadowRadius = 4
-        label.numberOfLines = 2
+            // Ensure pill shape: width >= height.
+            NSLayoutConstraint.activate([
+                widthAnchor.constraint(greaterThanOrEqualTo: heightAnchor),
+            ])
+        }
+        self.configuration = config
 
-        circleView.addSubview(iconView)
+        if let backgroundColor {
+            normalBackgroundColor = backgroundColor
+        }
 
-        updateAppearance()
-        updateSizing()
+        // Configure action.
+        if let primaryAction {
+            addAction(primaryAction, for: .primaryActionTriggered)
+        }
 
+        // Button shadow on legacy iOS versions.
+        if #unavailable(iOS 26) {
+            layer.shadowOffset = .zero
+            layer.shadowOpacity = 0.25
+            layer.shadowRadius = 4
+        }
+    }
+
+    convenience init(
+        image: UIImage,
+        selectedImage: UIImage? = nil,
+        backgroundColor: UIColor? = nil,
+        accessibilityLabel: String? = nil,
+        primaryAction: UIAction? = nil,
+    ) {
+        self.init(
+            configuration: CallButton.defaultConfiguration(),
+            content: .image(normal: image, selected: selectedImage),
+            backgroundColor: backgroundColor,
+            primaryAction: primaryAction,
+        )
+
+        // Buttons stay upright on iPads.
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(updateOrientationForPhone),
             name: CallService.phoneOrientationDidChange,
             object: nil,
         )
+
+        self.accessibilityLabel = accessibilityLabel
     }
 
-    private func updateAppearance() {
-        circleView.backgroundColor = currentBackgroundColor
-        iconView.setTemplateImageName(currentIconName, tintColor: currentIconColor)
-        dropdownIconView?.setTemplateImageName("dropdown-triangle-12", tintColor: currentIconColor)
-
-        if let text {
-            label.isHidden = false
-            label.text = text
-        } else {
-            label.isHidden = true
-        }
-
-        alpha = (isHighlighted || !isEnabled || shouldDrawAsDisabled) ? 0.6 : 1
+    convenience init(
+        title: String,
+        backgroundColor: UIColor? = nil,
+        primaryAction: UIAction? = nil,
+    ) {
+        self.init(
+            configuration: CallButton.defaultConfiguration(),
+            content: .text(title: title),
+            backgroundColor: backgroundColor,
+            primaryAction: primaryAction,
+        )
     }
 
-    private func updateSizing() {
-        NSLayoutConstraint.deactivate(currentConstraints)
-        currentConstraints.removeAll()
-
-        currentConstraints += circleView.autoSetDimensions(to: CGSize(square: currentIconSize))
-        circleView.layer.shadowPath = UIBezierPath(
-            ovalIn: CGRect(origin: .zero, size: .square(currentIconSize)),
-        ).cgPath
-        currentConstraints += iconView.autoPinEdgesToSuperviewEdges(with: currentIconInsets)
-        if let dropdownIconView {
-            currentConstraints.append(dropdownIconView.autoPinEdge(.leading, to: .trailing, of: iconView, withOffset: isSmall ? 0 : 2))
-        }
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
     }
 
-    private func updateDropdownArrow() {
-        if showDropdownArrow {
-            if dropdownIconView?.superview != nil { return }
-            let dropdownIconView = UIImageView()
-            self.dropdownIconView = dropdownIconView
-            circleView.addSubview(dropdownIconView)
+    override func updateConfiguration() {
+        super.updateConfiguration()
 
-            dropdownIconView.autoSetDimensions(to: CGSize(square: 12))
-            dropdownIconView.autoVCenterInSuperview()
+        guard var config = configuration else { return }
 
-            updateSizing()
-            updateAppearance()
-        } else {
-            dropdownIconView?.removeFromSuperview()
-            dropdownIconView = nil
+        switch content {
+        case .image(let normal, let selected):
+            // Dropdown is only allowed for buttons with an icon.
+            if showDropdownArrow, config.attributedTitle == nil {
+                if let originalContentInsets {
+                    config.contentInsets = originalContentInsets
+                } else {
+                    originalContentInsets = config.contentInsets
+                }
+
+                // UIButton can't show two images. Workaround is to show
+                // dropdown icon as button title, loading the icon into NSAttributedString.
+                let dropdownImage = UIImage(resource: .dropdownTriangle12)
+                let font = UIFont.systemFont(ofSize: 10) // matches native icon size
+                var title = AttributedString(NSAttributedString.with(image: dropdownImage, font: font))
+                title.font = font // the offset above is calculated against this font
+                config.attributedTitle = title
+
+                config.imagePadding = 2
+                config.imagePlacement = .leading
+                // Sum of inset adjustment must be 14: 12 dp icon + 2 dp spacing.
+                config.contentInsets.leading -= 3
+                config.contentInsets.trailing -= 11
+            } else if !showDropdownArrow {
+                if let originalContentInsets {
+                    config.contentInsets = originalContentInsets
+                    self.originalContentInsets = nil
+                }
+                config.attributedTitle = nil
+            }
+
+            config.image = isSelected ? (selected ?? normal) : normal
+
+        case .text(let title):
+            config.title = title
+            config.image = nil
         }
+
+        let baseForegroundColor = isSelected ? Defaults.selectedForegroundColor : Defaults.foregroundColor
+        config.baseForegroundColor = appearance.adjustedForegroundColor(baseForegroundColor)
+
+        let baseBackgroundColor = isSelected ? Defaults.selectedBackgroundColor : normalBackgroundColor
+        config.baseBackgroundColor = appearance.adjustedBackgroundColor(baseBackgroundColor)
+
+        configuration = config
     }
 
     @objc
@@ -166,15 +247,99 @@ class CallButton: UIButton {
         let rotationAngle = notification.object as! CGFloat
 
         if window == nil {
-            self.circleView.transform = CGAffineTransform(rotationAngle: rotationAngle)
+            self.transform = CGAffineTransform(rotationAngle: rotationAngle)
         } else {
             UIView.animate(withDuration: 0.3, delay: 0, options: .allowUserInteraction) {
-                self.circleView.transform = CGAffineTransform(rotationAngle: rotationAngle)
+                self.transform = CGAffineTransform(rotationAngle: rotationAngle)
             }
         }
+    }
+}
+
+final class CallButtonWithTitle: UIView {
+    private let button: CallButton
+    private let titleLabel = UILabel()
+
+    init(
+        title: String,
+        image: UIImage,
+        backgroundColor: UIColor? = nil,
+        accessibilityLabel: String? = nil,
+        primaryAction: UIAction? = nil,
+    ) {
+        button = CallButton(
+            image: image,
+            backgroundColor: backgroundColor,
+            primaryAction: primaryAction,
+        )
+        super.init(frame: .zero)
+
+        titleLabel.text = title
+        titleLabel.textColor = .Signal.label
+        titleLabel.font = .dynamicTypeFootnote
+        titleLabel.textAlignment = .center
+        titleLabel.numberOfLines = 2
+        titleLabel.layer.shadowOffset = .zero
+        titleLabel.layer.shadowOpacity = 0.25
+        titleLabel.layer.shadowRadius = 4
+        titleLabel.setContentHuggingLow()
+        titleLabel.setCompressionResistanceHigh()
+
+        let stackView = UIStackView(arrangedSubviews: [button, titleLabel])
+        stackView.axis = .vertical
+        stackView.spacing = 8
+        stackView.alignment = .center
+        stackView.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(stackView)
+        NSLayoutConstraint.activate([
+            stackView.topAnchor.constraint(equalTo: topAnchor),
+            stackView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            stackView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            stackView.bottomAnchor.constraint(equalTo: bottomAnchor),
+        ])
+
+        isAccessibilityElement = true
+        showsLargeContentViewer = true
+        scalesLargeContentImage = true
+        addInteraction(UILargeContentViewerInteraction())
+
+        self.accessibilityLabel = accessibilityLabel ?? title
+        self.largeContentTitle = title
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    // MARK: Accessibility
+
+    override var accessibilityTraits: UIAccessibilityTraits {
+        get {
+            var traits = UIAccessibilityTraits.button
+            if button.appearance != .normal { traits.insert(.notEnabled) }
+            return traits
+        }
+        set {}
+    }
+
+    override var accessibilityValue: String? {
+        get { button.accessibilityValue }
+        set { button.accessibilityValue = newValue }
+    }
+
+    override var accessibilityHint: String? {
+        get { button.accessibilityHint }
+        set { button.accessibilityHint = newValue }
+    }
+
+    override func accessibilityActivate() -> Bool {
+        guard button.appearance != .disabled else { return false }
+        button.sendActions(for: .primaryActionTriggered)
+        return true
+    }
+
+    override var largeContentImage: UIImage? {
+        get { button.configuration?.image }
+        set {}
     }
 }

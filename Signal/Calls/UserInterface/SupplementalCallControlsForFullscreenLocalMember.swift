@@ -6,7 +6,6 @@
 import SignalRingRTC
 import SignalServiceKit
 import SignalUI
-import UIKit
 
 /// Once at least one remote member joins a call, the local member's video
 /// reduces down to a pip, which includes certain call controls such as
@@ -15,41 +14,17 @@ import UIKit
 /// because they're the only one in the call), they're fullscreen, and
 /// those call controls need to be somewhere! This view is the place!
 class SupplementalCallControlsForFullscreenLocalMember: UIView {
-    private lazy var flipCameraCircleView: CircleBlurView = {
-        let circleView = CircleBlurView(effect: UIBlurEffect(style: .systemThinMaterialDark))
-        circleView.backgroundColor = CallButton.unselectedBackgroundColor
-        circleView.isUserInteractionEnabled = false
-        return circleView
-    }()
-
-    private lazy var flipCameraImageView = {
-        let imageView = UIImageView(image: UIImage(named: "switch-camera-28"))
-        imageView.tintColor = .white
-        imageView.autoSetDimension(
-            .height,
-            toSize: 24,
-        )
-        imageView.autoMatch(.width, to: .height, of: imageView)
-        return imageView
-    }()
 
     private lazy var flipCameraButton: UIButton = {
-        flipCameraCircleView.contentView.addSubview(flipCameraImageView)
-        flipCameraImageView.autoCenterInSuperview()
-        let button = UIButton()
-        button.addSubview(flipCameraCircleView)
-        flipCameraCircleView.autoPinEdgesToSuperviewEdges()
-
-        button.autoSetDimension(
-            .height,
-            toSize: 48,
+        let button = CallButton(
+            image: .switchCamera,
+            accessibilityLabel: OWSLocalizedString(
+                "CALL_VIEW_SWITCH_CAMERA_DIRECTION",
+                comment: "Accessibility label to toggle front- vs. rear-facing camera",
+            ),
+            primaryAction: UIAction { [weak self] _ in self?.didPressFlipCamera() },
         )
-        button.autoMatch(.width, to: .height, of: button)
-        button.accessibilityLabel = flipCameraButtonAccessibilityLabel
-        button.addAction(
-            UIAction { [weak self] _ in self?.didPressFlipCamera() },
-            for: .primaryActionTriggered,
-        )
+        button.configuration?.contentInsets = .init(margin: 12) // 48 dp button given 24 dp icon
         return button
     }()
 
@@ -57,13 +32,6 @@ class SupplementalCallControlsForFullscreenLocalMember: UIView {
         if let isUsingFrontCamera = call.videoCaptureController.isUsingFrontCamera {
             callService.updateCameraSource(call: call, isUsingFrontCamera: !isUsingFrontCamera)
         }
-    }
-
-    private var flipCameraButtonAccessibilityLabel: String {
-        return OWSLocalizedString(
-            "CALL_VIEW_SWITCH_CAMERA_DIRECTION",
-            comment: "Accessibility label to toggle front- vs. rear-facing camera",
-        )
     }
 
     private let call: SignalCall
@@ -89,17 +57,15 @@ class SupplementalCallControlsForFullscreenLocalMember: UIView {
         flipCameraButton.autoPinEdges(toSuperviewEdgesExcludingEdge: .leading)
     }
 
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         let view = super.hitTest(point, with: event)
         if view == self {
             return nil
         }
         return view
-    }
-
-    // MARK: - Required
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
     }
 }

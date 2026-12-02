@@ -1669,7 +1669,7 @@ extension GroupCallViewController: CallViewControllerWindowReference {
         let approveText: String
         let denyText: String
         if localDeviceHasNotJoined {
-            approveText = CallControls.joinButtonLabel(for: call)
+            approveText = CallControls.joinButtonTitle(for: call)
             denyText = cancelString
         } else {
             approveText = continueCallString

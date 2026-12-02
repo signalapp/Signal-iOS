@@ -328,6 +328,7 @@ class CallDrawerSheet: InteractiveSheetViewController, UITableViewDelegate, Call
         callControls.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(callControls)
         NSLayoutConstraint.activate([
+            callControls.leadingAnchor.constraint(greaterThanOrEqualTo: contentView.leadingAnchor),
             callControls.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
             callControls.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 10),
         ])

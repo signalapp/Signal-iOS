@@ -3,68 +3,77 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
 
-import Foundation
 import SignalServiceKit
 import UIKit
 
 class IncomingCallControls: UIView {
-    private func createDeclineButton() -> CallButton {
-        let accessibilityLabel = OWSLocalizedString(
-            "CALL_VIEW_DECLINE_INCOMING_CALL_LABEL",
-            comment: "label for declining incoming calls",
-        )
-        return createButton(
-            iconName: "phone-down-fill-28",
-            label: OWSLocalizedString("CALL_CONTROLS_INCOMING_DECLINE", comment: "label for button shown when an incoming call rings"),
-            unselectedBackgroundColor: .Signal.red,
-            accessibilityLabel: accessibilityLabel,
-            action: self.didDeclineCall,
+
+    private func createDeclineButton() -> UIView {
+        CallButtonWithTitle(
+            title: OWSLocalizedString(
+                "CALL_CONTROLS_INCOMING_DECLINE",
+                comment: "label for button shown when an incoming call rings",
+            ),
+            image: .phoneDownFill28,
+            backgroundColor: .Signal.red,
+            accessibilityLabel: OWSLocalizedString(
+                "CALL_VIEW_DECLINE_INCOMING_CALL_LABEL",
+                comment: "label for declining incoming calls",
+            ),
+            primaryAction: UIAction { [weak self] _ in self?.didDeclineCall() },
         )
     }
 
-    private func createAnswerAudioButton() -> CallButton {
-        let accessibilityLabel = OWSLocalizedString(
-            "CALL_VIEW_ACCEPT_INCOMING_CALL_LABEL",
-            comment: "label for accepting incoming calls",
-        )
-        return createButton(
-            iconName: "phone-fill-28",
-            label: OWSLocalizedString("CALL_CONTROLS_INCOMING_ANSWER", comment: "label for button shown when an incoming call rings"),
-            unselectedBackgroundColor: .Signal.green,
-            accessibilityLabel: accessibilityLabel,
-            action: { self.didAcceptCall(false) },
-        )
-    }
-
-    private func createAnswerVideoButton() -> CallButton {
-        let accessibilityLabel = OWSLocalizedString(
-            "CALL_VIEW_ACCEPT_INCOMING_CALL_LABEL",
-            comment: "label for accepting incoming calls",
-        )
-        return createButton(
-            iconName: "video-fill-28",
-            label: OWSLocalizedString("CALL_CONTROLS_INCOMING_ANSWER", comment: "label for button shown when an incoming call rings"),
-            unselectedBackgroundColor: .Signal.green,
-            accessibilityLabel: accessibilityLabel,
-            action: { self.didAcceptCall(true) },
+    private func createAnswerAudioButton() -> UIView {
+        CallButtonWithTitle(
+            title: OWSLocalizedString(
+                "CALL_CONTROLS_INCOMING_ANSWER",
+                comment: "label for button shown when an incoming call rings",
+            ),
+            image: .phoneFill28,
+            backgroundColor: .Signal.green,
+            accessibilityLabel: OWSLocalizedString(
+                "CALL_VIEW_ACCEPT_INCOMING_CALL_LABEL",
+                comment: "label for accepting incoming calls",
+            ),
+            primaryAction: UIAction { [weak self] _ in self?.didAcceptCall(false) },
         )
     }
 
-    private func createAnswerWithoutVideoButton() -> CallButton {
-        let accessibilityLabel = OWSLocalizedString(
-            "CALL_VIEW_ACCEPT_INCOMING_CALL_AUDIO_ONLY_LABEL",
-            comment: "label for accepting incoming video calls as audio only",
+    private func createAnswerVideoButton() -> UIView {
+        CallButtonWithTitle(
+            title: OWSLocalizedString(
+                "CALL_CONTROLS_INCOMING_ANSWER",
+                comment: "label for button shown when an incoming call rings",
+            ),
+            image: .videoFill28,
+            backgroundColor: .Signal.green,
+            accessibilityLabel: OWSLocalizedString(
+                "CALL_VIEW_ACCEPT_INCOMING_CALL_LABEL",
+                comment: "label for accepting incoming calls",
+            ),
+            primaryAction: UIAction { [weak self] _ in self?.didAcceptCall(true) },
         )
-        return createButton(
-            iconName: "video-slash-fill-28",
+    }
+
+    private func createAnswerWithoutVideoButton() -> UIView {
+        CallButtonWithTitle(
             // genstrings doesn't expand '\n' in a comment, so we don't need to escape the backslash.
-            label: OWSLocalizedString("CALL_CONTROLS_INCOMING_ANSWER_WITHOUT_VIDEO", comment: "Label for button shown when an incoming call rings. This particular label has room for two lines; you may insert a manual linebreak with '\n' as long as both lines are 15 characters or shorter (8 fullwidth characters or shorter), as in the English translation."),
-            accessibilityLabel: accessibilityLabel,
-            action: { self.didAcceptCall(false) },
+            title: OWSLocalizedString(
+                "CALL_CONTROLS_INCOMING_ANSWER_WITHOUT_VIDEO",
+                comment: "Label for button shown when an incoming call rings. This particular label has room for two lines; you may insert a manual linebreak with '\n' as long as both lines are 15 characters or shorter (8 fullwidth characters or shorter), as in the English translation.",
+            ),
+            image: .videoSlashFill28,
+            accessibilityLabel: OWSLocalizedString(
+                "CALL_VIEW_ACCEPT_INCOMING_CALL_AUDIO_ONLY_LABEL",
+                comment: "label for accepting incoming video calls as audio only",
+            ),
+            primaryAction: UIAction { [weak self] _ in self?.didAcceptCall(false) },
         )
     }
 
     private let didDeclineCall: () -> Void
+
     private let didAcceptCall: (_ hasVideo: Bool) -> Void
 
     init(isVideoCall: Bool, didDeclineCall: @escaping () -> Void, didAcceptCall: @escaping (_ hasVideo: Bool) -> Void) {
@@ -111,23 +120,5 @@ class IncomingCallControls: UIView {
 
     required init(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
-    }
-
-    private func createButton(
-        iconName: String,
-        label: String? = nil,
-        unselectedBackgroundColor: UIColor? = nil, // default if nil
-        accessibilityLabel: String? = nil,
-        action: @escaping () -> Void,
-    ) -> CallButton {
-        let button = CallButton(iconName: iconName)
-        button.addAction(UIAction(handler: { _ in action() }), for: .primaryActionTriggered)
-        button.alpha = 0.9
-        button.text = label
-        button.accessibilityLabel = accessibilityLabel
-        if let unselectedBackgroundColor {
-            button.unselectedBackgroundColor = unselectedBackgroundColor
-        }
-        return button
     }
 }
