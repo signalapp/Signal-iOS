@@ -2181,7 +2181,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         regRecoveryPw: RegistrationRecoveryPassword,
         e164: E164,
     ) async throws -> RegistrationStep {
-        let reglockToken = self.reglockToken(for: e164)
+        let reglockToken = shouldUseReglock(forPhoneNumber: e164) ? inMemoryState.reglockToken : nil
         // NOTE: it is not possible for our e164 to be rejected here; the entire request
         // may be rejected for being malformed, but if the e164 is invalidly formatted
         // that will just look to the server like our reg recovery password is incorrect.
@@ -2449,14 +2449,19 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         }
     }
 
-    private func updateMasterKeyAndLocalState(masterKey: MasterKey?, tx: DBWriteTransaction) {
-        let localMasterKey = masterKey
-        let logSuffix = if let masterKey {
-            "[\(String(masterKey.deriveLoggingKey().rawData.hexadecimalString.suffix(4)))]"
+    private func updateLogger(masterKey: MasterKey?) {
+        let logSuffix: String
+        if let masterKey {
+            logSuffix = "[\(String(masterKey.deriveLoggingKey().rawData.hexadecimalString.suffix(4)))]"
         } else {
-            "[NoKey]"
+            logSuffix = "[NoKey]"
         }
         self.logger = baseLogger.suffixed(with: logSuffix)
+    }
+
+    private func updateMasterKeyAndLocalState(masterKey: MasterKey?, tx: DBWriteTransaction) {
+        let localMasterKey = masterKey
+        updateLogger(masterKey: masterKey)
         let regRecoveryPw = localMasterKey?.deriveRegistrationRecoveryPassword()
         inMemoryState.regRecoveryPw = regRecoveryPw
         if regRecoveryPw != nil {
@@ -2829,7 +2834,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 )),
             ))
         }
-        let reglockToken = reglockToken(for: session.e164)
+        let reglockToken = shouldUseReglock(forPhoneNumber: session.e164) ? inMemoryState.reglockToken : nil
         do {
             let accountIdentity: AccountIdentity
             let accountState: AccountState?
@@ -3914,18 +3919,23 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             accountEntropyPool = aep
         } else if let aep = inMemoryState.accountEntropyPool {
             accountEntropyPool = aep
+        } else if let _aep = persistedState.liveAccountEntropyPool {
+            accountEntropyPool = _aep
+        } else if isBackup {
+            // If the user wants to restore from backup, ask for the key
+            return .enterRecoveryKey(RegistrationEnterAccountEntropyPoolState(
+                canShowBackButton: false,
+                canShowNoKeyHelpButton: true,
+            ))
+        } else if let _aep = db.read(block: { tx in deps.accountKeyStore.getAccountEntropyPool(tx: tx) }) {
+            accountEntropyPool = _aep
         } else {
-            if isBackup {
-                // If the user want's to restore from backup, ask for the key
-                return .enterRecoveryKey(RegistrationEnterAccountEntropyPoolState(
-                    canShowBackButton: false,
-                    canShowNoKeyHelpButton: true,
-                ))
-            } else {
-                // If the AccountEntropyPool doesn't exist yet, create one.
-                accountEntropyPool = getOrGenerateAccountEntropyPool()
-            }
+            // If the AccountEntropyPool doesn't exist yet, create one.
+            accountEntropyPool = deps.accountEntropyPoolGenerator()
+            inMemoryState.accountEntropyPool = accountEntropyPool
         }
+
+        updateLogger(masterKey: accountEntropyPool.getMasterKey())
 
         // ***************
         // After this point, there should be an AEP present, so the AEP should no longer
@@ -3946,7 +3956,6 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             if
                 let backupStepNextStep = await performSVRBackupStepsIfNeeded(
                     resetPINReminderInterval: true,
-                    accountEntropyPool: accountEntropyPool,
                     mightHaveDataInSvr: mightHaveDataInSvr,
                     authedAccount: authedAccount,
                 )
@@ -4114,7 +4123,6 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         if
             let step = await performSVRBackupStepsIfNeeded(
                 resetPINReminderInterval: false,
-                accountEntropyPool: accountEntropyPool,
                 mightHaveDataInSvr: mightHaveDataInSvr,
                 authedAccount: authedAccount,
             )
@@ -4123,25 +4131,6 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         }
 
         return .skipped
-    }
-
-    private func getOrGenerateAccountEntropyPool() -> SignalServiceKit.AccountEntropyPool {
-        // If the AccountEntropyPool doesn't exist yet, create one.
-        return db.write { tx in
-            let accountEntropyPool: SignalServiceKit.AccountEntropyPool
-            if let _accountEntropyPool = persistedState.liveAccountEntropyPool {
-                accountEntropyPool = _accountEntropyPool
-            } else if let _accountEntropyPool = deps.accountKeyStore.getAccountEntropyPool(tx: tx) {
-                accountEntropyPool = _accountEntropyPool
-            } else {
-                accountEntropyPool = deps.accountEntropyPoolGenerator()
-            }
-
-            inMemoryState.accountEntropyPool = accountEntropyPool
-            let newMasterKey = accountEntropyPool.getMasterKey()
-            updateMasterKeyAndLocalState(masterKey: newMasterKey, tx: tx)
-            return accountEntropyPool
-        }
     }
 
     // returns nil if no steps performed.
@@ -4217,7 +4206,6 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     // returns nil if no steps performed.
     private func performSVRBackupStepsIfNeeded(
         resetPINReminderInterval: Bool,
-        accountEntropyPool: SignalServiceKit.AccountEntropyPool,
         mightHaveDataInSvr: Bool,
         authedAccount: AuthedAccount.Explicit,
     ) async -> RegistrationStep? {
@@ -4236,12 +4224,8 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         if !persistedState.hasSkippedPinEntry {
             if !inMemoryState.hasSetUpPinAndReglock {
                 logger.info("[SVR] Mark PIN enabled")
-                markPinEnabled(
-                    pin: pin,
-                    resetReminderInterval: resetPINReminderInterval,
-                    accountEntropyPool: accountEntropyPool,
-                )
-                if let phoneNumber = E164(phoneNumber), self.reglockToken(for: phoneNumber) != nil {
+                markPinEnabled(pin: pin, resetReminderInterval: resetPINReminderInterval)
+                if let phoneNumber = E164(phoneNumber), shouldUseReglock(forPhoneNumber: phoneNumber) {
                     logger.info("[SVR] Mark RegLock enabled")
                     markRegistrationLockEnabled()
                 }
@@ -4320,18 +4304,9 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         }
     }
 
-    private func markPinEnabled(
-        pin: String,
-        resetReminderInterval: Bool,
-        accountEntropyPool: SignalServiceKit.AccountEntropyPool,
-    ) {
+    private func markPinEnabled(pin: String, resetReminderInterval: Bool) {
         logger.info("storing pin code")
-        let masterKey = accountEntropyPool.getMasterKey()
         db.write { tx in
-            updateMasterKeyAndLocalState(
-                masterKey: masterKey,
-                tx: tx,
-            )
             // TODO: Persist this in finalize().
             deps.ows2FAManager.markPinEnabled(
                 pin: pin,
@@ -4911,15 +4886,8 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
 
     // MARK: - Account objects
 
-    private func reglockToken(for e164: E164) -> RegistrationLock? {
-        if
-            inMemoryState.wasReglockEnabledBeforeStarting || persistedState.e164WithKnownReglockEnabled == e164,
-            let reglockToken = inMemoryState.reglockToken
-        {
-            return reglockToken
-        }
-
-        return nil
+    private func shouldUseReglock(forPhoneNumber phoneNumber: E164) -> Bool {
+        return inMemoryState.wasReglockEnabledBeforeStarting || persistedState.e164WithKnownReglockEnabled == phoneNumber
     }
 
     private func makeAccountAttributes(
