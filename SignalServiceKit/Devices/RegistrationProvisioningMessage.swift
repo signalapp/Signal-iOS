@@ -23,6 +23,11 @@ public struct RegistrationProvisioningMessage {
         }
     }
 
+    public enum AccountType {
+        case phoneNumberfull(PhoneNumberState)
+        case phoneNumberless
+    }
+
     public enum Platform {
         case ios
         case android
@@ -35,8 +40,8 @@ public struct RegistrationProvisioningMessage {
 
     public let aci: Aci
     public let aciIdentityKeyPair: IdentityKeyPair
-    public let phoneNumberState: PhoneNumberState
     public let accountEntropyPool: AccountEntropyPool
+    public let accountType: AccountType
     public let pin: String?
     public let platform: Platform
     public let tier: BackupTier?
@@ -51,8 +56,8 @@ public struct RegistrationProvisioningMessage {
     public init(
         aci: Aci,
         aciIdentityKeyPair: IdentityKeyPair,
-        phoneNumberState: PhoneNumberState,
         accountEntropyPool: AccountEntropyPool,
+        accountType: AccountType,
         pin: String?,
         tier: BackupTier?,
         backupVersion: UInt64?,
@@ -64,10 +69,10 @@ public struct RegistrationProvisioningMessage {
         capabilites: [Capability],
     ) {
         self.platform = .ios
-        self.accountEntropyPool = accountEntropyPool
         self.aci = aci
         self.aciIdentityKeyPair = aciIdentityKeyPair
-        self.phoneNumberState = phoneNumberState
+        self.accountEntropyPool = accountEntropyPool
+        self.accountType = accountType
         self.pin = pin
         self.tier = tier
         self.backupVersion = backupVersion
@@ -85,22 +90,30 @@ public struct RegistrationProvisioningMessage {
             privateKey: PrivateKey(proto.aciIdentityKeyPrivate),
         )
 
-        let pniIdentityKeyPair = try IdentityKeyPair(
-            publicKey: PublicKey(proto.pniIdentityKeyPublic),
-            privateKey: PrivateKey(proto.pniIdentityKeyPrivate),
-        )
-
         self.accountEntropyPool = try AccountEntropyPool(key: proto.accountEntropyPool)
 
         self.aci = try Aci.parseFrom(serviceIdBinary: proto.aci)
 
-        guard let phoneNumber = E164(proto.e164) else {
-            throw OWSGenericError("missing number from provisioning message")
+        let accountType: AccountType
+        if proto.hasE164 {
+            guard let phoneNumber = E164(proto.e164) else {
+                throw OWSGenericError("missing number from provisioning message")
+            }
+            let pniIdentityKeyPair = try IdentityKeyPair(
+                publicKey: PublicKey(proto.pniIdentityKeyPublic),
+                privateKey: PrivateKey(proto.pniIdentityKeyPrivate),
+            )
+            accountType = .phoneNumberfull(PhoneNumberState(
+                phoneNumber: phoneNumber,
+                pniIdentityKeyPair: pniIdentityKeyPair,
+            ))
+        } else {
+            guard BuildFlags.phoneNumberlessCanReceiveQuickRestoreMessage else {
+                throw OWSGenericError("can't quick restore #less account")
+            }
+            accountType = .phoneNumberless
         }
-        self.phoneNumberState = PhoneNumberState(
-            phoneNumber: phoneNumber,
-            pniIdentityKeyPair: pniIdentityKeyPair,
-        )
+        self.accountType = accountType
 
         self.pin = proto.pin
 
@@ -142,11 +155,13 @@ public struct RegistrationProvisioningMessage {
         messageBuilder.aciIdentityKeyPublic = aciIdentityKeyPair.publicKey.serialize()
         messageBuilder.aciIdentityKeyPrivate = aciIdentityKeyPair.privateKey.serialize()
 
-        let phoneNumberState = self.phoneNumberState
-        do {
+        switch accountType {
+        case .phoneNumberfull(let phoneNumberState):
             messageBuilder.e164 = phoneNumberState.phoneNumber.stringValue
             messageBuilder.pniIdentityKeyPublic = phoneNumberState.pniIdentityKeyPair.publicKey.serialize()
             messageBuilder.pniIdentityKeyPrivate = phoneNumberState.pniIdentityKeyPair.privateKey.serialize()
+        case .phoneNumberless:
+            break
         }
 
         messageBuilder.platform = .ios

@@ -410,6 +410,8 @@ class OutgoingDeviceRestorePresenter: OutgoingDeviceRestoreInitialPresenter {
                 "OUTGOING_DEVICE_REGISTRATION_UPDATE_THIS_DEVICE",
                 comment: "Body of prompt notifying that Signal is out of date on this device.",
             )
+        case is QuickRestoreManager.MustUpdateOtherDeviceError:
+            fallthrough
         case DeviceTransfer.Error.otherDeviceOutOfDate:
             title = couldNotTransferTitle()
             body = OWSLocalizedString(

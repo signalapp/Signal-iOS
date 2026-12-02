@@ -39,6 +39,10 @@ public class QuickRestoreManager {
         self.tsAccountManager = tsAccountManager
     }
 
+    struct MustUpdateOtherDeviceError: Error {
+        fileprivate init() {}
+    }
+
     public func register(deviceProvisioningUrl: DeviceProvisioningURL) async throws -> RestoreMethodToken {
         let (
             localIdentifiers,
@@ -63,9 +67,7 @@ public class QuickRestoreManager {
             guard let aciIdentityKeyPair = identityManager.identityKeyPair(for: .aci, tx: tx) else {
                 throw OWSAssertionError("Can't quick restore without local identity key")
             }
-            guard let pniIdentityKeyPair = identityManager.identityKeyPair(for: .pni, tx: tx) else {
-                throw OWSAssertionError("Can't quick restore without local identity key")
-            }
+            let pniIdentityKeyPair = identityManager.identityKeyPair(for: .pni, tx: tx)
             let pinCode = SSKEnvironment.shared.ows2FAManagerRef.pinCode(transaction: tx)
 
             let backupTier: RegistrationProvisioningMessage.BackupTier? = switch backupSettingsStore.backupPlan(tx: tx) {
@@ -113,15 +115,27 @@ public class QuickRestoreManager {
         }
 
         let myAci = localIdentifiers.aci
-        let myE164: E164
-        if let phoneNumber = localIdentifiers.phoneNumber {
-            guard let _myE164 = E164(phoneNumber) else {
+        let accountType: RegistrationProvisioningMessage.AccountType
+        switch localIdentifiers.accountType {
+        case .phoneNumberfull(let phoneNumber, pni: _):
+            guard let myE164 = E164(phoneNumber) else {
                 throw OWSAssertionError("can't quick restore without e164")
             }
-            myE164 = _myE164
-        } else {
-            // TODO: [#less] Add support for Quick Restore.
-            throw OWSAssertionError("can't quick restore without e164")
+            guard let pniIdentityKeyPair else {
+                throw OWSAssertionError("can't quick restore without pni identity key")
+            }
+            accountType = .phoneNumberfull(RegistrationProvisioningMessage.PhoneNumberState(
+                phoneNumber: myE164,
+                pniIdentityKeyPair: pniIdentityKeyPair.identityKeyPair,
+            ))
+        case .phoneNumberless:
+            guard BuildFlags.phoneNumberlessCanSendQuickRestoreMessage else {
+                throw OWSAssertionError("can't quick restore without e164")
+            }
+            guard deviceProvisioningUrl.capabilities.contains(.nopni) else {
+                throw MustUpdateOtherDeviceError()
+            }
+            accountType = .phoneNumberless
         }
 
         let restoreMethodToken = UUID().uuidString
@@ -140,11 +154,8 @@ public class QuickRestoreManager {
         let registrationMessage = RegistrationProvisioningMessage(
             aci: myAci,
             aciIdentityKeyPair: aciIdentityKeyPair.identityKeyPair,
-            phoneNumberState: RegistrationProvisioningMessage.PhoneNumberState(
-                phoneNumber: myE164,
-                pniIdentityKeyPair: pniIdentityKeyPair.identityKeyPair,
-            ),
             accountEntropyPool: accountEntropyPool,
+            accountType: accountType,
             pin: pinCode,
             tier: backupTier,
             backupVersion: BackupArchiveManagerImpl.Constants.supportedBackupVersion,

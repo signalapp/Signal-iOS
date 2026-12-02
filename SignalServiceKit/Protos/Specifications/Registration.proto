@@ -22,7 +22,7 @@ message RegistrationProvisionMessage {
     PAID = 1;
   }
 
-  string e164 = 1;
+  optional string e164 = 1;
   bytes aci = 2;
   string accountEntropyPool = 3;
   string pin = 4;
@@ -33,8 +33,8 @@ message RegistrationProvisionMessage {
   string restoreMethodToken = 9;
   bytes aciIdentityKeyPublic = 10;
   bytes aciIdentityKeyPrivate = 11;
-  bytes pniIdentityKeyPublic = 12;
-  bytes pniIdentityKeyPrivate = 13;
+  optional bytes pniIdentityKeyPublic = 12;
+  optional bytes pniIdentityKeyPrivate = 13;
   uint64 backupVersion = 14;
   bytes lastBackupForwardSecrecyToken = 15;
   bytes nextBackupSecretData = 16;

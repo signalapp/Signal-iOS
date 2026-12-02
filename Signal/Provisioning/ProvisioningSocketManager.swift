@@ -197,6 +197,9 @@ class ProvisioningSocketManager: ProvisioningConnectionListener {
             {
                 capabilities.append(.wifiaware)
             }
+            if BuildFlags.phoneNumberlessCanReceiveQuickRestoreMessage {
+                capabilities.append(.nopni)
+            }
         }
 
         return try DeviceProvisioningURL(

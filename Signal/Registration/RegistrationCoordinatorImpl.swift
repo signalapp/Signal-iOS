@@ -357,11 +357,16 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         inMemoryState.pinFromDisk = message.pin
         inMemoryState.askForPinDuringReregistration = false
 
-        deps.db.write { tx in
-            updatePersistedState(tx) {
-                $0.e164 = message.phoneNumberState.phoneNumber
+        switch message.accountType {
+        case .phoneNumberfull(let phoneNumberState):
+            deps.db.write { tx in
+                updatePersistedState(tx) {
+                    $0.e164 = phoneNumberState.phoneNumber
+                }
+                updateMasterKeyAndLocalState(masterKey: message.accountEntropyPool.getMasterKey(), tx: tx)
             }
-            updateMasterKeyAndLocalState(masterKey: message.accountEntropyPool.getMasterKey(), tx: tx)
+        case .phoneNumberless:
+            owsFail("#less not supported")
         }
         // TODO: Display prompt for restore method selection
     }
@@ -4676,11 +4681,13 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     }
 
     private func getOrGeneratePniIdentityKey() -> IdentityKeyPair {
-        return (
-            inMemoryState.registrationMessage?.phoneNumberState.pniIdentityKeyPair
-                ?? inMemoryState.existingPniIdentityKey
-                ?? .generate(),
-        )
+        switch inMemoryState.registrationMessage?.accountType {
+        case .some(.phoneNumberfull(let phoneNumberState)):
+            return phoneNumberState.pniIdentityKeyPair
+        case .some(.phoneNumberless), .none:
+            break
+        }
+        return inMemoryState.existingPniIdentityKey ?? .generate()
     }
 
     private func makeChangeNumberRequest(
