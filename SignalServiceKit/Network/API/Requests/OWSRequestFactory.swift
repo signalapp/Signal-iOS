@@ -353,25 +353,6 @@ public enum OWSRequestFactory {
         }
     }
 
-    struct PreKey: Encodable {
-        let wrappedValue: LibSignalClient.PreKeyRecord
-
-        init(_ wrappedValue: LibSignalClient.PreKeyRecord) {
-            self.wrappedValue = wrappedValue
-        }
-
-        private enum CodingKeys: String, CodingKey {
-            case keyId
-            case publicKey
-        }
-
-        func encode(to encoder: any Encoder) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encode(self.wrappedValue.id, forKey: .keyId)
-            try container.encode(self.wrappedValue.publicKey().serialize().base64EncodedStringWithoutPadding(), forKey: .publicKey)
-        }
-    }
-
     public struct SignedPreKey: Encodable {
         let wrappedValue: LibSignalClient.SignedPreKeyRecord
 
@@ -414,14 +395,6 @@ public enum OWSRequestFactory {
         }
     }
 
-    static func availablePreKeysCountRequest(for identity: OWSIdentity) -> TSRequest {
-        var path = self.textSecureKeysAPI
-        if let queryParam = queryParam(for: identity) {
-            path += "?" + queryParam
-        }
-        return TSRequest(url: URL(string: path)!, method: "GET", parameters: [:])
-    }
-
     static func recipientPreKeyRequest(serviceId: ServiceId, deviceId: String, auth: TSRequest.SealedSenderAuth?) -> TSRequest {
         let path = "\(self.textSecureKeysAPI)/\(serviceId.serviceIdString)/\(deviceId)"
 
@@ -430,62 +403,6 @@ public enum OWSRequestFactory {
             request.auth = .sealedSender(auth)
         }
         return request
-    }
-
-    /// If a username and password are both provided, those are used for the request's
-    /// Authentication header. Otherwise, the default header is used (whatever's on
-    /// TSAccountManager).
-    static func registerPrekeysRequest(
-        identity: OWSIdentity,
-        signedPreKeyRecord: LibSignalClient.SignedPreKeyRecord?,
-        prekeyRecords: [LibSignalClient.PreKeyRecord]?,
-        pqLastResortPreKeyRecord: LibSignalClient.KyberPreKeyRecord?,
-        pqPreKeyRecords: [LibSignalClient.KyberPreKeyRecord]?,
-        auth: ChatServiceAuth,
-    ) -> TSRequest {
-        var path = textSecureKeysAPI
-        if let queryParam = queryParam(for: identity) {
-            path = path.appending("?\(queryParam)")
-        }
-
-        var request = SetKeysRequest()
-        if let signedPreKeyRecord {
-            request.signedPreKey = OWSRequestFactory.SignedPreKey(signedPreKeyRecord)
-        }
-        if let prekeyRecords {
-            request.preKeys = prekeyRecords.map { OWSRequestFactory.PreKey($0) }
-        }
-        if let pqLastResortPreKeyRecord {
-            request.pqLastResortPreKey = OWSRequestFactory.KyberPreKey(pqLastResortPreKeyRecord)
-        }
-        if let pqPreKeyRecords {
-            request.pqPreKeys = pqPreKeyRecords.map { OWSRequestFactory.KyberPreKey($0) }
-        }
-
-        var result = TSRequest(
-            url: URL(string: path)!,
-            method: "PUT",
-            body: .encodable(request),
-        )
-        result.auth = .identified(auth)
-        result.timeoutInterval = 45
-        return result
-    }
-
-    private struct SetKeysRequest: Encodable {
-        var signedPreKey: OWSRequestFactory.SignedPreKey?
-        var preKeys: [OWSRequestFactory.PreKey]?
-        var pqLastResortPreKey: OWSRequestFactory.KyberPreKey?
-        var pqPreKeys: [OWSRequestFactory.KyberPreKey]?
-    }
-
-    static func queryParam(for identity: OWSIdentity) -> String? {
-        switch identity {
-        case .aci:
-            return nil
-        case .pni:
-            return "identity=pni"
-        }
     }
 
     // MARK: - Profiles

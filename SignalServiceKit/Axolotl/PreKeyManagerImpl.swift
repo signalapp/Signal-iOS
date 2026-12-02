@@ -50,7 +50,6 @@ public class PreKeyManagerImpl: PreKeyManager {
         identityKeyMismatchManager: IdentityKeyMismatchManager,
         identityManager: OWSIdentityManager,
         messageProcessor: MessageProcessor,
-        preKeyTaskAPIClient: PreKeyTaskAPIClient,
         protocolStoreManager: SignalProtocolStoreManager,
         remoteConfigProvider: any RemoteConfigProvider,
         chatConnectionManager: any ChatConnectionManager,
@@ -63,15 +62,14 @@ public class PreKeyManagerImpl: PreKeyManager {
         self.tsAccountManager = tsAccountManager
 
         self.taskManager = PreKeyTaskManager(
-            apiClient: preKeyTaskAPIClient,
             dateProvider: dateProvider,
             db: db,
             identityKeyMismatchManager: identityKeyMismatchManager,
             identityManager: identityManager,
-            messageProcessor: messageProcessor,
+            messageWaiter: messageProcessor,
             protocolStoreManager: protocolStoreManager,
             remoteConfigProvider: remoteConfigProvider,
-            tsAccountManager: tsAccountManager,
+            serviceProvider: chatConnectionManager,
         )
     }
 
@@ -168,12 +166,10 @@ public class PreKeyManagerImpl: PreKeyManager {
             targets.insert(target: .oneTimePqPreKey)
         }
         try await chatConnectionManager.waitForIdentifiedConnectionToOpen()
-        try Task.checkCancellation()
-        try await taskManager.refresh(identity: .aci, targets: targets, auth: .implicit())
+        try await taskManager.refresh(identity: .aci, targets: targets)
         if shouldCheckPniPreKeys, try tsAccountManager.registeredStateWithMaybeSneakyTransaction().localIdentifiers.hasPhoneNumber {
-            try Task.checkCancellation()
             try await self.waitUntilNotChangingNumberIfNeeded(targets: targets)
-            try await taskManager.refresh(identity: .pni, targets: targets, auth: .implicit())
+            try await taskManager.refresh(identity: .pni, targets: targets)
         }
         if shouldCheckOneTimePreKeys, shouldCheckPniPreKeys {
             self.refreshOneTimePreKeysCheckDidSucceed()
@@ -224,13 +220,7 @@ public class PreKeyManagerImpl: PreKeyManager {
         try await waitUntilNotChangingNumberIfNeeded(targets: targets)
 
         try await taskQueue.runWithThrowingTask {
-            try Task.checkCancellation()
-            try await taskManager.refresh(
-                identity: identity,
-                targets: targets,
-                force: true,
-                auth: .implicit(),
-            )
+            try await taskManager.refresh(identity: identity, targets: targets, force: true)
         }
     }
 
@@ -238,6 +228,10 @@ public class PreKeyManagerImpl: PreKeyManager {
     /// If we try, they will fail, and we will count the joint pni+aci operation as failed.
     private func hasPniIdentityKey(tx: DBReadTransaction) -> Bool {
         return self.identityManager.identityKeyPair(for: .pni, tx: tx) != nil
+    }
+
+    public func cullPreKeys() async throws(CancellationError) {
+        try await taskManager.cullPreKeys()
     }
 
     // MARK: - Change Number

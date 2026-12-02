@@ -19,36 +19,33 @@ import LibSignalClient
 struct PreKeyTaskManager {
     private let logger = PrefixedLogger(prefix: "[PreKey]")
 
-    private let apiClient: PreKeyTaskAPIClient
     private let dateProvider: DateProvider
     private let db: any DB
     private let identityKeyMismatchManager: IdentityKeyMismatchManager
     private let identityManager: OWSIdentityManager
-    private let messageProcessor: MessageProcessor
+    private let messageWaiter: any MessageWaiter
     private let protocolStoreManager: SignalProtocolStoreManager
     private let remoteConfigProvider: any RemoteConfigProvider
-    private let tsAccountManager: TSAccountManager
+    private let serviceProvider: any ServiceProvider
 
     init(
-        apiClient: PreKeyTaskAPIClient,
         dateProvider: @escaping DateProvider,
         db: any DB,
         identityKeyMismatchManager: IdentityKeyMismatchManager,
         identityManager: OWSIdentityManager,
-        messageProcessor: MessageProcessor,
+        messageWaiter: any MessageWaiter,
         protocolStoreManager: SignalProtocolStoreManager,
         remoteConfigProvider: any RemoteConfigProvider,
-        tsAccountManager: TSAccountManager,
+        serviceProvider: any ServiceProvider,
     ) {
-        self.apiClient = apiClient
         self.dateProvider = dateProvider
         self.db = db
         self.identityKeyMismatchManager = identityKeyMismatchManager
         self.identityManager = identityManager
-        self.messageProcessor = messageProcessor
+        self.messageWaiter = messageWaiter
         self.protocolStoreManager = protocolStoreManager
         self.remoteConfigProvider = remoteConfigProvider
-        self.tsAccountManager = tsAccountManager
+        self.serviceProvider = serviceProvider
     }
 
     enum Constants {
@@ -66,8 +63,6 @@ struct PreKeyTaskManager {
 
     enum Error: Swift.Error {
         case noIdentityKey
-        case notRegistered
-        case cancelled
     }
 
     // MARK: - API
@@ -79,9 +74,11 @@ struct PreKeyTaskManager {
     /// ALWAYS changes the targeted keys (regardless of current key state)
     func createForRegistration(forIdentity identity: OWSIdentity) async -> RegistrationPreKeyUploadBundle {
         logger.info("create for registration")
+        let protocolStore = self.protocolStoreManager.signalProtocolStore(for: identity)
         return await db.awaitableWrite { tx in
             let bundle = self.generateKeysForRegistration(forIdentity: identity, tx: tx)
-            self.persistKeysPriorToUpload(bundle: bundle, tx: tx)
+            protocolStore.signedPreKeyStore.storeSignedPreKey(bundle.signedPreKey, tx: tx)
+            protocolStore.kyberPreKeyStore.storePreKeyRecords([bundle.lastResortPreKey], isLastResort: true, tx: tx)
             return bundle
         }
     }
@@ -91,18 +88,42 @@ struct PreKeyTaskManager {
     /// ALWAYS changes the targeted keys (regardless of current key state)
     func createForProvisioning(forIdentity identity: OWSIdentity, keyPair: IdentityKeyPair) async -> RegistrationPreKeyUploadBundle {
         logger.info("create for provisioning")
+        let protocolStore = self.protocolStoreManager.signalProtocolStore(for: identity)
         return await db.awaitableWrite { tx in
-            let bundle = self.generateKeysForProvisioning(forIdentity: identity, keyPair: keyPair, tx: tx)
-            self.persistKeysPriorToUpload(bundle: bundle, tx: tx)
+            let bundle = generateKeysForProvisioning(forIdentity: identity, keyPair: keyPair, tx: tx)
+            protocolStore.signedPreKeyStore.storeSignedPreKey(bundle.signedPreKey, tx: tx)
+            protocolStore.kyberPreKeyStore.storePreKeyRecords([bundle.lastResortPreKey], isLastResort: true, tx: tx)
             return bundle
         }
     }
 
     func persistRegistrationBundle(_ bundle: RegistrationPreKeyUploadBundle) async {
-        logger.info("Persist after provisioning")
+        logger.info("persist after registration/provisioning")
+        let protocolStore = self.protocolStoreManager.signalProtocolStore(for: bundle.identity)
         await db.awaitableWrite { tx in
-            self.persistStateAfterUpload(bundle: bundle, tx: tx)
+            protocolStore.signedPreKeyStore.setLastSuccessfulRotationDate(self.dateProvider(), tx: tx)
+            protocolStore.signedPreKeyStore.setReplacedAtToNowIfNil(exceptFor: bundle.signedPreKey.id, tx: tx)
+            protocolStore.kyberPreKeyStore.setLastSuccessfulRotationDate(self.dateProvider(), tx: tx)
+            protocolStore.kyberPreKeyStore.setReplacedAtToNowIfNil(exceptFor: [bundle.lastResortPreKey.id], isLastResort: true, tx: tx)
         }
+    }
+
+    private func shouldRotateSignedPreKey(forIdentity identity: OWSIdentity) -> Bool {
+        let protocolStore = self.protocolStoreManager.signalProtocolStore(for: identity)
+        let lastSuccessfulRotation = db.read { tx in
+            return protocolStore.signedPreKeyStore.getLastSuccessfulRotationDate(tx: tx)
+        }
+        let preKeyAge = dateProvider().timeIntervalSince(lastSuccessfulRotation ?? .distantPast)
+        return preKeyAge >= Constants.SignedPreKeyRotationTime
+    }
+
+    private func shouldRotateLastResortPqPreKey(forIdentity identity: OWSIdentity) -> Bool {
+        let protocolStore = self.protocolStoreManager.signalProtocolStore(for: identity)
+        let lastSuccessfulRotation = db.read { tx in
+            return protocolStore.kyberPreKeyStore.getLastSuccessfulRotationDate(tx: tx)
+        }
+        let preKeyAge = dateProvider().timeIntervalSince(lastSuccessfulRotation ?? .distantPast)
+        return preKeyAge >= Constants.LastResortPqPreKeyRotationTime
     }
 
     // MARK: Standard Operations
@@ -116,51 +137,138 @@ struct PreKeyTaskManager {
         identity: OWSIdentity,
         targets: PreKeyTargets,
         force: Bool = false,
-        auth: ChatServiceAuth,
     ) async throws {
-        try Task.checkCancellation()
-        try await waitForMessageProcessing(identity: identity)
-        try Task.checkCancellation()
-
-        let filteredTargets: PreKeyTargets
-        if force {
-            filteredTargets = targets
-        } else {
-            let ecCount: Int?
-            let pqCount: Int?
-            if targets.contains(target: .oneTimePreKey) || targets.contains(target: .oneTimePqPreKey) {
-                (ecCount, pqCount) = try await self.apiClient.getAvailablePreKeys(for: identity)
-            } else {
-                // No need to fetch prekey counts.
-                (ecCount, pqCount) = (nil, nil)
+        do {
+            try await _refresh(identity: identity, targets: targets, force: force)
+        } catch {
+            switch error {
+            case is SignalError:
+                // We think we might have an incorrect identity key -- check it and
+                // deregister if it's wrong. We always eat this error because we want the
+                // caller to see the `error` from `_refresh`.
+                try? await identityKeyMismatchManager.validateIdentityKey(for: identity)
+            default:
+                break
             }
-            try Task.checkCancellation()
+            throw error
+        }
+    }
 
-            filteredTargets = self.filterToNecessaryTargets(
-                identity: identity,
-                unfilteredTargets: targets,
-                ecPreKeyRecordCount: ecCount,
-                pqPreKeyRecordCount: pqCount,
-            )
+    private func _refresh(
+        identity: OWSIdentity,
+        targets: PreKeyTargets,
+        force: Bool,
+    ) async throws {
+        let protocolStore = self.protocolStoreManager.signalProtocolStore(for: identity)
+
+        try await waitForMessageProcessing(identity: identity)
+
+        if targets.contains(target: .signedPreKey), force || shouldRotateSignedPreKey(forIdentity: identity) {
+            logger.info("[\(identity)] refreshing signedEcPreKey")
+            let preKey = try await db.awaitableWrite { tx in
+                let identityKey = try self.requireIdentityKeyPair(for: identity, tx: tx)
+                let preKeyId = protocolStore.signedPreKeyStore.allocatePreKeyId(tx: tx)
+                let preKey = SignedPreKeyStoreImpl.generateSignedPreKey(
+                    keyId: preKeyId,
+                    signedBy: identityKey.keyPair.privateKey,
+                )
+                protocolStore.signedPreKeyStore.storeSignedPreKey(preKey, tx: tx)
+                return preKey
+            }
+            let publicPreKey = try PublicSignedEcPreKey(preKey)
+            try await serviceProvider.withAuthService(.keys) {
+                try await $0.setSignedEcPreKey(identity: identity.serviceIdKind, preKey: publicPreKey)
+            }
+            await db.awaitableWrite { tx in
+                protocolStore.signedPreKeyStore.setLastSuccessfulRotationDate(self.dateProvider(), tx: tx)
+                protocolStore.signedPreKeyStore.setReplacedAtToNowIfNil(exceptFor: preKey.id, tx: tx)
+            }
         }
 
-        if filteredTargets.isEmpty {
+        if targets.contains(target: .lastResortPqPreKey), force || shouldRotateLastResortPqPreKey(forIdentity: identity) {
+            logger.info("[\(identity)] refreshing lastResortKemPreKey")
+            let preKey = try await db.awaitableWrite { tx in
+                let identityKey = try self.requireIdentityKeyPair(for: identity, tx: tx)
+                let preKeyIds = protocolStore.kyberPreKeyStore.allocatePreKeyIds(count: 1, tx: tx)
+                let preKey = protocolStore.kyberPreKeyStore.generatePreKeyRecords(
+                    forPreKeyIds: preKeyIds,
+                    signedBy: identityKey.keyPair.privateKey,
+                ).first!
+                protocolStore.kyberPreKeyStore.storePreKeyRecords([preKey], isLastResort: true, tx: tx)
+                return preKey
+            }
+            let publicPreKey = try PublicKemPreKey(preKey)
+            try await serviceProvider.withAuthService(.keys) {
+                try await $0.setLastResortKemPreKey(identity: identity.serviceIdKind, preKey: publicPreKey)
+            }
+            await db.awaitableWrite { tx in
+                protocolStore.kyberPreKeyStore.setLastSuccessfulRotationDate(self.dateProvider(), tx: tx)
+                protocolStore.kyberPreKeyStore.setReplacedAtToNowIfNil(exceptFor: [preKey.id], isLastResort: true, tx: tx)
+            }
+        }
+
+        guard targets.contains(target: .oneTimePreKey) || targets.contains(target: .oneTimePqPreKey) else {
+            // Don't `getPreKeyCount` unless we're planning to use it.
             return
         }
 
-        logger.info("[\(identity)] Refresh: [\(filteredTargets)]")
-        let bundle = try await db.awaitableWrite { tx in
-            let identityKeyPair = try self.requireIdentityKeyPair(for: identity, tx: tx)
-            return self.createAndPersistPartialBundle(
-                identity: identity,
-                identityKeyPair: identityKeyPair,
-                targets: filteredTargets,
-                tx: tx,
-            )
+        let oneTimeEcPreKeyCount: UInt32
+        let oneTimeKemPreKeyCount: UInt32
+
+        if force {
+            oneTimeEcPreKeyCount = 0
+            oneTimeKemPreKeyCount = 0
+        } else {
+            let preKeyCounts = try await serviceProvider.withAuthService(.keys) {
+                return try await $0.getPreKeyCount()
+            }
+            switch identity {
+            case .aci:
+                oneTimeEcPreKeyCount = preKeyCounts.aciEcPreKeyCount
+                oneTimeKemPreKeyCount = preKeyCounts.aciKemPreKeyCount
+            case .pni:
+                oneTimeEcPreKeyCount = preKeyCounts.pniEcPreKeyCount
+                oneTimeKemPreKeyCount = preKeyCounts.pniKemPreKeyCount
+            }
         }
 
-        try Task.checkCancellation()
-        try await uploadAndPersistBundle(bundle, auth: auth)
+        if targets.contains(target: .oneTimePreKey), oneTimeEcPreKeyCount < Constants.EphemeralPreKeysMinimumCount {
+            logger.info("[\(identity)] refreshing oneTimeEcPreKeys")
+            let preKeys = await db.awaitableWrite { tx in
+                let preKeyIds = protocolStore.preKeyStore.allocatePreKeyIds(tx: tx)
+                let preKeys = PreKeyStoreImpl.generatePreKeyRecords(forPreKeyIds: preKeyIds)
+                protocolStore.preKeyStore.storePreKeyRecords(preKeys, tx: tx)
+                return preKeys
+            }
+            let publicPreKeys = try preKeys.map { try PublicEcPreKey($0) }
+            try await serviceProvider.withAuthService(.keys) {
+                try await $0.setOneTimeEcPreKeys(identity: identity.serviceIdKind, preKeys: publicPreKeys)
+            }
+            await db.awaitableWrite { tx in
+                protocolStore.preKeyStore.setReplacedAtToNowIfNil(exceptFor: preKeys.map(\.id), tx: tx)
+            }
+        }
+
+        if targets.contains(target: .oneTimePqPreKey), oneTimeKemPreKeyCount < Constants.PqPreKeysMinimumCount {
+            logger.info("[\(identity)] refreshing oneTimeKemPreKeys")
+            let preKeys = try await db.awaitableWrite { tx in
+                let identityKey = try self.requireIdentityKeyPair(for: identity, tx: tx)
+                let preKeyIds = protocolStore.kyberPreKeyStore.allocatePreKeyIds(count: 100, tx: tx)
+                let preKeys = protocolStore.kyberPreKeyStore.generatePreKeyRecords(
+                    forPreKeyIds: preKeyIds,
+                    signedBy: identityKey.keyPair.privateKey,
+                )
+                protocolStore.kyberPreKeyStore.storePreKeyRecords(preKeys, isLastResort: false, tx: tx)
+                return preKeys
+            }
+            let publicPreKeys = try preKeys.map { try PublicKemPreKey($0) }
+            try await serviceProvider.withAuthService(.keys) {
+                try await $0.setOneTimeKemPreKeys(identity: identity.serviceIdKind, preKeys: publicPreKeys)
+            }
+            await db.awaitableWrite { tx in
+                protocolStore.kyberPreKeyStore.setReplacedAtToNowIfNil(exceptFor: preKeys.map(\.id), isLastResort: false, tx: tx)
+            }
+        }
     }
 
     // MARK: - Private helpers
@@ -236,111 +344,6 @@ struct PreKeyTaskManager {
         return identityKey
     }
 
-    // MARK: Bundle construction
-
-    private func createAndPersistPartialBundle(
-        identity: OWSIdentity,
-        identityKeyPair: ECKeyPair,
-        targets: PreKeyTargets,
-        tx: DBWriteTransaction,
-    ) -> PartialPreKeyUploadBundle {
-        let protocolStore = self.protocolStoreManager.signalProtocolStore(
-            for: identity,
-        )
-
-        // Map the keys to the requested operation.  Create the necessary keys and
-        // pass them along to be uploaded to the service/stored/accepted
-        var signedPreKey: LibSignalClient.SignedPreKeyRecord?
-        var preKeyRecords: [LibSignalClient.PreKeyRecord]?
-        var lastResortPreKey: LibSignalClient.KyberPreKeyRecord?
-        var pqPreKeyRecords: [LibSignalClient.KyberPreKeyRecord]?
-
-        let identityKey = identityKeyPair.keyPair.privateKey
-
-        targets.targets.forEach { target in
-            switch target {
-            case .oneTimePreKey:
-                let preKeyIds = protocolStore.preKeyStore.allocatePreKeyIds(tx: tx)
-                preKeyRecords = PreKeyStoreImpl.generatePreKeyRecords(forPreKeyIds: preKeyIds)
-            case .signedPreKey:
-                let preKeyId = protocolStore.signedPreKeyStore.allocatePreKeyId(tx: tx)
-                signedPreKey = SignedPreKeyStoreImpl.generateSignedPreKey(keyId: preKeyId, signedBy: identityKey)
-            case .oneTimePqPreKey:
-                let preKeyIds = protocolStore.kyberPreKeyStore.allocatePreKeyIds(count: 100, tx: tx)
-                pqPreKeyRecords = protocolStore.kyberPreKeyStore.generatePreKeyRecords(forPreKeyIds: preKeyIds, signedBy: identityKey)
-            case .lastResortPqPreKey:
-                let preKeyIds = protocolStore.kyberPreKeyStore.allocatePreKeyIds(count: 1, tx: tx)
-                lastResortPreKey = protocolStore.kyberPreKeyStore.generatePreKeyRecords(forPreKeyIds: preKeyIds, signedBy: identityKey).first!
-            }
-        }
-        let result = PartialPreKeyUploadBundle(
-            identity: identity,
-            signedPreKey: signedPreKey,
-            preKeyRecords: preKeyRecords,
-            lastResortPreKey: lastResortPreKey,
-            pqPreKeyRecords: pqPreKeyRecords,
-        )
-        persistKeysPriorToUpload(bundle: result, tx: tx)
-        return result
-    }
-
-    // MARK: Filtering (based on fetched prekey results)
-
-    private func filterToNecessaryTargets(
-        identity: OWSIdentity,
-        unfilteredTargets: PreKeyTargets,
-        ecPreKeyRecordCount: Int?,
-        pqPreKeyRecordCount: Int?,
-    ) -> PreKeyTargets {
-        let protocolStore = self.protocolStoreManager.signalProtocolStore(for: identity)
-        let (lastSuccessfulRotation, lastKyberSuccessfulRotation) = db.read { tx in
-            let lastSuccessfulRotation = protocolStore.signedPreKeyStore.getLastSuccessfulRotationDate(tx: tx)
-            let lastKyberSuccessfulRotation = protocolStore.kyberPreKeyStore.getLastSuccessfulRotationDate(tx: tx)
-            return (lastSuccessfulRotation, lastKyberSuccessfulRotation)
-        }
-
-        // Take the gathered PreKeyState information and run it through
-        // logic to determine what really needs to be updated.
-        return unfilteredTargets.targets.reduce(into: []) { value, target in
-            switch target {
-            case .oneTimePreKey:
-                guard let ecPreKeyRecordCount else {
-                    logger.warn("Did not fetch prekey count, aborting.")
-                    return
-                }
-                if ecPreKeyRecordCount < Constants.EphemeralPreKeysMinimumCount {
-                    value.insert(target: target)
-                }
-            case .oneTimePqPreKey:
-                guard let pqPreKeyRecordCount else {
-                    logger.warn("Did not fetch pq prekey count, aborting.")
-                    return
-                }
-                if pqPreKeyRecordCount < Constants.PqPreKeysMinimumCount {
-                    value.insert(target: target)
-                }
-            case .signedPreKey:
-                if
-                    let lastSuccessfulRotation,
-                    dateProvider().timeIntervalSince(lastSuccessfulRotation) < Constants.SignedPreKeyRotationTime
-                {
-                    // it's recent enough
-                } else {
-                    value.insert(target: target)
-                }
-            case .lastResortPqPreKey:
-                if
-                    let lastKyberSuccessfulRotation,
-                    dateProvider().timeIntervalSince(lastKyberSuccessfulRotation) < Constants.LastResortPqPreKeyRotationTime
-                {
-                    // it's recent enough
-                } else {
-                    value.insert(target: target)
-                }
-            }
-        }
-    }
-
     // MARK: Message Processing
 
     /// Waits (potentially forever) for message processing. Supports cancellation.
@@ -354,57 +357,10 @@ struct PreKeyTaskManager {
             break
         }
 
-        try await messageProcessor.waitForFetchingAndProcessing()
+        try await messageWaiter.waitForFetchingAndProcessing()
     }
 
-    // MARK: Persist
-
-    private func persistKeysPriorToUpload(
-        bundle: PreKeyUploadBundle,
-        tx: DBWriteTransaction,
-    ) {
-        let protocolStore = protocolStoreManager.signalProtocolStore(for: bundle.identity)
-        if let signedPreKeyRecord = bundle.getSignedPreKey() {
-            protocolStore.signedPreKeyStore.storeSignedPreKey(signedPreKeyRecord, tx: tx)
-        }
-        if let lastResortPreKey = bundle.getLastResortPreKey() {
-            protocolStore.kyberPreKeyStore.storePreKeyRecords([lastResortPreKey], isLastResort: true, tx: tx)
-        }
-        if let newPreKeyRecords = bundle.getPreKeyRecords() {
-            protocolStore.preKeyStore.storePreKeyRecords(newPreKeyRecords, tx: tx)
-        }
-        if let pqPreKeyRecords = bundle.getPqPreKeyRecords() {
-            protocolStore.kyberPreKeyStore.storePreKeyRecords(pqPreKeyRecords, isLastResort: false, tx: tx)
-        }
-    }
-
-    private func persistStateAfterUpload(
-        bundle: PreKeyUploadBundle,
-        tx: DBWriteTransaction,
-    ) {
-        let protocolStore = protocolStoreManager.signalProtocolStore(for: bundle.identity)
-
-        if let signedPreKeyRecord = bundle.getSignedPreKey() {
-            protocolStore.signedPreKeyStore.setLastSuccessfulRotationDate(self.dateProvider(), tx: tx)
-            protocolStore.signedPreKeyStore.setReplacedAtToNowIfNil(exceptFor: signedPreKeyRecord.id, tx: tx)
-        }
-
-        if let lastResortPreKey = bundle.getLastResortPreKey() {
-            // Register a successful key rotation
-            protocolStore.kyberPreKeyStore.setLastSuccessfulRotationDate(self.dateProvider(), tx: tx)
-            protocolStore.kyberPreKeyStore.setReplacedAtToNowIfNil(exceptFor: [lastResortPreKey.id], isLastResort: true, tx: tx)
-        }
-
-        if let preKeyRecords = bundle.getPreKeyRecords() {
-            protocolStore.preKeyStore.setReplacedAtToNowIfNil(exceptFor: preKeyRecords.map(\.id), tx: tx)
-        }
-
-        if let oneTimePreKeys = bundle.getPqPreKeyRecords() {
-            protocolStore.kyberPreKeyStore.setReplacedAtToNowIfNil(exceptFor: oneTimePreKeys.map(\.id), isLastResort: false, tx: tx)
-        }
-
-        protocolStoreManager.preKeyStore.cullPreKeys(gracePeriod: gracePeriodBeforeMessageProcessing(), tx: tx)
-    }
+    // MARK: Culling
 
     /// The "grace period" to use when culling pre keys before we've finished
     /// processing messages. After we rotate pre keys, there might still be
@@ -418,76 +374,15 @@ struct PreKeyTaskManager {
         return messageQueueTime.clamp(.day, 90 * .day)
     }
 
-    /// Called after we've finished processing messages to cull any pre keys in
-    /// the "grace period".
-    private func cullStateAfterMessageProcessing(tx: DBWriteTransaction) {
-        protocolStoreManager.preKeyStore.cullPreKeys(gracePeriod: 0, tx: tx)
-    }
+    func cullPreKeys() async throws(CancellationError) {
+        let preKeyStore = protocolStoreManager.preKeyStore
 
-    // MARK: Upload
-
-    private func uploadAndPersistBundle(
-        _ bundle: PreKeyUploadBundle,
-        auth: ChatServiceAuth,
-    ) async throws {
-        let identity = bundle.identity
-        let uploadResult = await upload(bundle: bundle, auth: auth)
-
-        switch uploadResult {
-        case .skipped:
-            break
-        case .success:
-            logger.info("[\(identity)] Successfully uploaded prekeys")
-            await db.awaitableWrite { tx in
-                self.persistStateAfterUpload(bundle: bundle, tx: tx)
-            }
-            Task {
-                do throws(CancellationError) {
-                    try await self.messageProcessor.waitForFetchingAndProcessing()
-                } catch {
-                    return
-                }
-                await self.db.awaitableWrite { tx in self.cullStateAfterMessageProcessing(tx: tx) }
-            }
-        case let .failure(error) where error.httpStatusCode == 422:
-            // We think we might have an incorrect identity key -- check it and
-            // deregister if it's wrong. We always eat this error because we want the
-            // caller to see the `error` from `uploadResult`.
-            try? await self.identityKeyMismatchManager.validateIdentityKey(for: identity)
-            fallthrough
-        case let .failure(error):
-            logger.info("[\(identity)] Failed to upload prekeys")
-            throw error
+        await db.awaitableWrite { tx in
+            preKeyStore.cullPreKeys(now: dateProvider(), gracePeriod: gracePeriodBeforeMessageProcessing(), tx: tx)
         }
-    }
-
-    private enum UploadResult {
-        case success
-        case skipped
-        case failure(Swift.Error)
-    }
-
-    private func upload(
-        bundle: PreKeyUploadBundle,
-        auth: ChatServiceAuth,
-    ) async -> UploadResult {
-        // If there is nothing to update, skip this step.
-        guard !bundle.isEmpty() else { return .skipped }
-
-        logger.info("[\(bundle.identity)] uploading prekeys")
-
-        do {
-            try await self.apiClient.registerPreKeys(
-                for: bundle.identity,
-                signedPreKeyRecord: bundle.getSignedPreKey(),
-                preKeyRecords: bundle.getPreKeyRecords(),
-                pqLastResortPreKeyRecord: bundle.getLastResortPreKey(),
-                pqPreKeyRecords: bundle.getPqPreKeyRecords(),
-                auth: auth,
-            )
-            return .success
-        } catch let error {
-            return .failure(error)
+        try await messageWaiter.waitForFetchingAndProcessing()
+        await db.awaitableWrite { tx in
+            preKeyStore.cullPreKeys(now: dateProvider(), gracePeriod: 0, tx: tx)
         }
     }
 }

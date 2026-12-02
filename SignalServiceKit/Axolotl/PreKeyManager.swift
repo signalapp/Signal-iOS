@@ -43,4 +43,6 @@ public protocol PreKeyManager {
     ) async throws
 
     func setIsChangingNumber(_ isChangingNumber: Bool)
+
+    func cullPreKeys() async throws(CancellationError)
 }

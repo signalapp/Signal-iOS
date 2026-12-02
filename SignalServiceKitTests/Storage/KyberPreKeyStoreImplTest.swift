@@ -99,7 +99,7 @@ struct KyberPreKeyStoreImplTest {
 
             now = Date(timeIntervalSinceNow: -90 * .day)
             kyberStore.setReplacedAtToNowIfNil(exceptFor: [], isLastResort: true, tx: tx)
-            preKeyStore.cullPreKeys(gracePeriod: 0, tx: tx)
+            preKeyStore.cullPreKeys(now: Date(), gracePeriod: 0, tx: tx)
 
             let newCount = try KyberPreKeyUseRecord.fetchCount(tx.database)
             #expect(newCount == 0)

@@ -190,6 +190,9 @@ public class _RegistrationCoordinator_PreKeyManagerMock: PreKeyManager {
         await finalizePreKeyBundleMocks.removeFirst()(bundle.identity)
     }
 
+    public func cullPreKeys() async throws(CancellationError) {
+    }
+
     public func setIsChangingNumber(_ isChangingNumber: Bool) {
     }
 }

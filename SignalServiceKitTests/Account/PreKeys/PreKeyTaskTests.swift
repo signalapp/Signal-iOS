@@ -4,31 +4,26 @@
 //
 
 import Foundation
-
+import LibSignalClient
 import XCTest
 @testable import SignalServiceKit
 
-final class PreKeyTaskTests: SSKBaseTest {
+final class PreKeyTaskTests: XCTestCase {
 
-    private var mockTSAccountManager: MockTSAccountManager!
-    private var mockIdentityManager: MockIdentityManager!
-    private var mockIdentityKeyMismatchManager: PreKeyTaskManager.Mocks.IdentityKeyMismatchManager!
-    private var mockAPIClient: PreKeyTaskManager.Mocks.APIClient!
+    private var mockAciProtocolStore: SignalProtocolStore!
     private var mockDateProvider: PreKeyTaskManager.Mocks.DateProvider!
     private var mockDb: InMemoryDB!
+    private var mockIdentityKeyMismatchManager: PreKeyTaskManager.Mocks.IdentityKeyMismatchManager!
+    private var mockIdentityManager: MockIdentityManager!
+    private var mockKeysService: MockKeysService!
+    private var mockPniProtocolStore: SignalProtocolStore!
+    private var mockPreKeyStore: SignalServiceKit.PreKeyStore!
+    private var mockProtocolStoreManager: SignalProtocolStoreManager!
 
     private var taskManager: PreKeyTaskManager!
 
-    private var mockAciProtocolStore: SignalProtocolStore!
-    private var mockPniProtocolStore: SignalProtocolStore!
-    private var mockProtocolStoreManager: SignalProtocolStoreManager!
-    private var mockPreKeyStore: SignalServiceKit.PreKeyStore!
-
     override func setUp() {
         super.setUp()
-
-        let testContext = (CurrentAppContext() as! TestAppContext)
-        testContext.shouldProcessIncomingMessages = false
 
         let recipientStore = RecipientStore()
         let recipientFetcher = RecipientFetcher(
@@ -40,11 +35,10 @@ final class PreKeyTaskTests: SSKBaseTest {
             recipientFetcher: recipientFetcher,
         )
         mockIdentityManager = .init(recipientIdFinder: recipientIdFinder)
-        mockTSAccountManager = .init()
         mockIdentityKeyMismatchManager = .init()
-        mockAPIClient = .init()
         mockDateProvider = .init()
         mockDb = InMemoryDB()
+        mockKeysService = MockKeysService()
         let sessionStore = SignalServiceKit.SessionStore()
 
         mockPreKeyStore = PreKeyStore()
@@ -70,20 +64,23 @@ final class PreKeyTaskTests: SSKBaseTest {
         )
 
         taskManager = PreKeyTaskManager(
-            apiClient: mockAPIClient,
             dateProvider: mockDateProvider.targetDate,
             db: mockDb,
             identityKeyMismatchManager: mockIdentityKeyMismatchManager,
             identityManager: mockIdentityManager,
-            messageProcessor: SSKEnvironment.shared.messageProcessorRef,
+            messageWaiter: MockMessageWaiter(),
             protocolStoreManager: mockProtocolStoreManager,
             remoteConfigProvider: MockRemoteConfigProvider(),
-            tsAccountManager: mockTSAccountManager,
+            serviceProvider: MockServiceProvider(mockServices: [mockKeysService!]),
         )
     }
 
     override func tearDown() {
-        mockAPIClient.setPreKeysResult.ensureUnset()
+        XCTAssert(mockKeysService.getPreKeyCountMocks.get().isEmpty)
+        XCTAssert(mockKeysService.setOneTimeEcPreKeysMocks.get().isEmpty)
+        XCTAssert(mockKeysService.setOneTimeKemPreKeysMocks.get().isEmpty)
+        XCTAssert(mockKeysService.setSignedEcPreKeyMocks.get().isEmpty)
+        XCTAssert(mockKeysService.setLastResortKemPreKeyMocks.get().isEmpty)
         super.tearDown()
     }
 
@@ -111,340 +108,237 @@ final class PreKeyTaskTests: SSKBaseTest {
         }
     }
 
-    //
-    //
-    // MARK: - Create PreKey Tests
-
-    //
-    //
-
     func testCreateAll() async throws {
-        mockAPIClient.setPreKeysResult = .value(())
         mockIdentityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
+        var signedEcPreKeyCount = 0
+        mockKeysService.addSetSignedEcPreKeyMock({ _, _ in signedEcPreKeyCount += 1 })
+        var lastResortKemPreKeyCount = 0
+        mockKeysService.addSetLastResortKemPreKeyMock({ _, _ in lastResortKemPreKeyCount += 1 })
+        var oneTimeEcPreKeyCount = 0
+        mockKeysService.addSetOneTimeEcPreKeysMock({ _, preKeys in oneTimeEcPreKeyCount += preKeys.count })
+        var oneTimeKemPreKeyCount = 0
+        mockKeysService.addSetOneTimeKemPreKeysMock({ _, preKeys in oneTimeKemPreKeyCount += preKeys.count })
 
-        _ = try await taskManager.refresh(identity: .aci, targets: .all, force: true, auth: .implicit())
+        _ = try await taskManager.refresh(identity: .aci, targets: .all, force: true)
 
         // Validate
-        XCTAssertEqual(mockAPIClient.preKeyRecords?.count, 100)
-        XCTAssertNotNil(mockAPIClient.signedPreKeyRecord)
-        XCTAssertNotNil(mockAPIClient.pqLastResortPreKeyRecord)
-        XCTAssertNotNil(mockAPIClient.pqPreKeyRecords)
-        XCTAssertEqual(mockAPIClient.pqPreKeyRecords?.count, 100)
+        XCTAssertEqual(signedEcPreKeyCount, 1)
+        XCTAssertEqual(lastResortKemPreKeyCount, 1)
+        XCTAssertEqual(oneTimeEcPreKeyCount, 100)
+        XCTAssertEqual(oneTimeKemPreKeyCount, 100)
     }
 
-    func testCreateSignedPreKeyOnly() async throws {
-        mockAPIClient.setPreKeysResult = .value(())
+    func testCreateSignedEcPreKey() async throws {
         mockIdentityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
+        var signedEcPreKeyCount = 0
+        mockKeysService.addSetSignedEcPreKeyMock({ _, _ in signedEcPreKeyCount += 1 })
+        mockKeysService.addSetSignedEcPreKeyMock({ _, _ in signedEcPreKeyCount += 1 })
+        mockKeysService.addSetSignedEcPreKeyMock({ _, _ in signedEcPreKeyCount += 1 })
 
-        // Pre-validate
-        XCTAssertEqual(aciPreKeyCount(), 0)
+        // Refreshing should generate a new key.
         XCTAssertEqual(aciSignedPreKeyCount(), 0)
-
-        _ = try await taskManager.refresh(identity: .aci, targets: .signedPreKey, force: true, auth: .implicit())
-
-        // Validate
-        XCTAssertEqual(aciPreKeyCount(), 0)
+        _ = try await taskManager.refresh(identity: .aci, targets: .signedPreKey, force: false)
+        XCTAssertEqual(signedEcPreKeyCount, 1)
         XCTAssertEqual(aciSignedPreKeyCount(), 1)
 
-        XCTAssertNotNil(mockAPIClient.signedPreKeyRecord)
-        XCTAssertNil(mockAPIClient.preKeyRecords)
-        XCTAssertNil(mockAPIClient.pqPreKeyRecords)
-        XCTAssertNil(mockAPIClient.pqLastResortPreKeyRecord)
-    }
+        // Refreshing again should not.
+        _ = try await taskManager.refresh(identity: .aci, targets: .signedPreKey, force: false)
+        XCTAssertEqual(signedEcPreKeyCount, 1)
+        XCTAssertEqual(aciSignedPreKeyCount(), 1)
 
-    func testCreatePreKeyOnly() async throws {
-        mockAPIClient.setPreKeysResult = .value(())
-        mockIdentityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
+        // Forcing should generate.
+        _ = try await taskManager.refresh(identity: .aci, targets: .signedPreKey, force: true)
+        XCTAssertEqual(signedEcPreKeyCount, 2)
+        XCTAssertEqual(aciSignedPreKeyCount(), 2)
 
-        // Pre-validate
-        XCTAssertEqual(aciPreKeyCount(), 0)
-        XCTAssertEqual(aciSignedPreKeyCount(), 0)
-
-        _ = try await taskManager.refresh(identity: .aci, targets: .oneTimePreKey, force: true, auth: .implicit())
-
-        // Validate
-        XCTAssertEqual(aciPreKeyCount(), 100)
-        XCTAssertEqual(aciSignedPreKeyCount(), 0)
-
-        XCTAssertEqual(mockAPIClient.preKeyRecords?.count, 100)
-        XCTAssertNil(mockAPIClient.signedPreKeyRecord)
-        XCTAssertNil(mockAPIClient.pqPreKeyRecords)
-        XCTAssertNil(mockAPIClient.pqLastResortPreKeyRecord)
-        XCTAssertNotNil(mockAPIClient.preKeyRecords)
-    }
-
-    // Test that the IdentityMananger keypair makes it through to the
-    // service client
-    func testMockPreKeyTaskCreateWithExistingIdentityKey() async throws {
-        mockIdentityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
-        mockAPIClient.setPreKeysResult = .value(())
+        // Moving into the future should also generate.
+        mockDateProvider.currentDate = Date(timeIntervalSinceNow: 30 * .day)
+        _ = try await taskManager.refresh(identity: .aci, targets: .signedPreKey, force: false)
+        XCTAssertEqual(signedEcPreKeyCount, 3)
+        XCTAssertEqual(aciSignedPreKeyCount(), 3)
 
         XCTAssertEqual(aciPreKeyCount(), 0)
-
-        _ = try await taskManager.refresh(identity: .aci, targets: .all, force: true, auth: .implicit())
-
-        XCTAssertEqual(mockAPIClient.preKeyRecords?.count, 100)
-        XCTAssertNotNil(mockAPIClient.signedPreKeyRecord)
-        XCTAssertNotNil(mockAPIClient.pqPreKeyRecords)
-        XCTAssertEqual(mockAPIClient.pqPreKeyRecords?.count, 100)
-        XCTAssertNotNil(mockAPIClient.pqLastResortPreKeyRecord)
-    }
-
-    func testMockCreatePreKeyOnlyWithExisting() async throws {
-        mockIdentityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
-        mockAPIClient.setPreKeysResult = .value(())
-
-        mockAPIClient.currentPreKeyCount = 100
-        XCTAssertEqual(aciPreKeyCount(), 0)
-
-        _ = try await taskManager.refresh(identity: .aci, targets: .oneTimePreKey, force: true, auth: .implicit())
-
-        XCTAssertEqual(mockAPIClient.preKeyRecords?.count, 100)
-        XCTAssertEqual(aciSignedPreKeyCount(), 0)
-        XCTAssertNil(mockAPIClient.signedPreKeyRecord)
-        XCTAssertNil(mockAPIClient.pqPreKeyRecords)
-        XCTAssertNil(mockAPIClient.pqLastResortPreKeyRecord)
-    }
-
-    func testCreatePqKeysOnly() async throws {
-        mockAPIClient.setPreKeysResult = .value(())
-        mockIdentityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
-
-        // Pre-validate
         XCTAssertEqual(aciKyberOneTimePreKeyCount(), 0)
         XCTAssertEqual(aciKyberLastResortPreKeyCount(), 0)
+    }
 
-        _ = try await taskManager.refresh(
-            identity: .aci,
-            targets: [.lastResortPqPreKey, .oneTimePqPreKey],
-            force: true,
-            auth: .implicit(),
-        )
+    func testCreateLastResortKemPreKey() async throws {
+        mockIdentityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
+        var lastResortKemPreKeyCount = 0
+        mockKeysService.addSetLastResortKemPreKeyMock({ _, _ in lastResortKemPreKeyCount += 1 })
+        mockKeysService.addSetLastResortKemPreKeyMock({ _, _ in lastResortKemPreKeyCount += 1 })
+        mockKeysService.addSetLastResortKemPreKeyMock({ _, _ in lastResortKemPreKeyCount += 1 })
 
-        // Validate
-        XCTAssertEqual(aciKyberOneTimePreKeyCount(), 100)
+        // Refreshing should generate a new key.
+        XCTAssertEqual(aciKyberLastResortPreKeyCount(), 0)
+        _ = try await taskManager.refresh(identity: .aci, targets: .lastResortPqPreKey, force: false)
+        XCTAssertEqual(lastResortKemPreKeyCount, 1)
         XCTAssertEqual(aciKyberLastResortPreKeyCount(), 1)
 
-        XCTAssertNil(mockAPIClient.signedPreKeyRecord)
-        XCTAssertNil(mockAPIClient.preKeyRecords)
-        XCTAssertNotNil(mockAPIClient.pqPreKeyRecords)
-        XCTAssertNotNil(mockAPIClient.pqLastResortPreKeyRecord)
-    }
+        // Refreshing again should not.
+        _ = try await taskManager.refresh(identity: .aci, targets: .lastResortPqPreKey, force: false)
+        XCTAssertEqual(lastResortKemPreKeyCount, 1)
+        XCTAssertEqual(aciKyberLastResortPreKeyCount(), 1)
 
-    //
-    //
-    // MARK: - Refresh Tests
+        // Forcing should generate.
+        _ = try await taskManager.refresh(identity: .aci, targets: .lastResortPqPreKey, force: true)
+        XCTAssertEqual(lastResortKemPreKeyCount, 2)
+        XCTAssertEqual(aciKyberLastResortPreKeyCount(), 2)
 
-    //
-    //
+        // Moving into the future should also generate.
+        mockDateProvider.currentDate = Date(timeIntervalSinceNow: 30 * .day)
+        _ = try await taskManager.refresh(identity: .aci, targets: .lastResortPqPreKey, force: false)
+        XCTAssertEqual(lastResortKemPreKeyCount, 3)
+        XCTAssertEqual(aciKyberLastResortPreKeyCount(), 3)
 
-    func testMockPreKeyTaskUpdate() async throws {
-        let aciKeyPair = ECKeyPair.generateKeyPair()
-        mockIdentityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
-
-        let originalSignedPreKey = SignedPreKeyStoreImpl.generateSignedPreKey(keyId: PreKeyId.random(), signedBy: aciKeyPair.keyPair.privateKey)
-        mockDb.write { tx in
-            mockAciProtocolStore.signedPreKeyStore.storeSignedPreKey(originalSignedPreKey, tx: tx)
-        }
-
-        mockAPIClient.setPreKeysResult = .value(())
-        mockAPIClient.currentPreKeyCount = 0
-        mockAPIClient.currentPqPreKeyCount = 0
-
-        mockDateProvider.currentDate = Date(timeIntervalSinceNow: PreKeyTaskManager.Constants.SignedPreKeyRotationTime + 1)
-
-        _ = try await taskManager.refresh(identity: .aci, targets: .all, auth: .implicit())
-
-        XCTAssertNotNil(mockAPIClient.signedPreKeyRecord)
-        XCTAssertEqual(aciSignedPreKeyCount(), 2)
-    }
-
-    func testMockPreKeyTaskNoUpdate() async throws {
-        mockIdentityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
-        mockAPIClient.setPreKeysResult = .value(())
-
-        let records = mockDb.write { tx in
-            let preKeyIds = mockAciProtocolStore.preKeyStore.allocatePreKeyIds(tx: tx)
-            let records = PreKeyStoreImpl.generatePreKeyRecords(forPreKeyIds: preKeyIds)
-            mockAciProtocolStore.preKeyStore.storePreKeyRecords(records, tx: tx)
-            return records
-        }
-
-        mockAPIClient.currentPreKeyCount = 50
-        mockAPIClient.currentPqPreKeyCount = 0
-        XCTAssertEqual(aciPreKeyCount(), 100)
-
-        _ = try await taskManager.refresh(identity: .aci, targets: .all, auth: .implicit())
-
-        XCTAssertEqual(aciPreKeyCount(), 100)
-        mockDb.read { tx in
-            for record in records {
-                XCTAssertNotNil(mockPreKeyStore.aciStore.fetchPreKey(in: .oneTime, for: record.id, tx: tx))
-            }
-        }
-        XCTAssertNil(mockAPIClient.preKeyRecords)
-    }
-
-    func testMockUpdateFailNoIdentity() async throws {
         XCTAssertEqual(aciPreKeyCount(), 0)
-        mockAPIClient.currentPreKeyCount = 0
-        mockAPIClient.currentPqPreKeyCount = 0
+        XCTAssertEqual(aciSignedPreKeyCount(), 0)
+        XCTAssertEqual(aciKyberOneTimePreKeyCount(), 0)
+    }
 
+    func testCreateOneTimeEcPreKeys() async throws {
+        mockIdentityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
+        var oneTimeEcPreKeyCount = 0
+        mockKeysService.addSetOneTimeEcPreKeysMock({ _, preKeys in oneTimeEcPreKeyCount += preKeys.count })
+        mockKeysService.addSetOneTimeEcPreKeysMock({ _, preKeys in oneTimeEcPreKeyCount += preKeys.count })
+        mockKeysService.addSetOneTimeEcPreKeysMock({ _, preKeys in oneTimeEcPreKeyCount += preKeys.count })
+
+        // Refreshing should generate new keys.
+        XCTAssertEqual(aciPreKeyCount(), 0)
+        mockKeysService.addGetPreKeyCountMock({ PreKeyCounts(aciEcPreKeyCount: 0, aciKemPreKeyCount: 0, pniEcPreKeyCount: 0, pniKemPreKeyCount: 0) })
+        _ = try await taskManager.refresh(identity: .aci, targets: .oneTimePreKey, force: false)
+        XCTAssertEqual(oneTimeEcPreKeyCount, 100)
+        XCTAssertEqual(aciPreKeyCount(), 100)
+
+        // Refreshing again should not.
+        mockKeysService.addGetPreKeyCountMock({ PreKeyCounts(aciEcPreKeyCount: 100, aciKemPreKeyCount: 0, pniEcPreKeyCount: 0, pniKemPreKeyCount: 0) })
+        _ = try await taskManager.refresh(identity: .aci, targets: .oneTimePreKey, force: false)
+        XCTAssertEqual(oneTimeEcPreKeyCount, 100)
+        XCTAssertEqual(aciPreKeyCount(), 100)
+
+        // Forcing should generate.
+        _ = try await taskManager.refresh(identity: .aci, targets: .oneTimePreKey, force: true)
+        XCTAssertEqual(oneTimeEcPreKeyCount, 200)
+        XCTAssertEqual(aciPreKeyCount(), 200)
+
+        // Depleting keys should generate.
+        mockKeysService.addGetPreKeyCountMock({ PreKeyCounts(aciEcPreKeyCount: 5, aciKemPreKeyCount: 0, pniEcPreKeyCount: 0, pniKemPreKeyCount: 0) })
+        _ = try await taskManager.refresh(identity: .aci, targets: .oneTimePreKey, force: false)
+        XCTAssertEqual(oneTimeEcPreKeyCount, 300)
+        XCTAssertEqual(aciPreKeyCount(), 300)
+
+        XCTAssertEqual(aciSignedPreKeyCount(), 0)
+        XCTAssertEqual(aciKyberOneTimePreKeyCount(), 0)
+        XCTAssertEqual(aciKyberLastResortPreKeyCount(), 0)
+    }
+
+    func testCreateOneTimeKemPreKeys() async throws {
+        mockIdentityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
+        var oneTimeKemPreKeyCount = 0
+        mockKeysService.addSetOneTimeKemPreKeysMock({ _, preKeys in oneTimeKemPreKeyCount += preKeys.count })
+        mockKeysService.addSetOneTimeKemPreKeysMock({ _, preKeys in oneTimeKemPreKeyCount += preKeys.count })
+        mockKeysService.addSetOneTimeKemPreKeysMock({ _, preKeys in oneTimeKemPreKeyCount += preKeys.count })
+
+        // Refreshing should generate new keys.
+        XCTAssertEqual(aciKyberOneTimePreKeyCount(), 0)
+        mockKeysService.addGetPreKeyCountMock({ PreKeyCounts(aciEcPreKeyCount: 0, aciKemPreKeyCount: 0, pniEcPreKeyCount: 0, pniKemPreKeyCount: 0) })
+        _ = try await taskManager.refresh(identity: .aci, targets: .oneTimePqPreKey, force: false)
+        XCTAssertEqual(oneTimeKemPreKeyCount, 100)
+        XCTAssertEqual(aciKyberOneTimePreKeyCount(), 100)
+
+        // Refreshing again should not.
+        mockKeysService.addGetPreKeyCountMock({ PreKeyCounts(aciEcPreKeyCount: 0, aciKemPreKeyCount: 100, pniEcPreKeyCount: 0, pniKemPreKeyCount: 0) })
+        _ = try await taskManager.refresh(identity: .aci, targets: .oneTimePqPreKey, force: false)
+        XCTAssertEqual(oneTimeKemPreKeyCount, 100)
+        XCTAssertEqual(aciKyberOneTimePreKeyCount(), 100)
+
+        // Forcing should generate.
+        _ = try await taskManager.refresh(identity: .aci, targets: .oneTimePqPreKey, force: true)
+        XCTAssertEqual(oneTimeKemPreKeyCount, 200)
+        XCTAssertEqual(aciKyberOneTimePreKeyCount(), 200)
+
+        // Depleting keys should generate.
+        mockKeysService.addGetPreKeyCountMock({ PreKeyCounts(aciEcPreKeyCount: 0, aciKemPreKeyCount: 5, pniEcPreKeyCount: 0, pniKemPreKeyCount: 0) })
+        _ = try await taskManager.refresh(identity: .aci, targets: .oneTimePqPreKey, force: false)
+        XCTAssertEqual(oneTimeKemPreKeyCount, 300)
+        XCTAssertEqual(aciKyberOneTimePreKeyCount(), 300)
+
+        XCTAssertEqual(aciPreKeyCount(), 0)
+        XCTAssertEqual(aciSignedPreKeyCount(), 0)
+        XCTAssertEqual(aciKyberLastResortPreKeyCount(), 0)
+    }
+
+    func testNoIdentityKey() async throws {
         do {
-            try await taskManager.refresh(identity: .aci, targets: .all, auth: .implicit())
-            XCTFail("Expected failure, but returned success")
-        } catch let error {
-            switch error {
-            case PreKeyTaskManager.Error.noIdentityKey:
-                XCTAssertNil(self.mockIdentityManager.identityKeyPairs[.aci])
-            default:
-                XCTFail("Unexpected error")
-            }
+            try await taskManager.refresh(identity: .aci, targets: .all)
+            XCTFail("must fail")
+        } catch PreKeyTaskManager.Error.noIdentityKey {
+            // OK
         }
-
-        XCTAssertEqual(aciPreKeyCount(), 0)
-        XCTAssertNil(mockAPIClient.preKeyRecords)
     }
-
-    func testMockUpdateSkipSignedPreKey() async throws {
-        mockIdentityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
-        mockAPIClient.setPreKeysResult = .value(())
-
-        mockAPIClient.currentPreKeyCount = 50
-        mockAPIClient.currentPqPreKeyCount = 0
-        XCTAssertEqual(aciPreKeyCount(), 0)
-
-        _ = try await taskManager.refresh(identity: .aci, targets: .all, auth: .implicit())
-
-        XCTAssertEqual(aciPreKeyCount(), 0)
-        XCTAssertNil(mockAPIClient.preKeyRecords)
-    }
-
-    //
-    //
-    // MARK: - Force Refresh Tests
-
-    //
-    //
-
-    func testRefreshNoUpdatesNeeded() async throws {
-        mockIdentityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
-        mockAPIClient.setPreKeysResult = .value(())
-
-        mockAPIClient.currentPreKeyCount = 100
-        mockAPIClient.currentPqPreKeyCount = 100
-        mockDb.write { tx in
-            mockAciProtocolStore.signedPreKeyStore.setLastSuccessfulRotationDate(
-                mockDateProvider.currentDate,
-                tx: tx,
-            )
-        }
-
-        XCTAssertEqual(aciPreKeyCount(), 0)
-
-        _ = try await taskManager.refresh(identity: .aci, targets: .all, auth: .implicit())
-
-        XCTAssertEqual(aciPreKeyCount(), 0)
-        XCTAssertEqual(aciSignedPreKeyCount(), 0)
-
-        XCTAssertNil(mockAPIClient.preKeyRecords)
-        XCTAssertNil(mockAPIClient.signedPreKeyRecord)
-    }
-
-    func testForceRefreshAll() async throws {
-        mockIdentityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
-        mockAPIClient.setPreKeysResult = .value(())
-
-        mockAPIClient.currentPreKeyCount = 100
-        mockDb.write { tx in
-            mockAciProtocolStore.signedPreKeyStore.setLastSuccessfulRotationDate(
-                mockDateProvider.currentDate,
-                tx: tx,
-            )
-        }
-
-        XCTAssertEqual(aciPreKeyCount(), 0)
-
-        _ = try await taskManager.refresh(identity: .aci, targets: .all, force: true, auth: .implicit())
-
-        XCTAssertEqual(aciPreKeyCount(), 100)
-        XCTAssertEqual(aciSignedPreKeyCount(), 1)
-
-        XCTAssertNotNil(mockAPIClient.preKeyRecords)
-        XCTAssertNotNil(mockAPIClient.signedPreKeyRecord)
-    }
-
-    func testForceRefreshOnlyPreKeys() async throws {
-        mockIdentityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
-        mockAPIClient.setPreKeysResult = .value(())
-
-        mockAPIClient.currentPreKeyCount = 100
-        XCTAssertEqual(aciPreKeyCount(), 0)
-
-        _ = try await taskManager.refresh(identity: .aci, targets: .oneTimePreKey, force: true, auth: .implicit())
-
-        XCTAssertEqual(aciPreKeyCount(), 100)
-        XCTAssertEqual(aciSignedPreKeyCount(), 0)
-
-        XCTAssertNotNil(mockAPIClient.preKeyRecords)
-        XCTAssertNil(mockAPIClient.signedPreKeyRecord)
-    }
-
-    //
-    // PNI
-    //
 
     func test422WhileSettingKeysReportsSuspectedPniIdentityKeyIssue() async {
-        mockTSAccountManager.registrationStateMock = { .provisioned(.forUnitTests) }
         mockIdentityManager.identityKeyPairs[.pni] = ECKeyPair.generateKeyPair()
-        mockAPIClient.setPreKeysResult = .error(OWSHTTPError.serviceResponse(.init(
-            requestUrl: URL(string: "https://example.com")!,
-            responseStatus: 422,
-            responseHeaders: HttpHeaders(),
-            responseData: nil,
-        )))
+        mockKeysService.addSetSignedEcPreKeyMock({ _, _ in throw SignalError.networkProtocolError("") })
         var didValidateIdentityKey = false
         mockIdentityKeyMismatchManager.validateIdentityKeyMock = { _ in
             didValidateIdentityKey = true
         }
 
-        _ = try? await taskManager.refresh(identity: .pni, targets: .all, force: true, auth: .implicit())
+        _ = try? await taskManager.refresh(identity: .pni, targets: .all, force: true)
 
         // Validate
         XCTAssertTrue(didValidateIdentityKey)
     }
 
-    //
-    // Test validation
-    //
-
-    func testSignedPreKeyExpired() async throws {
+    func testNoRotationImmediatelyAfterRegistration() async throws {
         mockIdentityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
-        mockAPIClient.setPreKeysResult = .value(())
-
-        mockDateProvider.currentDate = Date().addingTimeInterval(PreKeyTaskManager.Constants.SignedPreKeyRotationTime + 1)
-
-        _ = try await taskManager.refresh(identity: .aci, targets: .signedPreKey, auth: .implicit())
-
+        let registrationBundle = await taskManager.createForRegistration(forIdentity: .aci)
         XCTAssertEqual(aciSignedPreKeyCount(), 1)
-        XCTAssertNotNil(mockAPIClient.signedPreKeyRecord)
+        XCTAssertEqual(aciKyberLastResortPreKeyCount(), 1)
+        await taskManager.persistRegistrationBundle(registrationBundle)
+        XCTAssertEqual(aciSignedPreKeyCount(), 1)
+        XCTAssertEqual(aciKyberLastResortPreKeyCount(), 1)
+        let provisioningBundle = await taskManager.createForProvisioning(forIdentity: .pni, keyPair: .generate())
+        await taskManager.persistRegistrationBundle(provisioningBundle)
+        try await taskManager.refresh(identity: .aci, targets: [.signedPreKey, .lastResortPqPreKey], force: false)
+        try await taskManager.refresh(identity: .pni, targets: [.signedPreKey, .lastResortPqPreKey], force: false)
     }
 
-    func testRefreshOnlyPreKeysBasedOnCount() async throws {
+    func testCullPreKeys() async throws {
         mockIdentityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
-        mockAPIClient.setPreKeysResult = .value(())
+        mockKeysService.addSetSignedEcPreKeyMock({ _, _ in })
+        mockKeysService.addSetSignedEcPreKeyMock({ _, _ in })
+        mockKeysService.addSetLastResortKemPreKeyMock({ _, _ in })
+        mockKeysService.addSetLastResortKemPreKeyMock({ _, _ in })
+        mockKeysService.addSetOneTimeEcPreKeysMock({ _, _ in })
+        mockKeysService.addSetOneTimeEcPreKeysMock({ _, _ in })
+        mockKeysService.addSetOneTimeKemPreKeysMock({ _, _ in })
+        mockKeysService.addSetOneTimeKemPreKeysMock({ _, _ in })
 
-        mockAPIClient.currentPreKeyCount = 9
-        mockAPIClient.currentPqPreKeyCount = 0
-        XCTAssertEqual(aciPreKeyCount(), 0)
+        _ = try await taskManager.refresh(identity: .aci, targets: .all, force: true)
+        _ = try await taskManager.refresh(identity: .aci, targets: .all, force: true)
 
-        _ = try await taskManager.refresh(identity: .aci, targets: .oneTimePreKey, auth: .implicit())
+        XCTAssertEqual(aciPreKeyCount(), 200)
+        XCTAssertEqual(aciSignedPreKeyCount(), 2)
+        XCTAssertEqual(aciKyberOneTimePreKeyCount(), 200)
+        XCTAssertEqual(aciKyberLastResortPreKeyCount(), 2)
+
+        // Nothing can be culled until time advances.
+        try await taskManager.cullPreKeys()
+
+        XCTAssertEqual(aciPreKeyCount(), 200)
+        XCTAssertEqual(aciSignedPreKeyCount(), 2)
+        XCTAssertEqual(aciKyberOneTimePreKeyCount(), 200)
+        XCTAssertEqual(aciKyberLastResortPreKeyCount(), 2)
+
+        // The active key can't ever be removed, no matter what time it is.
+        mockDateProvider.currentDate = .distantFuture
+        try await taskManager.cullPreKeys()
 
         XCTAssertEqual(aciPreKeyCount(), 100)
-        XCTAssertEqual(aciSignedPreKeyCount(), 0)
-
-        XCTAssertNotNil(mockAPIClient.preKeyRecords)
-        XCTAssertNil(mockAPIClient.signedPreKeyRecord)
+        XCTAssertEqual(aciSignedPreKeyCount(), 1)
+        XCTAssertEqual(aciKyberOneTimePreKeyCount(), 100)
+        XCTAssertEqual(aciKyberLastResortPreKeyCount(), 1)
     }
-
 }

@@ -939,6 +939,12 @@ final class AppLifecycleManager: NSObject, UNUserNotificationCenterDelegate {
             operation: { try await svr.refreshBackupIfNecessary() },
         )
 
+        cron.scheduleFrequently(
+            mustBeRegistered: false,
+            mustBeConnected: false,
+            operation: { try await preKeyManager.cullPreKeys() },
+        )
+
         // Warm the "available emoji" cache, intentionally off the main thread.
         Task.detached {
             Emoji.warmAvailableCache()

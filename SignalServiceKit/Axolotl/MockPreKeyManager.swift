@@ -53,6 +53,9 @@ class MockPreKeyManager: PreKeyManager {
         return KyberPreKeyStoreImpl.generatePreKeyRecord(keyId: PreKeyId.random(), now: Date(), signedBy: identityKey)
     }
 
+    func cullPreKeys() async throws(CancellationError) {
+    }
+
     func setIsChangingNumber(_ isChangingNumber: Bool) {
     }
 }

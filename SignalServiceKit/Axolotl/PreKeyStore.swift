@@ -66,8 +66,8 @@ struct PreKeyStore {
         }
     }
 
-    func cullPreKeys(gracePeriod: TimeInterval, tx: DBWriteTransaction) {
-        let now = Date().timeIntervalSince1970
+    func cullPreKeys(now: Date, gracePeriod: TimeInterval, tx: DBWriteTransaction) {
+        let now = now.timeIntervalSince1970
         let delay = PreKeyManagerImpl.Constants.maxUnacknowledgedSessionAge + gracePeriod
         let replacedAt = Column(PreKeyRecord.CodingKeys.replacedAt.rawValue)
         failIfThrows {
@@ -75,7 +75,7 @@ struct PreKeyStore {
             let query = PreKeyRecord.filter(replacedAt < Int64(now - delay) || replacedAt > Int64(now + delay))
             let cursor = try query.fetchCursor(tx.database)
             while let preKey = try cursor.next() {
-                Logger.info("removing prekey \(preKey.namespace) \(preKey.keyId), replacedAt \(preKey.replacedAt!)")
+                Logger.info("removing \(preKey.identity) prekey \(preKey.namespace) \(preKey.keyId), replacedAt \(preKey.replacedAt!)")
                 rowIds.append(preKey.rowId)
             }
             for rowId in rowIds {

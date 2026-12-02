@@ -1341,14 +1341,12 @@ extension AppSetup.GlobalsContinuation {
             tsAccountManager: tsAccountManager,
         )
 
-        let preKeyTaskAPIClient = PreKeyTaskAPIClientImpl(networkManager: networkManager)
         let preKeyManager = PreKeyManagerImpl(
             dateProvider: dateProvider,
             db: db,
             identityKeyMismatchManager: identityKeyMismatchManager,
             identityManager: identityManager,
             messageProcessor: messageProcessor,
-            preKeyTaskAPIClient: preKeyTaskAPIClient,
             protocolStoreManager: signalProtocolStoreManager,
             remoteConfigProvider: remoteConfigManager,
             chatConnectionManager: chatConnectionManager,
