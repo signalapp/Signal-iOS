@@ -103,4 +103,6 @@ public enum QRCodeColor: String, UnknownEnumCodable, CaseIterable {
             return .white
         }
     }
+
+    /// TODO: localized color names for accessibility.
 }

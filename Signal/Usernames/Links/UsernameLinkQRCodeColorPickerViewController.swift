@@ -42,42 +42,42 @@ class UsernameLinkQRCodeColorPickerViewController: OWSTableViewController2 {
     ///
     /// This view has a fixed width, built around the fixed-width QR code.
     private func buildQRCodeView() -> UIView {
-        let qrCodeView: QRCodeView = {
-            let view = QRCodeView(
-                qrCodeTintColor: currentColor,
-                contentInset: 16,
-            )
-            view.autoSetDimensions(to: .square(184))
-            view.setQRCode(image: qrCode)
-            return view
-        }()
+        let qrCodeView = QRCodeView(
+            qrCodeTintColor: currentColor,
+            contentInset: 16,
+        )
+        qrCodeView.setQRCode(image: qrCode)
+        qrCodeView.translatesAutoresizingMaskIntoConstraints = false
 
-        let usernameLabel: UILabel = {
-            let label = UILabel()
-
-            label.textColor = currentColor.username
-            label.numberOfLines = 0
-            label.lineBreakMode = .byCharWrapping
-            label.textAlignment = .center
-            label.font = .dynamicTypeHeadline.semibold()
-            label.text = username
-
-            return label
-        }()
+        let usernameLabel = UILabel()
+        usernameLabel.textColor = currentColor.username
+        usernameLabel.numberOfLines = 0
+        usernameLabel.lineBreakMode = .byCharWrapping
+        usernameLabel.textAlignment = .center
+        usernameLabel.font = .dynamicTypeHeadline.semibold()
+        usernameLabel.text = username
+        usernameLabel.translatesAutoresizingMaskIntoConstraints = false
 
         let backgroundView = UIView()
         backgroundView.backgroundColor = currentColor.background
         backgroundView.layer.cornerRadius = 24
         backgroundView.layoutMargins = UIEdgeInsets(hMargin: 40, vMargin: 32)
-
         backgroundView.addSubview(qrCodeView)
         backgroundView.addSubview(usernameLabel)
 
-        qrCodeView.autoPinEdges(toSuperviewMarginsExcludingEdge: .bottom)
+        NSLayoutConstraint.activate([
+            qrCodeView.widthAnchor.constraint(equalToConstant: 184),
+            qrCodeView.heightAnchor.constraint(equalTo: qrCodeView.widthAnchor),
 
-        qrCodeView.autoPinEdge(.bottom, to: .top, of: usernameLabel, withOffset: -16)
+            qrCodeView.topAnchor.constraint(equalTo: backgroundView.layoutMarginsGuide.topAnchor),
+            qrCodeView.leadingAnchor.constraint(equalTo: backgroundView.layoutMarginsGuide.leadingAnchor),
+            qrCodeView.trailingAnchor.constraint(equalTo: backgroundView.layoutMarginsGuide.trailingAnchor),
 
-        usernameLabel.autoPinEdges(toSuperviewMarginsExcludingEdge: .top)
+            usernameLabel.topAnchor.constraint(equalTo: qrCodeView.bottomAnchor, constant: 16),
+            usernameLabel.leadingAnchor.constraint(equalTo: backgroundView.layoutMarginsGuide.leadingAnchor),
+            usernameLabel.trailingAnchor.constraint(equalTo: backgroundView.layoutMarginsGuide.trailingAnchor),
+            usernameLabel.bottomAnchor.constraint(equalTo: backgroundView.layoutMarginsGuide.bottomAnchor),
+        ])
 
         return backgroundView
     }
@@ -88,40 +88,36 @@ class UsernameLinkQRCodeColorPickerViewController: OWSTableViewController2 {
                 let button = ColorOptionButton(
                     size: 56,
                     color: color.background,
-                    selected: color == currentColor,
-                ) { [weak self] in
-                    self?.didSelectColor(color: color)
-                }
-
+                    isSelected: color == currentColor,
+                    primaryAction: UIAction { [weak self] _ in
+                        self?.didSelectColor(color: color)
+                    },
+                )
                 partial[color] = button
             }
         }()
 
-        func stack(colors: [QRCodeColor]) -> UIStackView {
-            let stack = UIStackView(arrangedSubviews: colors.map { color in
-                return colorOptionButtons[color]!
+        let spacing: CGFloat = 24
+
+        func buttonRow(colors: [QRCodeColor]) -> UIStackView {
+            let stack = UIStackView(arrangedSubviews: colors.compactMap { color in
+                colorOptionButtons[color]
             })
-
-            stack.layoutMargins = .zero
             stack.axis = .horizontal
-            stack.alignment = .center
-            stack.distribution = .equalSpacing
-
+            stack.distribution = .fillEqually
+            stack.spacing = spacing
             return stack
         }
 
-        let topStack = stack(colors: [.blue, .white, .grey, .olive])
-        let bottomStack = stack(colors: [.green, .orange, .pink, .purple])
+        let verticalStack = UIStackView(arrangedSubviews: [
+            buttonRow(colors: [.blue, .white, .grey, .olive]),
+            buttonRow(colors: [.green, .orange, .pink, .purple]),
+        ])
+        verticalStack.axis = .vertical
+        verticalStack.alignment = .center
+        verticalStack.spacing = spacing
 
-        let view = UIView()
-        view.addSubview(topStack)
-        view.addSubview(bottomStack)
-
-        topStack.autoPinEdges(toSuperviewEdgesExcludingEdge: .bottom)
-        topStack.autoPinEdge(.bottom, to: .top, of: bottomStack, withOffset: -26)
-        bottomStack.autoPinEdges(toSuperviewEdgesExcludingEdge: .top)
-
-        return view
+        return verticalStack
     }
 
     override func viewDidLoad() {
@@ -146,6 +142,13 @@ class UsernameLinkQRCodeColorPickerViewController: OWSTableViewController2 {
         colorPickerDelegate?.didDismissPresentedSheet()
     }
 
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) {
+            reloadTableContents()
+        }
+    }
+
     private func buildTableContents() {
         let section = OWSTableSection(items: [
             .itemWrappingView(
@@ -157,21 +160,23 @@ class UsernameLinkQRCodeColorPickerViewController: OWSTableViewController2 {
                     // The QR code view has a fixed width, so wrap it in a view
                     // that can stretch.
                     let wrapper = UIView()
+                    qrCodeView.translatesAutoresizingMaskIntoConstraints = false
                     wrapper.addSubview(qrCodeView)
-
-                    qrCodeView.autoPinEdge(toSuperviewEdge: .top)
-                    qrCodeView.autoPinEdge(toSuperviewEdge: .bottom)
-                    qrCodeView.autoHCenterInSuperview()
-
+                    NSLayoutConstraint.activate([
+                        qrCodeView.topAnchor.constraint(equalTo: wrapper.topAnchor),
+                        qrCodeView.leadingAnchor.constraint(greaterThanOrEqualTo: wrapper.leadingAnchor),
+                        qrCodeView.centerXAnchor.constraint(equalTo: wrapper.centerXAnchor),
+                        qrCodeView.bottomAnchor.constraint(equalTo: wrapper.bottomAnchor),
+                    ])
                     return wrapper
                 },
-                margins: UIEdgeInsets(top: 20, leading: 32, bottom: 24, trailing: 32),
+                margins: UIEdgeInsets(top: 20, leading: 16, bottom: 24, trailing: 16),
             ),
             .itemWrappingView(
                 viewBlock: { [weak self] in
                     self?.buildColorOptionsView()
                 },
-                margins: UIEdgeInsets(top: 24, leading: 36, bottom: 16, trailing: 36),
+                margins: UIEdgeInsets(top: 24, leading: 16, bottom: 16, trailing: 16),
             ),
         ])
 
@@ -199,79 +204,74 @@ class UsernameLinkQRCodeColorPickerViewController: OWSTableViewController2 {
         currentColor = selectedColor
         reloadTableContents()
     }
-}
 
-// MARK: - ColorOptionButton
+    // MARK: - ColorOptionButton
 
-private extension UsernameLinkQRCodeColorPickerViewController {
     /// Represents a single color that can be selected by the user.
-    class ColorOptionButton: UIButton {
+    private class ColorOptionButton: UIButton {
         private let size: CGFloat
         private let color: UIColor
-
-        private let onTap: () -> Void
 
         init(
             size: CGFloat,
             color: UIColor,
-            selected: Bool,
-            onTap: @escaping () -> Void,
+            isSelected: Bool,
+            primaryAction: UIAction,
         ) {
             self.size = size
             self.color = color
-            self.onTap = onTap
 
             super.init(frame: .zero)
 
-            setImage(selected: selected)
+            automaticallyUpdatesConfiguration = false
 
-            ows_adjustsImageWhenHighlighted = false
-            autoPinToSquareAspectRatio()
-            autoSetDimension(.width, toSize: size)
+            // Make sure button always stays circular.
+            translatesAutoresizingMaskIntoConstraints = false
+            NSLayoutConstraint.activate([widthAnchor.constraint(equalTo: heightAnchor)])
 
-            addAction(
-                UIAction { [weak self] _ in self?.didTap() },
-                for: .primaryActionTriggered,
-            )
+            var config = UIButton.Configuration.plain()
+            config.contentInsets = .zero
+            configuration = config
+
+            updateImage(isSelected: isSelected)
+
+            addAction(primaryAction, for: .primaryActionTriggered)
+
+            if isSelected {
+                accessibilityTraits.insert(.selected)
+            }
         }
 
         required init?(coder: NSCoder) { owsFail("Not implemented!") }
 
-        override var frame: CGRect {
-            didSet { layer.cornerRadius = width / 2 }
-        }
+        override var intrinsicContentSize: CGSize { .square(size) }
 
-        private func setImage(selected: Bool) {
+        private func updateImage(isSelected: Bool) {
             let image: UIImage = {
-                if selected {
-                    return Self.drawSelectedImage(
-                        color: color.cgColor,
-                        outerCircleColor: Theme.isDarkThemeEnabled ? .white : .black,
+                if isSelected {
+                    Self.drawSelectedImage(
+                        color: color,
+                        outerCircleColor: UIColor.Signal.label,
                         size: .square(size),
                     )
                 } else {
-                    return Self.drawUnselectedImage(
-                        color: color.cgColor,
+                    Self.drawUnselectedImage(
+                        color: color,
                         size: .square(size),
                     )
                 }
             }()
-
-            setImage(image, for: .normal)
-        }
-
-        private func didTap() {
-            onTap()
+            configuration?.background.image = image
         }
 
         // MARK: Image drawing
 
         /// A colored circle with a dimmed border.
         private static func drawUnselectedImage(
-            color: CGColor,
+            color: UIColor,
             size: CGSize,
         ) -> UIImage {
-            return UIGraphicsImageRenderer(size: size).image { uiContext in
+            UIGraphicsImageRenderer(size: size).image { uiContext in
                 drawColoredCircleWithBorder(
                     cgContext: uiContext.cgContext,
                     color: color,
@@ -282,16 +282,16 @@ private extension UsernameLinkQRCodeColorPickerViewController {
 
         /// A colored circle with a dimmed border, inset within an outer circle.
         private static func drawSelectedImage(
-            color: CGColor,
-            outerCircleColor: CGColor,
+            color: UIColor,
+            outerCircleColor: UIColor,
             size: CGSize,
         ) -> UIImage {
-            return UIGraphicsImageRenderer(size: size).image { uiContext in
+            UIGraphicsImageRenderer(size: size).image { uiContext in
                 let rect = CGRect(origin: .zero, size: size)
 
                 let cgContext = uiContext.cgContext
 
-                cgContext.setStrokeColor(outerCircleColor)
+                cgContext.setStrokeColor(outerCircleColor.cgColor)
                 cgContext.strokeEllipse(fittingIn: rect, width: 3)
 
                 drawColoredCircleWithBorder(
@@ -306,10 +306,10 @@ private extension UsernameLinkQRCodeColorPickerViewController {
         /// context.
         private static func drawColoredCircleWithBorder(
             cgContext: CGContext,
-            color: CGColor,
+            color: UIColor,
             rect: CGRect,
         ) {
-            cgContext.setFillColor(color)
+            cgContext.setFillColor(color.cgColor)
             cgContext.fillEllipse(in: rect)
 
             cgContext.setStrokeColor(.black_alpha12)

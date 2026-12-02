@@ -10,16 +10,6 @@
 
 @implementation UIButton (DeprecationWorkaround)
 
-- (BOOL)ows_adjustsImageWhenHighlighted
-{
-    return self.adjustsImageWhenHighlighted;
-}
-
-- (void)ows_setAdjustsImageWhenHighlighted:(BOOL)adjustsImageWhenHighlighted
-{
-    self.adjustsImageWhenHighlighted = adjustsImageWhenHighlighted;
-}
-
 - (UIEdgeInsets)ows_contentEdgeInsets
 {
     return self.contentEdgeInsets;

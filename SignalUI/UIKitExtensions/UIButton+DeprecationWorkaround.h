@@ -9,8 +9,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface UIButton (DeprecationWorkaround)
 
-@property (nonatomic, setter=ows_setAdjustsImageWhenHighlighted:) BOOL ows_adjustsImageWhenHighlighted;
-
 @property (nonatomic, setter=ows_setContentEdgeInsets:) UIEdgeInsets ows_contentEdgeInsets;
 @property (nonatomic, setter=ows_setImageEdgeInsets:) UIEdgeInsets ows_imageEdgeInsets;
 
