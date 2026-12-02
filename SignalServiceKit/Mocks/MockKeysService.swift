@@ -20,6 +20,16 @@ final class MockKeysService: AuthKeysService {
         return try await getPreKeyCountMocks.update(block: { $0.removeFirst() })()
     }
 
+    typealias GetPreKeysMock = (_ target: ServiceId, _ device: DeviceSpecifier) async throws -> (IdentityKey, [LibSignalClient.PreKeyBundle])
+    let getPreKeysMocks = AtomicValue<[GetPreKeysMock]>([], lock: UnfairLock())
+    func addGetPreKeysMock(_ mock: @escaping GetPreKeysMock) {
+        getPreKeysMocks.update(block: { $0.append(mock) })
+    }
+
+    func getPreKeys(for target: ServiceId, device: DeviceSpecifier) async throws -> (IdentityKey, [LibSignalClient.PreKeyBundle]) {
+        return try await getPreKeysMocks.update(block: { $0.removeFirst() })(target, device)
+    }
+
     typealias SetOneTimeEcPreKeysMock = (_ identity: ServiceIdKind, _ preKeys: [PublicEcPreKey]) async throws -> Void
     let setOneTimeEcPreKeysMocks = AtomicValue<[SetOneTimeEcPreKeysMock]>([], lock: UnfairLock())
     func addSetOneTimeEcPreKeysMock(_ mock: @escaping SetOneTimeEcPreKeysMock) {
