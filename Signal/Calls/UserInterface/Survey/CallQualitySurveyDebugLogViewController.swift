@@ -3,16 +3,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
 
-import Combine
 import SignalServiceKit
 import SignalUI
 
-final class SurveyDebugLogViewController: CallQualitySurveySheetViewController {
-    private var sizeChangeSubscription: AnyCancellable?
+final class SurveyDebugLogViewController: NavTableSheetViewController {
+    private let minimumBottomInsetIncludingSafeArea: CGFloat = 24
 
-    override var stackViewInsets: UIEdgeInsets { .init(hMargin: 16, vMargin: 0) }
-
-    private let tableViewController = OWSTableViewController2()
+    private var sheetNav: CallQualitySurveyNavigationController? {
+        navigationController as? CallQualitySurveyNavigationController
+    }
 
     private var shouldSubmitDebugLogs = true
     private var logs: DebugLogs
@@ -25,11 +24,6 @@ final class SurveyDebugLogViewController: CallQualitySurveySheetViewController {
         super.init()
     }
 
-    @MainActor
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
     override func viewDidLoad() {
         super.viewDidLoad()
 
@@ -37,21 +31,6 @@ final class SurveyDebugLogViewController: CallQualitySurveySheetViewController {
             "CALL_QUALITY_SURVEY_DEBUG_LOG_TITLE",
             comment: "Title for the debug log sharing screen in the call quality survey",
         )
-
-        let headerLabel = createHeaderView()
-        let headerContainer = UIView()
-        headerContainer.addSubview(headerLabel)
-        headerLabel.autoPinEdgesToSuperviewEdges(with: .init(hMargin: 36, vMargin: 0))
-        stackView.addArrangedSubview(headerContainer)
-
-        // The table view is sized to its content and scrolls with the rest of
-        // the sheet's stack view.
-        tableViewController.backgroundStyle = .none
-        tableViewController.tableView.isScrollEnabled = false
-        addChild(tableViewController)
-        let tableViewHeight = tableViewController.view.autoSetDimension(.height, toSize: 0)
-        stackView.addArrangedSubview(tableViewController.view)
-        tableViewController.didMove(toParent: self)
 
         let section = OWSTableSection(
             title: nil,
@@ -70,10 +49,13 @@ final class SurveyDebugLogViewController: CallQualitySurveySheetViewController {
                 ),
             ],
         )
+        section.customHeaderView = createHeaderView()
         section.customFooterView = createFooterView()
 
-        tableViewController.setContents(OWSTableContents(sections: [section]))
+        setContents(OWSTableContents(sections: [section]))
+    }
 
+    override func bottomFooter() -> UIView? {
         let continueButton = UIButton(primaryAction: .init { [weak self] _ in
             self?.submit()
         })
@@ -81,25 +63,35 @@ final class SurveyDebugLogViewController: CallQualitySurveySheetViewController {
             "CALL_QUALITY_SURVEY_SUBMIT_BUTTON",
             comment: "Button text to submit the call quality survey",
         ))
-        let buttonContainer = UIView()
-        buttonContainer.addSubview(continueButton)
-        continueButton.autoPinEdgesToSuperviewEdges(with: .init(hMargin: 12, vMargin: 0))
-        stackView.addArrangedSubview(buttonContainer)
 
-        let tableView = tableViewController.tableView
-        sizeChangeSubscription = tableView
-            .publisher(for: \.contentSize)
-            .removeDuplicates()
-            .sink { [weak tableView] contentSize in
-                guard let tableView else { return }
-                tableViewHeight.constant = contentSize.height + tableView.contentInset.totalHeight
-            }
+        let footer = UIView()
+        footer.addSubview(continueButton)
+        continueButton.translatesAutoresizingMaskIntoConstraints = false
+
+        let preferredBottom = continueButton.bottomAnchor.constraint(equalTo: footer.bottomAnchor)
+        preferredBottom.priority = .defaultLow
+
+        NSLayoutConstraint.activate([
+            continueButton.topAnchor.constraint(equalTo: footer.topAnchor, constant: 16),
+            continueButton.leadingAnchor.constraint(equalTo: footer.layoutMarginsGuide.leadingAnchor, constant: 12),
+            continueButton.trailingAnchor.constraint(equalTo: footer.layoutMarginsGuide.trailingAnchor, constant: -12),
+            continueButton.bottomAnchor.constraint(lessThanOrEqualTo: footer.safeAreaLayoutGuide.bottomAnchor),
+            continueButton.bottomAnchor.constraint(
+                lessThanOrEqualTo: footer.bottomAnchor,
+                constant: -minimumBottomInsetIncludingSafeArea,
+            ),
+            preferredBottom,
+        ])
+        return footer
     }
 
     private func createHeaderView() -> UIView {
         let textView = LinkingTextView { [weak self] in
             self?.showDiagnosticsPreview()
         }
+        let container = UIView()
+        container.addSubview(textView)
+        textView.autoPinEdgesToSuperviewEdges(with: .init(top: 0, leading: 20, bottom: 16, trailing: 20))
         textView.attributedText = OWSLocalizedString(
             "CALL_QUALITY_SURVEY_DEBUG_LOG_HEADER",
             comment: "Header text explaining the purpose of sharing debug logs in the call quality survey. The text inside the <link> tags is tappable for viewing the diagnostic information.",
@@ -110,7 +102,7 @@ final class SurveyDebugLogViewController: CallQualitySurveySheetViewController {
             .alignment(.center),
             .xmlRules([.style("link", .init(.link(.Support.generic)))]),
         )
-        return textView
+        return container
     }
 
     private func createFooterView() -> UIView {
