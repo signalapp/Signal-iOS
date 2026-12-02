@@ -1576,7 +1576,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
 
             block(tx)
 
-            if accountIdentity.localIdentifiers.hasPhoneNumber {
+            if authedAccount.localIdentifiers.hasPhoneNumber {
                 // Regardless of whether or not we're going to use a PIN, we want to
                 // reconcile all enclaves. If we are switching devices, the prior device
                 // may have stored something, and we want to ensure we delete or update it.
