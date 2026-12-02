@@ -591,7 +591,8 @@ struct ConversationHeaderBuilder {
         }
 
         var config = UIButton.Configuration.plain()
-        config.attributedTitle = AttributedString(title.styled(with: .alignment(.center)))
+        config.attributedTitle = AttributedString(title)
+        config.titleAlignment = .center
         config.titleLineBreakMode = .byWordWrapping
         let action = UIAction { [weak delegate] _ in
             delegate?.didTapThreadName()
@@ -627,11 +628,24 @@ struct ConversationHeaderBuilder {
         }
 
         if isSystemContact {
-            let contactIcon = SignalSymbol.personCircle.attributedString(
-                dynamicTypeBaseSize: 20,
-                weight: .bold,
-                leadingCharacter: .nonBreakingSpace,
+            let contactIcon = NSMutableAttributedString(
+                attributedString: SignalSymbol.personCircle.attributedString(
+                    dynamicTypeBaseSize: 20,
+                    weight: .bold,
+                    leadingCharacter: .nonBreakingSpace,
+                    attributes: [.foregroundColor: UIColor.Signal.label],
+                ),
             )
+            // `personCircle`'s isn't at the bottom of the circle -
+            // move the symbol up a little to make it look vertically aligned.
+            if let symbolFont = contactIcon.attributes(at: 0, effectiveRange: nil)[.font] as? UIFont {
+                let baselineOffset = (font.capHeight - symbolFont.capHeight) / 2
+                contactIcon.addAttribute(
+                    .baselineOffset,
+                    value: baselineOffset,
+                    range: NSRange(location: 0, length: contactIcon.length),
+                )
+            }
             attributedString.append(contactIcon)
         }
 
