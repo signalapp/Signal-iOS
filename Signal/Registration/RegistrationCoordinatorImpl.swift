@@ -279,7 +279,6 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
 
         switch method {
         case .declined:
-            inMemoryState.hasSkippedRestoreFromMessageBackup = true
             inMemoryState.shouldRestoreSVRMasterKeyAfterRegistration = true
             inMemoryState.needsToAskForDeviceTransfer = false
             deps.db.write { tx in
@@ -289,7 +288,6 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 }
             }
         case .deviceTransfer:
-            inMemoryState.hasSkippedRestoreFromMessageBackup = true
             inMemoryState.needsToAskForDeviceTransfer = false
             deps.db.write { tx in
                 updatePersistedState(tx) {
@@ -298,7 +296,6 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 }
             }
         case .remote:
-            inMemoryState.hasSkippedRestoreFromMessageBackup = false
             inMemoryState.needsToAskForDeviceTransfer = false
             deps.db.write { tx in
                 updatePersistedState(tx) {
@@ -307,7 +304,6 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 }
             }
         case .local(let fileUrl):
-            inMemoryState.hasSkippedRestoreFromMessageBackup = false
             inMemoryState.needsToAskForDeviceTransfer = false
             deps.db.write { tx in
                 updatePersistedState(tx) {
@@ -1042,7 +1038,6 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
 
         // Message Backup state
         var backupRestoreState: BackupRestoreState = .none
-        var hasSkippedRestoreFromMessageBackup = false
 
         // Once we have our SVR master key locally,
         // we can restore profile info from storage service.
