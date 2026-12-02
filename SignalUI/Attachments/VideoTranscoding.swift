@@ -123,8 +123,7 @@ enum VideoTranscoding {
         logger.info("copying metadata: \(metadataKeys)")
 
         guard
-            let videoTrack = try await TrackPipe(
-                trackType: .video,
+            let videoTrack = try await TrackPipe.video(
                 settings: settings,
                 asset: asset,
                 reader: reader,
@@ -134,8 +133,7 @@ enum VideoTranscoding {
             throw OWSGenericError("Missing video track!")
         }
 
-        let audioTrack = try await TrackPipe(
-            trackType: .audio,
+        let audioTrack = try await TrackPipe.audio(
             settings: settings,
             asset: asset,
             reader: reader,
@@ -497,42 +495,13 @@ enum VideoTranscoding {
         private let trackReaderOutput: AVAssetReaderTrackOutput
         private let trackWriterInput: AVAssetWriterInput
 
-        enum TrackType {
-            case audio
-            case video
-
-            func mediaType() -> AVMediaType {
-                switch self {
-                case .audio:
-                    .audio
-                case .video:
-                    .video
-                }
-            }
-        }
-
-        init?(
-            trackType: TrackType,
-            settings: Settings,
-            asset: AVAsset,
+        private init(
+            track: AVAssetTrack,
+            readerSettings: [String: Any],
+            trackWriterInput: AVAssetWriterInput,
             reader: AVAssetReader,
             writer: AVAssetWriter,
-        ) async throws {
-            let tracks = try await asset.loadTracks(withMediaType: trackType.mediaType())
-            guard let track = try await Self.bestTrack(tracks) else {
-                return nil
-            }
-            VideoTranscoding.logger.info("using \(trackType) track \(track.trackID)")
-
-            let readerSettings: [String: Any]?
-            switch trackType {
-            case .video:
-                readerSettings = [
-                    String(kCVPixelBufferPixelFormatTypeKey): kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange,
-                ]
-            case .audio:
-                readerSettings = [AVFormatIDKey: kAudioFormatLinearPCM]
-            }
+        ) {
             let trackReaderOutput = AVAssetReaderTrackOutput(
                 track: track,
                 outputSettings: readerSettings,
@@ -540,82 +509,6 @@ enum VideoTranscoding {
             trackReaderOutput.alwaysCopiesSampleData = false
             reader.add(trackReaderOutput)
 
-            let trackWriterInput: AVAssetWriterInput
-            switch trackType {
-            case .video:
-                let (size, transform, timeScale) = try await track.load(
-                    .naturalSize,
-                    .preferredTransform,
-                    .naturalTimeScale,
-                )
-
-                guard
-                    size.width.isFinite, size.width > 0,
-                    size.height.isFinite, size.height > 0
-                else {
-                    throw OWSGenericError("invalid video track size \(size)")
-                }
-                let maxDim = max(size.width, size.height)
-                let outputSize: CGSize
-                if maxDim <= settings.maxResolution {
-                    outputSize = size
-                } else {
-                    // TODO: WebRTC tries to make this a low-weight fraction for cleaner scaling.
-                    let factor = settings.maxResolution / maxDim
-                    outputSize = size * factor
-                }
-
-                // Round to the nearest even dimension ourselves; otherwise
-                // AVFoundation rounds down on our behalf and may skew the
-                // aspect ratio.
-                func roundedToEven(_ dimension: CGFloat) -> Int {
-                    max(2, Int((dimension / 2).rounded()) * 2)
-                }
-
-                let outputWidth = roundedToEven(outputSize.width)
-                let outputHeight = roundedToEven(outputSize.height)
-                VideoTranscoding.logger.info(
-                    "video output: \(outputWidth)x\(outputHeight), "
-                        + "\(settings.videoMegabitsPerSecond) Mbps, timeScale: \(timeScale)",
-                )
-
-                trackWriterInput = AVAssetWriterInput(
-                    mediaType: .video,
-                    outputSettings: [
-                        AVVideoCodecKey: AVVideoCodecType.h264,
-                        AVVideoWidthKey: outputWidth,
-                        AVVideoHeightKey: outputHeight,
-                        AVVideoCompressionPropertiesKey: [
-                            AVVideoAverageBitRateKey: settings.videoMegabitsPerSecond * 1_000_000.0,
-                            // These settings are subject to tweaking
-                            AVVideoProfileLevelKey: AVVideoProfileLevelH264BaselineAutoLevel,
-                        ],
-                        // Force rec.709 (we might want to enable HDR at higher bitrates, but we'll set that option later)
-                        AVVideoColorPropertiesKey: [
-                            AVVideoColorPrimariesKey: AVVideoColorPrimaries_ITU_R_709_2,
-                            AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2,
-                            AVVideoTransferFunctionKey: AVVideoTransferFunction_ITU_R_709_2,
-                        ],
-                        // AVVideoCompressionPropertiesKey can let us specify lower level properties
-                    ],
-                    sourceFormatHint: nil,
-                )
-                trackWriterInput.transform = transform
-                trackWriterInput.mediaTimeScale = timeScale
-            case .audio:
-                trackWriterInput = AVAssetWriterInput(
-                    mediaType: .audio,
-                    outputSettings: [
-                        AVFormatIDKey: kAudioFormatMPEG4AAC, // TODO: do we want high efficiency AAC?
-                        AVEncoderAudioQualityKey: AVAudioQuality.medium.rawValue,
-                        // We could choose 48 kHz instead. 44.1 kHz is going to be smaller tho
-                        AVSampleRateKey: 44_100,
-                        AVNumberOfChannelsKey: 2,
-                        AVEncoderBitRateKey: settings.audioKilobitsPerSecond * 1_000.0,
-                    ],
-                    sourceFormatHint: nil,
-                )
-            }
             trackWriterInput.expectsMediaDataInRealTime = false
             writer.add(trackWriterInput)
 
@@ -623,6 +516,180 @@ enum VideoTranscoding {
             self.writer = writer
             self.trackReaderOutput = trackReaderOutput
             self.trackWriterInput = trackWriterInput
+        }
+
+        // MARK: -
+
+        static func video(
+            settings: Settings,
+            asset: AVAsset,
+            reader: AVAssetReader,
+            writer: AVAssetWriter,
+        ) async throws -> TrackPipe? {
+            let tracks = try await asset.loadTracks(withMediaType: .video)
+            guard let track = try await bestTrack(tracks) else {
+                return nil
+            }
+            VideoTranscoding.logger.info("using video track \(track.trackID)")
+
+            let (size, transform, timeScale) = try await track.load(
+                .naturalSize,
+                .preferredTransform,
+                .naturalTimeScale,
+            )
+
+            guard
+                size.width.isFinite, size.width > 0,
+                size.height.isFinite, size.height > 0
+            else {
+                throw OWSGenericError("invalid video track size \(size)")
+            }
+            let maxDim = max(size.width, size.height)
+            let outputSize: CGSize
+            if maxDim <= settings.maxResolution {
+                outputSize = size
+            } else {
+                // TODO: WebRTC tries to make this a low-weight fraction for cleaner scaling.
+                let factor = settings.maxResolution / maxDim
+                outputSize = size * factor
+            }
+
+            // Round to the nearest even dimension ourselves; otherwise
+            // AVFoundation rounds down on our behalf and may skew the
+            // aspect ratio.
+            func roundedToEven(_ dimension: CGFloat) -> Int {
+                max(2, Int((dimension / 2).rounded()) * 2)
+            }
+
+            let outputWidth = roundedToEven(outputSize.width)
+            let outputHeight = roundedToEven(outputSize.height)
+            VideoTranscoding.logger.info(
+                "video output: \(outputWidth)x\(outputHeight), "
+                    + "\(settings.videoMegabitsPerSecond) Mbps, timeScale: \(timeScale)",
+            )
+
+            let trackWriterInput = AVAssetWriterInput(
+                mediaType: .video,
+                outputSettings: [
+                    AVVideoCodecKey: AVVideoCodecType.h264,
+                    AVVideoWidthKey: outputWidth,
+                    AVVideoHeightKey: outputHeight,
+                    AVVideoCompressionPropertiesKey: [
+                        AVVideoAverageBitRateKey: settings.videoMegabitsPerSecond * 1_000_000.0,
+                        // These settings are subject to tweaking
+                        AVVideoProfileLevelKey: AVVideoProfileLevelH264BaselineAutoLevel,
+                    ],
+                    // Force rec.709 (we might want to enable HDR at higher bitrates, but we'll set that option later)
+                    AVVideoColorPropertiesKey: [
+                        AVVideoColorPrimariesKey: AVVideoColorPrimaries_ITU_R_709_2,
+                        AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2,
+                        AVVideoTransferFunctionKey: AVVideoTransferFunction_ITU_R_709_2,
+                    ],
+                    // AVVideoCompressionPropertiesKey can let us specify lower level properties
+                ],
+                sourceFormatHint: nil,
+            )
+            trackWriterInput.transform = transform
+            trackWriterInput.mediaTimeScale = timeScale
+
+            return TrackPipe(
+                track: track,
+                readerSettings: [
+                    String(kCVPixelBufferPixelFormatTypeKey): kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange,
+                ],
+                trackWriterInput: trackWriterInput,
+                reader: reader,
+                writer: writer,
+            )
+        }
+
+        static func audio(
+            settings: Settings,
+            asset: AVAsset,
+            reader: AVAssetReader,
+            writer: AVAssetWriter,
+        ) async throws -> TrackPipe? {
+            let tracks = try await asset.loadTracks(withMediaType: .audio)
+            guard let preferredTrack = try await bestTrack(tracks) else {
+                return nil
+            }
+
+            // If nothing is transcodable, we'll use the preferred track; which
+            // is likely doomed to fail in AVFoundation when we transcode.
+            let transcodableTrack = try await transcodableAudioTrack(preferredTrack: preferredTrack)
+            let track = transcodableTrack ?? preferredTrack
+            if track.trackID == preferredTrack.trackID {
+                VideoTranscoding.logger.info("using audio track \(track.trackID)")
+            } else {
+                VideoTranscoding.logger.info(
+                    "using audio track \(track.trackID), a fallback for \(preferredTrack.trackID)",
+                )
+            }
+
+            let trackWriterInput = AVAssetWriterInput(
+                mediaType: .audio,
+                outputSettings: [
+                    AVFormatIDKey: kAudioFormatMPEG4AAC, // TODO: do we want high efficiency AAC?
+                    AVEncoderAudioQualityKey: AVAudioQuality.medium.rawValue,
+                    // We could choose 48 kHz instead. 44.1 kHz is going to be smaller tho
+                    AVSampleRateKey: 44_100,
+                    AVNumberOfChannelsKey: outputAudioChannelCount,
+                    AVEncoderBitRateKey: settings.audioKilobitsPerSecond * 1_000.0,
+                ],
+                sourceFormatHint: nil,
+            )
+
+            return TrackPipe(
+                track: track,
+                readerSettings: [AVFormatIDKey: kAudioFormatLinearPCM],
+                trackWriterInput: trackWriterInput,
+                reader: reader,
+                writer: writer,
+            )
+        }
+
+        private static let outputAudioChannelCount = 2
+
+        /// Follows `.audioFallback` associations from `preferredTrack` until we
+        /// find a track our encoder can accept. Returns `preferredTrack` if
+        /// possible.
+        ///
+        /// For example, follows a Spatial Audio track (4 channels, which we
+        /// fail to write) to its stereo counterpart (2 channels, which works).
+        ///
+        /// - Note: a returned fallback audio track may be `.isEnabled: false`.
+        private static func transcodableAudioTrack(
+            preferredTrack: AVAssetTrack,
+        ) async throws -> AVAssetTrack? {
+            var visitedTrackIds = Set<CMPersistentTrackID>()
+            var candidates = [preferredTrack]
+
+            while !candidates.isEmpty {
+                let candidate = candidates.removeFirst()
+                guard visitedTrackIds.insert(candidate.trackID).inserted else {
+                    continue
+                }
+
+                let isDecodable: Bool
+                let formats: [CMFormatDescription]
+                (isDecodable, formats) = try await candidate.load(.isDecodable, .formatDescriptions)
+
+                let channelCounts: [UInt32] = formats.compactMap { format in
+                    let description = CMAudioFormatDescriptionGetStreamBasicDescription(format)
+                    return description?.pointee.mChannelsPerFrame
+                }
+
+                if
+                    isDecodable,
+                    channelCounts.allSatisfy({ Int($0) <= outputAudioChannelCount })
+                {
+                    return candidate
+                }
+
+                candidates += try await candidate.loadAssociatedTracks(ofType: .audioFallback)
+            }
+
+            return nil
         }
 
         /// Choose the track with the most sample data.
@@ -645,6 +712,8 @@ enum VideoTranscoding {
             }
             return winner
         }
+
+        // MARK: -
 
         enum CopyResult {
             case finished
