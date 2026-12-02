@@ -462,8 +462,7 @@ class ProvisioningController: NSObject {
                                 self.provisioningDidComplete(from: viewController)
                                 return
                             } else {
-                                // Crash if this fails; things have gone horribly wrong.
-                                try! await linkAndSyncError.restartProvisioning()
+                                await linkAndSyncError.restartProvisioning()
                                 await self.resetBackToQrCodeController(
                                     from: viewController,
                                     navigationController: navigationController,
@@ -668,8 +667,7 @@ class ProvisioningController: NSObject {
             ) { _ in
                 UIApplication.shared.open(TSConstants.appStoreUrl)
                 Task { @MainActor in
-                    // Crash if this fails; things have gone horribly wrong.
-                    try! await error.restartProvisioning()
+                    await error.restartProvisioning()
                     await self.resetBackToQrCodeController(
                         from: viewController,
                         navigationController: navigationController,
@@ -698,8 +696,7 @@ class ProvisioningController: NSObject {
         case .contactSupport:
             retryActionSheet.addAction(ActionSheetAction(title: CommonStrings.contactSupport) { _ in
                 Task { @MainActor in
-                    // Crash if this fails; things have gone horribly wrong.
-                    try! await error.restartProvisioning()
+                    await error.restartProvisioning()
                     await self.resetBackToQrCodeController(
                         from: viewController,
                         navigationController: navigationController,
@@ -729,8 +726,7 @@ class ProvisioningController: NSObject {
         case .restartProvisioning:
             retryActionSheet.addAction(ActionSheetAction(title: CommonStrings.retryButton) { _ in
                 Task { @MainActor in
-                    // Crash if this fails; things have gone horribly wrong.
-                    try! await error.restartProvisioning()
+                    await error.restartProvisioning()
                     await self.resetBackToQrCodeController(
                         from: viewController,
                         navigationController: navigationController,

@@ -152,10 +152,16 @@ class ProvisioningCoordinatorImpl: ProvisioningCoordinator {
             )
         }
 
-        func restartProvisioning() async throws {
-            try await provisioningCoordinator.undoVerifyAndLinkOnServer(
-                authedAccount: provisioningResult.authedAccount,
-            )
+        func restartProvisioning() async {
+            do {
+                try await Retry.performWithBackoff(maxAttempts: 3) {
+                    try await provisioningCoordinator.undoVerifyAndLinkOnServer(
+                        authedAccount: provisioningResult.authedAccount,
+                    )
+                }
+            } catch {
+                Logger.warn("continuing despite error unlinking device: \(error)")
+            }
         }
     }
 
@@ -434,15 +440,11 @@ class ProvisioningCoordinatorImpl: ProvisioningCoordinator {
         )
     }
 
-    private func undoVerifyAndLinkOnServer(authedAccount: AuthedAccount.Explicit) async throws(CompleteProvisioningError) {
-        do {
-            try await registrationStateChangeManager.unlinkLocalDevice(
-                localDeviceId: .valid(authedAccount.deviceId),
-                auth: authedAccount.chatServiceAuth,
-            )
-        } catch {
-            throw .genericError(error)
-        }
+    private func undoVerifyAndLinkOnServer(authedAccount: AuthedAccount.Explicit) async throws {
+        try await registrationStateChangeManager.unlinkLocalDevice(
+            localDeviceId: .valid(authedAccount.deviceId),
+            auth: authedAccount.chatServiceAuth,
+        )
     }
 
     // MARK: - Helpers
