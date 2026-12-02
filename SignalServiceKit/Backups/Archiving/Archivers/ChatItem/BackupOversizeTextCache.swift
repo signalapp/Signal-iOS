@@ -365,12 +365,7 @@ class BackupArchiveInlinedOversizeTextArchiver {
         var finished = false
         while !finished {
             finished = await self.finishRestoringOversizedTextAttachmentBatch()
-            if let progressSource {
-                let remainingUnitCount = progressSource.totalUnitCount - progressSource.completedUnitCount
-                if remainingUnitCount > 0 {
-                    progressSource.incrementCompletedUnitCount(by: min(remainingUnitCount, UInt64(Self.batchCount)))
-                }
-            }
+            progressSource?.incrementCompletedUnitCount(by: UInt64(Self.batchCount))
         }
     }
 
