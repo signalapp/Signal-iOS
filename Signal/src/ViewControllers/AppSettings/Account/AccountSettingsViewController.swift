@@ -879,7 +879,6 @@ class AccountSettingsViewController: OWSTableViewController2 {
             }
             guard
                 let localE164 = E164(registeredState.localIdentifiers.phoneNumber),
-                let authToken = tsAccountManager.storedServerAuthToken(tx: transaction),
                 let localDeviceId = tsAccountManager.storedDeviceId(tx: transaction).ifValid
             else {
                 return .disallowed
@@ -887,7 +886,6 @@ class AccountSettingsViewController: OWSTableViewController2 {
 
             return .allowed(RegistrationMode.ChangeNumberParams(
                 oldE164: localE164,
-                oldAuthToken: authToken,
                 localAci: registeredState.localIdentifiers.aci,
                 localDeviceId: localDeviceId,
             ))

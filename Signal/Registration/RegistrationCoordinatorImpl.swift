@@ -864,6 +864,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
 
         let authedAccount = _authedAccount(
             accountIdentity: persistedState.accountIdentity.owsFailUnwrap("must exist"),
+            accountState: persistedState.accountState,
         )
 
         updatePhoneNumberDiscoverability(phoneNumberDiscoverability, authedAccount: authedAccount)
@@ -885,6 +886,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
 
         let authedAccount = _authedAccount(
             accountIdentity: persistedState.accountIdentity.owsFailUnwrap("must exist"),
+            accountState: persistedState.accountState,
         )
 
         inMemoryState.pendingProfileInfo = (givenName: givenName, familyName: familyName, avatarData: avatarData)
@@ -3867,7 +3869,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         }
 
         let accountState = persistedState.accountState
-        let authedAccount = _authedAccount(accountIdentity: accountIdentity)
+        let authedAccount = _authedAccount(accountIdentity: accountIdentity, accountState: accountState)
 
         if !inMemoryState.hasOpenedConnection {
             await deps.registrationWebSocketManager.acquireRestrictedWebSocket(chatServiceAuth: authedAccount.chatServiceAuth)
@@ -3888,7 +3890,12 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
 
         let isBackup = persistedState.restoreMethod?.isBackup == true
 
-        let mightHaveDataInSvr = accountIdentity.hasPreviouslyUsedSVR
+        let mightHaveDataInSvr: Bool
+        if let accountState {
+            mightHaveDataInSvr = accountState.storageCapable
+        } else {
+            mightHaveDataInSvr = accountIdentity.deprecatedHasPreviouslyUsedSVR.owsFailUnwrap("must exist")
+        }
 
         // This step is here to attempt to restore the PIN after an SMS-based registration, and then possibly
         // restore from storage service. If the user is attempting a backup restore, skip restoring from
@@ -4042,12 +4049,18 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         return .done
     }
 
-    private func _authedAccount(accountIdentity: AccountIdentity) -> AuthedAccount.Explicit {
+    private func _authedAccount(accountIdentity: AccountIdentity, accountState: AccountState?) -> AuthedAccount.Explicit {
+        let authPassword: String
+        if let accountState {
+            authPassword = accountState.authPassword
+        } else {
+            authPassword = accountIdentity.deprecatedAuthPassword.owsFailUnwrap("must exist")
+        }
         return AuthedAccount.Explicit(
             aci: accountIdentity.localIdentifiers.aci,
             accountType: accountIdentity.localIdentifiers.accountType,
             deviceId: .primary,
-            authPassword: accountIdentity.authPassword,
+            authPassword: authPassword,
         )
     }
 
@@ -4674,13 +4687,13 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         )
         let accountIdentity = AccountIdentity(
             localIdentifiers: accountIdentityResponse.localIdentifiers,
-            authPassword: authToken,
-            hasPreviouslyUsedSVR: accountIdentityResponse.storageCapable,
         )
         let accountState = AccountState(
             aciIdentity: AccountState.SignalProtocolIdentity(registrationIdentity: aciIdentity),
             pniIdentity: pniIdentity.map { AccountState.SignalProtocolIdentity(registrationIdentity: $0) },
+            authPassword: authToken,
             fetchesMessages: isManualMessageFetchEnabled,
+            storageCapable: accountIdentityResponse.storageCapable,
         )
         return (accountIdentity, accountState)
     }
@@ -4718,8 +4731,6 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             )
             return AccountIdentity(
                 localIdentifiers: accountIdentityResponse.localIdentifiers,
-                authPassword: changeNumberState.oldAuthToken,
-                hasPreviouslyUsedSVR: accountIdentityResponse.storageCapable,
             )
         } catch
             where error.httpStatusCode == 429,
@@ -4848,15 +4859,9 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                     pni: pni,
                 ),
             )
+            let accountIdentity = AccountIdentity(localIdentifiers: localIdentifiers)
             db.write { tx in
-                handleSuccessfulAccountResponse(
-                    identity: AccountIdentity(
-                        localIdentifiers: localIdentifiers,
-                        authPassword: changeNumberState.oldAuthToken,
-                        hasPreviouslyUsedSVR: inMemoryState.didHaveSVRBackupsPriorToReg,
-                    ),
-                    tx,
-                )
+                handleSuccessfulAccountResponse(identity: accountIdentity, tx)
             }
         } else {
             // We had an in progress change number, but we aren't on that number now.
@@ -4958,17 +4963,13 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         /// The auth token used to communicate with the server.
         /// We create this locally and include it in the create account request,
         /// then use it to authenticate subsequent requests.
-        let authPassword: String
-        let hasPreviouslyUsedSVR: Bool
+        let deprecatedAuthPassword: String?
+        let deprecatedHasPreviouslyUsedSVR: Bool?
 
-        init(
-            localIdentifiers: LocalIdentifiers,
-            authPassword: String,
-            hasPreviouslyUsedSVR: Bool,
-        ) {
+        init(localIdentifiers: LocalIdentifiers) {
             self.localIdentifiers = localIdentifiers
-            self.authPassword = authPassword
-            self.hasPreviouslyUsedSVR = hasPreviouslyUsedSVR
+            self.deprecatedAuthPassword = nil
+            self.deprecatedHasPreviouslyUsedSVR = nil
         }
 
         enum CodingKeys: String, CodingKey {
@@ -4976,8 +4977,8 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             case e164
             case pni
             case authCredentialSalt
-            case authPassword
-            case hasPreviouslyUsedSVR
+            case deprecatedAuthPassword = "authPassword"
+            case deprecatedHasPreviouslyUsedSVR = "hasPreviouslyUsedSVR"
         }
 
         init(from decoder: any Decoder) throws {
@@ -4992,8 +4993,8 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 accountType = .phoneNumberless(authCredentialSalt)
             }
             self.localIdentifiers = LocalIdentifiers(aci: aci, accountType: accountType)
-            self.authPassword = try container.decode(String.self, forKey: .authPassword)
-            self.hasPreviouslyUsedSVR = try container.decode(Bool.self, forKey: .hasPreviouslyUsedSVR)
+            self.deprecatedAuthPassword = try container.decodeIfPresent(String.self, forKey: .deprecatedAuthPassword)
+            self.deprecatedHasPreviouslyUsedSVR = try container.decodeIfPresent(Bool.self, forKey: .deprecatedHasPreviouslyUsedSVR)
         }
 
         func encode(to encoder: any Encoder) throws {
@@ -5006,8 +5007,8 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             case .phoneNumberless(let authCredentialSalt):
                 try container.encode(authCredentialSalt, forKey: .authCredentialSalt)
             }
-            try container.encode(self.authPassword, forKey: .authPassword)
-            try container.encode(self.hasPreviouslyUsedSVR, forKey: .hasPreviouslyUsedSVR)
+            try container.encodeIfPresent(self.deprecatedAuthPassword, forKey: .deprecatedAuthPassword)
+            try container.encodeIfPresent(self.deprecatedHasPreviouslyUsedSVR, forKey: .deprecatedHasPreviouslyUsedSVR)
         }
     }
 
@@ -5041,7 +5042,11 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             }
         }
 
+        let authPassword: String
+
         let fetchesMessages: Bool
+
+        let storageCapable: Bool
     }
 
     // MARK: - Step State Generation Helpers

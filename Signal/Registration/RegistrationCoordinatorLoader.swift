@@ -43,7 +43,6 @@ public class RegistrationCoordinatorLoaderImpl: RegistrationCoordinatorLoader {
 
         public struct ChangeNumberState: Codable {
             public let oldE164: E164
-            public let oldAuthToken: String
             @AciUuid public var localAci: Aci
             public let localDeviceId: DeviceId
 
@@ -59,13 +58,11 @@ public class RegistrationCoordinatorLoaderImpl: RegistrationCoordinatorLoader {
 
             fileprivate init(
                 oldE164: E164,
-                oldAuthToken: String,
                 localAci: Aci,
                 localDeviceId: DeviceId,
                 pniState: PendingPniState?,
             ) {
                 self.oldE164 = oldE164
-                self.oldAuthToken = oldAuthToken
                 self._localAci = localAci.codableUuid
                 self.localDeviceId = localDeviceId
                 self.pniState = pniState
@@ -196,7 +193,6 @@ extension RegistrationMode {
         case .changingNumber(let params):
             return .changingNumber(RegistrationCoordinatorLoaderImpl.Mode.ChangeNumberState(
                 oldE164: params.oldE164,
-                oldAuthToken: params.oldAuthToken,
                 localAci: params.localAci,
                 localDeviceId: params.localDeviceId,
                 pniState: nil,
@@ -216,7 +212,6 @@ extension RegistrationCoordinatorLoaderImpl.Mode {
         case .changingNumber(let state):
             return .changingNumber(RegistrationMode.ChangeNumberParams(
                 oldE164: state.oldE164,
-                oldAuthToken: state.oldAuthToken,
                 localAci: state.localAci,
                 localDeviceId: state.localDeviceId,
             ))
