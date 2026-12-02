@@ -31,6 +31,10 @@ class BackupSaveAndConfirmKeyCoordinator {
         AppEnvironment.shared.passwordManagerManager
     }
 
+    private var tsAccountManager: TSAccountManager {
+        DependenciesBridge.shared.tsAccountManager
+    }
+
     private weak var navigationController: UINavigationController?
 
     init(
@@ -154,7 +158,10 @@ class BackupSaveAndConfirmKeyCoordinator {
             title: CommonStrings.continueButton,
             handler: { [self] _ in
                 Task {
-                    guard let navigationController else {
+                    guard
+                        let navigationController,
+                        let window = navigationController.view.window
+                    else {
                         return
                     }
 
@@ -165,11 +172,25 @@ class BackupSaveAndConfirmKeyCoordinator {
                             from: navigationController,
                             minimumPresentationDuration: 2,
                         ) { [self] in
-                            try await passwordManagerManager.saveDisplayableAEP(aepMode.displayableAEP)
+
+                            let registeredState: RegisteredState
+                            do throws(NotRegisteredError) {
+                                registeredState = try tsAccountManager.registeredStateWithMaybeSneakyTransaction()
+                            } catch {
+                                Logger.warn("Cannot save to password manager while unregistered!")
+                                throw error
+                            }
+
+                            try await passwordManagerManager.save(
+                                aci: registeredState.localIdentifiers.aci,
+                                accountEntropyPool: aepMode.aep,
+                                anchor: window,
+                            )
                         }
 
                         tryConfirmKeyViaPasswordManager(
                             aepMode: aepMode,
+                            anchor: window,
                             onConfirmed: onConfirmed,
                         )
                     } catch {
@@ -198,6 +219,7 @@ class BackupSaveAndConfirmKeyCoordinator {
     @available(iOS 26.2, *)
     private func tryConfirmKeyViaPasswordManager(
         aepMode: BackupSaveKeyViewController.AEPMode,
+        anchor: UIWindow,
         onConfirmed: @escaping () -> Void,
     ) {
         let confirmKeyConfirmationSheet = HeroSheetViewController(
@@ -220,6 +242,7 @@ class BackupSaveAndConfirmKeyCoordinator {
                         Task {
                             await _tryConfirmKeyViaPasswordManager(
                                 aepMode: aepMode,
+                                anchor: anchor,
                                 onConfirmed: onConfirmed,
                             )
                         }
@@ -242,12 +265,13 @@ class BackupSaveAndConfirmKeyCoordinator {
     @MainActor
     private func _tryConfirmKeyViaPasswordManager(
         aepMode: BackupSaveKeyViewController.AEPMode,
+        anchor: UIWindow,
         onConfirmed: @escaping () -> Void,
     ) async {
         do {
-            let fetchedDisplayableAEP = try await passwordManagerManager.requestDisplayableAEP()
+            let fetchedAEP = try await passwordManagerManager.fetchCredential(anchor: anchor).accountEntropyPool
 
-            guard fetchedDisplayableAEP.rawValue == aepMode.aep else {
+            guard fetchedAEP == aepMode.aep else {
                 throw OWSGenericError("Fetched AEP did not match expected!")
             }
 

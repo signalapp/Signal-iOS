@@ -4,66 +4,52 @@
 //
 
 import AuthenticationServices
+import LibSignalClient
 import SignalServiceKit
 
 /// Responsible for interactions with the system password manager, via
 /// `AuthenticationServices`.
-///
-/// - Note
-/// An `NSObject` subclass because of `@objc` protocols.
-class PasswordManagerManager:
-    NSObject,
-    ASAuthorizationControllerDelegate,
-    ASAuthorizationControllerPresentationContextProviding
-{
-    private struct State {
-        var continuations: [ObjectIdentifier: CheckedContinuation<DisplayableAccountEntropyPool, Error>] = [:]
+public struct PasswordManagerManager {
+
+    enum CredentialError: Error {
+        case credentialMismatch
+        case credentialMissing
+        case invalidCredential
+    }
+
+    private enum Constants {
+        static let credentialDomain = "signal.org"
     }
 
     private let tsAccountManager: TSAccountManager
-
-    private let state: AtomicValue<State>
-
-    init(
-        tsAccountManager: TSAccountManager,
-    ) {
+    init(tsAccountManager: TSAccountManager) {
         self.tsAccountManager = tsAccountManager
-
-        self.state = AtomicValue(State(), lock: .init())
-    }
-
-    private var window: UIWindow {
-        CurrentAppContext().mainWindow.owsFailUnwrap("Missing window!")
     }
 
     // MARK: -
 
     @available(iOS 26.2, *)
-    func saveDisplayableAEP(_ displayableAEP: DisplayableAccountEntropyPool) async throws {
-        let registeredState: RegisteredState
-        do throws(NotRegisteredError) {
-            registeredState = try tsAccountManager.registeredStateWithMaybeSneakyTransaction()
-        } catch {
-            Logger.warn("Cannot save to password manager while unregistered!")
-            throw error
-        }
-
-        let credentialDataManager = ASCredentialDataManager()
-        let password = ASPasswordCredential(
-            user: registeredState.localIdentifiers.aci.serviceIdUppercaseString,
-            password: displayableAEP.displayString,
+    func save(
+        aci: Aci,
+        accountEntropyPool: SignalServiceKit.AccountEntropyPool,
+        anchor: UIWindow,
+    ) async throws {
+        let passwordCredential = ASPasswordCredential(
+            user: aci.serviceIdUppercaseString,
+            password: accountEntropyPool.forDisplay.displayString,
         )
-        let scope = ASAutoFillURLScope(host: "signal.org")
 
         do {
+            let credentialDataManager = ASCredentialDataManager()
+            let scope = ASAutoFillURLScope(host: Constants.credentialDomain)
             try await credentialDataManager.save(
-                password: password,
+                password: passwordCredential,
                 for: scope,
                 title: OWSLocalizedString(
                     "PASSWORD_MANAGER_SIGNAL_APP_NAME",
                     comment: "The name of the Signal app, used as the title for an entry in a user's password manager for their Signal Recovery Key. Should be localized with the same value as the app's name in the iOS App Store.",
                 ),
-                anchor: window,
+                anchor: anchor,
             )
         } catch {
             Logger.warn("Failed to save to password manager! \(error)")
@@ -71,77 +57,85 @@ class PasswordManagerManager:
         }
     }
 
+    func fetchCredential(
+        anchor: UIWindow,
+    ) async throws -> (aci: Aci, accountEntropyPool: SignalServiceKit.AccountEntropyPool) {
+        let credential = try await AuthorizationControllerCredentialsWrapper(
+            anchor: anchor,
+        ).fetchCredential()
+        guard
+            let aci = Aci.parseFrom(aciString: credential.user),
+            let aep = try? DisplayableAccountEntropyPool(displayString: credential.password)
+        else {
+            throw CredentialError.invalidCredential
+        }
+        return (aci, aep.rawValue)
+    }
+
+    func validateSavedSignalLogin(
+        aci: Aci,
+        accountEntropyPool: SignalServiceKit.AccountEntropyPool,
+        anchor: UIWindow,
+    ) async throws {
+        let credential = try await fetchCredential(anchor: anchor)
+        guard
+            credential.aci == aci,
+            credential.accountEntropyPool == accountEntropyPool
+        else {
+            throw CredentialError.credentialMismatch
+        }
+    }
+
     // MARK: -
 
-    func requestDisplayableAEP() async throws -> DisplayableAccountEntropyPool {
-        try await withCheckedThrowingContinuation { continutation in
+    @MainActor
+    private class AuthorizationControllerCredentialsWrapper:
+        NSObject,
+        ASAuthorizationControllerDelegate,
+        ASAuthorizationControllerPresentationContextProviding
+    {
+        private var continuation: CheckedContinuation<ASPasswordCredential, Error>?
+        private var controller: ASAuthorizationController?
+        private let anchor: UIWindow
+
+        init(anchor: UIWindow) {
+            self.anchor = anchor
+        }
+
+        func fetchCredential() async throws -> ASPasswordCredential {
             let request = ASAuthorizationPasswordProvider().createRequest()
             let controller = ASAuthorizationController(authorizationRequests: [request])
             controller.delegate = self
-            controller.presentationContextProvider = self
-
-            state.update {
-                $0.continuations[ObjectIdentifier(controller)] = continutation
+            return try await withCheckedThrowingContinuation { [weak self] continuation in
+                guard let self else { return }
+                self.continuation = continuation
                 controller.performRequests()
             }
         }
-    }
 
-    // MARK: - ASAuthorizationControllerDelegate
-
-    @objc(authorizationController:didCompleteWithAuthorization:)
-    func authorizationController(
-        controller: ASAuthorizationController,
-        didCompleteWithAuthorization authorization: ASAuthorization,
-    ) {
-        guard
-            let continuation = state.update(block: {
-                $0.continuations.removeValue(forKey: ObjectIdentifier(controller))
-            })
-        else {
-            owsFailDebug("Missing continuation for controller for which we are the delegate?")
-            return
+        func authorizationController(
+            controller: ASAuthorizationController,
+            didCompleteWithAuthorization auth: ASAuthorization,
+        ) {
+            if let cred = auth.credential as? ASPasswordCredential {
+                continuation.take()?.resume(returning: cred)
+            } else {
+                continuation.take()?.resume(throwing: CredentialError.credentialMissing)
+            }
         }
 
-        guard
-            let credential = authorization.credential as? ASPasswordCredential
-        else {
-            Logger.warn("Missing password credential")
-            continuation.resume(throwing: OWSGenericError("Missing password credential!"))
-            return
+        func authorizationController(
+            controller: ASAuthorizationController,
+            didCompleteWithError error: any Error,
+        ) {
+            switch error {
+            case ASAuthorizationError.canceled:
+                continuation.take()?.resume(throwing: CancellationError())
+            default:
+                continuation.take()?.resume(throwing: error)
+            }
         }
 
-        do {
-            let displayableAEP = try DisplayableAccountEntropyPool(displayString: credential.password)
-            return continuation.resume(returning: displayableAEP)
-        } catch let error {
-            Logger.warn("Password was not valid DisplayableAEP! \(error)")
-            continuation.resume(throwing: error)
-            return
-        }
-    }
-
-    @objc(authorizationController:didCompleteWithError:)
-    func authorizationController(
-        controller: ASAuthorizationController,
-        didCompleteWithError error: Error,
-    ) {
-        guard
-            let continuation = state.update(block: {
-                $0.continuations.removeValue(forKey: ObjectIdentifier(controller))
-            })
-        else {
-            owsFailDebug("Missing continuation for controller for which we are the delegate?")
-            return
-        }
-
-        Logger.warn("ASAuthorizationController failure: \(error)")
-        continuation.resume(throwing: error)
-    }
-
-    // MARK: - ASAuthorizationControllerPresentationContextProviding
-
-    func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
-        return window
+        func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor { anchor }
     }
 }
