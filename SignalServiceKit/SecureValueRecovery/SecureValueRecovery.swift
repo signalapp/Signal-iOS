@@ -68,7 +68,6 @@ public protocol SecureValueRecovery {
 
     func storeKeys(
         fromProvisioningMessage provisioningMessage: LinkingProvisioningMessage,
-        authedAccount: AuthedAccount,
         tx: DBWriteTransaction,
     )
 }

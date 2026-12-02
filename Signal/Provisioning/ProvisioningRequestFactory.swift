@@ -12,8 +12,8 @@ enum ProvisioningRequestFactory {
     static func verifySecondaryDeviceRequest(
         verificationCode: String,
         aci: Aci,
-        aciPreKeyBundle: RegistrationPreKeyUploadBundle,
-        pniPreKeyBundle: RegistrationPreKeyUploadBundle?,
+        aciPreKeyBundle: RegistrationPreKeyBundle,
+        pniPreKeyBundle: RegistrationPreKeyBundle?,
         authPassword: String,
         attributes: DeviceAttributes,
         apnRegistrationId: RegistrationRequestFactory.ApnRegistrationId?,

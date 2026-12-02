@@ -28,19 +28,20 @@ struct KyberPreKeyStoreImplTest {
 
     @Test
     func testStoreChangeNumber() {
+        let now = Date()
         let db = InMemoryDB()
         let preKeyStore = PreKeyStore()
-        let kyberStore = KyberPreKeyStoreImpl(for: .aci, dateProvider: { fatalError() }, preKeyStore: preKeyStore)
+        let kyberStore = KyberPreKeyStoreImpl(for: .aci, dateProvider: { now }, preKeyStore: preKeyStore)
 
         db.write { tx in
             let preKeyId = kyberStore.allocatePreKeyIds(count: 1, tx: tx).first
             if preKeyId == 42 { _ = kyberStore.allocatePreKeyIds(count: 1, tx: tx) }
 
-            let kyberRecord = KyberPreKeyStoreImpl.generatePreKeyRecord(keyId: 42, now: Date(), signedBy: .generate())
+            let kyberRecord = KyberPreKeyStoreImpl.generatePreKeyRecord(keyId: 42, now: now, signedBy: .generate())
             kyberStore.storePreKeyRecords([kyberRecord], isLastResort: true, tx: tx)
             #expect(kyberStore.allocatePreKeyIds(count: 1, tx: tx).lowerBound != 43)
 
-            kyberStore.storeLastResortPreKeyFromChangeNumber(kyberRecord, tx: tx)
+            kyberStore.storeLastResortPreKeyFromRegistration(kyberRecord, tx: tx)
             #expect(kyberStore.allocatePreKeyIds(count: 1, tx: tx).lowerBound == 43)
         }
     }

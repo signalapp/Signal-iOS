@@ -176,22 +176,24 @@ public class PreKeyManagerImpl: PreKeyManager {
         }
     }
 
-    public func createPreKeysForRegistration(forIdentity identity: OWSIdentity) async -> RegistrationPreKeyUploadBundle {
-        logger.info("Create registration prekeys")
-        return await taskManager.createForRegistration(forIdentity: identity)
+    public func createPreKeysForRegistration(signedBy keyPair: IdentityKeyPair) -> RegistrationPreKeyBundle {
+        logger.info("create pre keys")
+        return taskManager.createForRegistration(signedBy: keyPair)
     }
 
-    public func createPreKeysForProvisioning(
+    public func finalizePreKeysFromRegistration(
         forIdentity identity: OWSIdentity,
-        keyPair: IdentityKeyPair,
-    ) async -> RegistrationPreKeyUploadBundle {
-        logger.info("Create provisioning prekeys")
-        return await taskManager.createForProvisioning(forIdentity: identity, keyPair: keyPair)
-    }
-
-    public func finalizeRegistrationPreKeyBundle(_ bundle: RegistrationPreKeyUploadBundle) async {
-        logger.info("Finalize registration prekeys")
-        await taskManager.persistRegistrationBundle(bundle)
+        ecSignedPreKey: SignedPreKeyRecord,
+        kemLastResortPreKey: KyberPreKeyRecord,
+        tx: DBWriteTransaction,
+    ) {
+        logger.info("finalizing \(identity) pre keys")
+        taskManager.persistFromRegistration(
+            forIdentity: identity,
+            ecSignedPreKey: ecSignedPreKey,
+            kemLastResortPreKey: kemLastResortPreKey,
+            tx: tx,
+        )
     }
 
     public func rotateSignedPreKeysIfNeeded() async throws {

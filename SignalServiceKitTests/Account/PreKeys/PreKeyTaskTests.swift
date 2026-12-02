@@ -292,17 +292,22 @@ final class PreKeyTaskTests: XCTestCase {
     }
 
     func testNoRotationImmediatelyAfterRegistration() async throws {
-        mockIdentityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
-        let registrationBundle = await taskManager.createForRegistration(forIdentity: .aci)
+        let identityKey = IdentityKeyPair.generate()
+        mockIdentityManager.identityKeyPairs[.aci] = identityKey.asECKeyPair
+        let registrationBundle = taskManager.createForRegistration(signedBy: identityKey)
+        XCTAssertEqual(aciSignedPreKeyCount(), 0)
+        XCTAssertEqual(aciKyberLastResortPreKeyCount(), 0)
+        await mockDb.awaitableWrite { tx in
+            taskManager.persistFromRegistration(
+                forIdentity: .aci,
+                ecSignedPreKey: registrationBundle.signedPreKey,
+                kemLastResortPreKey: registrationBundle.lastResortPreKey,
+                tx: tx,
+            )
+        }
         XCTAssertEqual(aciSignedPreKeyCount(), 1)
         XCTAssertEqual(aciKyberLastResortPreKeyCount(), 1)
-        await taskManager.persistRegistrationBundle(registrationBundle)
-        XCTAssertEqual(aciSignedPreKeyCount(), 1)
-        XCTAssertEqual(aciKyberLastResortPreKeyCount(), 1)
-        let provisioningBundle = await taskManager.createForProvisioning(forIdentity: .pni, keyPair: .generate())
-        await taskManager.persistRegistrationBundle(provisioningBundle)
         try await taskManager.refresh(identity: .aci, targets: [.signedPreKey, .lastResortPqPreKey], force: false)
-        try await taskManager.refresh(identity: .pni, targets: [.signedPreKey, .lastResortPqPreKey], force: false)
     }
 
     func testCullPreKeys() async throws {

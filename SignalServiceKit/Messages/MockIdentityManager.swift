@@ -84,10 +84,6 @@ open class MockIdentityManager: OWSIdentityManager {
         identityKeyPairs[identity] = keyPair
     }
 
-    open func wipeIdentityKeysFromFailedProvisioning(tx: DBWriteTransaction) {
-        identityKeyPairs = [:]
-    }
-
     open func identityKey(for address: SignalServiceAddress, tx: DBReadTransaction) -> Data? { fatalError() }
     open func saveIdentityKey(_ identityKey: Data, for serviceId: ServiceId, shouldUpdateStorageService: Bool, tx: DBWriteTransaction) -> Result<IdentityChange, RecipientIdError> { fatalError() }
     open func untrustedIdentityForSending(to address: SignalServiceAddress, untrustedThreshold: Date?, tx: DBReadTransaction) -> OWSRecipientIdentity? { fatalError() }

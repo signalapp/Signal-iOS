@@ -198,7 +198,7 @@ public class RegistrationStateChangeManagerImpl: RegistrationStateChangeManager 
 
         tsAccountManager.resetForRegistration(tx: tx)
 
-        signalProtocolStoreManager.sessionStore.deleteAllSessions(tx: tx)
+        signalProtocolStoreManager.deleteAll(tx: tx)
         senderKeyManager.resetAll(tx: tx)
         udManager.removeSenderCertificates(tx: tx)
         versionedProfiles.clearProfileKeyCredentials(tx: tx)

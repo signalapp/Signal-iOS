@@ -37,7 +37,7 @@ extension RegistrationCoordinatorImpl {
             accountAttributes: AccountAttributes,
             skipDeviceTransfer: Bool,
             apnRegistrationId: RegistrationRequestFactory.ApnRegistrationId?,
-            aciPreKeyBundle: RegistrationPreKeyUploadBundle,
+            aciPreKeyBundle: RegistrationPreKeyBundle,
             networkManager: any NetworkManagerProtocol,
             logger: PrefixedLogger,
         ) async throws -> AccountIdentityResponse {

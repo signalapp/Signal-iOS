@@ -69,43 +69,35 @@ struct PreKeyTaskManager {
 
     // MARK: Registration/Provisioning
 
-    /// When we register, we create a new identity key and other keys. So this variant:
-    /// CAN create a new identity key (or uses any existing one)
-    /// ALWAYS changes the targeted keys (regardless of current key state)
-    func createForRegistration(forIdentity identity: OWSIdentity) async -> RegistrationPreKeyUploadBundle {
+    func createForRegistration(signedBy keyPair: IdentityKeyPair) -> RegistrationPreKeyBundle {
         logger.info("create for registration")
-        let protocolStore = self.protocolStoreManager.signalProtocolStore(for: identity)
-        return await db.awaitableWrite { tx in
-            let bundle = self.generateKeysForRegistration(forIdentity: identity, tx: tx)
-            protocolStore.signedPreKeyStore.storeSignedPreKey(bundle.signedPreKey, tx: tx)
-            protocolStore.kyberPreKeyStore.storePreKeyRecords([bundle.lastResortPreKey], isLastResort: true, tx: tx)
-            return bundle
-        }
+        let identityKey = keyPair.privateKey
+        return RegistrationPreKeyBundle(
+            identityKey: keyPair,
+            signedPreKey: SignedPreKeyStoreImpl.generateSignedPreKey(
+                keyId: PreKeyId.random(),
+                signedBy: identityKey,
+            ),
+            lastResortPreKey: KyberPreKeyStoreImpl.generatePreKeyRecord(
+                keyId: PreKeyId.random(),
+                now: dateProvider(),
+                signedBy: identityKey,
+            ),
+        )
     }
 
-    /// When we provision, we use the primary's identity key to create other keys. So this variant:
-    /// NEVER creates an identity key
-    /// ALWAYS changes the targeted keys (regardless of current key state)
-    func createForProvisioning(forIdentity identity: OWSIdentity, keyPair: IdentityKeyPair) async -> RegistrationPreKeyUploadBundle {
-        logger.info("create for provisioning")
+    func persistFromRegistration(
+        forIdentity identity: OWSIdentity,
+        ecSignedPreKey: LibSignalClient.SignedPreKeyRecord,
+        kemLastResortPreKey: LibSignalClient.KyberPreKeyRecord,
+        tx: DBWriteTransaction,
+    ) {
+        logger.info("persisting \(identity) pre keys")
         let protocolStore = self.protocolStoreManager.signalProtocolStore(for: identity)
-        return await db.awaitableWrite { tx in
-            let bundle = generateKeysForProvisioning(forIdentity: identity, keyPair: keyPair, tx: tx)
-            protocolStore.signedPreKeyStore.storeSignedPreKey(bundle.signedPreKey, tx: tx)
-            protocolStore.kyberPreKeyStore.storePreKeyRecords([bundle.lastResortPreKey], isLastResort: true, tx: tx)
-            return bundle
-        }
-    }
-
-    func persistRegistrationBundle(_ bundle: RegistrationPreKeyUploadBundle) async {
-        logger.info("persist after registration/provisioning")
-        let protocolStore = self.protocolStoreManager.signalProtocolStore(for: bundle.identity)
-        await db.awaitableWrite { tx in
-            protocolStore.signedPreKeyStore.setLastSuccessfulRotationDate(self.dateProvider(), tx: tx)
-            protocolStore.signedPreKeyStore.setReplacedAtToNowIfNil(exceptFor: bundle.signedPreKey.id, tx: tx)
-            protocolStore.kyberPreKeyStore.setLastSuccessfulRotationDate(self.dateProvider(), tx: tx)
-            protocolStore.kyberPreKeyStore.setReplacedAtToNowIfNil(exceptFor: [bundle.lastResortPreKey.id], isLastResort: true, tx: tx)
-        }
+        protocolStore.signedPreKeyStore.setLastSuccessfulRotationDate(self.dateProvider(), tx: tx)
+        protocolStore.signedPreKeyStore.storeSignedPreKeyFromRegistration(ecSignedPreKey, tx: tx)
+        protocolStore.kyberPreKeyStore.setLastSuccessfulRotationDate(self.dateProvider(), tx: tx)
+        protocolStore.kyberPreKeyStore.storeLastResortPreKeyFromRegistration(kemLastResortPreKey, tx: tx)
     }
 
     private func shouldRotateSignedPreKey(forIdentity identity: OWSIdentity) -> Bool {
@@ -273,65 +265,7 @@ struct PreKeyTaskManager {
 
     // MARK: - Private helpers
 
-    // MARK: Per-identity registration generators
-
-    private func generateKeysForRegistration(
-        forIdentity identity: OWSIdentity,
-        tx: DBWriteTransaction,
-    ) -> RegistrationPreKeyUploadBundle {
-        return generateKeysForProvisioning(
-            forIdentity: identity,
-            keyPair: getOrCreateIdentityKeyPair(identity: identity, tx: tx).identityKeyPair,
-            tx: tx,
-        )
-    }
-
-    private func generateKeysForProvisioning(
-        forIdentity identity: OWSIdentity,
-        keyPair: IdentityKeyPair,
-        tx: DBWriteTransaction,
-    ) -> RegistrationPreKeyUploadBundle {
-        let identityKey = keyPair.privateKey
-        let protocolStore = self.protocolStoreManager.signalProtocolStore(for: identity)
-
-        let signedPreKeyStore = protocolStore.signedPreKeyStore
-        let signedPreKey = SignedPreKeyStoreImpl.generateSignedPreKey(
-            keyId: signedPreKeyStore.allocatePreKeyId(tx: tx),
-            signedBy: identityKey,
-        )
-
-        let kyberPreKeyStore = protocolStore.kyberPreKeyStore
-        let lastResortPreKey = kyberPreKeyStore.generatePreKeyRecords(
-            forPreKeyIds: kyberPreKeyStore.allocatePreKeyIds(count: 1, tx: tx),
-            signedBy: identityKey,
-        ).first!
-
-        return RegistrationPreKeyUploadBundle(
-            identity: identity,
-            identityKeyPair: keyPair,
-            signedPreKey: signedPreKey,
-            lastResortPreKey: lastResortPreKey,
-        )
-    }
-
     // MARK: Identity Key
-
-    private func getOrCreateIdentityKeyPair(
-        identity: OWSIdentity,
-        tx: DBWriteTransaction,
-    ) -> ECKeyPair {
-        let existingKeyPair = identityManager.identityKeyPair(for: identity, tx: tx)
-        if let identityKeyPair = existingKeyPair {
-            return identityKeyPair
-        }
-        let identityKeyPair = identityManager.generateNewIdentityKeyPair()
-        identityManager.setIdentityKeyPair(
-            identityKeyPair,
-            for: identity,
-            tx: tx,
-        )
-        return identityKeyPair
-    }
 
     func requireIdentityKeyPair(
         for identity: OWSIdentity,

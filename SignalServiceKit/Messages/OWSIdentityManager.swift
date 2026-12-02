@@ -25,7 +25,6 @@ public protocol OWSIdentityManager {
     func identityKeyPair(for identity: OWSIdentity, tx: DBReadTransaction) -> ECKeyPair?
     /// Set the local identity key for the given identity type.
     func setIdentityKeyPair(_ keyPair: ECKeyPair?, for identity: OWSIdentity, tx: DBWriteTransaction)
-    func wipeIdentityKeysFromFailedProvisioning(tx: DBWriteTransaction)
 
     /// The raw data of the `IdentityKey` for the given address, if known.
     func identityKey(for address: SignalServiceAddress, tx: DBReadTransaction) -> Data?
@@ -336,11 +335,6 @@ public class OWSIdentityManagerImpl: OWSIdentityManager {
         // Under no circumstances may we *clear* our *ACI* identity key.
         owsPrecondition(keyPair != nil || identity != .aci)
         ownIdentityKeyValueStore.setObject(keyPair, key: identity.persistenceKey, transaction: tx)
-    }
-
-    public func wipeIdentityKeysFromFailedProvisioning(tx: DBWriteTransaction) {
-        ownIdentityKeyValueStore.removeValue(forKey: OWSIdentity.aci.persistenceKey, transaction: tx)
-        ownIdentityKeyValueStore.removeValue(forKey: OWSIdentity.pni.persistenceKey, transaction: tx)
     }
 
     // MARK: - Remote Identity Keys

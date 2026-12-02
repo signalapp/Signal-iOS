@@ -5,7 +5,7 @@
 
 import Contacts
 import Foundation
-import LibSignalClient
+public import LibSignalClient
 public import SignalServiceKit
 
 extension RegistrationCoordinatorImpl {
@@ -112,7 +112,7 @@ public class _RegistrationCoordinator_ExperienceManagerWrapper: _RegistrationCoo
 // MARK: - IdentityManager
 
 public protocol _RegistrationCoordinator_IdentityManagerShim {
-    func setIdentityKeyPair(_ keyPair: ECKeyPair?, for identity: OWSIdentity, tx: DBWriteTransaction)
+    func identityKeyPair(forIdentity identity: OWSIdentity, tx: DBReadTransaction) -> IdentityKeyPair?
 }
 
 public class _RegistrationCoordinator_IdentityManagerWrapper: _RegistrationCoordinator_IdentityManagerShim {
@@ -121,8 +121,8 @@ public class _RegistrationCoordinator_IdentityManagerWrapper: _RegistrationCoord
         self.identityManager = identityManager
     }
 
-    public func setIdentityKeyPair(_ keyPair: ECKeyPair?, for identity: OWSIdentity, tx: DBWriteTransaction) {
-        identityManager.setIdentityKeyPair(keyPair, for: identity, tx: tx)
+    public func identityKeyPair(forIdentity identity: OWSIdentity, tx: DBReadTransaction) -> IdentityKeyPair? {
+        return identityManager.identityKeyPair(for: identity, tx: tx)?.identityKeyPair
     }
 }
 
@@ -233,9 +233,6 @@ public class _RegistrationCoordinator_OWS2FAManagerWrapper: _RegistrationCoordin
 public protocol _RegistrationCoordinator_ProfileManagerShim {
 
     func localUserProfile(tx: DBReadTransaction) -> OWSUserProfile?
-
-    // NOTE: non-optional because OWSProfileManager generates a random key
-    // if one doesn't already exist.
 
     func updateLocalProfile(
         givenName: OWSUserProfile.NameComponent,

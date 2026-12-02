@@ -69,10 +69,10 @@ public class IncomingPniChangeNumberProcessorImpl: IncomingPniChangeNumberProces
         )
 
         if let lastResortKey = pniChangeData.lastResortKyberPreKey {
-            pniProtocolStore.kyberPreKeyStore.storeLastResortPreKeyFromChangeNumber(lastResortKey, tx: tx)
+            pniProtocolStore.kyberPreKeyStore.storeLastResortPreKeyFromRegistration(lastResortKey, tx: tx)
         }
 
-        pniProtocolStore.signedPreKeyStore.storeSignedPreKey(pniChangeData.signedPreKey, tx: tx)
+        pniProtocolStore.signedPreKeyStore.storeSignedPreKeyFromRegistration(pniChangeData.signedPreKey, tx: tx)
 
         tsAccountManager.setRegistrationId(pniChangeData.registrationId, for: .pni, tx: tx)
         registrationStateChangeManager.didUpdateLocalPhoneNumber(

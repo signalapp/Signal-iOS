@@ -36,6 +36,7 @@ public struct RegistrationCoordinatorDependencies {
     let quickRestoreManager: QuickRestoreManager
     public let receiptManager: RegistrationCoordinatorImpl.Shims.ReceiptManager
     public let registrationBackupErrorPresenter: RegistrationCoordinatorBackupErrorPresenter
+    let registrationIdentityManager: RegistrationIdentityManager
     public let registrationStateChangeManager: RegistrationStateChangeManager
     let registrationWebSocketManager: any RegistrationWebSocketManager
     public let remoteConfigManager: any RemoteConfigManager
@@ -83,6 +84,11 @@ public struct RegistrationCoordinatorDependencies {
             quickRestoreManager: AppEnvironment.shared.quickRestoreManager,
             receiptManager: RegistrationCoordinatorImpl.Wrappers.ReceiptManager(SSKEnvironment.shared.receiptManagerRef),
             registrationBackupErrorPresenter: RegistrationCoordinatorBackupErrorPresenterImpl(),
+            registrationIdentityManager: RegistrationIdentityManager(
+                identityManager: DependenciesBridge.shared.identityManager,
+                preKeyManager: DependenciesBridge.shared.preKeyManager,
+                tsAccountManager: DependenciesBridge.shared.tsAccountManager,
+            ),
             registrationStateChangeManager: DependenciesBridge.shared.registrationStateChangeManager,
             registrationWebSocketManager: RegistrationWebSocketManagerImpl(
                 chatConnectionManager: DependenciesBridge.shared.chatConnectionManager,

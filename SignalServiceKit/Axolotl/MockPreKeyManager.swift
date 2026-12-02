@@ -15,23 +15,9 @@ class MockPreKeyManager: PreKeyManager {
     func checkPreKeysIfNecessary() async throws { }
     var attemptedRefreshes: [(OWSIdentity, Bool)] = []
 
-    func createPreKeysForRegistration(forIdentity identity: OWSIdentity) async -> RegistrationPreKeyUploadBundle {
-        let identityKeyPair = IdentityKeyPair.generate()
-        return RegistrationPreKeyUploadBundle(
-            identity: identity,
-            identityKeyPair: identityKeyPair,
-            signedPreKey: SignedPreKeyStoreImpl.generateSignedPreKey(keyId: PreKeyId.random(), signedBy: identityKeyPair.privateKey),
-            lastResortPreKey: generateLastResortKyberPreKey(signedBy: identityKeyPair.privateKey),
-        )
-    }
-
-    func createPreKeysForProvisioning(
-        forIdentity identity: OWSIdentity,
-        keyPair: IdentityKeyPair,
-    ) async -> RegistrationPreKeyUploadBundle {
-        return RegistrationPreKeyUploadBundle(
-            identity: identity,
-            identityKeyPair: keyPair,
+    func createPreKeysForRegistration(signedBy keyPair: IdentityKeyPair) -> RegistrationPreKeyBundle {
+        return RegistrationPreKeyBundle(
+            identityKey: keyPair,
             signedPreKey: SignedPreKeyStoreImpl.generateSignedPreKey(keyId: PreKeyId.random(), signedBy: keyPair.privateKey),
             lastResortPreKey: generateLastResortKyberPreKey(signedBy: keyPair.privateKey),
         )
@@ -39,7 +25,12 @@ class MockPreKeyManager: PreKeyManager {
 
     var didFinalizeRegistrationPrekeys = false
 
-    func finalizeRegistrationPreKeyBundle(_ bundle: RegistrationPreKeyUploadBundle) async {
+    func finalizePreKeysFromRegistration(
+        forIdentity identity: OWSIdentity,
+        ecSignedPreKey: SignedPreKeyRecord,
+        kemLastResortPreKey: KyberPreKeyRecord,
+        tx: DBWriteTransaction,
+    ) {
         didFinalizeRegistrationPrekeys = true
     }
 

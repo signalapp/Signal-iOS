@@ -84,9 +84,10 @@ public class KyberPreKeyStoreImpl {
         }
     }
 
-    func storeLastResortPreKeyFromChangeNumber(_ lastResortPreKey: LibSignalClient.KyberPreKeyRecord, tx: DBWriteTransaction) {
+    func storeLastResortPreKeyFromRegistration(_ lastResortPreKey: LibSignalClient.KyberPreKeyRecord, tx: DBWriteTransaction) {
         storePreKeyRecords([lastResortPreKey], isLastResort: true, tx: tx)
         metadataStore.writeValue(Int64(safeCast: lastResortPreKey.id), forKey: Constants.lastKeyId, tx: tx)
+        setReplacedAtToNowIfNil(exceptFor: [lastResortPreKey.id], isLastResort: true, tx: tx)
     }
 
     func removeMetadata(tx: DBWriteTransaction) {

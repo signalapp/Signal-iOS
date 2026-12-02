@@ -6,20 +6,17 @@
 import Foundation
 public import LibSignalClient
 
-public struct RegistrationPreKeyUploadBundle {
-    public let identity: OWSIdentity
-    public let identityKeyPair: LibSignalClient.IdentityKeyPair
+public struct RegistrationPreKeyBundle {
+    public let identityKey: LibSignalClient.IdentityKeyPair
     public let signedPreKey: LibSignalClient.SignedPreKeyRecord
     public let lastResortPreKey: LibSignalClient.KyberPreKeyRecord
 
     public init(
-        identity: OWSIdentity,
-        identityKeyPair: LibSignalClient.IdentityKeyPair,
+        identityKey: LibSignalClient.IdentityKeyPair,
         signedPreKey: LibSignalClient.SignedPreKeyRecord,
         lastResortPreKey: LibSignalClient.KyberPreKeyRecord,
     ) {
-        self.identity = identity
-        self.identityKeyPair = identityKeyPair
+        self.identityKey = identityKey
         self.signedPreKey = signedPreKey
         self.lastResortPreKey = lastResortPreKey
     }

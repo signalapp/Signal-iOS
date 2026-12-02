@@ -85,7 +85,6 @@ public class SecureValueRecovery2Impl: SecureValueRecovery {
 
     public func storeKeys(
         fromProvisioningMessage provisioningMessage: LinkingProvisioningMessage,
-        authedAccount: AuthedAccount,
         tx: DBWriteTransaction,
     ) {
         Logger.info("")

@@ -13,27 +13,21 @@ public protocol PreKeyManager {
 
     func checkPreKeysIfNecessary() async throws
 
-    /// Creates a new set of prekeys for registration, creating a new identity
-    /// key if needed (or reusing the existing identity key).
-    ///
-    /// These keys are persisted before this method returns, but best effort
-    /// should be taken to finalize the keys after the server accepts them.
-    func createPreKeysForRegistration(forIdentity identity: OWSIdentity) async -> RegistrationPreKeyUploadBundle
+    /// Creates a new set of pre keys for registration. The caller must provide
+    /// the identity key that should be used to sign the pre keys.
+    func createPreKeysForRegistration(
+        signedBy keyPair: IdentityKeyPair,
+    ) -> RegistrationPreKeyBundle
 
-    /// Creates a new set of prekeys for provisioning (linking a new secondary
-    /// device), using the provided identity keys (which are delivered from the
-    /// primary during linking). These keys are persisted before this method
-    /// returns, but best effort should be taken to finalize the keys after the
-    /// server accepts them.
-    func createPreKeysForProvisioning(
+    /// Finalizes pre keys from registration. Must be called to save the pre
+    /// keys to the database. Shouldn't be called for the `.pni` identity unless
+    /// the account has a phone number.
+    func finalizePreKeysFromRegistration(
         forIdentity identity: OWSIdentity,
-        keyPair: IdentityKeyPair,
-    ) async -> RegistrationPreKeyUploadBundle
-
-    /// Must be called after successfully completing registration. If errors
-    /// occur (or the app terminates unexpectedly), unused keys are cleaned up
-    /// via the normal pruning mechanism.
-    func finalizeRegistrationPreKeyBundle(_ bundle: RegistrationPreKeyUploadBundle) async
+        ecSignedPreKey: LibSignalClient.SignedPreKeyRecord,
+        kemLastResortPreKey: LibSignalClient.KyberPreKeyRecord,
+        tx: DBWriteTransaction,
+    )
 
     func rotateSignedPreKeysIfNeeded() async throws
 

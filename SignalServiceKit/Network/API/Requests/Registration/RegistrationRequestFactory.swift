@@ -209,12 +209,12 @@ public enum RegistrationRequestFactory {
         case sessionId(
             phoneNumber: E164,
             sessionId: String,
-            pniPreKeyBundle: RegistrationPreKeyUploadBundle,
+            pniPreKeyBundle: RegistrationPreKeyBundle,
         )
         case recoveryPassword(
             accountIdentifier: RegistrationIdentifier,
             recoveryPassword: RegistrationRecoveryPassword,
-            pniPreKeyBundle: RegistrationPreKeyUploadBundle,
+            pniPreKeyBundle: RegistrationPreKeyBundle,
             mfa: Registration.Mfa?,
         )
         case receiptCredential(
@@ -282,7 +282,7 @@ public enum RegistrationRequestFactory {
         accountAttributes: AccountAttributes,
         skipDeviceTransfer: Bool,
         apnRegistrationId: ApnRegistrationId?,
-        aciPreKeyBundle: RegistrationPreKeyUploadBundle,
+        aciPreKeyBundle: RegistrationPreKeyBundle,
         logger: PrefixedLogger,
     ) -> TSRequest {
         owsAssertDebug((apnRegistrationId != nil) != accountAttributes.isManualMessageFetchEnabled)
@@ -294,7 +294,7 @@ public enum RegistrationRequestFactory {
         urlComponents.percentEncodedPath = urlPathComponents.percentEncoded
         let url = urlComponents.url!
 
-        let pniPreKeyBundle: RegistrationPreKeyUploadBundle?
+        let pniPreKeyBundle: RegistrationPreKeyBundle?
         switch requestContext {
         case .sessionId(phoneNumber: _, sessionId: _, let _pniPreKeyBundle):
             pniPreKeyBundle = _pniPreKeyBundle
@@ -307,10 +307,10 @@ public enum RegistrationRequestFactory {
         var request = RegistrationRequest(
             accountAttributes: accountAttributes,
             skipDeviceTransfer: skipDeviceTransfer,
-            aciIdentityKey: OWSRequestFactory.IdentityKey(aciPreKeyBundle.identityKeyPair.identityKey),
+            aciIdentityKey: OWSRequestFactory.IdentityKey(aciPreKeyBundle.identityKey.identityKey),
             aciSignedPreKey: OWSRequestFactory.SignedPreKey(aciPreKeyBundle.signedPreKey),
             aciPqLastResortPreKey: OWSRequestFactory.KyberPreKey(aciPreKeyBundle.lastResortPreKey),
-            pniIdentityKey: pniPreKeyBundle.map { OWSRequestFactory.IdentityKey($0.identityKeyPair.identityKey) },
+            pniIdentityKey: pniPreKeyBundle.map { OWSRequestFactory.IdentityKey($0.identityKey.identityKey) },
             pniSignedPreKey: pniPreKeyBundle.map { OWSRequestFactory.SignedPreKey($0.signedPreKey) },
             pniPqLastResortPreKey: pniPreKeyBundle.map { OWSRequestFactory.KyberPreKey($0.lastResortPreKey) },
             apnToken: apnRegistrationId,

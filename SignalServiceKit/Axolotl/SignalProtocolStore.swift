@@ -43,7 +43,7 @@ public struct SignalProtocolStoreManager {
         }
     }
 
-    public func removeAllKeys(tx: DBWriteTransaction) {
+    public func deleteAll(tx: DBWriteTransaction) {
         for signalProtocolStore in [aciProtocolStore, pniProtocolStore] {
             signalProtocolStore.preKeyStore.removeMetadata(tx: tx)
             signalProtocolStore.signedPreKeyStore.removeMetadata(tx: tx)

@@ -107,12 +107,7 @@ public class TSAccountManagerImpl: TSAccountManager {
         case .aci: Keys.aciRegistrationIdKey
         case .pni: Keys.pniRegistrationIdKey
         }
-        kvStore.writeValue(Int64(newRegistrationId), forKey: key, tx: tx)
-    }
-
-    public func clearRegistrationIds(tx: DBWriteTransaction) {
-        kvStore.removeValue(forKey: Keys.aciRegistrationIdKey, tx: tx)
-        kvStore.removeValue(forKey: Keys.pniRegistrationIdKey, tx: tx)
+        kvStore.writeValue(Int64(safeCast: newRegistrationId), forKey: key, tx: tx)
     }
 
     // MARK: - Manual Message Fetch

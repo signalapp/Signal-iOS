@@ -95,8 +95,6 @@ public class MockTSAccountManager: TSAccountManager {
         }
     }
 
-    open func clearRegistrationIds(tx: DBWriteTransaction) {}
-
     public lazy var setAciRegistrationIdMock: (_ id: UInt32) -> Void = { [weak self] id in
         self?.aciRegistrationIdMock = { id }
     }

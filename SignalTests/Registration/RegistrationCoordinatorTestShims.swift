@@ -80,7 +80,9 @@ public class _RegistrationCoordinator_ExperienceManagerMock: _RegistrationCoordi
 public class _RegistrationCoordinator_IdentityManagerMock: _RegistrationCoordinator_IdentityManagerShim {
     public init() {}
 
-    public func setIdentityKeyPair(_ keyPair: ECKeyPair?, for identity: OWSIdentity, tx: DBWriteTransaction) { }
+    public func identityKeyPair(forIdentity identity: OWSIdentity, tx: DBReadTransaction) -> IdentityKeyPair? {
+        return nil
+    }
 }
 
 // MARK: - MessagePipelineSupervisor
@@ -170,24 +172,23 @@ public class _RegistrationCoordinator_PreKeyManagerMock: PreKeyManager {
     }
 
     public func checkPreKeysIfNecessary() async throws { fatalError() }
-    public func createPreKeysForProvisioning(forIdentity identity: OWSIdentity, keyPair: IdentityKeyPair) async -> RegistrationPreKeyUploadBundle { fatalError() }
     public func rotateSignedPreKeysIfNeeded() async throws { fatalError() }
     public func refreshOneTimePreKeys(forIdentity identity: OWSIdentity, alsoRefreshSignedPreKey shouldRefreshSignedPreKey: Bool) async throws { fatalError() }
 
-    public typealias CreatePreKeysMock = (OWSIdentity) async -> RegistrationPreKeyUploadBundle
+    public typealias CreatePreKeysMock = (_ keyPair: IdentityKeyPair) -> RegistrationPreKeyBundle
     private var createPreKeysMocks = [CreatePreKeysMock]()
     public func addCreatePreKeysMock(_ mock: @escaping CreatePreKeysMock) { createPreKeysMocks.append(mock) }
-    public func createPreKeysForRegistration(forIdentity identity: OWSIdentity) async -> RegistrationPreKeyUploadBundle {
+    public func createPreKeysForRegistration(signedBy keyPair: IdentityKeyPair) -> RegistrationPreKeyBundle {
         run.addObservedStep(.createPreKeys)
-        return await createPreKeysMocks.removeFirst()(identity)
+        return createPreKeysMocks.removeFirst()(keyPair)
     }
 
-    public typealias FinalizePreKeyBundleMock = (OWSIdentity) async -> Void
+    public typealias FinalizePreKeyBundleMock = (OWSIdentity, SignedPreKeyRecord, KyberPreKeyRecord, DBWriteTransaction) -> Void
     private var finalizePreKeyBundleMocks = [FinalizePreKeyBundleMock]()
     public func addFinalizePreKeyBundleMock(_ mock: @escaping FinalizePreKeyBundleMock) { finalizePreKeyBundleMocks.append(mock) }
-    public func finalizeRegistrationPreKeyBundle(_ bundle: RegistrationPreKeyUploadBundle) async {
+    public func finalizePreKeysFromRegistration(forIdentity identity: OWSIdentity, ecSignedPreKey: SignedPreKeyRecord, kemLastResortPreKey: KyberPreKeyRecord, tx: DBWriteTransaction) {
         run.addObservedStep(.finalizePreKeys)
-        await finalizePreKeyBundleMocks.removeFirst()(bundle.identity)
+        finalizePreKeyBundleMocks.removeFirst()(identity, ecSignedPreKey, kemLastResortPreKey, tx)
     }
 
     public func cullPreKeys() async throws(CancellationError) {

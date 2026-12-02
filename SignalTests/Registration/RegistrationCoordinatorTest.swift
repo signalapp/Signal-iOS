@@ -159,6 +159,11 @@ public class RegistrationCoordinatorTest {
             quickRestoreManager: quickRestoreManager,
             receiptManager: receiptManagerMock,
             registrationBackupErrorPresenter: RegistrationCoordinatorBackupErrorPresenterMock(),
+            registrationIdentityManager: RegistrationIdentityManager(
+                identityManager: mockIdentityManager,
+                preKeyManager: preKeyManagerMock,
+                tsAccountManager: tsAccountManagerMock,
+            ),
             registrationStateChangeManager: registrationStateChangeManagerMock,
             registrationWebSocketManager: MockRegistrationWebSocketManager(),
             remoteConfigManager: StubbableRemoteConfigManager(),
@@ -346,11 +351,11 @@ public class RegistrationCoordinatorTest {
         // It needs an apns token to register.
         pushRegistrationManagerMock.addRequestPushTokenMock({ Stubs.apnsRegistrationId })
         // It needs prekeys as well.
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
         // And will finalize prekeys after success.
-        preKeyManagerMock.addFinalizePreKeyBundleMock { _ in }
-        preKeyManagerMock.addFinalizePreKeyBundleMock { _ in }
+        preKeyManagerMock.addFinalizePreKeyBundleMock { _, _, _, _ in }
+        preKeyManagerMock.addFinalizePreKeyBundleMock { _, _, _, _ in }
 
         let identityResponse = Stubs.accountIdentityResponse()
         var authPassword: String!
@@ -476,11 +481,11 @@ public class RegistrationCoordinatorTest {
         // It needs an apns token to register.
         pushRegistrationManagerMock.addRequestPushTokenMock({ Stubs.apnsRegistrationId })
         // Every time we register we also ask for prekeys.
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
         // And we finalize them after.
-        preKeyManagerMock.addFinalizePreKeyBundleMock { _ in }
-        preKeyManagerMock.addFinalizePreKeyBundleMock { _ in }
+        preKeyManagerMock.addFinalizePreKeyBundleMock { _, _, _, _ in }
+        preKeyManagerMock.addFinalizePreKeyBundleMock { _, _, _, _ in }
 
         let identityResponse = Stubs.accountIdentityResponse()
         var authPassword: String!
@@ -606,15 +611,15 @@ public class RegistrationCoordinatorTest {
         pushRegistrationManagerMock.addRequestPushTokenMock({ Stubs.apnsRegistrationId })
 
         // Every time we register we also ask for prekeys.
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
 
         // And we finalize them after.
         // Set up a list of mocks that should be returned in order
-        preKeyManagerMock.addFinalizePreKeyBundleMock { _ in }
-        preKeyManagerMock.addFinalizePreKeyBundleMock { _ in }
+        preKeyManagerMock.addFinalizePreKeyBundleMock { _, _, _, _ in }
+        preKeyManagerMock.addFinalizePreKeyBundleMock { _, _, _, _ in }
 
         // Fail the request; the reg recovery pw is invalid.
         let expectedRecoveryPwRequest = createAccountWithRecoveryPw(aep.getMasterKey().deriveRegistrationRecoveryPassword())
@@ -714,12 +719,12 @@ public class RegistrationCoordinatorTest {
         pushRegistrationManagerMock.addRequestPushTokenMock({ Stubs.apnsRegistrationId })
         pushRegistrationManagerMock.addRequestPushTokenMock({ Stubs.apnsRegistrationId })
 
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
 
         // Fail the first request; the reglock is invalid.
         let expectedRecoveryPwRequest = createAccountWithRecoveryPw(aep.getMasterKey().deriveRegistrationRecoveryPassword())
@@ -810,14 +815,14 @@ public class RegistrationCoordinatorTest {
         pushRegistrationManagerMock.addRequestPushTokenMock({ Stubs.apnsRegistrationId })
 
         // Every time we register we also ask for prekeys.
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
 
         // And we finalize them after.
-        preKeyManagerMock.addFinalizePreKeyBundleMock { _ in }
-        preKeyManagerMock.addFinalizePreKeyBundleMock { _ in }
+        preKeyManagerMock.addFinalizePreKeyBundleMock { _, _, _, _ in }
+        preKeyManagerMock.addFinalizePreKeyBundleMock { _, _, _, _ in }
 
         // Fail the request with a network error.
         networkManagerMock.asyncRequestHandlers.append({ _, _ in
@@ -928,12 +933,12 @@ public class RegistrationCoordinatorTest {
             .createPreKeys,
             .createPreKeys,
             .createAccount,
-            .finalizePreKeys,
-            .finalizePreKeys,
             .markPinEnabled,
             .restoreStorageService,
             .confirmReservedUsername,
             .resetOneTimePreKeyTimestamp,
+            .finalizePreKeys,
+            .finalizePreKeys,
             .rotateManifest,
         ]
 
@@ -986,10 +991,10 @@ public class RegistrationCoordinatorTest {
         pushRegistrationManagerMock.addRequestPushTokenMock({ Stubs.apnsRegistrationId })
         pushRegistrationManagerMock.addRequestPushTokenMock({ Stubs.apnsRegistrationId })
 
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
 
         // Fail the first request;
         let expectedRecoveryPwRequest = createAccountWithRecoveryPw(aep.getMasterKey().deriveRegistrationRecoveryPassword())
@@ -1127,13 +1132,13 @@ public class RegistrationCoordinatorTest {
         pushRegistrationManagerMock.addRequestPushTokenMock({ Stubs.apnsRegistrationId })
         pushRegistrationManagerMock.addRequestPushTokenMock({ Stubs.apnsRegistrationId })
 
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
 
-        preKeyManagerMock.addFinalizePreKeyBundleMock { _ in }
-        preKeyManagerMock.addFinalizePreKeyBundleMock { _ in }
+        preKeyManagerMock.addFinalizePreKeyBundleMock { _, _, _, _ in }
+        preKeyManagerMock.addFinalizePreKeyBundleMock { _, _, _, _ in }
 
         // Fail the first request; the reglock is invalid.
         let expectedRecoveryPwRequest = createAccountWithRecoveryPw(masterKey.deriveRegistrationRecoveryPassword())
@@ -1308,12 +1313,12 @@ public class RegistrationCoordinatorTest {
         pushRegistrationManagerMock.addRequestPushTokenMock({ Stubs.apnsRegistrationId })
         pushRegistrationManagerMock.addRequestPushTokenMock({ Stubs.apnsRegistrationId })
 
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
 
         // Fail the first request; the local key is invalid.
         let expectedRecoveryPwRequest = createAccountWithRecoveryPw(masterKey.deriveRegistrationRecoveryPassword())
@@ -1454,12 +1459,12 @@ public class RegistrationCoordinatorTest {
         pushRegistrationManagerMock.addRequestPushTokenMock({ Stubs.apnsRegistrationId })
 
         // Every time we register we also ask for prekeys.
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
 
         // And we finalize them after.
-        preKeyManagerMock.addFinalizePreKeyBundleMock { _ in }
-        preKeyManagerMock.addFinalizePreKeyBundleMock { _ in }
+        preKeyManagerMock.addFinalizePreKeyBundleMock { _, _, _, _ in }
+        preKeyManagerMock.addFinalizePreKeyBundleMock { _, _, _, _ in }
 
         // Now still at it should make a reg recovery pw request
         let accountIdentityResponse = Stubs.accountIdentityResponse()
@@ -1548,12 +1553,12 @@ public class RegistrationCoordinatorTest {
             .createPreKeys,
             .createPreKeys,
             .createAccount,
-            .finalizePreKeys,
-            .finalizePreKeys,
             .restoreStorageService,
             .markPinEnabled,
             .confirmReservedUsername,
             .resetOneTimePreKeyTimestamp,
+            .finalizePreKeys,
+            .finalizePreKeys,
             .rotateManifest,
         ]
 
@@ -1728,8 +1733,8 @@ public class RegistrationCoordinatorTest {
         pushRegistrationManagerMock.addRequestPushTokenMock({ Stubs.apnsRegistrationId })
 
         // It should also fetch the prekeys for account creation
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
 
         let expectedRequest = createAccountWithSession(recoveryPassword: newMasterKey.deriveRegistrationRecoveryPassword())
         networkManagerMock.asyncRequestHandlers.append(MockNetworkManager.mockResponse(
@@ -1750,8 +1755,8 @@ public class RegistrationCoordinatorTest {
         }
 
         // Once we are registered, we should finalize prekeys.
-        preKeyManagerMock.addFinalizePreKeyBundleMock { _ in }
-        preKeyManagerMock.addFinalizePreKeyBundleMock { _ in }
+        preKeyManagerMock.addFinalizePreKeyBundleMock { _, _, _, _ in }
+        preKeyManagerMock.addFinalizePreKeyBundleMock { _, _, _, _ in }
 
         // Finish the validation.
         var didMarkPinEnabled = false
@@ -2925,8 +2930,8 @@ public class RegistrationCoordinatorTest {
         pushRegistrationManagerMock.addRequestPushTokenMock({ Stubs.apnsRegistrationId })
 
         // It should also fetch the prekeys for account creation
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
 
         let expectedRequest = createAccountWithSession(recoveryPassword: newMasterKey.deriveRegistrationRecoveryPassword())
         networkManagerMock.asyncRequestHandlers.append(MockNetworkManager.mockResponse(
@@ -2951,8 +2956,8 @@ public class RegistrationCoordinatorTest {
         }
 
         // Once we are registered, we should finalize prekeys.
-        preKeyManagerMock.addFinalizePreKeyBundleMock { _ in }
-        preKeyManagerMock.addFinalizePreKeyBundleMock { _ in }
+        preKeyManagerMock.addFinalizePreKeyBundleMock { _, _, _, _ in }
+        preKeyManagerMock.addFinalizePreKeyBundleMock { _, _, _, _ in }
 
         // When we skip the pin, it should skip any SVR backups.
         ows2FAManagerMock.didMarkPinEnabled = { _ in
@@ -3031,8 +3036,8 @@ public class RegistrationCoordinatorTest {
         pushRegistrationManagerMock.addRequestPushTokenMock({ Stubs.apnsRegistrationId })
 
         // It should also fetch the prekeys for account creation
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
-        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(identity:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
+        preKeyManagerMock.addCreatePreKeysMock(Stubs.preKeyBundle(signedBy:))
 
         let expectedRequest = createAccountWithSession(recoveryPassword: newMasterKey.deriveRegistrationRecoveryPassword())
         networkManagerMock.asyncRequestHandlers.append(MockNetworkManager.mockResponse(
@@ -3053,8 +3058,8 @@ public class RegistrationCoordinatorTest {
         }
 
         // Once we are registered, we should finalize prekeys.
-        preKeyManagerMock.addFinalizePreKeyBundleMock { _ in }
-        preKeyManagerMock.addFinalizePreKeyBundleMock { _ in }
+        preKeyManagerMock.addFinalizePreKeyBundleMock { _, _, _, _ in }
+        preKeyManagerMock.addFinalizePreKeyBundleMock { _, _, _, _ in }
 
         // When we skip the pin, it should skip any SVR backups.
         ows2FAManagerMock.didMarkPinEnabled = { _ in
@@ -3179,13 +3184,13 @@ public class RegistrationCoordinatorTest {
             .sessionId(
                 phoneNumber: Stubs.e164,
                 sessionId: Stubs.sessionId,
-                pniPreKeyBundle: Stubs.preKeyBundle(identity: .pni),
+                pniPreKeyBundle: Stubs.preKeyBundle(signedBy: .generate()),
             ),
             authPassword: "", // Doesn't matter for request generation.
             accountAttributes: Stubs.accountAttributes(registrationRecoveryPassword: recoveryPassword),
             skipDeviceTransfer: true,
             apnRegistrationId: Stubs.apnsRegistrationId,
-            aciPreKeyBundle: Stubs.preKeyBundle(identity: .aci),
+            aciPreKeyBundle: Stubs.preKeyBundle(signedBy: .generate()),
             logger: .empty(),
         )
     }
@@ -3197,14 +3202,14 @@ public class RegistrationCoordinatorTest {
             .recoveryPassword(
                 accountIdentifier: .phoneNumber(Stubs.e164),
                 recoveryPassword: recoveryPassword,
-                pniPreKeyBundle: Stubs.preKeyBundle(identity: .pni),
+                pniPreKeyBundle: Stubs.preKeyBundle(signedBy: .generate()),
                 mfa: nil,
             ),
             authPassword: "", // Doesn't matter for request generation.
             accountAttributes: Stubs.accountAttributes(registrationRecoveryPassword: recoveryPassword),
             skipDeviceTransfer: true,
             apnRegistrationId: Stubs.apnsRegistrationId,
-            aciPreKeyBundle: Stubs.preKeyBundle(identity: .aci),
+            aciPreKeyBundle: Stubs.preKeyBundle(signedBy: .generate()),
             logger: .empty(),
         )
     }
@@ -3440,13 +3445,11 @@ public class RegistrationCoordinatorTest {
             )
         }
 
-        static func preKeyBundle(identity: OWSIdentity) -> RegistrationPreKeyUploadBundle {
-            let identityKeyPair = IdentityKeyPair.generate()
-            return RegistrationPreKeyUploadBundle(
-                identity: identity,
-                identityKeyPair: identityKeyPair,
-                signedPreKey: SignedPreKeyStoreImpl.generateSignedPreKey(keyId: PreKeyId.random(), signedBy: identityKeyPair.privateKey),
-                lastResortPreKey: KyberPreKeyStoreImpl.generatePreKeyRecord(keyId: 0, now: Date(), signedBy: identityKeyPair.privateKey),
+        static func preKeyBundle(signedBy keyPair: IdentityKeyPair) -> RegistrationPreKeyBundle {
+            return RegistrationPreKeyBundle(
+                identityKey: keyPair,
+                signedPreKey: SignedPreKeyStoreImpl.generateSignedPreKey(keyId: PreKeyId.random(), signedBy: keyPair.privateKey),
+                lastResortPreKey: KyberPreKeyStoreImpl.generatePreKeyRecord(keyId: 0, now: Date(), signedBy: keyPair.privateKey),
             )
         }
 

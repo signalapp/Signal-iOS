@@ -21,8 +21,8 @@ extension ProvisioningCoordinatorImpl {
         static func makeVerifySecondaryDeviceRequest(
             verificationCode: String,
             aci: Aci,
-            aciPreKeyBundle: RegistrationPreKeyUploadBundle,
-            pniPreKeyBundle: RegistrationPreKeyUploadBundle?,
+            aciPreKeyBundle: RegistrationPreKeyBundle,
+            pniPreKeyBundle: RegistrationPreKeyBundle?,
             authPassword: String,
             deviceAttributes: DeviceAttributes,
             apnRegistrationId: RegistrationRequestFactory.ApnRegistrationId?,

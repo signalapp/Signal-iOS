@@ -50,7 +50,6 @@ public class SecureValueRecoveryMock: SecureValueRecovery {
 
     public func storeKeys(
         fromProvisioningMessage provisioningMessage: LinkingProvisioningMessage,
-        authedAccount: AuthedAccount,
         tx: DBWriteTransaction,
     ) {
         syncedMasterKey = provisioningMessage.aep.getMasterKey()

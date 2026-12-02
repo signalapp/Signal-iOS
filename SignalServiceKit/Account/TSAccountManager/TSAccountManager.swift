@@ -52,7 +52,6 @@ public protocol TSAccountManager {
         tx: DBWriteTransaction,
     )
     func getRegistrationId(for identity: OWSIdentity, tx: DBReadTransaction) -> UInt32?
-    func clearRegistrationIds(tx: DBWriteTransaction)
 
     // MARK: - Manual Message Fetch
 

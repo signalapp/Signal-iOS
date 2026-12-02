@@ -67,10 +67,6 @@ public class AccountKeyStore {
         return newValue
     }
 
-    public func wipeMediaRootBackupKeyFromFailedProvisioning(tx: DBWriteTransaction) {
-        mrbkKvStore.removeValue(forKey: Keys.mrbkKeyName, tx: tx)
-    }
-
     public func setMediaRootBackupKey(_ mrbk: MediaRootBackupKey, tx: DBWriteTransaction) {
         mrbkKvStore.writeValue(mrbk.serialize(), forKey: Keys.mrbkKeyName, tx: tx)
     }
