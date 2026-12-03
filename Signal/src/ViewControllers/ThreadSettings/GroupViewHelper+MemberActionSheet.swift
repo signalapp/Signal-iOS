@@ -255,7 +255,7 @@ extension GroupViewHelper {
                                 if canDeleteGroupData {
                                     presentRemoveAndDeleteMessagesConfirmation(address: address, groupModel: groupModel)
                                 } else {
-                                    presentDeleteMessagesUnavailableActionSheet(address: address)
+                                    presentDeleteMessagesUnavailableActionSheet()
                                 }
                             }
                         },
@@ -316,28 +316,13 @@ extension GroupViewHelper {
 
     // Can be deleted when RemoteConfig.groupDataDeletionSkipCapabilityCheck fully rolls out
     @MainActor
-    private func presentDeleteMessagesUnavailableActionSheet(address: SignalServiceAddress) {
-        guard
-            let removeBlock = memberActionBlock(
-                address: address,
-                updateDescription: "Remove user from group",
-                updateBlock: Self.removeFromGroupUpdateBlock(requestDataDeletion: false),
-            ),
-            let fromViewController
-        else {
+    private func presentDeleteMessagesUnavailableActionSheet() {
+        guard let fromViewController else {
             return
         }
         let actionSheet = ActionSheetController(message: OWSLocalizedString(
             "CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE",
             comment: "Shown when a group admin tries to remove a member and delete the group's messages from their device, but the member's devices don't support it.",
-        ))
-        actionSheet.addAction(ActionSheetAction(
-            title: OWSLocalizedString(
-                "CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE_REMOVE_BUTTON",
-                comment: "Button that removes a member from a group without deleting the group's messages from their device, shown when their devices don't support deleting them.",
-            ),
-            style: .destructive,
-            handler: { _ in removeBlock() },
         ))
         actionSheet.addAction(ActionSheetAction(title: CommonStrings.learnMore, handler: { _ in
             fromViewController.present(SFSafariViewController(url: URL.Support.groupDataDeletion), animated: true)
