@@ -413,17 +413,20 @@ public class RegistrationNavigationController: OWSNavigationController {
                 // No state to update.
                 update: nil,
             )
-        case .chooseRestoreMethod(let restorePath):
+        case .chooseRestoreMethod(let state):
             return Controller(
                 type: RegistrationChooseRestoreMethodViewController.self,
                 make: { [securityScopedBookmarkAccess = coordinator.securityScopedBookmarkAccess] presenter in
                     return RegistrationChooseRestoreMethodViewController(
-                        presenter: presenter,
-                        restorePath: restorePath,
+                        state: state,
                         securityScopedBookmarkAccess: securityScopedBookmarkAccess,
+                        goToNextStep: { [unowned presenter] in presenter.pushNextStepController() },
                     )
                 },
-                update: nil,
+                update: { _, controller in
+                    controller.updateState(state)
+                    return nil
+                },
             )
         case .confirmRestoreFromBackup(let state):
             return Controller(
@@ -815,21 +818,7 @@ extension RegistrationNavigationController: RegistrationEnterAccountEntropyPoolP
 
     func forgotKeyAction() {
         userActionLogger.info("Missing recovery key")
-        coordinator.updateRestoreMethod(method: .declined)
-        pushNextStepController()
-    }
-}
-
-extension RegistrationNavigationController: RegistrationChooseRestoreMethodPresenter {
-    func didChooseRestoreMethod(method: RegistrationRestoreMethod) {
-        userActionLogger.info("Picked restore method \(method)")
-        coordinator.updateRestoreMethod(method: method)
-        pushNextStepController()
-    }
-
-    func didCancelRestoreMethodSelection() {
-        userActionLogger.info("Backed out of picking a restore method")
-        coordinator.resetRestoreMode()
+        coordinator.declineRestore()
         pushNextStepController()
     }
 }
@@ -865,7 +854,7 @@ extension RegistrationNavigationController: RegistrationTransferStatusPresenter 
 extension RegistrationNavigationController: RegistrationRestoreFromBackupConfirmationPresenter {
     func skipRestoreFromBackup() {
         userActionLogger.info("Skipped restoring from a backup")
-        coordinator.updateRestoreMethod(method: .declined)
+        coordinator.declineRestore()
         pushNextStepController()
     }
 

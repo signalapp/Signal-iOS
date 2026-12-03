@@ -6,10 +6,11 @@
 public import Foundation
 import SignalServiceKit
 import SignalUI
+import UIKit
 
-protocol RegistrationChooseRestoreMethodPresenter: AnyObject {
-    func didChooseRestoreMethod(method: RegistrationRestoreMethod)
-    func didCancelRestoreMethodSelection()
+public struct RegistrationChooseRestoreMethodState {
+    let restorePath: RegistrationStep.RestorePath
+    let chooseMethod: @MainActor (_ method: RegistrationRestoreMethod) -> Void
 }
 
 public enum RegistrationRestoreMethod: CustomStringConvertible {
@@ -30,22 +31,27 @@ public enum RegistrationRestoreMethod: CustomStringConvertible {
 
 class RegistrationChooseRestoreMethodViewController: OWSViewController, UIDocumentPickerDelegate {
 
-    private weak var presenter: RegistrationChooseRestoreMethodPresenter?
-    private let restorePath: RegistrationStep.RestorePath
+    private var state: RegistrationChooseRestoreMethodState
     private let securityScopedBookmarkAccess: SecurityScopedBookmarkAccess
+    private let goToNextStep: @MainActor () -> Void
 
     init(
-        presenter: RegistrationChooseRestoreMethodPresenter,
-        restorePath: RegistrationStep.RestorePath,
+        state: RegistrationChooseRestoreMethodState,
         securityScopedBookmarkAccess: SecurityScopedBookmarkAccess,
+        goToNextStep: @escaping @MainActor () -> Void,
     ) {
-        self.presenter = presenter
-        self.restorePath = restorePath
+        self.state = state
         self.securityScopedBookmarkAccess = securityScopedBookmarkAccess
+        self.goToNextStep = goToNextStep
 
         super.init()
 
         navigationItem.hidesBackButton = true
+    }
+
+    func updateState(_ state: RegistrationChooseRestoreMethodState) {
+        self.state = state
+        buildStackView()
     }
 
     // MARK: UI
@@ -136,10 +142,21 @@ class RegistrationChooseRestoreMethodViewController: OWSViewController, UIDocume
 
         view.backgroundColor = .Signal.background
 
-        // Content view.
+        buildStackView()
+    }
+
+    private var stackView: UIStackView?
+
+    private func buildStackView() {
+        // Remove the old UI.
+        self.stackView.take()?.removeFromSuperview()
+
+        // Build the new UI.
         let stackView = addStaticContentStackView(arrangedSubviews: [], isScrollable: true)
-        switch self.restorePath {
-        case .quickRestore(let tier, let platform) where platform == .android:
+        self.stackView = stackView
+
+        switch self.state.restorePath {
+        case .quickRestore(let tier, platform: .android, let noBackupOkAction):
             switch tier {
             case .free, .paid:
                 addDefaultTitle(to: stackView)
@@ -149,9 +166,9 @@ class RegistrationChooseRestoreMethodViewController: OWSViewController, UIDocume
                     .vStretchingSpacer(),
                 ])
             case .none:
-                addNoRestoreOptionViews(to: stackView)
+                addNoRestoreOptionViews(to: stackView, okAction: noBackupOkAction)
             }
-        case .quickRestore(let tier, _):
+        case .quickRestore(let tier, platform: .ios, noBackupOkAction: _):
             addDefaultTitle(to: stackView)
             switch tier {
             case .free:
@@ -182,12 +199,13 @@ class RegistrationChooseRestoreMethodViewController: OWSViewController, UIDocume
                     .vStretchingSpacer(),
                 ])
             }
-        case .manualRestore:
+        case .manualRestore(let cancelAction):
             addDefaultTitle(to: stackView)
             let bottomButton = UIButton(
                 configuration: .mediumSecondary(title: CommonStrings.cancelButton),
-                primaryAction: UIAction { [weak self] _ in
-                    self?.didTapCancel()
+                primaryAction: UIAction { [unowned self] _ in
+                    cancelAction()
+                    self.goToNextStep()
                 },
             )
             stackView.addArrangedSubviews([
@@ -229,7 +247,7 @@ class RegistrationChooseRestoreMethodViewController: OWSViewController, UIDocume
         stackView.setCustomSpacing(24, after: explanationLabel)
     }
 
-    private func addNoRestoreOptionViews(to stackView: UIStackView) {
+    private func addNoRestoreOptionViews(to stackView: UIStackView, okAction: @escaping @MainActor () -> Void) {
         let title = UILabel.titleLabelForRegistration(
             text: OWSLocalizedString(
                 "ONBOARDING_CHOOSE_RESTORE_METHOD_NONE_AVAILABLE_TITLE",
@@ -286,8 +304,9 @@ class RegistrationChooseRestoreMethodViewController: OWSViewController, UIDocume
         // Show large "No backup to restore" and "Skip Restore"
         let continueButton = UIButton(
             configuration: .largePrimary(title: CommonStrings.okButton),
-            primaryAction: UIAction { [weak self] _ in
-                self?.didTapCancel()
+            primaryAction: UIAction { [unowned self] _ in
+                okAction()
+                self.goToNextStep()
             },
         )
         let skipRestoreButton = skipRestoreButton(isLargeButton: true)
@@ -301,11 +320,18 @@ class RegistrationChooseRestoreMethodViewController: OWSViewController, UIDocume
     // MARK: Events
 
     private func didSelectRestoreFromBackup() {
-        presenter?.didChooseRestoreMethod(method: .remote)
+        state.chooseMethod(.remote)
+        goToNextStep()
     }
 
     private func didSelectDeviceTransfer() {
-        presenter?.didChooseRestoreMethod(method: .deviceTransfer)
+        state.chooseMethod(.deviceTransfer)
+        goToNextStep()
+    }
+
+    private func didDecline() {
+        state.chooseMethod(.declined)
+        goToNextStep()
     }
 
     private func didSkipRestore() {
@@ -324,16 +350,12 @@ class RegistrationChooseRestoreMethodViewController: OWSViewController, UIDocume
             comment: "Skip restore action label for backup restore error recovery.",
         )
         actions.append(ActionSheetAction(title: actionTitle) { [weak self] _ in
-            self?.presenter?.didChooseRestoreMethod(method: .declined)
+            self?.didDecline()
         })
         actions.append(ActionSheetAction.cancel)
         let actionSheet = ActionSheetController(title: title, message: message)
         actions.forEach { actionSheet.addAction($0) }
         OWSActionSheets.showActionSheet(actionSheet, fromViewController: self)
-    }
-
-    private func didTapCancel() {
-        presenter?.didCancelRestoreMethodSelection()
     }
 
     // MARK: - Local File Backups
@@ -415,7 +437,8 @@ class RegistrationChooseRestoreMethodViewController: OWSViewController, UIDocume
 
         do {
             try localFileBackupManager.saveSecurityScopedBookmark(url: signalBackupsURL, type: .restore)
-            presenter?.didChooseRestoreMethod(method: .local(fileUrl: signalBackupsURL))
+            state.chooseMethod(.local(fileUrl: signalBackupsURL))
+            goToNextStep()
         } catch {
             Logger.error("Failed to save bookmark: \(error.shortDescription)")
             let actionSheet = LocalFileBackupChooseFolderErrorActionSheet(
@@ -455,26 +478,23 @@ class RegistrationChooseRestoreMethodViewController: OWSViewController, UIDocume
 }
 
 #if DEBUG
-private class PreviewRegistrationChooseRestoreMethodPresenter: RegistrationChooseRestoreMethodPresenter {
-    func didChooseRestoreMethod(method: RegistrationRestoreMethod) {
-        print("restore method: \(method)")
-    }
 
-    func didCancelRestoreMethodSelection() {
-        print("did cancel")
-    }
+private func mockState(restorePath: RegistrationStep.RestorePath) -> RegistrationChooseRestoreMethodState {
+    return RegistrationChooseRestoreMethodState(
+        restorePath: restorePath,
+        chooseMethod: { method in
+            print("restore method: \(method)")
+        },
+    )
 }
-
-// Need to hold a reference to this since it's held weakly by the VC
-private let presenter = PreviewRegistrationChooseRestoreMethodPresenter()
 
 @available(iOS 17, *)
 #Preview("Quick Restore iOS free") {
     OWSNavigationController(
         rootViewController: RegistrationChooseRestoreMethodViewController(
-            presenter: presenter,
-            restorePath: .quickRestore(.free, .ios),
+            state: mockState(restorePath: .quickRestore(backupTier: .free, platform: .ios, noBackupOkAction: {})),
             securityScopedBookmarkAccess: SecurityScopedBookmarkAccessMock(hasAccess: true, url: nil),
+            goToNextStep: {},
         ),
     )
 }
@@ -483,9 +503,9 @@ private let presenter = PreviewRegistrationChooseRestoreMethodPresenter()
 #Preview("Quick Restore iOS paid") {
     OWSNavigationController(
         rootViewController: RegistrationChooseRestoreMethodViewController(
-            presenter: presenter,
-            restorePath: .quickRestore(.paid, .ios),
+            state: mockState(restorePath: .quickRestore(backupTier: .paid, platform: .ios, noBackupOkAction: {})),
             securityScopedBookmarkAccess: SecurityScopedBookmarkAccessMock(hasAccess: true, url: nil),
+            goToNextStep: {},
         ),
     )
 }
@@ -494,9 +514,9 @@ private let presenter = PreviewRegistrationChooseRestoreMethodPresenter()
 #Preview("Quick Restore iOS no backups") {
     OWSNavigationController(
         rootViewController: RegistrationChooseRestoreMethodViewController(
-            presenter: presenter,
-            restorePath: .quickRestore(nil, .ios),
+            state: mockState(restorePath: .quickRestore(backupTier: nil, platform: .ios, noBackupOkAction: {})),
             securityScopedBookmarkAccess: SecurityScopedBookmarkAccessMock(hasAccess: true, url: nil),
+            goToNextStep: {},
         ),
     )
 }
@@ -505,9 +525,9 @@ private let presenter = PreviewRegistrationChooseRestoreMethodPresenter()
 #Preview("Quick Restore Android source, free") {
     OWSNavigationController(
         rootViewController: RegistrationChooseRestoreMethodViewController(
-            presenter: presenter,
-            restorePath: .quickRestore(.free, .android),
+            state: mockState(restorePath: .quickRestore(backupTier: .free, platform: .android, noBackupOkAction: {})),
             securityScopedBookmarkAccess: SecurityScopedBookmarkAccessMock(hasAccess: true, url: nil),
+            goToNextStep: {},
         ),
     )
 }
@@ -516,9 +536,9 @@ private let presenter = PreviewRegistrationChooseRestoreMethodPresenter()
 #Preview("Quick Restore Android source, paid") {
     OWSNavigationController(
         rootViewController: RegistrationChooseRestoreMethodViewController(
-            presenter: presenter,
-            restorePath: .quickRestore(.paid, .android),
+            state: mockState(restorePath: .quickRestore(backupTier: .paid, platform: .android, noBackupOkAction: {})),
             securityScopedBookmarkAccess: SecurityScopedBookmarkAccessMock(hasAccess: true, url: nil),
+            goToNextStep: {},
         ),
     )
 }
@@ -527,9 +547,9 @@ private let presenter = PreviewRegistrationChooseRestoreMethodPresenter()
 #Preview("Quick Restore Android source, no backup") {
     OWSNavigationController(
         rootViewController: RegistrationChooseRestoreMethodViewController(
-            presenter: presenter,
-            restorePath: .quickRestore(nil, .android),
+            state: mockState(restorePath: .quickRestore(backupTier: nil, platform: .android, noBackupOkAction: {})),
             securityScopedBookmarkAccess: SecurityScopedBookmarkAccessMock(hasAccess: true, url: nil),
+            goToNextStep: {},
         ),
     )
 }
@@ -538,9 +558,9 @@ private let presenter = PreviewRegistrationChooseRestoreMethodPresenter()
 #Preview("Manual Restore") {
     OWSNavigationController(
         rootViewController: RegistrationChooseRestoreMethodViewController(
-            presenter: presenter,
-            restorePath: .manualRestore,
+            state: mockState(restorePath: .manualRestore(cancelAction: {})),
             securityScopedBookmarkAccess: SecurityScopedBookmarkAccessMock(hasAccess: true, url: nil),
+            goToNextStep: {},
         ),
     )
 }
@@ -549,9 +569,9 @@ private let presenter = PreviewRegistrationChooseRestoreMethodPresenter()
 #Preview("Unspecified") {
     OWSNavigationController(
         rootViewController: RegistrationChooseRestoreMethodViewController(
-            presenter: presenter,
-            restorePath: .unspecified,
+            state: mockState(restorePath: .unspecified),
             securityScopedBookmarkAccess: SecurityScopedBookmarkAccessMock(hasAccess: true, url: nil),
+            goToNextStep: {},
         ),
     )
 }

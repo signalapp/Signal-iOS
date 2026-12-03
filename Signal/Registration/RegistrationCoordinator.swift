@@ -116,8 +116,8 @@ public protocol RegistrationCoordinator {
     /// If not allowed, an error step may be returned.
     func skipAndCreateNewPINCode()
 
-    /// Set the target restore method to be used in the next step to restore the system.
-    func updateRestoreMethod(method: RegistrationRestoreMethod)
+    /// Decline to restore
+    func declineRestore()
 
     /// Set the user-provided AEP
     func updateAccountEntropyPool(_ accountEntropyPool: AccountEntropyPool)

@@ -88,15 +88,15 @@ public enum RegistrationStep: CustomStringConvertible {
         }
 
         /// Restore backup, transfer from old device, small skip button
-        case quickRestore(BackupTier?, Platform)
+        case quickRestore(backupTier: BackupTier?, platform: Platform, noBackupOkAction: @MainActor () -> Void)
         /// Restore backup, prominent skip button
-        case manualRestore
+        case manualRestore(cancelAction: @MainActor () -> Void)
         /// Transfer from device, restore backup, prominent skip button
         case unspecified
 
         public var logSafeString: String {
             switch self {
-            case .quickRestore(let tier, let platform):
+            case .quickRestore(let tier, let platform, noBackupOkAction: _):
                 let tierString = tier.map { "\($0)" } ?? "unknownTier"
                 return "quickRestore(\(tierString), \(platform))"
             case .manualRestore: return "manualRestore"
@@ -106,7 +106,7 @@ public enum RegistrationStep: CustomStringConvertible {
     }
 
     /// Prompt the user to choose from the available restore methods
-    case chooseRestoreMethod(RestorePath)
+    case chooseRestoreMethod(RegistrationChooseRestoreMethodState)
 
     /// Prompt the user to confirm restoring from backup
     case confirmRestoreFromBackup(RegistrationRestoreFromBackupConfirmationState)
@@ -155,7 +155,7 @@ public enum RegistrationStep: CustomStringConvertible {
         case .reglockTimeout: return "reglockTimeout"
         case .reviewAndConfirmSignalLogin: return "reviewAndConfirmSignalLogin"
         case .enterRecoveryKey: return "enterRecoveryKey"
-        case .chooseRestoreMethod(let restorePath): return "chooseRestoreMethod(\(restorePath.logSafeString))"
+        case .chooseRestoreMethod(let state): return "chooseRestoreMethod(\(state.restorePath.logSafeString))"
         case .confirmRestoreFromBackup: return "confirmRestoreFromBackup"
         case .phoneNumberDiscoverability: return "phoneNumberDiscoverability"
         case .setupProfile: return "setupProfile"

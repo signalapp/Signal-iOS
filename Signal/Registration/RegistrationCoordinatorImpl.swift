@@ -270,14 +270,18 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         }
     }
 
+    public func declineRestore() {
+        updateRestoreMethod(.declined)
+    }
+
     /// Note: This method does _not_ report the restore method back to the old device.
     /// This is due to the fact we either lack the necessary information (e.g. - device transfer info)
     /// and/or the user hasn't fully committed to the restore method yet (e.g. - they hit cancel on restore from
     /// backup and choose device transfer instead).
-    public func updateRestoreMethod(method: RegistrationRestoreMethod) {
-        logger.info("User chose restore method: \(method)")
+    private func updateRestoreMethod(_ restoreMethod: RegistrationRestoreMethod) {
+        logger.info("User chose restore method: \(restoreMethod)")
 
-        switch method {
+        switch restoreMethod {
         case .declined:
             inMemoryState.shouldRestoreSVRMasterKeyAfterRegistration = true
             inMemoryState.needsToAskForDeviceTransfer = false
@@ -1710,7 +1714,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                     ),
                 )
             case .skipRestore:
-                updateRestoreMethod(method: .declined)
+                declineRestore()
                 return await nextStep()
             case .tryAgain, .restartQuickRestore, .none:
                 return await nextStep()
@@ -2033,7 +2037,11 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             owsFailDebug("Quick restore declined, but attempting to ask for restore method again.")
             fallthrough
         case .none:
-            return .chooseRestoreMethod(.quickRestore(backupTier, platform))
+            return .chooseRestoreMethod(chooseRestoreMethodState(restorePath: .quickRestore(
+                backupTier: backupTier,
+                platform: platform,
+                noBackupOkAction: { [self] in resetRestoreMode() },
+            )))
         }
     }
 
@@ -2042,7 +2050,9 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             case .manualRestore = persistedState.restoreMode,
             persistedState.restoreMethod == nil
         {
-            return .chooseRestoreMethod(.manualRestore)
+            return .chooseRestoreMethod(chooseRestoreMethodState(restorePath: .manualRestore(
+                cancelAction: { [self] in resetRestoreMode() },
+            )))
         }
 
         // We need a phone number to proceed; ask the user if unavailable.
@@ -2086,7 +2096,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         }
 
         if inMemoryState.needsToAskForDeviceTransfer, persistedState.restoreMethod == nil {
-            return .chooseRestoreMethod(.unspecified)
+            return .chooseRestoreMethod(chooseRestoreMethodState(restorePath: .unspecified))
         } else if
             persistedState.restoreMethod?.isBackup == true,
             inMemoryState.accountEntropyPool == nil
@@ -2602,7 +2612,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         }
 
         if inMemoryState.needsToAskForDeviceTransfer, !persistedState.hasDeclinedTransfer {
-            return .chooseRestoreMethod(.unspecified)
+            return .chooseRestoreMethod(chooseRestoreMethodState(restorePath: .unspecified))
         }
 
         if session.verified {
@@ -3663,7 +3673,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             }
             // We need a durable AEP to ensure idempotency for retries when creating
             // the account. We store it in Signal Login-scoped state to avoid
-            // intefering with other registration flows that store AEPs.
+            // interfering with other registration flows that store AEPs.
             let aep = deps.accountEntropyPoolGenerator()
             return .setSignalLoginState(.redeemCredential(
                 aep: aep,
@@ -3769,7 +3779,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                     ))
                 }
             } catch is Registration.DeviceTransferPossibleError where !isReregisteringSignalLogin() {
-                return .registrationStep(.chooseRestoreMethod(.unspecified))
+                return .registrationStep(.chooseRestoreMethod(chooseRestoreMethodState(restorePath: .unspecified)))
             } catch let error as Registration.MfaError {
                 if let mfa {
                     // We submitted MFA but it was rejected; show an error and try again.
@@ -5009,6 +5019,13 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     }
 
     // MARK: - Step State Generation Helpers
+
+    private func chooseRestoreMethodState(restorePath: RegistrationStep.RestorePath) -> RegistrationChooseRestoreMethodState {
+        return RegistrationChooseRestoreMethodState(
+            restorePath: restorePath,
+            chooseMethod: { [self] in self.updateRestoreMethod($0) },
+        )
+    }
 
     private enum RemoteValidationError {
         case invalidE164(RegistrationPhoneNumberViewState.ValidationError.InvalidE164)
