@@ -32,6 +32,7 @@ class StoryThumbnailView: UIView {
             case (.file(let lhsAttachment), .file(let rhsAttachment)):
                 return lhsAttachment.attachment.id == rhsAttachment.attachment.id
                     && lhsAttachment.reference.hasSameOwner(as: rhsAttachment.reference)
+                    && (lhsAttachment.attachment.streamInfo == nil) == (rhsAttachment.attachment.streamInfo == nil)
             case (.text(let lhsTextAttachment), .text(let rhsTextAttachment)):
                 return lhsTextAttachment == rhsTextAttachment
             case (.missing, .missing):
