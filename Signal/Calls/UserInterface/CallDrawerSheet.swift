@@ -32,6 +32,8 @@ class CallDrawerSheet: InteractiveSheetViewController, UITableViewDelegate, Call
         return true
     }
 
+    override var placeOnGlassIfAvailable: Bool { true }
+
     private lazy var tableViewContainer: UIStackView = {
         let stackView = UIStackView()
         stackView.axis = .vertical
@@ -79,7 +81,12 @@ class CallDrawerSheet: InteractiveSheetViewController, UITableViewDelegate, Call
         return label
     }()
 
-    private let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    private lazy var tableView: UITableView = {
+        let tableView = UITableView(frame: .zero, style: .insetGrouped)
+        tableView.backgroundColor = .clear
+        return tableView
+    }()
+
     private let call: SignalCall
     private let callSheetDataSource: CallDrawerSheetDataSource
 
@@ -305,7 +312,6 @@ class CallDrawerSheet: InteractiveSheetViewController, UITableViewDelegate, Call
 
         tableView.delegate = self
         tableView.tableHeaderView = UIView(frame: CGRect(origin: .zero, size: CGSize(width: 0, height: CGFloat.leastNormalMagnitude)))
-        tableView.backgroundColor = sheetBackgroundColor
         contentView.addSubview(tableViewContainer)
         tableViewContainer.autoPinEdgesToSuperviewEdges()
 
