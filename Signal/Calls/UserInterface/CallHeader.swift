@@ -77,6 +77,10 @@ class CallHeader: UIView {
                 delegate?.didTapMembersButton()
             },
         )
+        topRightButton.accessibilityLabel = OWSLocalizedString(
+            "GROUP_CALL_INFO_AX_LABEL",
+            comment: "Title for an AX button label to open the call info sheet.",
+        )
         if #unavailable(iOS 26) {
             addShadow(to: topRightButton)
         }

@@ -123,6 +123,22 @@ open class InteractiveSheetViewController: OWSViewController, UIGestureRecognize
             super.init(frame: .zero)
         }
 
+        override var accessibilityElements: [Any]? {
+            get {
+                guard
+                    self.canInteractWithParent,
+                    let interactiveSheetViewController,
+                    let presentingView = interactiveSheetViewController.presentingViewController?.view
+                else {
+                    return super.accessibilityElements
+                }
+                return [presentingView] + subviews
+            }
+            set {
+                super.accessibilityElements = newValue
+            }
+        }
+
         override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
             guard self.canInteractWithParent else {
                 return super.hitTest(point, with: event)

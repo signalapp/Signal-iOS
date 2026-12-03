@@ -1343,6 +1343,9 @@ final class GroupCallViewController: UIViewController {
     }
 
     private var bottomSheetMustBeVisible: Bool {
+        if UIAccessibility.isVoiceOverRunning {
+            return true
+        }
         return groupCall.isJustMe
     }
 

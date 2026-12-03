@@ -104,6 +104,13 @@ public class ReturnToCallViewController: UIViewController {
         view.clipsToBounds = true
         view.layer.cornerRadius = 8
 
+        view.isAccessibilityElement = true
+        view.accessibilityTraits = .button
+        view.accessibilityLabel = OWSLocalizedString(
+            "CALLS_TAB_RETURN_TO_CALL_ACTION_TITLE",
+            comment: "Title for a long-press context menu action to return to a call the user is actively participating in, triggered from a call in the Calls Tab.",
+        )
+
         view.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(handleTap)))
         view.addGestureRecognizer(UIPanGestureRecognizer(target: self, action: #selector(handlePan)))
 

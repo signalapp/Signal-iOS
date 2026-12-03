@@ -1001,6 +1001,9 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
     }
 
     private var bottomSheetMustBeVisible: Bool {
+        if UIAccessibility.isVoiceOverRunning {
+            return true
+        }
         return !self.individualCall.isRemoteVideoEnabled && !self.isIncomingRing
     }
 

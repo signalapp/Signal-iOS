@@ -4432,6 +4432,9 @@
 /* Text explaining that someone has sent a ring to the group. Embeds {ring sender name} */
 "GROUP_CALL_INCOMING_RING_FORMAT" = "%@ is calling the group";
 
+/* Title for an AX button label to open the call info sheet. */
+"GROUP_CALL_INFO_AX_LABEL" = "Call info";
+
 /* Text explaining the group call is full */
 "GROUP_CALL_IS_FULL" = "Call is Full";
 
