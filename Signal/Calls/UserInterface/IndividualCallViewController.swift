@@ -73,8 +73,6 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
     /// the pip animation.
     private var shouldRelayoutAfterPipAnimationCompletes = false
 
-    private var flipCameraTooltipManager = FlipCameraTooltipManager(db: DependenciesBridge.shared.db)
-
     // MARK: - Gradient Views
 
     private lazy var topGradientView: UIView = {
@@ -626,24 +624,11 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
         let newFrame = CGRect(origin: previousOrigin, size: pipSize).pinnedToVerticalEdge(of: localVideoBoundingRect)
         previousOrigin = newFrame.origin
 
-        UIView.animate(
-            withDuration: 0.25,
-            animations: {
-                self.localVideoView.applyChangesToCallMemberViewAndVideoView { view in
-                    view.frame = newFrame
-                }
-            },
-            completion: { [weak self] _ in
-                guard let self else { return }
-                self.flipCameraTooltipManager.presentTooltipIfNecessary(
-                    fromView: self.view,
-                    widthReferenceView: self.view,
-                    tailReferenceView: self.localVideoView,
-                    tailDirection: .up,
-                    isVideoMuted: self.call.isOutgoingVideoMuted,
-                )
-            },
-        )
+        UIView.animate(withDuration: 0.25) {
+            self.localVideoView.applyChangesToCallMemberViewAndVideoView { view in
+                view.frame = newFrame
+            }
+        }
     }
 
     private var startingTranslation: CGPoint?
@@ -659,8 +644,6 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
         case .began, .changed:
             let translation = sender.translation(in: localVideoView)
             sender.setTranslation(.zero, in: localVideoView)
-
-            flipCameraTooltipManager.dismissTooltip()
 
             localVideoView.applyChangesToCallMemberViewAndVideoView { view in
                 view.frame.origin.y += translation.y
@@ -1229,7 +1212,6 @@ extension IndividualCallViewController: CallViewControllerWindowReference {
     }
 
     func willMoveToPip(pipWindow: UIWindow) {
-        flipCameraTooltipManager.dismissTooltip()
         if !isJustMe {
             localVideoView.applyChangesToCallMemberViewAndVideoView { view in
                 view.isHidden = true
@@ -1311,7 +1293,6 @@ extension IndividualCallViewController: AnimatableLocalMemberViewDelegate {
 
     func animatableLocalMemberViewWillBeginAnimation(_ localMemberView: CallMemberView) {
         self.isPipAnimationInProgress = true
-        self.flipCameraTooltipManager.dismissTooltip()
     }
 }
 

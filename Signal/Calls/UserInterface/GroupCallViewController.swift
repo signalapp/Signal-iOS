@@ -954,13 +954,6 @@ final class GroupCallViewController: UIViewController {
                     height: pipSize.height,
                 )
             }
-            flipCameraTooltipManager.presentTooltipIfNecessary(
-                fromView: self.view,
-                widthReferenceView: self.view,
-                tailReferenceView: localMemberView,
-                tailDirection: .down,
-                isVideoMuted: call.isOutgoingVideoMuted,
-            )
         }
     }
 
@@ -1019,8 +1012,6 @@ final class GroupCallViewController: UIViewController {
             }
         }
     }
-
-    private var flipCameraTooltipManager = FlipCameraTooltipManager(db: DependenciesBridge.shared.db)
 
     private var hasShownCallControls = false
 
@@ -1087,10 +1078,6 @@ final class GroupCallViewController: UIViewController {
         // Update constraints that hug call controls sheet
         callControlsOverflowBottomConstraint?.constant = callControlsOverflowBottomConstraintConstant
         callControlsConfirmationToastContainerViewBottomConstraint?.constant = callControlsConfirmationToastContainerViewBottomConstraintConstant
-
-        if groupCall.isJustMe {
-            flipCameraTooltipManager.dismissTooltip()
-        }
 
         updateSwipeToastView()
     }
@@ -1532,7 +1519,6 @@ extension GroupCallViewController: CallViewControllerWindowReference {
     }
 
     func willMoveToPip(pipWindow: UIWindow) {
-        flipCameraTooltipManager.dismissTooltip()
         localMemberView.applyChangesToCallMemberViewAndVideoView { view in
             if !isJustMe {
                 view.isHidden = true
@@ -2159,7 +2145,6 @@ extension GroupCallViewController: AnimatableLocalMemberViewDelegate {
 
     func animatableLocalMemberViewWillBeginAnimation(_ localMemberView: CallMemberView) {
         self.isPipAnimationInProgress = true
-        self.flipCameraTooltipManager.dismissTooltip()
     }
 }
 

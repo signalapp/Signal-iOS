@@ -436,6 +436,7 @@ public struct KeyValueStoreDeleter {
         "kOWSProfileManager_UserUUIDWhitelistCollection",
         "kOWSProfileManager_UserWhitelistCollection",
         "viewOnceMessages",
+        "FlipCameraButton",
     ]
 
     public func cleanUpDeprecatedCollections() async {

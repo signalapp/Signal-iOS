@@ -42,11 +42,6 @@ class DebugUIPrompts: DebugUIPage {
                     usernameEducationManager.setShouldShowUsernameLinkTooltip(true, tx: tx)
                 }
             }),
-
-            OWSTableItem(title: "Mark flip cam button tooltip as unread", actionBlock: {
-                let flipCamTooltipManager = FlipCameraTooltipManager(db: db)
-                flipCamTooltipManager.markTooltipAsUnread()
-            }),
         ]
         return OWSTableSection(title: name, items: items)
     }
