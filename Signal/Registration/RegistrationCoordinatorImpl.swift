@@ -3832,7 +3832,6 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         accountState: AccountState,
         aep: SignalServiceKit.AccountEntropyPool,
     ) {
-        inMemoryState.shouldRestoreSVRMasterKeyAfterRegistration = false
         deps.db.write { tx in
             updatePersistedState(tx) {
                 setSignalLoginState(nil, alsoUpdating: &$0)
@@ -4176,12 +4175,10 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         mightHaveDataInSvr: Bool,
         authedAccount: AuthedAccount.Explicit,
     ) async throws -> RegistrationStep? {
-        guard inMemoryState.shouldRestoreSVRMasterKeyAfterRegistration else {
-            return nil
-        }
-
-        guard authedAccount.localIdentifiers.hasPhoneNumber else {
-            owsFailDebug("shouldn't be trying to restore SVR without a phone number")
+        guard
+            authedAccount.localIdentifiers.hasPhoneNumber,
+            inMemoryState.shouldRestoreSVRMasterKeyAfterRegistration
+        else {
             return nil
         }
 
