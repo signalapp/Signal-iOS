@@ -10,6 +10,7 @@ import SignalUI
 public struct RegistrationWebAuthnState {
     let authenticationParameters: WebAuthnAuthenticationParameters
     let submitResponse: @MainActor (_ webAuthnResponse: String) -> Void
+    let goBack: @MainActor () -> Void
 }
 
 // MARK: - RegistrationTwoFactorPasskeyViewController
@@ -130,8 +131,9 @@ class RegistrationTwoFactorPasskeyViewController: OWSViewController {
         )
         let cancelButton = UIButton(
             configuration: .largeSecondary(title: CommonStrings.cancelButton),
-            primaryAction: UIAction { _ in
-                // TODO: [#less] Cancel.
+            primaryAction: UIAction { [unowned self] _ in
+                state.goBack()
+                goToNextStep()
             },
         )
 
@@ -162,6 +164,7 @@ class RegistrationTwoFactorPasskeyViewController: OWSViewController {
             state: RegistrationWebAuthnState(
                 authenticationParameters: WebAuthnAuthenticationParameters(challenge: Data(), timeout: 30, allowedCredentialIds: []),
                 submitResponse: { print("response: \($0)") },
+                goBack: {},
             ),
             goToNextStep: {},
         ),

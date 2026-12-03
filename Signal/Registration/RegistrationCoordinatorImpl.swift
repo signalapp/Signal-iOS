@@ -281,41 +281,38 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     private func updateRestoreMethod(_ restoreMethod: RegistrationRestoreMethod) {
         logger.info("User chose restore method: \(restoreMethod)")
 
+        inMemoryState.needsToAskForDeviceTransfer = false
+        let hasDeclinedTransfer: Bool
+        switch restoreMethod {
+        case .deviceTransfer:
+            hasDeclinedTransfer = false
+        case .declined, .local, .remote:
+            hasDeclinedTransfer = true
+        }
+        deps.db.write { tx in
+            updatePersistedState(tx) {
+                $0.hasDeclinedTransfer = hasDeclinedTransfer
+                setRestoreMethod(restoreMethod, onPersistedState: &$0, inMemoryState: &inMemoryState)
+            }
+        }
+    }
+
+    private func setRestoreMethod(
+        _ restoreMethod: RegistrationRestoreMethod,
+        onPersistedState persistedState: inout PersistedState,
+        inMemoryState: inout InMemoryState,
+    ) {
         switch restoreMethod {
         case .declined:
             inMemoryState.shouldRestoreSVRMasterKeyAfterRegistration = true
-            inMemoryState.needsToAskForDeviceTransfer = false
-            deps.db.write { tx in
-                updatePersistedState(tx) {
-                    $0.hasDeclinedTransfer = true
-                    $0.restoreMethod = .declined
-                }
-            }
+            persistedState.restoreMethod = .declined
         case .deviceTransfer:
-            inMemoryState.needsToAskForDeviceTransfer = false
-            deps.db.write { tx in
-                updatePersistedState(tx) {
-                    $0.hasDeclinedTransfer = false
-                    $0.restoreMethod = .deviceTransfer
-                }
-            }
+            persistedState.restoreMethod = .deviceTransfer
         case .remote:
-            inMemoryState.needsToAskForDeviceTransfer = false
-            deps.db.write { tx in
-                updatePersistedState(tx) {
-                    $0.hasDeclinedTransfer = true
-                    $0.restoreMethod = .remoteBackup
-                }
-            }
+            persistedState.restoreMethod = .remoteBackup
         case .local(let fileUrl):
-            inMemoryState.needsToAskForDeviceTransfer = false
-            deps.db.write { tx in
-                updatePersistedState(tx) {
-                    $0.localFileBackupURLBookmarkData = try? deps.securityScopedBookmarkAccess.bookmarkDataForURL(fileUrl)
-                    $0.hasDeclinedTransfer = true
-                    $0.restoreMethod = .localBackup
-                }
-            }
+            persistedState.localFileBackupURLBookmarkData = try? deps.securityScopedBookmarkAccess.bookmarkDataForURL(fileUrl)
+            persistedState.restoreMethod = .localBackup
         }
     }
 
@@ -3703,7 +3700,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 aep: aep,
                 hideBackButton: true,
                 confirmLogin: { [self] in
-                    exportSignalLoginState(accountIdentity: accountIdentity, accountState: accountState, aep: aep)
+                    exportSignalLoginState(accountIdentity: accountIdentity, accountState: accountState, aep: aep, restoreMethod: nil)
                 },
                 passwordManager: { [self] in self.deps.passwordManager },
             )))
@@ -3717,7 +3714,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                     setSignalLoginState(.splash(initialSelection: .existingLogin))
                 }),
                 submitLogin: { [self] newAci, newAep in
-                    setSignalLoginState(.reRegister(aci: newAci, aep: newAep, mfa: nil))
+                    setSignalLoginState(.reRegister(aci: newAci, aep: newAep, restoreMethod: nil, mfa: nil))
                     return true
                 },
             )))
@@ -3725,6 +3722,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         case .completeMfa(
             let aci,
             let aep,
+            let restoreMethod,
             let error,
             let method,
         ):
@@ -3733,7 +3731,10 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             if response.hasTotpKey, method == .totp || response.webAuthnParameters == nil {
                 return .registrationStep(.promptForTotp(RegistrationTotpState(
                     submitCode: { [self] code in
-                        setSignalLoginState(.reRegister(aci: aci, aep: aep, mfa: .totp(code: code)))
+                        setSignalLoginState(.reRegister(aci: aci, aep: aep, restoreMethod: restoreMethod, mfa: .totp(code: code)))
+                    },
+                    goBack: { [self] in
+                        setSignalLoginState(.logIn(aci: aci, aep: aep))
                     },
                 )))
             }
@@ -3746,7 +3747,10 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                         allowedCredentialIds: webAuthnParameters.allowedCredentialIds,
                     ),
                     submitResponse: { [self] response in
-                        setSignalLoginState(.reRegister(aci: aci, aep: aep, mfa: .webAuthn(response: response)))
+                        setSignalLoginState(.reRegister(aci: aci, aep: aep, restoreMethod: restoreMethod, mfa: .webAuthn(response: response)))
+                    },
+                    goBack: { [self] in
+                        setSignalLoginState(.logIn(aci: aci, aep: aep))
                     },
                 )))
             }
@@ -3755,10 +3759,13 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 owsAssertDebug(method == nil)
                 return .registrationStep(.promptForMfa(RegistrationMfaState(
                     chooseTotp: { [self] in
-                        setSignalLoginState(.completeMfa(aci: aci, aep: aep, error: error, method: .totp))
+                        setSignalLoginState(.completeMfa(aci: aci, aep: aep, restoreMethod: restoreMethod, error: error, method: .totp))
                     },
                     chooseWebAuthn: { [self] in
-                        setSignalLoginState(.completeMfa(aci: aci, aep: aep, error: error, method: .webAuthn))
+                        setSignalLoginState(.completeMfa(aci: aci, aep: aep, restoreMethod: restoreMethod, error: error, method: .webAuthn))
+                    },
+                    goBack: { [self] in
+                        setSignalLoginState(.logIn(aci: aci, aep: aep))
                     },
                 )))
             }
@@ -3766,29 +3773,44 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             setSignalLoginState(.logIn(aci: aci, aep: aep))
             throw error
 
-        case .reRegister(let aci, let aep, let mfa):
-            let recoveryPassword = aep.getMasterKey().deriveRegistrationRecoveryPassword()
+        case .reRegister(let aci, let aep, let restoreMethod, let mfa):
             let accountIdentity: AccountIdentity
             let accountState: AccountState
+            let skipDeviceTransfer = isReregisteringSignalLogin() || { () -> Bool in
+                switch restoreMethod {
+                case .none, .some(.deviceTransfer):
+                    return false
+                case .some(.declined), .some(.local), .some(.remote):
+                    return true
+                }
+            }()
             do {
+                let recoveryPassword = aep.getMasterKey().deriveRegistrationRecoveryPassword()
                 (accountIdentity, accountState) = try await Retry.performWithBackoff(maxAttempts: Constants.networkErrorRetries + 1) {
                     return try await makeRegisterRequest(.signalLogin(
                         aci: aci,
                         recoveryPassword: recoveryPassword,
+                        skipDeviceTransfer: skipDeviceTransfer,
                         mfa: mfa,
                     ))
                 }
-            } catch is Registration.DeviceTransferPossibleError where !isReregisteringSignalLogin() {
-                return .registrationStep(.chooseRestoreMethod(chooseRestoreMethodState(restorePath: .unspecified)))
+            } catch is Registration.DeviceTransferPossibleError where !skipDeviceTransfer {
+                return .registrationStep(.chooseRestoreMethod(RegistrationChooseRestoreMethodState(
+                    restorePath: .unspecified,
+                    chooseMethod: { [self] restoreMethod in
+                        // TODO: [#less] Add support for Device Transfer.
+                        setSignalLoginState(.reRegister(aci: aci, aep: aep, restoreMethod: restoreMethod, mfa: mfa))
+                    },
+                )))
             } catch let error as Registration.MfaError {
                 if let mfa {
                     // We submitted MFA but it was rejected; show an error and try again.
-                    setSignalLoginState(.completeMfa(aci: aci, aep: aep, error: error, method: .fromRegistrationMfa(mfa)))
+                    setSignalLoginState(.completeMfa(aci: aci, aep: aep, restoreMethod: restoreMethod, error: error, method: .fromRegistrationMfa(mfa)))
                     throw error
                 }
                 // We didn't try any MFA mechanism, but the server indicates one is
                 // necessary. Ask for one and try again.
-                return .setSignalLoginState(.completeMfa(aci: aci, aep: aep, error: error, method: nil))
+                return .setSignalLoginState(.completeMfa(aci: aci, aep: aep, restoreMethod: restoreMethod, error: error, method: nil))
             } catch let error as Registration.RecoveryPasswordRejectedError {
                 // TODO: [#less] Show error on RegistrationSignalLoginViewController.
                 setSignalLoginState(.logIn(aci: aci, aep: aep))
@@ -3799,7 +3821,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 setSignalLoginState(.logIn(aci: aci, aep: aep))
                 throw error
             }
-            exportSignalLoginState(accountIdentity: accountIdentity, accountState: accountState, aep: aep)
+            exportSignalLoginState(accountIdentity: accountIdentity, accountState: accountState, aep: aep, restoreMethod: restoreMethod)
             return .done
         }
     }
@@ -3841,6 +3863,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         accountIdentity: AccountIdentity,
         accountState: AccountState,
         aep: SignalServiceKit.AccountEntropyPool,
+        restoreMethod: RegistrationRestoreMethod?,
     ) {
         deps.db.write { tx in
             updatePersistedState(tx) {
@@ -3848,6 +3871,9 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 $0.accountIdentity = accountIdentity
                 $0.accountState = accountState
                 $0.liveAccountEntropyPool = aep
+                if let restoreMethod {
+                    setRestoreMethod(restoreMethod, onPersistedState: &$0, inMemoryState: &inMemoryState)
+                }
             }
         }
     }
@@ -4553,7 +4579,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     private enum RegistrationContext {
         case sessionId(phoneNumber: E164, sessionId: String, reglockToken: RegistrationLock?)
         case recoveryPassword(phoneNumber: E164, recoveryPassword: RegistrationRecoveryPassword, reglockToken: RegistrationLock?)
-        case signalLogin(aci: Aci, recoveryPassword: RegistrationRecoveryPassword, mfa: Registration.Mfa?)
+        case signalLogin(aci: Aci, recoveryPassword: RegistrationRecoveryPassword, skipDeviceTransfer: Bool, mfa: Registration.Mfa?)
         case receiptCredential(receiptCredentialPresentation: ReceiptCredentialPresentation, recoveryPassword: RegistrationRecoveryPassword)
     }
 
@@ -4598,6 +4624,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         let requestContext: RegistrationRequestFactory.CreateAccountRequestContext
         let reglockToken: RegistrationLock?
         let recoveryPassword: RegistrationRecoveryPassword?
+        let skipDeviceTransfer: Bool
         switch registrationContext {
         case .sessionId(let phoneNumber, let sessionId, let _reglockToken):
             let _pniIdentity = deps.registrationIdentityManager.generateIdentity(signedBy: getOrGeneratePniIdentityKey())
@@ -4609,6 +4636,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             )
             reglockToken = _reglockToken
             recoveryPassword = inMemoryState.regRecoveryPw
+            skipDeviceTransfer = shouldSkipDeviceTransfer()
         case .recoveryPassword(let phoneNumber, let _recoveryPassword, let _reglockToken):
             let _pniIdentity = deps.registrationIdentityManager.generateIdentity(signedBy: getOrGeneratePniIdentityKey())
             pniIdentity = _pniIdentity
@@ -4620,7 +4648,8 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             )
             reglockToken = _reglockToken
             recoveryPassword = _recoveryPassword
-        case .signalLogin(let aci, let _recoveryPassword, let mfa):
+            skipDeviceTransfer = shouldSkipDeviceTransfer()
+        case .signalLogin(let aci, let _recoveryPassword, let _skipDeviceTransfer, let mfa):
             let _pniIdentity = deps.registrationIdentityManager.generateIdentity(signedBy: getOrGeneratePniIdentityKey())
             pniIdentity = _pniIdentity
             requestContext = .recoveryPassword(
@@ -4631,6 +4660,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             )
             reglockToken = nil
             recoveryPassword = _recoveryPassword
+            skipDeviceTransfer = _skipDeviceTransfer
         case .receiptCredential(let receiptCredentialPresentation, let _recoveryPassword):
             pniIdentity = nil
             requestContext = .receiptCredential(
@@ -4639,6 +4669,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             reglockToken = nil
             // Required to be provided atomically when purchasing a Signal Login.
             recoveryPassword = _recoveryPassword
+            skipDeviceTransfer = false
         }
 
         let accountAttributes = makeAccountAttributes(
@@ -4653,7 +4684,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             requestContext,
             authPassword: authToken,
             accountAttributes: accountAttributes,
-            skipDeviceTransfer: shouldSkipDeviceTransfer(),
+            skipDeviceTransfer: skipDeviceTransfer,
             apnRegistrationId: apnRegistrationId,
             aciPreKeyBundle: aciIdentity.preKeyBundle,
             networkManager: deps.networkManager,
@@ -5379,6 +5410,7 @@ private enum InMemorySignalLoginState {
     case completeMfa(
         aci: Aci,
         aep: SignalServiceKit.AccountEntropyPool,
+        restoreMethod: RegistrationRestoreMethod?,
         error: Registration.MfaError,
         method: MfaMethod?,
     )
@@ -5401,6 +5433,7 @@ private enum InMemorySignalLoginState {
     case reRegister(
         aci: Aci,
         aep: SignalServiceKit.AccountEntropyPool,
+        restoreMethod: RegistrationRestoreMethod?,
         mfa: Registration.Mfa?,
     )
 

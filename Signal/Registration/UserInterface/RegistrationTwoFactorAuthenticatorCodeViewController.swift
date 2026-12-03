@@ -10,6 +10,7 @@ import SignalUI
 
 public struct RegistrationTotpState {
     let submitCode: @MainActor (Int32) -> Void
+    let goBack: @MainActor () -> Void
 }
 
 // MARK: - RegistrationTwoFactorAuthenticatorCodeViewController
@@ -131,6 +132,8 @@ class RegistrationTwoFactorAuthenticatorCodeViewController: OWSViewController {
     }()
 
     private func cancelTwoFactorAuth() {
+        state.goBack()
+        goToNextStep()
     }
 
     private lazy var spacer: UIView = {
@@ -553,7 +556,10 @@ private class NumericCodeTextField: OWSTextField {
 #Preview {
     return UINavigationController(
         rootViewController: RegistrationTwoFactorAuthenticatorCodeViewController(
-            state: RegistrationTotpState(submitCode: { code in print("code: \(code)") }),
+            state: RegistrationTotpState(
+                submitCode: { code in print("code: \(code)") },
+                goBack: {},
+            ),
             goToNextStep: {},
         ),
     )

@@ -11,6 +11,7 @@ import SignalUI
 public struct RegistrationMfaState {
     let chooseTotp: @MainActor () -> Void
     let chooseWebAuthn: @MainActor () -> Void
+    let goBack: @MainActor () -> Void
 }
 
 // MARK: - RegistrationTwoFactorAuthMethod
@@ -135,8 +136,9 @@ class RegistrationTwoFactorAuthMethodViewController: OWSViewController {
         // Cancel Button
         let cancelButton = UIButton(
             configuration: .mediumSecondary(title: CommonStrings.cancelButton),
-            primaryAction: UIAction { _ in
-                // TODO: [#less] Add support for cancellation.
+            primaryAction: UIAction { [unowned self] _ in
+                state.goBack()
+                goToNextStep()
             },
         )
         cancelButton.translatesAutoresizingMaskIntoConstraints = false
@@ -218,6 +220,7 @@ class RegistrationTwoFactorAuthMethodViewController: OWSViewController {
             state: RegistrationMfaState(
                 chooseTotp: { print("method: totp") },
                 chooseWebAuthn: { print("method: webAuthn") },
+                goBack: {},
             ),
             goToNextStep: {},
         ),
