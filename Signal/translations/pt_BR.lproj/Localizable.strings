@@ -14,7 +14,7 @@
 "ACCESSIBILITY_HINT_STICKER" = "Envia essa figurinha";
 
 /* Accessibility label for a custom featured sticker of an analog clock. */
-"ACCESSIBILITY_LABEL_ANALOG_CLOCK_STICKER" = "Analog Clock Sticker";
+"ACCESSIBILITY_LABEL_ANALOG_CLOCK_STICKER" = "Figurinha de relógio analógico";
 
 /* Accessibility label for attachment. */
 "ACCESSIBILITY_LABEL_ATTACHMENT" = "Anexo";
@@ -29,7 +29,7 @@
 "ACCESSIBILITY_LABEL_CONTACT_FORMAT" = "Detalhes do contato %1$@";
 
 /* Accessibility label for a custom featured sticker of a digital clock. */
-"ACCESSIBILITY_LABEL_DIGITAL_CLOCK_STICKER" = "Digital Clock Sticker";
+"ACCESSIBILITY_LABEL_DIGITAL_CLOCK_STICKER" = "Figurinha de relógio digital";
 
 /* Accessibility label for media. */
 "ACCESSIBILITY_LABEL_MEDIA" = "Mídia";
@@ -566,55 +566,55 @@
 "AUDIO_UNAVAILABLE_SHEET_TITLE" = "Mensagem de voz indisponível";
 
 /* Accessibility label for screen where user confirms their TOTP code from their authenticator app. */
-"AUTHENTICATOR_APP_CODE_FIELD_LABEL" = "Authenticator app code";
+"AUTHENTICATOR_APP_CODE_FIELD_LABEL" = "Código de app de autenticação";
 
 /* Instructions for screen where user confirms their TOTP code from their authenticator app. */
-"AUTHENTICATOR_APP_CODE_FOOTER" = "Enter the 6-digit code from your authenticator app.";
+"AUTHENTICATOR_APP_CODE_FOOTER" = "Insira o código de 6 dígitos do seu app de autenticação.";
 
 /* Message for the error sheet shown when the TOTP code is wrong. */
-"AUTHENTICATOR_APP_CODE_INCORRECT_MESSAGE" = "Check that you entered the current code for your Signal account and try again.";
+"AUTHENTICATOR_APP_CODE_INCORRECT_MESSAGE" = "Confira se você inseriu o código atual da sua conta do Signal e tente novamente.";
 
 /* Title of the error sheet shown when the TOTP code is wrong. */
-"AUTHENTICATOR_APP_CODE_INCORRECT_TITLE" = "Incorrect Code";
+"AUTHENTICATOR_APP_CODE_INCORRECT_TITLE" = "Código incorreto";
 
 /* Title for screen where user confirms their TOTP code from their authenticator app. */
-"AUTHENTICATOR_APP_CODE_TITLE" = "Enter Your Code";
+"AUTHENTICATOR_APP_CODE_TITLE" = "Insira seu código";
 
 /* Explains why the user should name an authenticator app for two-factor authentication. */
-"AUTHENTICATOR_APP_NAME_FOOTER" = "Choose a unique name for this authenticator app to help you identify it later.";
+"AUTHENTICATOR_APP_NAME_FOOTER" = "Escolha um nome exclusivo para este app de autenticação para ajudar a identificá-lo mais tarde.";
 
 /* Title for the screen where the user names an authenticator app for two-factor authentication. */
-"AUTHENTICATOR_APP_NAME_TITLE" = "Choose a Name";
+"AUTHENTICATOR_APP_NAME_TITLE" = "Escolha um nome";
 
 /* Description for step 2 of authenticator app setup */
-"AUTHENTICATOR_APP_SETUP_COPY_KEY_DESCRIPTION" = "Or you can copy this key to manually set it up.";
+"AUTHENTICATOR_APP_SETUP_COPY_KEY_DESCRIPTION" = "Você também pode copiar esta chave para fazer a configuração manualmente.";
 
 /* Body for the screen that explains how to setup an authenticator app. */
-"AUTHENTICATOR_APP_SETUP_DESCRIPTION" = "Follow these steps to set up your authenticator app.";
+"AUTHENTICATOR_APP_SETUP_DESCRIPTION" = "Siga estes passos para configurar seu aplicativo de autenticação.";
 
 /* Button in step 2 of setup that opens authenticator app */
-"AUTHENTICATOR_APP_SETUP_OPEN_BUTTON" = "Open";
+"AUTHENTICATOR_APP_SETUP_OPEN_BUTTON" = "Abrir";
 
 /* Shown when the user taps to open the authenticator, but no installed app can handle it. */
-"AUTHENTICATOR_APP_SETUP_OPEN_FAILED" = "No authenticator app was found. Install one, or copy the setup key into your authenticator app instead.";
+"AUTHENTICATOR_APP_SETUP_OPEN_FAILED" = "Nenhum app de autenticação encontrado. Instale um ou, se preferir, copie a chave de configuração para o seu app de autenticação.";
 
 /* Instructions for step 1 of authenticator setup. Embeds {{AUTHENTICATOR_APP_SETUP_STEP_1_LINK}}, which links to a list of authenticator apps. */
-"AUTHENTICATOR_APP_SETUP_STEP_1_BODY_FORMAT" = "Install a trusted %1$@ on your device.";
+"AUTHENTICATOR_APP_SETUP_STEP_1_BODY_FORMAT" = "Instale um %1$@ confiável no seu dispositivo.";
 
 /* Linked text in step 1 of authenticator setup, embedded in AUTHENTICATOR_APP_SETUP_STEP_1_BODY_FORMAT. */
-"AUTHENTICATOR_APP_SETUP_STEP_1_LINK" = "authenticator app";
+"AUTHENTICATOR_APP_SETUP_STEP_1_LINK" = "App de autenticação";
 
 /* Instructions for step 2 of authenticator app setup. */
-"AUTHENTICATOR_APP_SETUP_STEP_2_BODY" = "Open your authenticator app by tapping the button below to add your Signal account.";
+"AUTHENTICATOR_APP_SETUP_STEP_2_BODY" = "Abra seu app de autenticação tocando no botão abaixo para adicionar sua conta do Signal.";
 
 /* Instructions for step 3 of authenticator app setup. */
-"AUTHENTICATOR_APP_SETUP_STEP_3_BODY" = "Copy the 6 digit code generated in the authenticator app and return here to continue.";
+"AUTHENTICATOR_APP_SETUP_STEP_3_BODY" = "Copie o código de 6 dígitos gerado pelo aplicativo de autenticação e volte aqui para continuar.";
 
 /* Title for each step of authenticator app setup. Embeds {{step number}}. */
-"AUTHENTICATOR_APP_SETUP_STEP_TITLE_FORMAT" = "Step %1$@";
+"AUTHENTICATOR_APP_SETUP_STEP_TITLE_FORMAT" = "Passo %1$@";
 
 /* Title for the screen that explains how to setup an authenticator app. */
-"AUTHENTICATOR_APP_SETUP_TITLE" = "Authenticator App";
+"AUTHENTICATOR_APP_SETUP_TITLE" = "App de autenticação";
 
 /* Text prompting the user to choose a color when editing their avatar */
 "AVATAR_EDIT_VIEW_CHOOSE_A_COLOR" = "Escolher uma cor";
@@ -2129,31 +2129,31 @@
 "CHAT_COLORS_AUTO_TOOLTIP" = "Auto combina a cor com o papel de parede";
 
 /* Button to choose chats to include in a chat folder. */
-"CHAT_FOLDERS_ADD_CHATS" = "Add Chats";
+"CHAT_FOLDERS_ADD_CHATS" = "Adicionar conversas";
 
 /* Chat context menu action that opens the folder selection submenu. */
-"CHAT_FOLDERS_ADD_TO_FOLDER" = "Add to Folder";
+"CHAT_FOLDERS_ADD_TO_FOLDER" = "Adicionar à pasta";
 
 /* Toast shown after adding a chat to a folder. Embeds {{ folder name }}. */
-"CHAT_FOLDERS_ADDED_TO_FOLDER_TOAST_FORMAT" = "Added to “%1$@”";
+"CHAT_FOLDERS_ADDED_TO_FOLDER_TOAST_FORMAT" = "Adicionada à pasta “%1$@”";
 
 /* Name of the default chat folder, which shows every chat. */
 "CHAT_FOLDERS_ALL_CHATS" = "Todas as conversas";
 
 /* A type of chat a chat folder can include: every group chat. */
-"CHAT_FOLDERS_CHAT_TYPE_GROUPS" = "Groups";
+"CHAT_FOLDERS_CHAT_TYPE_GROUPS" = "Grupos";
 
 /* A type of chat a chat folder can include: every 1:1 chat. */
-"CHAT_FOLDERS_CHAT_TYPE_INDIVIDUAL" = "1:1 Chats";
+"CHAT_FOLDERS_CHAT_TYPE_INDIVIDUAL" = "Conversas individuais";
 
 /* Header for the chat types that can be included in a chat folder. */
-"CHAT_FOLDERS_CHAT_TYPES_HEADER" = "Chat Types";
+"CHAT_FOLDERS_CHAT_TYPES_HEADER" = "Tipos de conversa";
 
 /* Header of the chat context submenu for choosing a folder. */
-"CHAT_FOLDERS_CHOOSE_FOLDER" = "Choose Folder";
+"CHAT_FOLDERS_CHOOSE_FOLDER" = "Escolher pasta";
 
 /* Title for the screen that creates a new chat folder. */
-"CHAT_FOLDERS_CREATE_FOLDER_TITLE" = "Create a Folder";
+"CHAT_FOLDERS_CREATE_FOLDER_TITLE" = "Criar uma pasta";
 
 /* Action that deletes a chat folder. */
 "CHAT_FOLDERS_DELETE_FOLDER" = "Apagar pasta";
@@ -2162,52 +2162,52 @@
 "CHAT_FOLDERS_DELETE_FOLDER_CONFIRMATION_TITLE" = "Apagar essa pasta de conversas?";
 
 /* Action that edits a chat folder. */
-"CHAT_FOLDERS_EDIT_FOLDER" = "Edit Folder";
+"CHAT_FOLDERS_EDIT_FOLDER" = "Editar pasta";
 
 /* Title for the screen that edits an existing chat folder. */
-"CHAT_FOLDERS_EDIT_FOLDER_TITLE" = "Edit Folder";
+"CHAT_FOLDERS_EDIT_FOLDER_TITLE" = "Editar pasta";
 
 /* Button to choose chats to exclude from a chat folder. */
-"CHAT_FOLDERS_EXCLUDE_CHATS" = "Exclude Chats";
+"CHAT_FOLDERS_EXCLUDE_CHATS" = "Excluir conversas";
 
 /* Footer for the list of chats excluded from a chat folder. */
-"CHAT_FOLDERS_EXCLUDED_CHATS_FOOTER" = "Add chats to exclude from this folder.";
+"CHAT_FOLDERS_EXCLUDED_CHATS_FOOTER" = "Adicione as conversas que deseja excluir desta pasta.";
 
 /* Header for the list of chats excluded from a chat folder, and the title of the screen that chooses them. */
-"CHAT_FOLDERS_EXCLUDED_CHATS_HEADER" = "Exceptions";
+"CHAT_FOLDERS_EXCLUDED_CHATS_HEADER" = "Exceções";
 
 /* Header for the name field when creating or editing a chat folder. */
-"CHAT_FOLDERS_FOLDER_NAME_HEADER" = "Folder Name";
+"CHAT_FOLDERS_FOLDER_NAME_HEADER" = "Nome da pasta";
 
 /* Placeholder for the name field when creating or editing a chat folder. */
-"CHAT_FOLDERS_FOLDER_NAME_PLACEHOLDER" = "Folder Name";
+"CHAT_FOLDERS_FOLDER_NAME_PLACEHOLDER" = "Nome da pasta";
 
 /* All Chats context menu action to open chat folder settings. */
-"CHAT_FOLDERS_FOLDER_SETTINGS" = "Folder Settings";
+"CHAT_FOLDERS_FOLDER_SETTINGS" = "Configurações da pasta";
 
 /* Chat folder setting that shows muted chats in the folder. */
-"CHAT_FOLDERS_INCLUDE_MUTED" = "Include Muted Chats";
+"CHAT_FOLDERS_INCLUDE_MUTED" = "Incluir chats silenciados";
 
 /* Footer for the list of chats included in a chat folder. */
-"CHAT_FOLDERS_INCLUDED_CHATS_FOOTER" = "Add chats or types of chats to include in this folder.";
+"CHAT_FOLDERS_INCLUDED_CHATS_FOOTER" = "Adicione conversas ou tipos de conversa a esta pasta.";
 
 /* Header for the list of chats included in a chat folder, and the title of the screen that chooses them. */
-"CHAT_FOLDERS_INCLUDED_CHATS_HEADER" = "Included Chats";
+"CHAT_FOLDERS_INCLUDED_CHATS_HEADER" = "Conversas incluídas";
 
 /* Chat folder context menu action to mark every chat in the folder as read. */
-"CHAT_FOLDERS_MARK_ALL_READ" = "Mark All Read";
+"CHAT_FOLDERS_MARK_ALL_READ" = "Marcar todas como lidas";
 
 /* Header for additional chat folder settings. */
-"CHAT_FOLDERS_MORE_OPTIONS_HEADER" = "More Options";
+"CHAT_FOLDERS_MORE_OPTIONS_HEADER" = "Mais opções";
 
 /* Chat folder context menu action to mute every chat in the folder. */
-"CHAT_FOLDERS_MUTE_ALL" = "Mute All";
+"CHAT_FOLDERS_MUTE_ALL" = "Silenciar tudo";
 
 /* Chat folder setting that hides chats without unread messages. */
-"CHAT_FOLDERS_ONLY_UNREAD" = "Only Show Unread Chats";
+"CHAT_FOLDERS_ONLY_UNREAD" = "Mostrar apenas conversas não lidas";
 
 /* Footer for the chat folder setting that hides chats without unread messages. */
-"CHAT_FOLDERS_ONLY_UNREAD_FOOTER" = "Only chats with unread messages will be shown in this folder.";
+"CHAT_FOLDERS_ONLY_UNREAD_FOOTER" = "Somente as conversas com mensagens não lidas serão mostradas nesta pasta.";
 
 /* Button in chat folder settings to add a suggested chat folder. */
 "CHAT_FOLDERS_SETTINGS_ADD_SUGGESTED_FOLDER" = "Adicionar";
@@ -2249,7 +2249,7 @@
 "CHAT_FOLDERS_SUGGESTED_UNREAD_NAME" = "Não lida";
 
 /* Chat folder context menu action to unmute every chat in the folder. */
-"CHAT_FOLDERS_UNMUTE_ALL" = "Unmute All";
+"CHAT_FOLDERS_UNMUTE_ALL" = "Ativar som de tudo";
 
 /* Name shown for a chat folder whose name is empty. */
 "CHAT_FOLDERS_UNNAMED_FOLDER" = "Pasta sem nome";
@@ -2776,6 +2776,9 @@
 /* Context menu button title */
 "CONTEXT_MENU_REPLY" = "Responder";
 
+/* Message menu action that opens a 1:1 chat with the author to reply to their group message. */
+"CONTEXT_MENU_REPLY_PRIVATELY" = "Reply Privately";
+
 /* Context menu button title */
 "CONTEXT_MENU_SAVE_MEDIA" = "Salvar";
 
@@ -2926,18 +2929,6 @@
 /* Label for 'member label' action in conversation settings view. */
 "CONVERSATION_SETTINGS_MEMBER_TAG" = "Rótulo de membro";
 
-/* label for 'always' option for mention notifications in conversation settings */
-"CONVERSATION_SETTINGS_MENTION_MODE_AlWAYS" = "Sempre notificar";
-
-/* label for 'never' option for mention notifications in conversation settings */
-"CONVERSATION_SETTINGS_MENTION_MODE_NEVER" = "Não notifique se silenciado";
-
-/* Title of the 'mention notification mode' action sheet. */
-"CONVERSATION_SETTINGS_MENTION_NOTIFICATION_MODE_ACTION_SHEET_TITLE" = "Receber notificações quando mencionarem você em chats silenciados?";
-
-/* label for 'mentions' cell in conversation settings */
-"CONVERSATION_SETTINGS_MENTIONS_LABEL" = "Menções";
-
 /* Button to message the chat */
 "CONVERSATION_SETTINGS_MESSAGE_BUTTON" = "mensagem";
 
@@ -2995,8 +2986,29 @@
 /* Label for 'permissions' action in conversation settings view. */
 "CONVERSATION_SETTINGS_PERMISSIONS" = "Permissões";
 
+/* Button that removes a member from a group and deletes the group's messages from their device. */
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_BUTTON" = "Remove and Delete Messages";
+
+/* Description in the confirmation alert shown before removing a member from a group and deleting the group's messages from their device. Embeds {{ group name }}. */
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_DESCRIPTION_FORMAT" = "This will delete all messages, call logs, stories, and the member list from “%1$@” on their device. The group name and who removed them will remain.";
+
+/* Title for the confirmation alert shown before removing a member from a group and deleting the group's messages from their device. Embeds {{ member name }}. */
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_TITLE_FORMAT" = "Remove “%1$@” and delete group messages from their device?";
+
+/* Shown when a group admin tries to remove a member and delete the group's messages from their device, but the member's devices don't support it. */
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE" = "Delete messages is not available for this user.";
+
+/* Button that removes a member from a group without deleting the group's messages from their device, shown when their devices don't support deleting them. */
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE_REMOVE_BUTTON" = "Remove Anyway";
+
 /* Label for 'remove from group' button in conversation settings view. */
 "CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_BUTTON" = "Apagar do grupo";
+
+/* Description in the 'remove from group' confirmation alert. */
+"CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_DESCRIPTION" = "They will be notified that you removed them from the group.";
+
+/* Button in the 'remove from group' confirmation alert that removes the member without deleting their group messages. */
+"CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_REMOVE_BUTTON" = "Remove";
 
 /* Format for title for 'remove from group' confirmation alert. Embeds {user to remove from the group}. */
 "CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_TITLE_FORMAT" = "Apagar %1$@ do grupo?";
@@ -4036,6 +4048,24 @@
 /* Description for error sheet that says the user can no longer take this action because the group has ended. */
 "END_GROUP_ACTION_ERROR" = "Esta ação não está disponível porque o grupo foi encerrado.";
 
+/* Button that ends a group and deletes its messages for all members. */
+"END_GROUP_AND_DELETE_MESSAGES_BUTTON" = "End Group and Delete Messages";
+
+/* Description in the confirmation before ending a group and deleting its messages for all members. */
+"END_GROUP_AND_DELETE_MESSAGES_DESCRIPTION" = "This will remove the group’s messages, call logs, stories, and member list for all members. The group name and who ended the group will remain.";
+
+/* Title of the confirmation before ending a group and deleting its messages for all members. Embeds {{ group name }}. */
+"END_GROUP_AND_DELETE_MESSAGES_TITLE_FORMAT" = "End “%1$@” and delete the group messages for everybody?";
+
+/* Button that ends a group and deletes its messages for the members whose devices support it. */
+"END_GROUP_AND_DELETE_MESSAGES_UNSUPPORTED_MEMBERS_CONTINUE_BUTTON" = "Delete Messages Anyway";
+
+/* Description in the sheet listing group members whose devices can't delete the group's messages. */
+"END_GROUP_AND_DELETE_MESSAGES_UNSUPPORTED_MEMBERS_DESCRIPTION" = "Delete messages is not available for some group members. Delete messages for everybody else?";
+
+/* Title of the sheet listing group members whose devices can't delete the group's messages. */
+"END_GROUP_AND_DELETE_MESSAGES_UNSUPPORTED_MEMBERS_TITLE" = "Some members cannot delete messages";
+
 /* Label for a banner in group settings indicating that the group has been ended */
 "END_GROUP_BANNER_LABEL" = "Esse grupo foi encerrado.";
 
@@ -4056,6 +4086,9 @@
 
 /* End group confirmation title for a specific group. Embeds {{ group name }} */
 "END_GROUP_LABEL_SPECIFIC" = "Encerrar \"%1$@\"?";
+
+/* Description in the sheet that offers to end a group, with or without deleting its messages. */
+"END_GROUP_WITH_DELETE_OPTION_DESCRIPTION" = "Members will no longer be able to send messages or start calls in the group. They will be notified that you ended the group.";
 
 /* Label explaining that an entered 'Recovery Key' is incorrect. */
 "ENTER_ACCOUNT_ENTROPY_POOL_VIEW_INCORRECT_AEP_LABEL" = "Chave de recuperação incorreta";
@@ -4811,7 +4844,7 @@
 "GROUP_LOCAL_USER_REMOVED_BY_UNKNOWN_USER" = "Você foi excluído/a do grupo.";
 
 /* Message indicating that the local user was removed from the group by another user, who also deleted the group's messages from the local user's device. Embeds {{remote user name}}. */
-"GROUP_LOCAL_USER_REMOVED_WITH_DATA_DELETION_BY_REMOTE_USER_FORMAT" = "%1$@ removed you and deleted the group messages on your device.";
+"GROUP_LOCAL_USER_REMOVED_WITH_DATA_DELETION_BY_REMOTE_USER_FORMAT" = "%1$@ removeu você do grupo e apagou as mensagens do grupo no seu dispositivo.";
 
 /* Message indicating that the local user's request to join the group was approved. */
 "GROUP_LOCAL_USER_REQUEST_APPROVED" = "Sua solicitação para entrar para o grupo foi aprovada.";
@@ -4963,6 +4996,12 @@
 /* Message indicating that the remote user was removed from the group. Embeds {{ %1$@ user who removed the user, %2$@ user who was removed}}. */
 "GROUP_REMOTE_USER_REMOVED_FROM_GROUP_BY_REMOTE_USER_FORMAT" = "%1$@ excluiu %2$@.";
 
+/* Message shown to group admins indicating that the local user removed a remote user from the group and deleted the group's messages from that user's device. Embeds {{remote user name}}. */
+"GROUP_REMOTE_USER_REMOVED_WITH_DATA_DELETION_BY_LOCAL_USER_FORMAT" = "You removed %1$@ and erased the group messages on their device.";
+
+/* Message shown to group admins indicating that a remote user removed another remote user from the group and deleted the group's messages from that user's device. Embeds {{ %1$@ user who removed the user, %2$@ user who was removed}}. */
+"GROUP_REMOTE_USER_REMOVED_WITH_DATA_DELETION_BY_REMOTE_USER_FORMAT" = "%1$@ removed %2$@ and erased the group messages on their device.";
+
 /* Message indicating that a remote user's request to join the group was approved by the local user. Embeds {{requesting user name}}. */
 "GROUP_REMOTE_USER_REQUEST_APPROVED_BY_LOCAL_USER_FORMAT" = "Você aprovou o pedido de %1$@ para entrar no grupo.";
 
@@ -5042,10 +5081,10 @@
 "GROUP_TERMINATED_MESSAGE_SEND_ERROR" = "Você não pode enviar mensagens porque o grupo foi encerrado.";
 
 /* Message indicating that the group was terminated by the local user, who also deleted the group's messages. */
-"GROUP_TERMINATED_WITH_DATA_DELETION_BY_LOCAL_USER" = "You ended the group and deleted the group messages";
+"GROUP_TERMINATED_WITH_DATA_DELETION_BY_LOCAL_USER" = "You ended the group and deleted the group messages.";
 
 /* Message indicating that the group was terminated by a remote user, who also deleted the group's messages from the local user's device. Embeds {{ user who terminated the group }}. */
-"GROUP_TERMINATED_WITH_DATA_DELETION_BY_OTHER_USER" = "%1$@ ended the group and deleted the group messages on your device";
+"GROUP_TERMINATED_WITH_DATA_DELETION_BY_OTHER_USER" = "%1$@ ended the group and deleted the group messages.";
 
 /* Info message indicating that the group was updated by an unknown user. */
 "GROUP_UPDATED" = "Grupo atualizado.";
@@ -7067,22 +7106,28 @@
 "OUTGOING_DEVICE_REGISTRATION_COMPLETE_TITLE" = "Registro concluído";
 
 /* Body of prompt notifying connection failure during restore. */
-"OUTGOING_DEVICE_REGISTRATION_FAILED_CONNECTION_BODY" = "A conexão com o dispositivo falhou ou o tempo limite de conexão foi excedido. Tente novamente.";
+"OUTGOING_DEVICE_REGISTRATION_FAILED_CONNECTION_BODY" = "Signal couldn’t connect to your other device. Check your connection and try again.";
 
 /* Title of prompt notifying connection failure during restore. */
-"OUTGOING_DEVICE_REGISTRATION_FAILED_CONNECTION_TITLE" = "Falha de conexão";
+"OUTGOING_DEVICE_REGISTRATION_FAILED_CONNECTION_TITLE" = "Couldn’t Connect";
 
 /* Body of prompt notifying restore failed. */
-"OUTGOING_DEVICE_REGISTRATION_FAILED_RESTORE_BODY" = "A restauração de mensagens de outro dispositivo continha dados inválidos ou expirados. Tente novamente. ";
+"OUTGOING_DEVICE_REGISTRATION_FAILED_RESTORE_BODY" = "Your Signal account couldn’t be transferred.";
 
-/* Title of prompt notifying restore failed. */
-"OUTGOING_DEVICE_REGISTRATION_FAILED_RESTORE_TITLE" = "Falha na restauração";
+/* Title of prompt notifying transfer failed. */
+"OUTGOING_DEVICE_REGISTRATION_FAILED_TRANSFER_TITLE" = "Couldn’t Transfer";
 
 /* Body of prompt notifying restore failed for unknown reasons. */
 "OUTGOING_DEVICE_REGISTRATION_UNKNOWN_ERROR_BODY" = "Erro desconhecido, tente novamente.";
 
 /* Title of prompt notifying restore failed for unknown reasons. */
 "OUTGOING_DEVICE_REGISTRATION_UNKNOWN_ERROR_TITLE" = "Erro desconhecido";
+
+/* Body of prompt notifying that Signal is out of date on the other device. */
+"OUTGOING_DEVICE_REGISTRATION_UPDATE_OTHER_DEVICE" = "Your other device is running an old version of Signal. You need to update Signal on that device before you can transfer.";
+
+/* Body of prompt notifying that Signal is out of date on this device. */
+"OUTGOING_DEVICE_REGISTRATION_UPDATE_THIS_DEVICE" = "This device is running an old version of Signal. You need to update Signal on this device before you can transfer.";
 
 /* Action button to backup before continuing. */
 "OUTGOING_DEVICE_RESTORE_BACKUP_PROMPT_BACKUP_ACTION" = "Fazer backup agora";
@@ -7166,25 +7211,25 @@
 "OVERSIZE_TEXT_UNAVAILABLE_SHEET_TITLE" = "Mensagem completa indisponível";
 
 /* Description introducing passkeys. Followed by a 'Learn more' link. */
-"PASSKEY_EDUCATION_BODY" = "With passkeys you can easily add a secure second form of authentication to your account. Passkeys can use your device’s biometrics or a compatible FIDO2 security key.";
+"PASSKEY_EDUCATION_BODY" = "Com as chaves de acesso, você pode adicionar facilmente uma segunda forma de autenticação segura à sua conta. Elas podem usar a biometria do seu dispositivo ou uma chave de segurança compatível com FIDO2.";
 
 /* Bullet point explaining that passkeys can be added or removed. */
-"PASSKEY_EDUCATION_BULLET_MANAGE" = "Add or remove passkeys at anytime.";
+"PASSKEY_EDUCATION_BULLET_MANAGE" = "Adicione ou remova chaves de acesso a qualquer momento.";
 
 /* Bullet point explaining that a passkey can be given a name. */
-"PASSKEY_EDUCATION_BULLET_NAME" = "Give your passkey a friendly name to identify it";
+"PASSKEY_EDUCATION_BULLET_NAME" = "Dê um nome à sua chave de acesso para identificá-la";
 
 /* Bullet point explaining where a passkey is stored. */
-"PASSKEY_EDUCATION_BULLET_STORAGE" = "Use your device’s biometrics or a FIDO2 security key to store your passkey";
+"PASSKEY_EDUCATION_BULLET_STORAGE" = "Use a biometria do seu dispositivo ou uma chave de segurança FIDO2 para armazenar sua chave de acesso";
 
 /* Link at the end of the view introducing passkeys. */
-"PASSKEY_EDUCATION_LEARN_MORE" = "Learn more";
+"PASSKEY_EDUCATION_LEARN_MORE" = "Saiba mais";
 
 /* Button on a view introducing passkeys that starts setting up a passkey. */
-"PASSKEY_EDUCATION_SET_UP_BUTTON" = "Set Up Passkey";
+"PASSKEY_EDUCATION_SET_UP_BUTTON" = "Configurar chave de acesso";
 
 /* Title for a view introducing passkeys. */
-"PASSKEY_EDUCATION_TITLE" = "Passkeys";
+"PASSKEY_EDUCATION_TITLE" = "Chaves de acesso";
 
 /* The name of the Signal app, used as the title for an entry in a user's password manager for their Signal Recovery Key. Should be localized with the same value as the app's name in the iOS App Store. */
 "PASSWORD_MANAGER_SIGNAL_APP_NAME" = "Signal - Messenger privado";
@@ -7972,6 +8017,9 @@
 /* Button that lets user mark another user's identity as verified. */
 "PRIVACY_VERIFY_BUTTON" = "Marcar como Verificado";
 
+/* Toast shown in a group chat when the author of a message does not support receiving private replies. */
+"PRIVATE_REPLY_RECIPIENT_UNSUPPORTED" = "This person is on a version of Signal that does not support private replies";
+
 /* Button to add a new viewer on the 'private story settings' view */
 "PRIVATE_STORY_SETTINGS_ADD_VIEWER_BUTTON" = "Adicionar espectadores";
 
@@ -8146,11 +8194,17 @@
 /* Accessibility label stating the author of the message to which you are replying. Embeds: {{ the author of the message to which you are replying }} {{ original message }}. */
 "QUOTED_REPLY_ACCESSIBILITY_LABEL_FORMAT" = "Respondendo para %1$@. %2$@";
 
+/* Header of a quoted message in a private reply, a 1:1 reply to a message from a group. Embeds {{ %1$@ the quoted message's author name, or 'You' }} and {{ %2$@ the name of the group the quoted message is from }}. */
+"QUOTED_REPLY_AUTHOR_AND_GROUP_FORMAT" = "%1$@ · %2$@";
+
 /* Indicates the author of a quoted message. Embeds {{the author's name or phone number}}. */
 "QUOTED_REPLY_AUTHOR_INDICATOR_FORMAT" = "%1$@";
 
 /* Footer label that appears below quoted messages when the quoted content was not derived locally. When the local user doesn't have a copy of the message being quoted, e.g. if it had since been deleted, we instead show the content specified by the sender. */
 "QUOTED_REPLY_CONTENT_FROM_REMOTE_SOURCE" = "Mensagem original não encontrada.";
+
+/* Footer label below a quoted message in a private reply (a 1:1 reply to a message from a group), and toast shown when tapping it, when neither the original message nor its group is on this device. */
+"QUOTED_REPLY_ORIGINAL_MESSAGE_AND_GROUP_NOT_FOUND" = "Original message and group not found.";
 
 /* Toast alert text shown when tapping on a quoted message which we cannot scroll to because the local copy of the message was since deleted. */
 "QUOTED_REPLY_ORIGINAL_MESSAGE_DELETED" = "Mensagem original indisponível.";
@@ -8551,6 +8605,15 @@
 /* Description for the 'Signal Login' screen. */
 "REGISTRATION_SIGNAL_LOGIN_BODY" = "Insira o ID da sua conta seguido da sua chave de recuperação para restaurar sua conta.";
 
+/* Message for prompt asking to confirm saved Signal Login information. */
+"REGISTRATION_SIGNAL_LOGIN_CONFIRM_DETAILS_MESSAGE" = "You will be prompted to sign in with your Signal Login next. Make sure you’ve saved or copied these details. Signal will not be able to help you recover your account.";
+
+/* Action on Signal Login confirmation prompt asking to display login info again. */
+"REGISTRATION_SIGNAL_LOGIN_CONFIRM_DETAILS_SHOW_AGAIN_ACTION" = "Show login info again";
+
+/* Title of prompt asking to confirm saved Signal Login information. */
+"REGISTRATION_SIGNAL_LOGIN_CONFIRM_DETAILS_TITLE" = "Confirm your login info is saved";
+
 /* Label above the partially hidden account ID on the 'Signal Login details' screen. */
 "REGISTRATION_SIGNAL_LOGIN_DETAILS_ACCOUNT_LABEL" = "Conta";
 
@@ -8569,8 +8632,32 @@
 /* Button on the 'Signal Login details' screen to save the Signal Login to a password manager. */
 "REGISTRATION_SIGNAL_LOGIN_DETAILS_SAVE_TO_PASSWORD_MANAGER_BUTTON" = "Salvar no gerenciador de senhas";
 
+/* Message for prompt confirming the user wants to save their Signal Login to a password manager. */
+"REGISTRATION_SIGNAL_LOGIN_DETAILS_SAVE_TO_PASSWORD_MANAGER_CONFIRM_MESSAGE" = "Only store your Signal Login in a password manager that you trust is secure. Signal does not make a recommendation on which password manager is right for you.";
+
+/* Title for prompt confirming the user wants to save their Signal Login to a password manager. */
+"REGISTRATION_SIGNAL_LOGIN_DETAILS_SAVE_TO_PASSWORD_MANAGER_CONFIRM_TITLE" = "Save to Password Manager?";
+
+/* Title for error prompt when saved password wasn't found or failed to save. */
+"REGISTRATION_SIGNAL_LOGIN_DETAILS_SAVING_PASSWORD_ERROR_MESSAGE" = "Your login info could not be saved. Make sure you’ve saved it in your password manager, or save it manually.";
+
+/* Title for error prompt when saved password wasn't found or failed to save. */
+"REGISTRATION_SIGNAL_LOGIN_DETAILS_SAVING_PASSWORD_ERROR_TITLE" = "Error Saving Signal Login";
+
 /* Title text for the 'Signal Login details' screen shown after purchasing a Signal Login. */
 "REGISTRATION_SIGNAL_LOGIN_DETAILS_TITLE" = "Seu Signal Login";
+
+/* Message for error prompt when saved password flow is cancelled. */
+"REGISTRATION_SIGNAL_LOGIN_DETAILS_VERIFYING_PASSWORD_CANCEL_MESSAGE" = "Cancelled saving Signal Login information. Make sure you’ve saved it in your password manager, or save it manually.";
+
+/* Title for error prompt when saved password flow is cancelled. */
+"REGISTRATION_SIGNAL_LOGIN_DETAILS_VERIFYING_PASSWORD_CANCEL_TITLE" = "Cancelled Saving Signal Login";
+
+/* Message for error prompt when saved password doesn't match the one being saved. */
+"REGISTRATION_SIGNAL_LOGIN_DETAILS_VERIFYING_PASSWORD_ERROR_MESSAGE" = "Your login info could not be confirmed. Make sure you’ve saved it in your password manager, or save it manually.";
+
+/* Title for error prompt when saved password doesn't match the one being saved. */
+"REGISTRATION_SIGNAL_LOGIN_DETAILS_VERIFYING_PASSWORD_ERROR_TITLE" = "Error Confirming Signal Login";
 
 /* Button on the Signal Login card on the 'Signal Login details' screen to show the full account ID and recovery key. */
 "REGISTRATION_SIGNAL_LOGIN_DETAILS_VIEW_DETAILS_BUTTON" = "Ver detalhes";
@@ -8602,6 +8689,12 @@
 /* Button on the 'Signal Login' details sheet to save the login details as a PDF. */
 "REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_SAVE_AS_PDF_BUTTON" = "Salvar como PDF";
 
+/* Message above the recovery key on the 'Save Signal Login' details sheet. */
+"REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_SAVE_LOGIN_MESSAGE" = "Store your Signal Login somewhere safe and secure. Never share your login info with anyone.";
+
+/* Title above the recovery key on the 'Save Signal Login' details sheet. */
+"REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_SAVE_LOGIN_TITLE" = "Save Your Signal Login";
+
 /* Title for the sheet showing the accountID and recovery key of a Signal Login. */
 "REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_TITLE" = "Signal Login";
 
@@ -8613,9 +8706,6 @@
 
 /* Button to initiate a purchase on the 'Signal Login' screen. The replacement is a localized cost (e.g., $2.99). */
 "REGISTRATION_SIGNAL_LOGIN_PAY" = "Pagar %1$@";
-
-/* Title for the password entry saved to the password manager */
-"REGISTRATION_SIGNAL_LOGIN_SAVED_LOGIN_TITLE" = "Signal";
 
 /* Text for a bullet point describing that an existing Signal Login can be used to log in and restore an account. */
 "REGISTRATION_SIGNAL_LOGIN_SELECTION_EXISTING_BULLET_RESTORE" = "Entre e restaure sua conta";
@@ -8727,6 +8817,9 @@
 
 /* A message that displays when you joined a call on two devices and mute one from the other. */
 "REMOTE_MUTE_TOAST_YOU_MUTED_YOURSELF" = "Você se silenciou de outro dispositivo.";
+
+/* Description of how and why Signal iOS uses Touch ID/Face ID/Phone Passcode to remove a two-factor authentication method. */
+"REMOVE_MFA_AUTHENTICATION_REASON" = "Authenticate to remove two-factor authentication method";
 
 /* Accessibility label for a button that removes the preview from a drafted message. */
 "REMOVE_PREVIEW" = "Remover pré-visualização";
@@ -9393,6 +9486,12 @@
 
 /* Format string for the default 'Note' sound. Embeds the system {{sound name}}. */
 "SETTINGS_AUDIO_DEFAULT_TONE_LABEL_FORMAT" = "%1$@ (padrão)";
+
+/* Setting for enabling & disabling sticker and gif autoplay. */
+"SETTINGS_AUTOPLAY_STICKERS_GIFS" = "Autoplay Stickers and GIFs";
+
+/* Footer for setting for enabling & disabling sticker and gif autoplay. */
+"SETTINGS_AUTOPLAY_STICKERS_GIFS_FOOTER" = "When turned on, stickers and GIFs will play automatically.";
 
 /* Label for the 'backups' section of app settings. */
 "SETTINGS_BACKUPS" = "Backups";
@@ -10436,67 +10535,121 @@
 "SETTINGS_SHARING_SUGGESTIONS_NOTIFICATIONS_FOOTER" = "Autoriza o iOS a acessar sua lista de contatos do Signal, para seus chats serem exibidos em notificações e como sugestões ao compartilhar conteúdo a partir de outros aplicativos.";
 
 /* Label for the row in the 'Signal Login' section of the account settings. */
-"SETTINGS_SIGNAL_LOGIN_ACCOUNT_AND_RECOVERY" = "Account & Recovery";
+"SETTINGS_SIGNAL_LOGIN_ACCOUNT_AND_RECOVERY" = "Conta e recuperação";
 
 /* Footer for the 'Signal Login' section of the account settings. */
-"SETTINGS_SIGNAL_LOGIN_FOOTER" = "Your Signal Login is used to recover and restore your account. Keep your login info stored safely in a password manager you trust.";
+"SETTINGS_SIGNAL_LOGIN_FOOTER" = "Seu Signal Login é usado para recuperar e restaurar sua conta. Guarde suas informações de login com segurança em um gerenciador de senhas de sua confiança.";
+
+/* Title for toast confirming the Signal Login was saved successfully */
+"SETTINGS_SIGNAL_LOGIN_SAVED_SUCCESSFULLY_TITLE" = "Saved Signal Login";
 
 /* Title for the 'Signal Login' section of the account settings. */
 "SETTINGS_SIGNAL_LOGIN_TITLE" = "Signal Login";
 
+/* Error shown in the two-factor authentication table when it fails to load. */
+"SETTINGS_TWO_FACTOR_AUTH_LOADING_ERROR_MESSAGE" = "Couldn’t load your two-factor authentication methods. Check your connection and try again.";
+
 /* Label for the 'enable registration lock' switch of the privacy settings. */
 "SETTINGS_TWO_FACTOR_AUTH_SWITCH_LABEL" = "Bloqueio de Registro";
 
+/* Title for an error when attempting to add an authenticator app. */
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_ADD_TOTP_TITLE" = "Couldn’t Add Authenticator App";
+
+/* Title for an error when attempting to add an unknown two-factor method. */
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_ADD_UNKNOWN_MFA_TITLE" = "Couldn’t Add Two-Factor Authentication";
+
+/* Title for an error when attempting to add a passkey. */
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_ADD_WEBAUTHN_TITLE" = "Couldn’t Add Passkey";
+
+/* Title for an error when attempting to remove an authenticator app. */
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_REMOVE_TOTP_TITLE" = "Couldn’t Remove Authenticator App";
+
+/* Title for an error when attempting to remove an unknown two-factor method. */
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_REMOVE_UNKNOWN_MFA_TITLE" = "Couldn’t Remove Two-Factor Authentication";
+
+/* Title for an error when attempting to remove a passkey. */
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_REMOVE_WEBAUTHN_TITLE" = "Couldn’t Remove Passkey";
+
+/* Title for an error when attempting to rename a two-factor authentication method. */
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_RENAME_MFA_METHOD_TITLE" = "Couldn’t Save Name";
+
+/* Message for an error when attempting a two-factor authentication method operation (add/remove/rename). */
+"SETTINGS_TWO_FACTOR_ERROR_MFA_OPERATION_FAILED_MESSAGE" = "Check your internet connection and try again.";
+
+/* Title for an error when the limit of two-factor authentication methods has been reached. */
+"SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_MFA_TITLE" = "Can’t Set Up Two-Factor Authentication";
+
+/* Title for an error when the max number of authenticator apps has been reached. */
+"SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_TOTP_TITLE" = "Can’t Set Up Authenticator App";
+
 /* Shows when a two-factor authentication method was added. Embeds {{date}}. */
-"SETTINGS_TWO_FACTOR_METHODS_ADDED_FORMAT" = "Added %1$@";
+"SETTINGS_TWO_FACTOR_METHODS_ADDED_FORMAT" = "Adicionou \"%1$@\"";
 
 /* Menu option to set up an authenticator app for two-factor authentication. */
-"SETTINGS_TWO_FACTOR_METHODS_AUTHENTICATOR_APP" = "Authenticator App";
+"SETTINGS_TWO_FACTOR_METHODS_AUTHENTICATOR_APP" = "App de autenticação";
 
 /* Subtitle for the menu option to set up an authenticator app for two-factor authentication. */
-"SETTINGS_TWO_FACTOR_METHODS_AUTHENTICATOR_APP_SUBTITLE" = "One-time verification codes";
+"SETTINGS_TWO_FACTOR_METHODS_AUTHENTICATOR_APP_SUBTITLE" = "Códigos de verificação únicos";
 
 /* Footer for the 'Two-Factor Authentication' section of the account settings. */
-"SETTINGS_TWO_FACTOR_METHODS_FOOTER" = "Use a second form of authentication to protect your account when using your Signal Login on a new device.";
+"SETTINGS_TWO_FACTOR_METHODS_FOOTER" = "Use uma segunda forma de autenticação para proteger sua conta ao usar seu Signal Login em um novo dispositivo.";
 
 /* Describes a two-factor authentication method that is an authenticator app. */
-"SETTINGS_TWO_FACTOR_METHODS_KIND_AUTHENTICATOR_APP" = "Authenticator app";
+"SETTINGS_TWO_FACTOR_METHODS_KIND_AUTHENTICATOR_APP" = "App de autenticação";
 
 /* Describes a webauthn two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_KIND_WEBAUTHN" = "Passkey";
+"SETTINGS_TWO_FACTOR_METHODS_KIND_WEBAUTHN" = "Chave de acesso";
 
 /* Accessibility label for the button for renaming a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_MORE_OPTIONS" = "More options";
+"SETTINGS_TWO_FACTOR_METHODS_MORE_OPTIONS" = "Mais opções";
 
 /* Placeholder for the field where the user names a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_NAME_PLACEHOLDER" = "Name";
+"SETTINGS_TWO_FACTOR_METHODS_NAME_PLACEHOLDER" = "Nome";
 
 /* Menu option to remove a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE" = "Remove";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE" = "Remover";
 
-/* Message for the sheet confirming removal of a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_CONFIRMATION_MESSAGE" = "You won't be able to use it to verify your account on a new device.";
+/* Message for the sheet confirming removal of a authenticator app two-factor method. */
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_AUTHENTICATOR_APP_MESSAGE" = "You won't be able to use this authenticator app with your Signal Login anymore.";
 
-/* Title for the sheet confirming removal of a two-factor authentication method. Embeds {{the method's name}}. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_CONFIRMATION_TITLE_FORMAT" = "Remove %1$@?";
+/* Toast indicating that the user has removed an authenticator app. */
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_AUTHENTICATOR_APP_SUCCESS_TOAST" = "Authenticator App Removed";
+
+/* Title for the sheet confirming removal of a authenticator app two-factor method. */
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_AUTHENTICATOR_APP_TITLE" = "Remove Authenticator App?";
+
+/* Message for the sheet confirming removal of a passkey two-factor method. */
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_PASSKEY_MESSAGE" = "You won't be able to use this passkey with your Signal Login anymore.";
+
+/* Toast indicating that the user has removed a passkey. */
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_PASSKEY_SUCCESS_TOAST" = "Passkey Removed";
+
+/* Title for the sheet confirming removal of a passkey two-factor method. */
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_PASSKEY_TITLE" = "Remove Passkey?";
+
+/* Message for the sheet confirming removal of an unknown two-factor method. */
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_MESSAGE" = "You won't be able to use this method with your Signal Login anymore.";
+
+/* Toast indicating that the user has removed a unknown two-factor method. */
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_SUCCESS_TOAST" = "Removed Two-Factor Authentication Method";
+
+/* Title for the sheet confirming removal of an unknown two-factor method. */
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_TITLE" = "Remove Two-Factor Authentication Method?";
 
 /* Menu option to rename a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_RENAME" = "Rename";
-
-/* Title for the alert to rename a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_RENAME_TITLE" = "Rename";
+"SETTINGS_TWO_FACTOR_METHODS_RENAME" = "Renomear";
 
 /* Row Label for the 'Two-Factor Authentication' section that adds a new two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_METHODS_SET_UP" = "Set Up";
+"SETTINGS_TWO_FACTOR_METHODS_SET_UP" = "Configurar";
 
 /* Title for the 'Two-Factor Authentication' section of the account settings. */
-"SETTINGS_TWO_FACTOR_METHODS_TITLE" = "Two-Factor Authentication";
+"SETTINGS_TWO_FACTOR_METHODS_TITLE" = "Autenticação de dois fatores";
 
 /* Menu option to set up webauthn for two-factor authentication. */
-"SETTINGS_TWO_FACTOR_METHODS_WEBAUTHN" = "Passkeys";
+"SETTINGS_TWO_FACTOR_METHODS_WEBAUTHN" = "Chaves de acesso";
 
 /* Subtitle for the menu option to set up webauthn for two-factor authentication. */
-"SETTINGS_TWO_FACTOR_METHODS_WEBAUTHN_SUBTITLE" = "Biometrics or FIDO2 security key";
+"SETTINGS_TWO_FACTOR_METHODS_WEBAUTHN_SUBTITLE" = "Biometria ou chave de segurança FIDO2";
 
 /* Footer for the 'two factor auth' section of the privacy settings when Signal PINs are available. */
 "SETTINGS_TWO_FACTOR_PINS_AUTH_FOOTER" = "Exigir o seu PIN do Signal ao registrar o seu número de telefone novamente no Signal.";
@@ -10691,7 +10844,10 @@
 "STICKER_KEYBOARD_NO_PACKS_ADD_BUTTON" = "Adicionar figurinhas";
 
 /* Toast shown when user tries to tap Recents in sticker keyboard but has none */
-"STICKER_KEYBOARD_NO_RECENTS_TOAST" = "No recent stickers";
+"STICKER_KEYBOARD_NO_RECENTS_TOAST" = "Sem figurinhas recentes";
+
+/* Placeholder text for search bar for the sticker keyboard. */
+"STICKER_KEYBOARD_SEARCHBAR_PLACEHOLDER" = "Search by name or emoji";
 
 /* Section header for favorites in the sticker keyboard */
 "STICKER_KEYBOARD_SECTION_HEADER_LABEL_FAVORITES" = "Favoritos";
@@ -10708,6 +10864,18 @@
 /* Message for a sheet asking the user to confirm they want to clear recently used stickers */
 "STICKER_PACK_CONFIRM_CLEAR_RECENTS_MESSAGE" = "Limpar as figurinhas usadas recentemente?";
 
+/* Confirmation message shown when hiding a sticker pack */
+"STICKER_PACK_CONFIRM_HIDE_AVAILABLE_MESSAGE" = "This will hide the sticker pack from your available packs. You can't add it again without a link or sticker message.";
+
+/* Button to confirm a user wants to hide a sticker pack */
+"STICKER_PACK_CONFIRM_HIDE_BUTTON" = "Hide";
+
+/* Confirmation message shown when hiding an installed sticker pack */
+"STICKER_PACK_CONFIRM_HIDE_INSTALLED_MESSAGE" = "This will remove the sticker pack and hide it from your available packs. You can't add it again without a link or sticker message.";
+
+/* Confirmation title when hiding a sticker pack */
+"STICKER_PACK_CONFIRM_HIDE_TITLE" = "Hide Sticker Pack?";
+
 /* Button to confirm a user wants to remove a sticker pack */
 "STICKER_PACK_CONFIRM_REMOVE_BUTTON" = "Remover";
 
@@ -10716,6 +10884,12 @@
 
 /* Title for a sheet asking the user to confirm they want to remove a sticker pack */
 "STICKER_PACK_CONFIRM_REMOVE_TITLE" = "Remover pacote de figurinhas?";
+
+/* Toast for when a pack has been hidden. */
+"STICKER_PACK_HIDE_TOAST" = "Sticker pack hidden";
+
+/* Button in the toast shown after hiding a sticker pack that undoes the hide. */
+"STICKER_PACK_HIDE_TOAST_UNDO" = "Undo";
 
 /* Label for a button to copy the link of a sticker pack */
 "STICKER_PACK_LINK" = "Link";
@@ -10792,6 +10966,9 @@
 /* The title for a context menu item that copies the sticker pack link. */
 "STICKERS_MANAGE_VIEW_CONTEXT_MENU_COPY" = "Copiar link";
 
+/* The title for a context menu item to hide a sticker pack. */
+"STICKERS_MANAGE_VIEW_CONTEXT_MENU_HIDE" = "Hide";
+
 /* The title for a context menu item that uninstalls a sticker pack. */
 "STICKERS_MANAGE_VIEW_CONTEXT_MENU_REMOVE" = "Remover";
 
@@ -10808,7 +10985,7 @@
 "STICKERS_MANAGE_VIEW_FILTER_TAB_ALL" = "Todas";
 
 /* An option in the sticker management screen allowing the user to select the filter option 'my stickers'; i.e., their installed packs. */
-"STICKERS_MANAGE_VIEW_FILTER_TAB_MY_STICKERS" = "Minhas figurinhas";
+"STICKERS_MANAGE_VIEW_FILTER_TAB_MY_STICKERS" = "Figurinhas";
 
 /* Label indicating that one or more known sticker packs is loading. */
 "STICKERS_MANAGE_VIEW_LOADING_KNOWN_PACKS" = "Carregando…";
@@ -11395,7 +11572,7 @@
 /* Message shown in conversation view that offers to block an unknown user. */
 "UNKNOWN_CONTACT_BLOCK_OFFER" = "Esta pessoa não está em seus contatos. Gostaria de bloqueá-la?";
 
-/* Title shown for a group when it's name isn't known. Visible for blocked groups whose name isn't known. */
+/* Title shown for a group when its name isn't known. Visible for blocked groups whose name isn't known, and in the header of a private reply quoting a message from a group that isn't on this device. */
 "UNKNOWN_GROUP" = "Grupo desconhecido";
 
 /* Info message recorded in conversation history when local user receives an unknown message from a linked device and needs to upgrade. */

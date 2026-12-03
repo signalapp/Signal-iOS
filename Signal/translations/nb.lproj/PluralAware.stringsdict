@@ -1628,6 +1628,38 @@ Prøv igjen om %1$d time.</string>
 Prøv igjen om %1$d timer.</string>
 		</dict>
 	</dict>
+	<key>SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_MFA_MESSAGE</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@text@</string>
+		<key>text</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>You can’t add more than %1$d two-factor authentication method. Try removing the existing one first.</string>
+			<key>other</key>
+			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+		</dict>
+	</dict>
+	<key>SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_TOTP_MESSAGE</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@text@</string>
+		<key>text</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>You can’t add more than %1$d authenticator app. Try removing the existing one first.</string>
+			<key>other</key>
+			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+		</dict>
+	</dict>
 	<key>STICKER_FAVORITE_MAX_TOAST_%d</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
