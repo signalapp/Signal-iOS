@@ -388,6 +388,7 @@ class RegistrationSignalLoginFullDetailsViewController: OWSViewController {
                     canEditAci: true,
                     aep: nil,
                     backAction: nil,
+                    lastAttemptError: nil,
                     submitLogin: { [weak self] aci, aep in
                         guard let self else { return false }
                         return self.state.aci == aci && self.state.aep == aep

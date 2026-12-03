@@ -1409,7 +1409,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 return InMemorySignalLoginState(persistedState: persistedSignalLoginState)
             }
             if case .reRegistering(.phoneNumberless(let aci)) = mode {
-                return .logIn(aci: aci, aep: nil)
+                return .logIn(aci: aci, aep: nil, lastAttemptError: nil)
             }
             return nil
         }()
@@ -3607,7 +3607,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                     setSignalLoginState(.purchase)
                 },
                 useExistingLogin: { [self] in
-                    setSignalLoginState(.logIn(aci: nil, aep: nil))
+                    setSignalLoginState(.logIn(aci: nil, aep: nil, lastAttemptError: nil))
                 },
             )))
 
@@ -3705,7 +3705,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 passwordManager: { [self] in self.deps.passwordManager },
             )))
 
-        case .logIn(let aci, let aep):
+        case .logIn(let aci, let aep, let lastError):
             return .registrationStep(.promptForLogin(RegistrationSignalLoginState(
                 aci: aci,
                 canEditAci: !isReregisteringSignalLogin(),
@@ -3713,6 +3713,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 backAction: isReregisteringSignalLogin() ? .exitRegistration : .updateStateAndGoToNextStep({ [self] in
                     setSignalLoginState(.splash(initialSelection: .existingLogin))
                 }),
+                lastAttemptError: lastError,
                 submitLogin: { [self] newAci, newAep in
                     setSignalLoginState(.reRegister(aci: newAci, aep: newAep, restoreMethod: nil, mfa: nil))
                     return true
@@ -3734,7 +3735,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                         setSignalLoginState(.reRegister(aci: aci, aep: aep, restoreMethod: restoreMethod, mfa: .totp(code: code)))
                     },
                     goBack: { [self] in
-                        setSignalLoginState(.logIn(aci: aci, aep: aep))
+                        setSignalLoginState(.logIn(aci: aci, aep: aep, lastAttemptError: nil))
                     },
                 )))
             }
@@ -3750,7 +3751,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                         setSignalLoginState(.reRegister(aci: aci, aep: aep, restoreMethod: restoreMethod, mfa: .webAuthn(response: response)))
                     },
                     goBack: { [self] in
-                        setSignalLoginState(.logIn(aci: aci, aep: aep))
+                        setSignalLoginState(.logIn(aci: aci, aep: aep, lastAttemptError: nil))
                     },
                 )))
             }
@@ -3765,12 +3766,12 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                         setSignalLoginState(.completeMfa(aci: aci, aep: aep, restoreMethod: restoreMethod, error: error, method: .webAuthn))
                     },
                     goBack: { [self] in
-                        setSignalLoginState(.logIn(aci: aci, aep: aep))
+                        setSignalLoginState(.logIn(aci: aci, aep: aep, lastAttemptError: nil))
                     },
                 )))
             }
             // If neither is available, throw an error.
-            setSignalLoginState(.logIn(aci: aci, aep: aep))
+            setSignalLoginState(.logIn(aci: aci, aep: aep, lastAttemptError: nil))
             throw error
 
         case .reRegister(let aci, let aep, let restoreMethod, let mfa):
@@ -3812,13 +3813,11 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 // necessary. Ask for one and try again.
                 return .setSignalLoginState(.completeMfa(aci: aci, aep: aep, restoreMethod: restoreMethod, error: error, method: nil))
             } catch let error as Registration.RecoveryPasswordRejectedError {
-                // TODO: [#less] Show error on RegistrationSignalLoginViewController.
-                setSignalLoginState(.logIn(aci: aci, aep: aep))
-                throw error
+                return .setSignalLoginState(.logIn(aci: aci, aep: aep, lastAttemptError: error))
             } catch {
                 // TODO: [#less] Handle other errors.
                 // For other errors, show it, but don't automatically retry.
-                setSignalLoginState(.logIn(aci: aci, aep: aep))
+                setSignalLoginState(.logIn(aci: aci, aep: aep, lastAttemptError: nil))
                 throw error
             }
             exportSignalLoginState(accountIdentity: accountIdentity, accountState: accountState, aep: aep, restoreMethod: restoreMethod)
@@ -5404,6 +5403,7 @@ private enum InMemorySignalLoginState {
     case logIn(
         aci: Aci?,
         aep: SignalServiceKit.AccountEntropyPool?,
+        lastAttemptError: Error?,
     )
 
     /// The server requires MFA to succeed before proceeding.

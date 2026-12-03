@@ -316,7 +316,10 @@ public class RegistrationNavigationController: OWSNavigationController {
                         exitRegistration: { [unowned presenter] in presenter.exitRegistration() },
                     )
                 },
-                update: nil,
+                update: { _, controller in
+                    controller.updateState(state)
+                    return nil
+                },
             )
         case .promptForMfa(let state):
             return Controller(

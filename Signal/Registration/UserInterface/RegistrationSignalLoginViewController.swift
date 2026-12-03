@@ -15,6 +15,7 @@ public struct RegistrationSignalLoginState {
     let canEditAci: Bool
     let aep: SignalServiceKit.AccountEntropyPool?
     let backAction: BackAction?
+    let lastAttemptError: Error?
     let submitLogin: @MainActor (_ aci: Aci, _ aep: SignalServiceKit.AccountEntropyPool) -> Bool
 
     enum BackAction {
@@ -33,7 +34,7 @@ class RegistrationSignalLoginViewController: OWSViewController {
         static let bodyLabelMargins: CGFloat = 20
     }
 
-    private let state: RegistrationSignalLoginState
+    private var state: RegistrationSignalLoginState
     private let goToNextStep: @MainActor () -> Void
     private let exitRegistration: @MainActor () -> Void
 
@@ -68,6 +69,13 @@ class RegistrationSignalLoginViewController: OWSViewController {
         super.init()
     }
 
+    func updateState(_ state: RegistrationSignalLoginState) {
+        self.state = state
+        buildStackView()
+        // Layout immediately to avoid any animation happening during the navigation pop
+        view.layoutIfNeeded()
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
 
@@ -87,7 +95,17 @@ class RegistrationSignalLoginViewController: OWSViewController {
         }
         navigationItem.rightBarButtonItem?.isEnabled = false
 
+        buildStackView()
+    }
+
+    private var stackView: UIStackView?
+    private func buildStackView() {
+
+        self.stackView.take()?.removeFromSuperview()
+
         let stackView = UIStackView()
+        self.stackView = stackView
+
         stackView.translatesAutoresizingMaskIntoConstraints = false
         stackView.directionalLayoutMargins = Constants.stackEdgeInsets
         stackView.isLayoutMarginsRelativeArrangement = true
@@ -203,7 +221,7 @@ class RegistrationSignalLoginViewController: OWSViewController {
         stackView.addArrangedSubview(
             errorLabel.wrappedInContainerView(alignment: .center),
         )
-        errorLabel.isHidden = true
+        errorLabel.isHidden = (state.lastAttemptError == nil)
 
         let spacer = SpacerView()
         spacer.translatesAutoresizingMaskIntoConstraints = false
@@ -351,6 +369,7 @@ private func submitLoginBlock(_ returnValue: Bool) -> (@MainActor (_ aci: Aci, _
         canEditAci: true,
         aep: nil,
         backAction: .updateStateAndGoToNextStep({}),
+        lastAttemptError: nil,
         submitLogin: submitLoginBlock(true),
     )
     return UINavigationController(
@@ -369,6 +388,7 @@ private func submitLoginBlock(_ returnValue: Bool) -> (@MainActor (_ aci: Aci, _
         canEditAci: true,
         aep: AccountEntropyPool(),
         backAction: .updateStateAndGoToNextStep({}),
+        lastAttemptError: nil,
         submitLogin: submitLoginBlock(true),
     )
     return UINavigationController(
@@ -387,6 +407,7 @@ private func submitLoginBlock(_ returnValue: Bool) -> (@MainActor (_ aci: Aci, _
         canEditAci: true,
         aep: AccountEntropyPool(),
         backAction: .updateStateAndGoToNextStep({}),
+        lastAttemptError: nil,
         submitLogin: submitLoginBlock(false),
     )
     return UINavigationController(
