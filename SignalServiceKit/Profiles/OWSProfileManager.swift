@@ -16,8 +16,8 @@ public class OWSProfileManager: ProfileManagerProtocol {
     public static let maxAvatarDiameterPixels: UInt = 1024
     public static let notificationKeyUserProfileWriter = "kNSNotificationKey_UserProfileWriter"
 
-    private let metadataStore = KeyValueStore(collection: "kOWSProfileManager_Metadata")
-    private let settingsStore = KeyValueStore(collection: "kOWSProfileManager_SettingsStore")
+    private let metadataStore = NewKeyValueStore(collection: "kOWSProfileManager_Metadata")
+    private let settingsStore = NewKeyValueStore(collection: "kOWSProfileManager_SettingsStore")
 
     private let pendingUpdateRequests = AtomicValue<[OWSProfileManager.ProfileUpdateRequest]>([], lock: .init())
 
@@ -1187,12 +1187,23 @@ extension OWSProfileManager: ProfileManager {
             visibleBadgeIds: visibleBadgeIds.orElseIfNoChange(oldChanges?.visibleBadgeIds ?? .noChange),
             userProfileWriter: userProfileWriter,
         )
-        settingsStore.setObject(newChanges, key: Self.kPendingProfileUpdateKey, transaction: tx)
+        let newChangesData = try? NSKeyedArchiver.archivedData(withRootObject: newChanges, requiringSecureCoding: true)
+        settingsStore.writeValue(newChangesData, forKey: Self.kPendingProfileUpdateKey, tx: tx)
         return newChanges
     }
 
     private func currentPendingProfileChanges(tx: DBReadTransaction) -> PendingProfileUpdate? {
-        return settingsStore.getObject(Self.kPendingProfileUpdateKey, ofClass: PendingProfileUpdate.self, transaction: tx)
+        let encodedValue = settingsStore.fetchValue(Data.self, forKey: Self.kPendingProfileUpdateKey, tx: tx)
+        guard let encodedValue else {
+            return nil
+        }
+        do {
+            return try NSKeyedUnarchiver.unarchivedObject(ofClass: PendingProfileUpdate.self, from: encodedValue)
+        } catch {
+            owsFailDebug("couldn't decode value")
+            return nil
+        }
+
     }
 
     private func isCurrentPendingProfileChanges(_ profileChanges: PendingProfileUpdate, tx: DBReadTransaction) -> Bool {
@@ -1207,7 +1218,7 @@ extension OWSProfileManager: ProfileManager {
             Logger.warn("Ignoring stale update completion.")
             return
         }
-        settingsStore.removeValue(forKey: Self.kPendingProfileUpdateKey, transaction: tx)
+        settingsStore.removeValue(forKey: Self.kPendingProfileUpdateKey, tx: tx)
     }
 
     /// Schedules (and initiates) a profile key rotation.
@@ -1226,18 +1237,15 @@ extension OWSProfileManager: ProfileManager {
     private func triggerToken(tx: DBReadTransaction) -> Data? {
         // If it's not nil, we should rotate. After rotating, if it hasn't changed,
         // we write nil, so presence is the only trigger.
-        return
-            self.metadataStore.getData(Self.leaveGroupTriggerTokenKey, transaction: tx)
-                ?? self.metadataStore.getData(Self.deprecated_recipientHidingTriggerTokenKey, transaction: tx)
+        return (
+            self.metadataStore.fetchValue(Data.self, forKey: Self.leaveGroupTriggerTokenKey, tx: tx)
+                ?? self.metadataStore.fetchValue(Data.self, forKey: Self.deprecated_recipientHidingTriggerTokenKey, tx: tx),
+        )
     }
 
     private func setTriggerToken(_ tokenData: Data?, tx: DBWriteTransaction) {
-        if let tokenData {
-            self.metadataStore.setData(tokenData, key: Self.leaveGroupTriggerTokenKey, transaction: tx)
-        } else {
-            self.metadataStore.removeValue(forKey: Self.leaveGroupTriggerTokenKey, transaction: tx)
-        }
-        self.metadataStore.removeValue(forKey: Self.deprecated_recipientHidingTriggerTokenKey, transaction: tx)
+        self.metadataStore.writeValue(tokenData, forKey: Self.leaveGroupTriggerTokenKey, tx: tx)
+        self.metadataStore.removeValue(forKey: Self.deprecated_recipientHidingTriggerTokenKey, tx: tx)
     }
 
     private func clearTriggerTokenIfNeeded() async {
