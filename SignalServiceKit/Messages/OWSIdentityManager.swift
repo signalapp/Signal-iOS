@@ -666,35 +666,13 @@ public class OWSIdentityManagerImpl: OWSIdentityManager {
         localThread: TSContactThread,
         tx: DBReadTransaction,
     ) -> OutgoingVerificationStateSyncMessage? {
-        let value: Any? = queuedVerificationStateSyncMessagesKeyValueStore.getObject(
-            key,
-            ofClasses: [NSNumber.self, NSString.self, SignalServiceAddress.self],
-            transaction: tx,
-        )
-        guard let value else {
-            return nil
-        }
-        let recipientUniqueId: RecipientUniqueId
-        switch value {
-        case let numberValue as NSNumber:
-            guard numberValue.boolValue else {
-                return nil
-            }
-            recipientUniqueId = key
-        case is SignalServiceAddress:
-            recipientUniqueId = key
-        case let stringValue as NSString:
-            // Previously, we stored phone numbers in this KV store.
-            let address = SignalServiceAddress.legacyAddress(serviceId: nil, phoneNumber: stringValue as String)
-            guard let recipientUniqueId_ = try? recipientIdFinder.recipientUniqueId(for: address, tx: tx)?.get() else {
-                return nil
-            }
-            recipientUniqueId = recipientUniqueId_
-        default:
+        let shouldSendSyncMessage = queuedVerificationStateSyncMessagesKeyValueStore.getBool(key, transaction: tx)
+        guard shouldSendSyncMessage == true else {
             return nil
         }
 
-        if recipientUniqueId.isEmpty {
+        let recipientUniqueId = key.nilIfEmpty
+        guard let recipientUniqueId else {
             return nil
         }
 
