@@ -8713,6 +8713,15 @@
 /* Button to initiate a purchase on the 'Signal Login' screen. The replacement is a localized cost (e.g., $2.99). */
 "REGISTRATION_SIGNAL_LOGIN_PAY" = "Pay %1$@";
 
+/* An error occurred while attempting to purchase a Signal Login because the product isn't available in this country/storefront. */
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_AVAILABILITY" = "Purchasing a Signal Login isn’t available in your region.";
+
+/* An error occurred while attempting to purchase a Signal Login because purchases aren't allowed in TestFlight builds. */
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_BUILD" = "Install Signal from the App Store to purchase a Signal Login.";
+
+/* An error occurred while attempting to purchase a Signal Login. */
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_ERROR_TITLE" = "Couldn’t Purchase Signal Login";
+
 /* Text for a bullet point describing that an existing Signal Login can be used to log in and restore an account. */
 "REGISTRATION_SIGNAL_LOGIN_SELECTION_EXISTING_BULLET_RESTORE" = "Login and restore your account";
 

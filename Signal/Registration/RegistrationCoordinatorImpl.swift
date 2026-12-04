@@ -3541,7 +3541,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         }
     }
 
-    // MARK: - Receipt Credential Pathway
+    // MARK: - Signal Login Pathway
 
     private func setSignalLoginState(
         _ signalLoginState: InMemorySignalLoginState?,
@@ -3606,16 +3606,19 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             )))
 
         case .purchase:
+            guard BuildFlags.phoneNumberlessRegistrationCanPurchaseLogin else {
+                setSignalLoginState(.splash(initialSelection: .purchaseLogin))
+                throw Registration.SignalLoginPurchaseNotAllowedInBuildError()
+            }
             let product = try await fetchSignalLoginProduct()
             let purchaseResult: StoreKit.Product.PurchaseResult
             do {
                 purchaseResult = try await product.purchase()
-            } catch Product.PurchaseError.purchaseNotAllowed {
-                owsFail("purchase not allowed")
-            } catch Product.PurchaseError.productUnavailable, StoreKitError.notAvailableInStorefront {
-                owsFail("purchase not available")
-            } catch StoreKitError.userCancelled {
+            } catch StoreKitError.userCancelled, Product.PurchaseError.purchaseNotAllowed {
                 return .setSignalLoginState(.splash(initialSelection: .purchaseLogin))
+            } catch {
+                setSignalLoginState(.splash(initialSelection: .purchaseLogin))
+                throw error
             }
             let verificationResult: StoreKit.VerificationResult<StoreKit.Transaction>
             switch purchaseResult {
@@ -3624,6 +3627,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             case .userCancelled:
                 return .setSignalLoginState(.splash(initialSelection: .purchaseLogin))
             case .pending:
+                // TODO: [#less] Add support for pending purchases.
                 throw OWSGenericError("purchase pending")
             @unknown default:
                 throw OWSAssertionError("couldn't complete purchase due to unknown error")
@@ -3771,7 +3775,13 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         case .reRegister(let aci, let aep, let restoreMethod, let mfa):
             let accountIdentity: AccountIdentity
             let accountState: AccountState
-            let skipDeviceTransfer = isReregisteringSignalLogin() || { () -> Bool in
+            let skipDeviceTransfer = { () -> Bool in
+                if isReregisteringSignalLogin() {
+                    return true
+                }
+                guard BuildFlags.phoneNumberlessRegistrationCanRestoreOrTransfer else {
+                    return true
+                }
                 switch restoreMethod {
                 case .none, .some(.deviceTransfer):
                     return false

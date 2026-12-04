@@ -199,7 +199,7 @@ class RegistrationPhoneNumberViewController: OWSViewController {
                 validationWarningLabel,
                 .vStretchingSpacer(),
             ] + (
-                BuildFlags.phoneNumberlessRegistration ? [registerWithoutNumberButton.enclosedInVerticalStackView(isFullWidthButton: false)] : []
+                BuildFlags.phoneNumberlessRegistrationCanUseExistingLogin ? [registerWithoutNumberButton.enclosedInVerticalStackView(isFullWidthButton: false)] : []
             ),
             shouldAvoidKeyboard: true,
         )

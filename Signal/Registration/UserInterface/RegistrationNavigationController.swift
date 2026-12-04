@@ -6,6 +6,7 @@
 import LibSignalClient
 public import SignalServiceKit
 public import SignalUI
+import StoreKit
 
 public class RegistrationNavigationController: OWSNavigationController {
 
@@ -520,6 +521,18 @@ public class RegistrationNavigationController: OWSNavigationController {
                     "REGISTRATION_VERIFICATION_ERROR_INVALID_VERIFICATION_CODE",
                     comment: "During registration and re-registration, users may have to enter a code to verify ownership of their phone number. If they enter an invalid code, they will see this error message.",
                 )
+            } catch is Registration.SignalLoginPurchaseNotAllowedInBuildError {
+                title = couldNotPurchaseSignalLoginTitle()
+                message = OWSLocalizedString(
+                    "REGISTRATION_SIGNAL_LOGIN_PURCHASE_BUILD",
+                    comment: "An error occurred while attempting to purchase a Signal Login because purchases aren't allowed in TestFlight builds.",
+                )
+            } catch Product.PurchaseError.productUnavailable, StoreKitError.notAvailableInStorefront {
+                title = couldNotPurchaseSignalLoginTitle()
+                message = OWSLocalizedString(
+                    "REGISTRATION_SIGNAL_LOGIN_PURCHASE_AVAILABILITY",
+                    comment: "An error occurred while attempting to purchase a Signal Login because the product isn't available in this country/storefront.",
+                )
             } catch where error.isNetworkFailureOrTimeout {
                 title = OWSLocalizedString(
                     "REGISTRATION_NETWORK_ERROR_TITLE",
@@ -546,6 +559,13 @@ public class RegistrationNavigationController: OWSNavigationController {
             SignalApp.shared.showHomeTabBarController()
             return nil
         }
+    }
+
+    private func couldNotPurchaseSignalLoginTitle() -> String {
+        return OWSLocalizedString(
+            "REGISTRATION_SIGNAL_LOGIN_PURCHASE_ERROR_TITLE",
+            comment: "An error occurred while attempting to purchase a Signal Login.",
+        )
     }
 
     private func handleDeregistrationReset(localIdentifiers: ReregisteringLocalIdentifiers) {

@@ -159,4 +159,8 @@ public enum Registration {
         case totp(code: Int32)
         case webAuthn(response: String)
     }
+
+    public struct SignalLoginPurchaseNotAllowedInBuildError: Error {
+        public init() {}
+    }
 }

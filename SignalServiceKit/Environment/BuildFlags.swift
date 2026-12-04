@@ -77,7 +77,21 @@ public enum BuildFlags {
     public static let phoneNumberlessCanSendQuickRestoreMessage = true
     public static let phoneNumberlessCanReceiveQuickRestoreMessage = build <= .dev
 
-    public static let phoneNumberlessRegistration = build <= .dev
+    /// If enabled, the "Register Without Number" button is shown, and users can
+    /// enter the credentials for an existing Signal Login.
+    public static let phoneNumberlessRegistrationCanUseExistingLogin = build <= .internal
+    public static let phoneNumberlessRegistrationCanRestoreOrTransfer = build <= .dev
+
+    /// If enabled, the purchase flow is enabled. If disabled, the purchase flow
+    /// will show an error instructing to install Signal from the App Store.
+    public static var phoneNumberlessRegistrationCanPurchaseLogin: Bool {
+        switch build {
+        case .dev: true
+        case .internal: false
+        case .beta: false
+        case .production: false
+        }
+    }
 
     public static let stickerReply = true
     public static let stickerFavorites = true
