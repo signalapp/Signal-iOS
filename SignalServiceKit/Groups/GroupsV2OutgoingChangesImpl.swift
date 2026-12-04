@@ -716,12 +716,11 @@ public class GroupsV2OutgoingChanges {
                     localIdentifiers: localIdentifiers,
                 )
             {
-                if invitedAtServiceId == localIdentifiers.pni {
-                    // If we are declining an invite to our PNI, we should not send group
-                    // update messages. Messages cannot come from our PNI, so we would be
-                    // leaking our ACI.
-                    groupUpdateMessageBehavior = .sendNothing
-                }
+                // If we are declining an invite to our PNI, we should not send group
+                // update messages. Messages cannot come from our PNI, so we would be
+                // leaking our ACI. If we are declining an invite to our ACI, we don't have
+                // GSEs, so we don't want to send the message.
+                groupUpdateMessageBehavior = .sendNothing
 
                 // Decline invite
                 var actionBuilder = GroupsProtoGroupChangeActionsDeletePendingMemberAction.builder()
