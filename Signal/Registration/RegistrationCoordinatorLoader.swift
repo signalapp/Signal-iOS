@@ -249,10 +249,11 @@ extension ChangePhoneNumberPni.PendingState {
 extension RegistrationCoordinatorLoaderImpl.Mode.ChangeNumberState.PendingPniState: Codable {
     private enum CodingKeys: String, CodingKey {
         case newE164
-        case pniIdentityKeyPair
+        case pniIdentityKeyPairData
         case localDevicePniSignedPreKeyRecordData
         case localDevicePniPqLastResortPreKeyRecordData
         case localDevicePniRegistrationId
+        case deprecatedPniIdentityKeyPair = "pniIdentityKeyPair"
     }
 
     public init(from decoder: Decoder) throws {
@@ -287,16 +288,25 @@ extension RegistrationCoordinatorLoaderImpl.Mode.ChangeNumberState.PendingPniSta
             ))
         }
 
-        guard
-            let pniIdentityKeyPair: ECKeyPair = try Self.decodeKeyedArchive(
-                fromDecodingContainer: container,
-                forKey: .pniIdentityKeyPair,
-            )
-        else {
-            throw OWSAssertionError("Unable to deserialize NSKeyedArchiver fields!")
+        if let modernValue = try container.decodeIfPresent(Data.self, forKey: .pniIdentityKeyPairData) {
+            self.pniIdentityKeyPair = try LibSignalClient.IdentityKeyPair(bytes: modernValue)
+        } else if BuildFlags.decodeOldChangeNumberIdentityKey {
+            guard
+                let pniIdentityKeyPair: ECKeyPair = try Self.decodeKeyedArchive(
+                    fromDecodingContainer: container,
+                    forKey: .deprecatedPniIdentityKeyPair,
+                )
+            else {
+                throw OWSAssertionError("Unable to deserialize NSKeyedArchiver fields!")
+            }
+            self.pniIdentityKeyPair = pniIdentityKeyPair.identityKeyPair
+        } else {
+            // We don't want to brick the device in the change number flow when this is
+            // missing. If it's missing, it's been long enough that the account in the
+            // midst of a change number has been deleted, so we can use an arbitrary
+            // value. When the user re-registers, things will be back to normal.
+            self.pniIdentityKeyPair = .generate()
         }
-
-        self.pniIdentityKeyPair = pniIdentityKeyPair.identityKeyPair
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -306,12 +316,7 @@ extension RegistrationCoordinatorLoaderImpl.Mode.ChangeNumberState.PendingPniSta
         try container.encode(localDevicePniRegistrationId, forKey: .localDevicePniRegistrationId)
         try container.encodeIfPresent((try? localDevicePniSignedPreKeyRecord.get())?.serialize(), forKey: .localDevicePniSignedPreKeyRecordData)
         try container.encodeIfPresent((try? localDevicePniPqLastResortPreKeyRecord.get())?.serialize(), forKey: .localDevicePniPqLastResortPreKeyRecordData)
-
-        try Self.encodeKeyedArchive(
-            value: pniIdentityKeyPair.asECKeyPair,
-            toEncodingContainer: &container,
-            forKey: .pniIdentityKeyPair,
-        )
+        try container.encode(pniIdentityKeyPair.serialize(), forKey: .pniIdentityKeyPairData)
     }
 
     // MARK: NSKeyed[Un]Archiver
@@ -323,18 +328,5 @@ extension RegistrationCoordinatorLoaderImpl.Mode.ChangeNumberState.PendingPniSta
         let data = try decodingContainer.decode(Data.self, forKey: key)
 
         return try NSKeyedUnarchiver.unarchivedObject(ofClass: T.self, from: data)
-    }
-
-    private static func encodeKeyedArchive<T: NSObject & NSSecureCoding>(
-        value: T,
-        toEncodingContainer encodingContainer: inout KeyedEncodingContainer<CodingKeys>,
-        forKey key: CodingKeys,
-    ) throws {
-        let data = try NSKeyedArchiver.archivedData(
-            withRootObject: value,
-            requiringSecureCoding: true,
-        )
-
-        try encodingContainer.encode(data, forKey: key)
     }
 }
