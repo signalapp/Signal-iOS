@@ -891,6 +891,7 @@ private class StickerPickerPageView: UIView {
         // Place and set up constraints for sticker pages.
         for (index, collectionView) in stickerPackCollectionViews.enumerated() {
             collectionView.isDirectionalLockEnabled = true
+            collectionView.alwaysBounceVertical = true
             collectionView.stickerDelegate = self
 
             // We want the current page on top, to prevent weird

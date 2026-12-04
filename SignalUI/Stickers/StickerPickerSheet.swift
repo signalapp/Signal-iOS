@@ -8,6 +8,7 @@ public import SignalServiceKit
 public protocol StickerPickerSheetDelegate: AnyObject {
     func makeManageStickersViewController(for: StickerPickerSheet) -> UIViewController
     func makeStickerPackViewController(for: StickerPickerSheet, stickerPack: StickerPackInfo) -> UIViewController
+    func didCloseStickerSearch()
 }
 
 public class StickerPickerSheet: InteractiveSheetViewController, UISearchBarDelegate, StickerPackCollectionViewDelegate {
@@ -164,10 +165,10 @@ public class StickerPickerSheet: InteractiveSheetViewController, UISearchBarDele
     }
 
     private func didTapCloseSearch() {
-        searchBar.text = nil
-        self.searchBar(searchBar, textDidChange: "")
-        searchBar.resignFirstResponder()
-        closeSearchButton.isHidden = true
+        dismiss(animated: true, completion: { [weak self] in
+            guard let self else { return }
+            self.sheetDelegate?.didCloseStickerSearch()
+        })
     }
 
     override public func viewDidLoad() {

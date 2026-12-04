@@ -672,6 +672,8 @@ class SendMediaNavigationController: OWSNavigationController, AttachmentApproval
         let navigationController = OWSNavigationController(rootViewController: stickerPackViewController)
         return navigationController
     }
+
+    func didCloseStickerSearch() { }
 }
 
 private struct PendingAttachment {

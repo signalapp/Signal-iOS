@@ -97,6 +97,7 @@ public class StickerHorizontalListViewItemRecents: StickerHorizontalListViewItem
     public var view: UIView {
         let imageView = UIImageView(image: UIImage(named: "recent"))
         imageView.tintColor = .Signal.label
+        imageView.contentMode = .center
         return imageView
     }
 
@@ -130,6 +131,7 @@ public class StickerHorizontalListViewItemFavorites: StickerHorizontalListViewIt
     public var view: UIView {
         let imageView = UIImageView(image: UIImage(named: "favorite"))
         imageView.tintColor = .Signal.label
+        imageView.contentMode = .center
         return imageView
     }
 
