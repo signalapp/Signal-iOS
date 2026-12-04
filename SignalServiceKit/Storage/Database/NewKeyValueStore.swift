@@ -294,33 +294,22 @@ struct KeyValueStoreMigrator {
     /// If an error occurs when parsing an NSKeyedArchiver-encoded value, that
     /// error is not thrown, and the value is deleted. This maintains the old
     /// behavior where decoding errors behave as if the value isn't set.
-    func migrateKey<V1Type: NSObject & NSSecureCoding, V2Type: DatabaseValueConvertible>(
+    private func _migrateKey(
         _ key: String,
-        withValueOfType oldType: V1Type.Type,
-        toNewValue migrateValue: (V1Type) -> V2Type,
         tx: DBWriteTransaction,
+        migrateValue: (Data) -> (any DatabaseValueConvertible)?,
     ) throws {
-        let dataValue = try Data.fetchOne(
+        let oldValue = try Data.fetchOne(
             tx.database,
             sql: "SELECT value FROM keyvalue WHERE collection = ? AND key = ?",
             arguments: [collection, key],
         )
-        guard let dataValue else {
+        guard let oldValue else {
             // The representation of `nil` doesn't change.
             return
         }
-        // Dates may have been stored as NSDates or NSNumbers; this method handles
-        // both representations.
-        let isDateValue = V1Type.self == NSDate.self
-        let oldTypes = isDateValue ? [V1Type.self, NSNumber.self] : [oldType]
-        let oldValue: V1Type
-        switch try? NSKeyedUnarchiver.unarchivedObject(ofClasses: oldTypes, from: dataValue) {
-        case let _oldValue as V1Type:
-            oldValue = _oldValue
-        case let numberValue as NSNumber where isDateValue:
-            oldValue = NSDate(timeIntervalSince1970: numberValue.doubleValue) as! V1Type
-        default:
-            // The old KeyValueStore silently ignores malformed values. Do the same here.
+        let newValue = migrateValue(oldValue)
+        guard let newValue else {
             Logger.error("Couldn't migrate '\(key)' in '\(collection)' because it was malformed.")
             try tx.database.execute(
                 sql: "DELETE FROM keyvalue WHERE collection = ? AND key = ?",
@@ -328,11 +317,35 @@ struct KeyValueStoreMigrator {
             )
             return
         }
-        let newValue = migrateValue(oldValue)
         try tx.database.execute(
             sql: "UPDATE keyvalue SET value = ? WHERE collection = ? AND key = ?",
             arguments: [newValue, collection, key],
         )
+    }
+
+    func migrateKey<V1Type: NSObject & NSSecureCoding, V2Type: DatabaseValueConvertible>(
+        _ key: String,
+        withValueOfType oldType: V1Type.Type,
+        toNewValue migrateValue: (V1Type) -> V2Type,
+        tx: DBWriteTransaction,
+    ) throws {
+        try _migrateKey(key, tx: tx) { dataValue in
+            // Dates may have been stored as NSDates or NSNumbers; this method handles
+            // both representations.
+            let isDateValue = V1Type.self == NSDate.self
+            let oldTypes = isDateValue ? [V1Type.self, NSNumber.self] : [oldType]
+            let oldValue: V1Type
+            switch try? NSKeyedUnarchiver.unarchivedObject(ofClasses: oldTypes, from: dataValue) {
+            case let _oldValue as V1Type:
+                oldValue = _oldValue
+            case let numberValue as NSNumber where isDateValue:
+                oldValue = NSDate(timeIntervalSince1970: numberValue.doubleValue) as! V1Type
+            default:
+                // The old KeyValueStore silently ignores malformed values. Do the same here.
+                return nil
+            }
+            return migrateValue(oldValue)
+        }
     }
 
     func migrateString(_ key: String, tx: DBWriteTransaction) throws {
@@ -365,6 +378,89 @@ struct KeyValueStoreMigrator {
 
     func migrateDouble(_ key: String, tx: DBWriteTransaction) throws {
         return try migrateKey(key, withValueOfType: NSNumber.self, toNewValue: \.doubleValue, tx: tx)
+    }
+
+    private func migrateObject<V1Type>(
+        _ key: String,
+        unarchiveObject: (Data) throws -> V1Type?,
+        toNewValue migrateValue: (V1Type) -> (any DatabaseValueConvertible)?,
+        tx: DBWriteTransaction,
+    ) throws {
+        try _migrateKey(key, tx: tx) {
+            let value: V1Type?
+            do {
+                value = try unarchiveObject($0)
+            } catch {
+                value = nil
+            }
+            guard let value else {
+                // The old KeyValueStore silently ignores malformed values. Do the same here.
+                return nil
+            }
+            return migrateValue(value)
+        }
+    }
+
+    func migrateObject(
+        _ key: String,
+        ofClasses classes: [NSSecureCoding.Type],
+        toNewValue migrateValue: (Any) -> (any DatabaseValueConvertible)?,
+        tx: DBWriteTransaction,
+    ) throws {
+        try migrateObject(
+            key,
+            unarchiveObject: { try NSKeyedUnarchiver.unarchivedObject(ofClasses: classes, from: $0) },
+            toNewValue: migrateValue,
+            tx: tx,
+        )
+    }
+
+    func migrateDictionary<V1Key: NSObject & NSCopying & NSSecureCoding, V1Value: NSObject & NSSecureCoding, V2Type: Encodable>(
+        _ key: String,
+        keyClass: V1Key.Type,
+        objectClass: V1Value.Type,
+        toNewValue migrateValue: ([V1Key: V1Value]) -> V2Type,
+        tx: DBWriteTransaction,
+    ) throws {
+        try migrateObject(
+            key,
+            unarchiveObject: { try NSKeyedUnarchiver.unarchivedDictionary(ofKeyClass: keyClass, objectClass: objectClass, from: $0) },
+            toNewValue: { value in
+                return failIfThrows {
+                    return try JSONEncoder().encode(migrateValue(value))
+                }
+            },
+            tx: tx,
+        )
+    }
+
+    func migrateStringArray(_ key: String, tx: DBWriteTransaction) throws {
+        try migrateObject(
+            key,
+            unarchiveObject: { try NSKeyedUnarchiver.unarchivedArrayOfObjects(ofClass: NSString.self, from: $0) },
+            toNewValue: { value in
+                return failIfThrows {
+                    return try JSONEncoder().encode(value as [String])
+                }
+            },
+            tx: tx,
+        )
+    }
+
+    func migrateStringSet(_ key: String, tx: DBWriteTransaction) throws {
+        try migrateObject(
+            key,
+            ofClasses: [NSSet.self, NSString.self],
+            toNewValue: { value in
+                guard let value = value as? Set<NSString> as Set<String>? else {
+                    return nil
+                }
+                return failIfThrows {
+                    return try JSONEncoder().encode(value.sorted())
+                }
+            },
+            tx: tx,
+        )
     }
 }
 

@@ -257,6 +257,10 @@ struct NewKeyValueStoreTest {
             oldStore.setObject(Date(timeIntervalSince1970: 1234567890.5) as NSDate, key: "E", transaction: tx)
             oldStore.setUInt32(.max, key: "F", transaction: tx)
             oldStore.setUInt64(.max, key: "G", transaction: tx)
+            oldStore.setObject(["A": true] as [NSString: NSNumber] as NSDictionary, key: "H", transaction: tx)
+            oldStore.setObject(["A": "B", "C": "D"] as [NSString: NSString] as NSDictionary, key: "I", transaction: tx)
+            oldStore.setStringArray(["A", "B", "B"], key: "J", transaction: tx)
+            oldStore.setObject(Set(["A", "B", "B", "C", "D"]) as Set<NSString> as NSSet, key: "K", transaction: tx)
 
             try migrator.migrateBool("A", tx: tx)
             try migrator.migrateUInt32("B", tx: tx)
@@ -265,6 +269,22 @@ struct NewKeyValueStoreTest {
             try migrator.migrateDate("E", tx: tx)
             try migrator.migrateUInt32("F", tx: tx)
             try migrator.migrateUInt64("G", tx: tx)
+            try migrator.migrateDictionary(
+                "H",
+                keyClass: NSString.self,
+                objectClass: NSNumber.self,
+                toNewValue: { ($0 as [String: NSNumber]).mapValues(\.boolValue) },
+                tx: tx,
+            )
+            try migrator.migrateDictionary(
+                "I",
+                keyClass: NSString.self,
+                objectClass: NSString.self,
+                toNewValue: { $0 as [String: String] },
+                tx: tx,
+            )
+            try migrator.migrateStringArray("J", tx: tx)
+            try migrator.migrateStringSet("K", tx: tx)
 
             #expect(newStore.fetchValue(Bool.self, forKey: "A", tx: tx) == true)
             #expect(newStore.fetchValue(Int64.self, forKey: "B", tx: tx) == 123)
@@ -273,6 +293,10 @@ struct NewKeyValueStoreTest {
             #expect(newStore.fetchValue(TimeInterval.self, forKey: "E", tx: tx) == 1234567890.5)
             #expect(newStore.fetchValue(Int64.self, forKey: "F", tx: tx) == Int64(UInt32.max))
             #expect(newStore.fetchValue(UInt64.self, forKey: "G", tx: tx) == .max)
+            #expect(try newStore.fetchJSONAsValue([String: Bool].self, forKey: "H", tx: tx) == ["A": true])
+            #expect(try newStore.fetchJSONAsValue([String: String].self, forKey: "I", tx: tx) == ["A": "B", "C": "D"])
+            #expect(try newStore.fetchJSONAsValue([String].self, forKey: "J", tx: tx) == ["A", "B", "B"])
+            #expect(try newStore.fetchJSONAsValue([String].self, forKey: "K", tx: tx) == ["A", "B", "C", "D"])
         }
     }
 
