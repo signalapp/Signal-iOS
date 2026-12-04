@@ -7,70 +7,24 @@ import SignalRingRTC
 import SignalServiceKit
 import SignalUI
 
-class CreateCallLinkViewController: InteractiveSheetViewController {
-    private let _navigationController = OWSNavigationController()
-    private let _callLinkViewController: CallLinkViewController
-
-    override var interactiveScrollViews: [UIScrollView] { [_callLinkViewController.tableView] }
-
-    override var sheetBackgroundColor: UIColor { OWSTableViewController2.tableBackgroundColor }
-
-    // MARK: -
-
+final class CreateCallLinkViewController: SheetNavigationController {
     init(callLink: CallLink, adminPasskey: Data, callLinkState: SignalServiceKit.CallLinkState) {
-        _callLinkViewController = CallLinkViewController.forJustCreated(
+        let callLinkViewController = CallLinkViewController.forJustCreated(
             callLink: callLink,
             adminPasskey: adminPasskey,
             callLinkState: callLinkState,
         )
-        super.init()
-        allowsExpansion = false
-    }
-
-    override func viewDidLoad() {
-        super.viewDidLoad()
-
-        _navigationController.viewControllers = [_callLinkViewController]
-        addChild(_navigationController)
-        _navigationController.didMove(toParent: self)
-        contentView.addSubview(_navigationController.view)
-        _navigationController.view.autoPinEdgesToSuperviewEdges()
-
-        _callLinkViewController.navigationItem.rightBarButtonItem = .doneButton(
-            action: { [unowned self] in
-                self._callLinkViewController.persistIfNeeded()
+        super.init(rootViewController: callLinkViewController)
+        callLinkViewController.navigationItem.rightBarButtonItem = .doneButton(
+            action: { [unowned self, unowned callLinkViewController] in
+                callLinkViewController.persistIfNeeded()
                 self.dismiss(animated: true)
             },
         )
     }
 
-    override func viewIsAppearing(_ animated: Bool) {
-        super.viewIsAppearing(animated)
-
-        // Setting up appearance must be done just before view becomes visible,
-        // otherwise UINavigationBar doesn't resolve the background color correctly.
-        let appearance = UINavigationBarAppearance()
-        appearance.configureWithTransparentBackground()
-        appearance.backgroundColor = sheetBackgroundColor
-        _navigationController.navigationBar.standardAppearance = appearance
-        _navigationController.navigationBar.compactAppearance = appearance
-        _navigationController.navigationBar.scrollEdgeAppearance = appearance
-
-        view.layoutIfNeeded()
-        // InteractiveSheetViewController doesn't work with adjustedContentInset.
-        _callLinkViewController.tableView.contentInsetAdjustmentBehavior = .never
-        _callLinkViewController.tableView.contentInset = UIEdgeInsets(
-            top: self._navigationController.navigationBar.bounds.size.height,
-            left: 0,
-            bottom: self.view.safeAreaInsets.bottom,
-            right: 0,
-        )
-
-        minimizedHeight = (
-            _callLinkViewController.tableView.contentSize.height
-                + _callLinkViewController.tableView.contentInset.totalHeight
-                + InteractiveSheetViewController.Constants.handleHeight,
-        )
+    required init?(coder aDecoder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
     }
 
     // MARK: - Create & Present

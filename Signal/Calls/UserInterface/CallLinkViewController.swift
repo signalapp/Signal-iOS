@@ -7,7 +7,7 @@ import Combine
 import SignalServiceKit
 import SignalUI
 
-final class CallLinkViewController: OWSTableViewController2, DatabaseChangeDelegate, SendMessageDelegate {
+final class CallLinkViewController: NavTableSheetViewController, DatabaseChangeDelegate, SendMessageDelegate {
     override var preferredNavigationBarStyle: OWSNavigationBarStyle { .solid }
     override var navbarBackgroundColorOverride: UIColor? { OWSTableViewController2.tableBackgroundColor }
 

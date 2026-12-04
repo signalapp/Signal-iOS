@@ -16,18 +16,22 @@ open class NavTableSheetViewController: OWSTableViewController2, SheetNavigation
 
     open var prefersNavigationBarHidden: Bool { false }
 
-    override public init() {
-        super.init()
-
-        if #available(iOS 26, *) {
-            backgroundStyle = .none
-        }
-    }
+    // This exists to support being pushed in a non-sheet nav stack for views
+    // that are used in multiple contexts.
+    private var isInSheet = false
 
     // MARK: - Layout
 
     override open func viewDidLoad() {
+        isInSheet = navigationController is SheetNavigationController
+
+        if #available(iOS 26, *), isInSheet {
+            backgroundStyle = .none
+        }
+
         super.viewDidLoad()
+
+        guard isInSheet else { return }
 
         if prefersNavigationBarHidden {
             tableView.contentInset.top = InteractiveSheetViewController.Constants.handleHeight
@@ -50,6 +54,8 @@ open class NavTableSheetViewController: OWSTableViewController2, SheetNavigation
 
     override open func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+
+        guard isInSheet else { return }
 
         if tableView.contentInset.bottom == 0 {
             // Without a bottom footer, tables already have a bunch of extra
