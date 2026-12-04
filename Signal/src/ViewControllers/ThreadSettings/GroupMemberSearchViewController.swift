@@ -44,13 +44,13 @@ class GroupMemberSearchViewController: OWSViewController {
     private let contactManager = SSKEnvironment.shared.contactManagerImplRef
     private let identityManager = DependenciesBridge.shared.identityManager
 
-    private let groupModel: TSGroupModelV2
-    private let thread: TSThread
-    private let groupViewHelper: GroupViewHelper
+    private var groupModel: TSGroupModelV2
+    private var groupViewHelper: GroupViewHelper
+    private let memberLabelCoordinator: MemberLabelCoordinator?
     private let spoilerState: SpoilerRenderState
-    private let canEditConversationMembership: Bool
-    private let isTerminatedGroup: Bool
     private weak var memberSearchDelegate: GroupMemberSearchViewControllerDelegate?
+
+    private var thread: TSThread { groupViewHelper.thread }
 
     private var allMembers = [Member]()
     private var adminAcis = Set<Aci>()
@@ -131,21 +131,18 @@ class GroupMemberSearchViewController: OWSViewController {
 
     init(
         groupModel: TSGroupModelV2,
-        thread: TSThread,
-        groupViewHelper: GroupViewHelper,
+        threadViewModel: ThreadViewModel,
+        memberLabelCoordinator: MemberLabelCoordinator?,
         spoilerState: SpoilerRenderState,
-        canEditConversationMembership: Bool,
-        isTerminatedGroup: Bool,
         delegate: GroupMemberSearchViewControllerDelegate,
     ) {
         self.groupModel = groupModel
-        self.thread = thread
-        self.groupViewHelper = groupViewHelper
+        self.groupViewHelper = GroupViewHelper(threadViewModel: threadViewModel, memberLabelCoordinator: memberLabelCoordinator)
+        self.memberLabelCoordinator = memberLabelCoordinator
         self.spoilerState = spoilerState
-        self.canEditConversationMembership = canEditConversationMembership
-        self.isTerminatedGroup = isTerminatedGroup
         self.memberSearchDelegate = delegate
         super.init()
+        groupViewHelper.delegate = self
     }
 
     // MARK: - View lifecycle
@@ -180,7 +177,7 @@ class GroupMemberSearchViewController: OWSViewController {
         )
 
         navigationItem.leftBarButtonItem = .closeButton { [weak self] in
-            self?.dismiss(animated: true)
+            self?.presentingViewController?.dismiss(animated: true)
         }
 
         searchController.searchResultsUpdater = self
@@ -232,6 +229,8 @@ class GroupMemberSearchViewController: OWSViewController {
     private func loadMembers() {
         let groupMembership = groupModel.groupMembership
         self.adminAcis = Set(groupMembership.fullMemberAdministrators.compactMap(\.aci))
+        systemContactAcis = []
+        verificationStateMap = [:]
 
         allMembers = db.read { tx in
             contactManager.sortedComparableNames(
@@ -371,7 +370,7 @@ class GroupMemberSearchViewController: OWSViewController {
         }
 
         var actionItems = [Item]()
-        if canEditConversationMembership, !isTerminatedGroup {
+        if groupViewHelper.canEditConversationMembership, !groupViewHelper.isTerminatedGroup {
             actionItems.append(.addMembers)
         }
         if case .enabled = groupModel.inviteLinkConfiguration() {
@@ -549,6 +548,41 @@ extension GroupMemberSearchViewController: UITableViewDelegate {
         configuration.textProperties.color = OWSTableViewController2.defaultHeaderTextColor
         header.contentConfiguration = configuration
         return header
+    }
+}
+
+// MARK: - GroupViewHelperDelegate
+
+extension GroupMemberSearchViewController: GroupViewHelperDelegate {
+    func groupViewHelperDidUpdateGroup() {
+        let threadViewModel = db.read { tx -> ThreadViewModel? in
+            guard let thread = TSThread.fetchViaCache(uniqueId: thread.uniqueId, transaction: tx) else {
+                return nil
+            }
+            return ThreadViewModel(thread: thread, forChatList: false, transaction: tx)
+        }
+        guard
+            let threadViewModel,
+            let groupModel = (threadViewModel.threadRecord as? TSGroupThread)?.groupModel as? TSGroupModelV2
+        else {
+            owsFailDebug("Invalid thread.")
+            return
+        }
+        self.groupModel = groupModel
+        groupViewHelper = GroupViewHelper(threadViewModel: threadViewModel, memberLabelCoordinator: memberLabelCoordinator)
+        groupViewHelper.delegate = self
+        loadMembers()
+        dataSource.applySnapshotUsingReloadData(buildSnapshot()) { [weak self] in
+            self?.tableView.reloadSectionIndexTitles()
+        }
+    }
+
+    var currentGroupModel: TSGroupModel? {
+        groupModel
+    }
+
+    var fromViewController: UIViewController? {
+        self
     }
 }
 

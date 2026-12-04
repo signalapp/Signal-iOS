@@ -536,11 +536,9 @@ class ConversationSettingsViewController: OWSTableViewController2, BadgeCollecti
         }
         let viewController = GroupMemberSearchViewController(
             groupModel: groupModel,
-            thread: thread,
-            groupViewHelper: groupViewHelper,
+            threadViewModel: threadViewModel,
+            memberLabelCoordinator: memberLabelCoordinator,
             spoilerState: spoilerState,
-            canEditConversationMembership: canEditConversationMembership,
-            isTerminatedGroup: isTerminatedGroup,
             delegate: self,
         )
         presentFormSheet(OWSNavigationController(rootViewController: viewController), animated: true)
