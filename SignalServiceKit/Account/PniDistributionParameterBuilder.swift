@@ -21,13 +21,13 @@ public enum PniDistribution {
 #if TESTABLE_BUILD
 
         static func mock(
-            pniIdentityKeyPair: ECKeyPair,
+            pniIdentityKeyPair: IdentityKeyPair,
             localDeviceId: DeviceId,
             localDevicePniSignedPreKey: LibSignalClient.SignedPreKeyRecord,
             localDevicePniPqLastResortPreKey: LibSignalClient.KyberPreKeyRecord,
             localDevicePniRegistrationId: UInt32,
         ) -> Parameters {
-            var mock = Parameters(pniIdentityKey: pniIdentityKeyPair.keyPair.identityKey)
+            var mock = Parameters(pniIdentityKey: pniIdentityKeyPair.identityKey)
             mock.addLocalDevice(
                 localDeviceId: localDeviceId,
                 signedPreKey: localDevicePniSignedPreKey,
@@ -81,7 +81,7 @@ protocol PniDistributionParamaterBuilder {
         localIdentifiers: LocalIdentifiers,
         localDeviceId: DeviceId,
         localNewPhoneNumber: E164,
-        localPniIdentityKeyPair: ECKeyPair,
+        localPniIdentityKeyPair: IdentityKeyPair,
         localDevicePniSignedPreKey: LibSignalClient.SignedPreKeyRecord,
         localDevicePniPqLastResortPreKey: LibSignalClient.KyberPreKeyRecord,
         localDevicePniRegistrationId: UInt32,
@@ -112,12 +112,12 @@ final class PniDistributionParameterBuilderImpl: PniDistributionParamaterBuilder
         localIdentifiers: LocalIdentifiers,
         localDeviceId: DeviceId,
         localNewPhoneNumber: E164,
-        localPniIdentityKeyPair: ECKeyPair,
+        localPniIdentityKeyPair: IdentityKeyPair,
         localDevicePniSignedPreKey: LibSignalClient.SignedPreKeyRecord,
         localDevicePniPqLastResortPreKey: LibSignalClient.KyberPreKeyRecord,
         localDevicePniRegistrationId: UInt32,
     ) async throws -> PniDistribution.Parameters {
-        var parameters = PniDistribution.Parameters(pniIdentityKey: localPniIdentityKeyPair.keyPair.identityKey)
+        var parameters = PniDistribution.Parameters(pniIdentityKey: localPniIdentityKeyPair.identityKey)
 
         // Include the signed pre key & registration ID for the current device.
         parameters.addLocalDevice(
@@ -163,11 +163,11 @@ final class PniDistributionParameterBuilderImpl: PniDistributionParamaterBuilder
         localIdentifiers: LocalIdentifiers,
         localDeviceId: DeviceId,
         newPhoneNumber: E164,
-        pniIdentityKeyPair: ECKeyPair,
+        pniIdentityKeyPair: IdentityKeyPair,
     ) async throws -> [LinkedDevicePniGenerationParams] {
         var syncMessages = [DeviceId: PniDistributionSyncMessage]()
 
-        let identityKey = pniIdentityKeyPair.identityKeyPair.privateKey
+        let identityKey = pniIdentityKeyPair.privateKey
         let deviceMessages = try await self.deviceMessageBuilder.buildDeviceMessages(
             serviceId: localIdentifiers.aci,
             encryptionStyle: .whisper,

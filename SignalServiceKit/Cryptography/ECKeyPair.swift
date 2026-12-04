@@ -15,11 +15,7 @@ public final class ECKeyPair: NSObject, NSSecureCoding {
         self.keyPair = keyPair
     }
 
-    /**
-     * Build a keypair from existing key data.
-     * If you need a *new* keypair, user `ECKeyPair.generateKeyPair` instead.
-     */
-    convenience init(publicKeyData: Data, privateKeyData: Data) throws {
+    private convenience init(publicKeyData: Data, privateKeyData: Data) throws {
         let publicKey = try PublicKey(keyData: publicKeyData)
         let privateKey = try PrivateKey(privateKeyData)
 
@@ -64,24 +60,10 @@ public final class ECKeyPair: NSObject, NSSecureCoding {
     public class var supportsSecureCoding: Bool {
         return true
     }
-
-    public static func generateKeyPair() -> ECKeyPair {
-        return ECKeyPair(IdentityKeyPair.generate())
-    }
-
-    private func sign(_ data: Data) throws -> Data {
-        return identityKeyPair.privateKey.generateSignature(message: data)
-    }
-
-    public var publicKey: Data {
-        return identityKeyPair.publicKey.keyBytes
-    }
-
-    public var privateKey: Data {
-        return identityKeyPair.privateKey.serialize()
-    }
 }
 
 extension IdentityKeyPair {
-    public var asECKeyPair: ECKeyPair { return .init(self) }
+    public var asECKeyPair: ECKeyPair {
+        return ECKeyPair(self)
+    }
 }

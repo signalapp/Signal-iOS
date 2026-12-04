@@ -43,11 +43,11 @@ class PniDistributionParameterBuilderTest: XCTestCase {
     }
 
     func testBuildParametersHappyPath() async throws {
-        let pniKeyPair = ECKeyPair.generateKeyPair()
-        let localSignedPreKey = SignedPreKeyStoreImpl.generateSignedPreKey(keyId: PreKeyId.random(), signedBy: pniKeyPair.keyPair.privateKey)
+        let pniKeyPair = IdentityKeyPair.generate()
+        let localSignedPreKey = SignedPreKeyStoreImpl.generateSignedPreKey(keyId: PreKeyId.random(), signedBy: pniKeyPair.privateKey)
         let localRegistrationId = registrationIdGeneratorMock.generate()
         let localPqLastResortPreKey = db.write { tx in
-            self.pniKyberPreKeyStoreMock.generateLastResortKyberPreKeyForChangeNumber(signedBy: pniKeyPair.keyPair.privateKey)
+            self.pniKyberPreKeyStoreMock.generateLastResortKyberPreKeyForChangeNumber(signedBy: pniKeyPair.privateKey)
         }
 
         deviceMessageBuilderMock.deviceMessagesMocks.update {
@@ -64,7 +64,7 @@ class PniDistributionParameterBuilderTest: XCTestCase {
             localDevicePniRegistrationId: localRegistrationId,
         )
 
-        XCTAssertEqual(parameters.pniIdentityKey, pniKeyPair.keyPair.identityKey)
+        XCTAssertEqual(parameters.pniIdentityKey, pniKeyPair.identityKey)
 
         XCTAssertEqual(parameters.devicePniSignedPreKeys.values.count, 2)
         XCTAssertEqual(parameters.devicePniPqLastResortPreKeys.values.count, 2)
@@ -82,11 +82,11 @@ class PniDistributionParameterBuilderTest: XCTestCase {
     }
 
     func testBuildParametersWithError() async {
-        let pniKeyPair = ECKeyPair.generateKeyPair()
-        let localSignedPreKey = SignedPreKeyStoreImpl.generateSignedPreKey(keyId: PreKeyId.random(), signedBy: pniKeyPair.keyPair.privateKey)
+        let pniKeyPair = IdentityKeyPair.generate()
+        let localSignedPreKey = SignedPreKeyStoreImpl.generateSignedPreKey(keyId: PreKeyId.random(), signedBy: pniKeyPair.privateKey)
         let localRegistrationId = registrationIdGeneratorMock.generate()
         let localPqLastResortPreKey = db.write { tx in
-            self.pniKyberPreKeyStoreMock.generateLastResortKyberPreKeyForChangeNumber(signedBy: pniKeyPair.keyPair.privateKey)
+            self.pniKyberPreKeyStoreMock.generateLastResortKyberPreKeyForChangeNumber(signedBy: pniKeyPair.privateKey)
         }
 
         deviceMessageBuilderMock.deviceMessagesMocks.update {
@@ -112,7 +112,7 @@ class PniDistributionParameterBuilderTest: XCTestCase {
 
     private func build(
         localDeviceId: DeviceId,
-        localPniIdentityKeyPair: ECKeyPair,
+        localPniIdentityKeyPair: IdentityKeyPair,
         localDevicePniSignedPreKey: LibSignalClient.SignedPreKeyRecord,
         localDevicePniPqLastResortPreKey: LibSignalClient.KyberPreKeyRecord,
         localDevicePniRegistrationId: UInt32,

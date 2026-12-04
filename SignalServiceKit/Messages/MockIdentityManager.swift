@@ -12,7 +12,7 @@ extension MockIdentityManager: RecipientMergeApplier {}
 
 open class MockIdentityManager: OWSIdentityManager {
     private let recipientIdFinder: RecipientIdFinder
-    public var generatedKeyPairs = [ECKeyPair]()
+    public var generatedKeyPairs = [IdentityKeyPair]()
 
     init(recipientIdFinder: RecipientIdFinder) {
         self.recipientIdFinder = recipientIdFinder
@@ -65,8 +65,8 @@ open class MockIdentityManager: OWSIdentityManager {
         recipientIdentities[recipient.uniqueId] = nil
     }
 
-    open func generateNewIdentityKeyPair() -> ECKeyPair {
-        let keyPair = ECKeyPair.generateKeyPair()
+    open func generateNewIdentityKeyPair() -> IdentityKeyPair {
+        let keyPair = IdentityKeyPair.generate()
         generatedKeyPairs.append(keyPair)
         return keyPair
     }
@@ -75,12 +75,12 @@ open class MockIdentityManager: OWSIdentityManager {
     open func groupContainsUnverifiedMember(_ groupUniqueID: String, tx: DBReadTransaction) -> Bool { fatalError() }
     open func recipientIdentity(for address: SignalServiceAddress, tx: DBReadTransaction) -> OWSRecipientIdentity? { fatalError() }
     open func fireIdentityStateChangeNotification(after tx: DBWriteTransaction) { fatalError() }
-    var identityKeyPairs = [OWSIdentity: ECKeyPair]()
-    open func identityKeyPair(for identity: OWSIdentity, tx: DBReadTransaction) -> ECKeyPair? {
+    var identityKeyPairs = [OWSIdentity: IdentityKeyPair]()
+    open func identityKeyPair(for identity: OWSIdentity, tx: DBReadTransaction) -> IdentityKeyPair? {
         return identityKeyPairs[identity]
     }
 
-    open func setIdentityKeyPair(_ keyPair: ECKeyPair?, for identity: OWSIdentity, tx: DBWriteTransaction) {
+    open func setIdentityKeyPair(_ keyPair: IdentityKeyPair?, for identity: OWSIdentity, tx: DBWriteTransaction) {
         identityKeyPairs[identity] = keyPair
     }
 

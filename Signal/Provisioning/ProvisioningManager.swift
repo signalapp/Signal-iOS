@@ -51,8 +51,8 @@ public class ProvisioningManager {
     ) async throws -> (MessageRootBackupKey?, DeviceProvisioningTokenId) {
         struct ProvisioningState {
             var localIdentifiers: LocalIdentifiers
-            var aciIdentityKeyPair: ECKeyPair
-            var pniIdentityKeyPair: ECKeyPair?
+            var aciIdentityKeyPair: IdentityKeyPair
+            var pniIdentityKeyPair: IdentityKeyPair?
             var areReadReceiptsEnabled: Bool
             var aep: SignalServiceKit.AccountEntropyPool
             var mediaRootBackupKey: MediaRootBackupKey
@@ -101,7 +101,7 @@ public class ProvisioningManager {
             }
             accountType = .phoneNumberfull(LinkingProvisioningMessage.PhoneNumberState(
                 phoneNumber: LocalIdentifiers.PhoneNumber(e164: myE164, pni: myPni),
-                pniIdentityKeyPair: pniIdentityKeyPair.identityKeyPair,
+                pniIdentityKeyPair: pniIdentityKeyPair,
             ))
         case .phoneNumberless(let authCredentialSalt):
             guard BuildFlags.phoneNumberlessCanLinkNewDevices else {
@@ -127,7 +127,7 @@ public class ProvisioningManager {
 
         let provisioningMessage = LinkingProvisioningMessage(
             aci: myAci,
-            aciIdentityKeyPair: provisioningState.aciIdentityKeyPair.identityKeyPair,
+            aciIdentityKeyPair: provisioningState.aciIdentityKeyPair,
             aep: provisioningState.aep,
             accountType: accountType,
             profileKey: provisioningState.profileKey,

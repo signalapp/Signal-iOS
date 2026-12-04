@@ -116,8 +116,8 @@ class TSOutgoingMessageTest: SSKBaseTest {
             let messagePni = content.pniSignatureMessage!.pni
             XCTAssertEqual(messagePni, DependenciesBridge.shared.tsAccountManager.localIdentifiers(tx: transaction)!.pni!.rawUUID.data)
 
-            let aciKeyPair = identityManager.identityKeyPair(for: .aci, tx: transaction)!.identityKeyPair
-            let pniKeyPair = identityManager.identityKeyPair(for: .pni, tx: transaction)!.identityKeyPair
+            let aciKeyPair = identityManager.identityKeyPair(for: .aci, tx: transaction)!
+            let pniKeyPair = identityManager.identityKeyPair(for: .pni, tx: transaction)!
             XCTAssert(try! pniKeyPair.identityKey.verifyAlternateIdentity(
                 aciKeyPair.identityKey,
                 signature: content.pniSignatureMessage!.signature!,

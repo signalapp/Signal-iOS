@@ -114,7 +114,7 @@ class MessageDecryptionTest: SSKBaseTest {
                         aci: remoteClient.serviceId as! Aci,
                         deviceId: remoteClient.deviceId,
                     ),
-                    identityKey: remoteClient.identityKeyPair.identityKeyPair.publicKey,
+                    identityKey: remoteClient.identityKeyPair.publicKey,
                     expirationTimestamp: 13337,
                 )
                 let usmc = try! UnidentifiedSenderMessageContent(

@@ -38,7 +38,7 @@ struct TestProtocolRunner {
         let bobSignedPreKeyPublic = bobSignedPreKey.publicKey.serialize()
         let bobKyberPreKeyPublic = bobKyberPreKey.publicKey.serialize()
 
-        let bobIdentityKey = recipientClient.identityKeyPair.identityKeyPair
+        let bobIdentityKey = recipientClient.identityKeyPair
         let bobSignedPreKeySignature = bobIdentityKey.privateKey.generateSignature(message: bobSignedPreKeyPublic)
         let bobKyberPreKeySignature = bobIdentityKey.privateKey.generateSignature(message: bobKyberPreKeyPublic)
         let bobRegistrationId = try recipientClient.identityKeyStore.localRegistrationId(context: transaction)
@@ -201,7 +201,7 @@ public typealias SignalAccountIdentifier = String
 /// Represents a Signal installation, it can represent the local client or
 /// a remote client.
 protocol TestSignalClient {
-    var identityKeyPair: ECKeyPair { get }
+    var identityKeyPair: IdentityKeyPair { get }
     var identityKey: Data { get }
     var e164Identifier: SignalE164Identifier? { get }
     var serviceId: ServiceId { get }
@@ -218,7 +218,7 @@ protocol TestSignalClient {
 
 extension TestSignalClient {
     var identityKey: Data {
-        return identityKeyPair.publicKey
+        return identityKeyPair.publicKey.keyBytes
     }
 
     var address: SignalServiceAddress {
@@ -249,8 +249,8 @@ struct FakeSignalClient: TestSignalClient {
     let protocolStore: InMemorySignalProtocolStore
 
     var deviceId = UInt32(1)
-    var identityKeyPair: ECKeyPair {
-        return ECKeyPair(try! protocolStore.identityKeyPair(context: NullContext()))
+    var identityKeyPair: IdentityKeyPair {
+        return try! protocolStore.identityKeyPair(context: NullContext())
     }
 
     static func generate() -> FakeSignalClient {
@@ -295,7 +295,7 @@ struct LocalSignalClient: TestSignalClient {
         )
     }
 
-    var identityKeyPair: ECKeyPair {
+    var identityKeyPair: IdentityKeyPair {
         return SSKEnvironment.shared.databaseStorageRef.read { tx in
             return DependenciesBridge.shared.identityManager.identityKeyPair(for: identity, tx: tx)!
         }
@@ -343,7 +343,7 @@ struct LocalSignalClient: TestSignalClient {
         return FakeSignalClient(
             e164Identifier: e164Identifier,
             serviceId: serviceId,
-            protocolStore: InMemorySignalProtocolStore(identity: identityKeyPair.identityKeyPair, registrationId: 1),
+            protocolStore: InMemorySignalProtocolStore(identity: identityKeyPair, registrationId: 1),
             deviceId: deviceID,
         )
     }

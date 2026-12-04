@@ -122,7 +122,7 @@ public class _RegistrationCoordinator_IdentityManagerWrapper: _RegistrationCoord
     }
 
     public func identityKeyPair(forIdentity identity: OWSIdentity, tx: DBReadTransaction) -> IdentityKeyPair? {
-        return identityManager.identityKeyPair(for: identity, tx: tx)?.identityKeyPair
+        return identityManager.identityKeyPair(for: identity, tx: tx)
     }
 }
 

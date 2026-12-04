@@ -48,7 +48,7 @@ public class RegistrationCoordinatorLoaderImpl: RegistrationCoordinatorLoader {
 
             public struct PendingPniState {
                 public let newE164: E164
-                public let pniIdentityKeyPair: ECKeyPair
+                public let pniIdentityKeyPair: IdentityKeyPair
                 public let localDevicePniSignedPreKeyRecord: Result<LibSignalClient.SignedPreKeyRecord, DecodingError>
                 public let localDevicePniPqLastResortPreKeyRecord: Result<LibSignalClient.KyberPreKeyRecord, DecodingError>
                 public let localDevicePniRegistrationId: UInt32
@@ -296,7 +296,7 @@ extension RegistrationCoordinatorLoaderImpl.Mode.ChangeNumberState.PendingPniSta
             throw OWSAssertionError("Unable to deserialize NSKeyedArchiver fields!")
         }
 
-        self.pniIdentityKeyPair = pniIdentityKeyPair
+        self.pniIdentityKeyPair = pniIdentityKeyPair.identityKeyPair
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -308,7 +308,7 @@ extension RegistrationCoordinatorLoaderImpl.Mode.ChangeNumberState.PendingPniSta
         try container.encodeIfPresent((try? localDevicePniPqLastResortPreKeyRecord.get())?.serialize(), forKey: .localDevicePniPqLastResortPreKeyRecordData)
 
         try Self.encodeKeyedArchive(
-            value: pniIdentityKeyPair,
+            value: pniIdentityKeyPair.asECKeyPair,
             toEncodingContainer: &container,
             forKey: .pniIdentityKeyPair,
         )

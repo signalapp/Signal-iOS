@@ -162,7 +162,7 @@ struct PreKeyTaskManager {
                 let preKeyId = protocolStore.signedPreKeyStore.allocatePreKeyId(tx: tx)
                 let preKey = SignedPreKeyStoreImpl.generateSignedPreKey(
                     keyId: preKeyId,
-                    signedBy: identityKey.keyPair.privateKey,
+                    signedBy: identityKey.privateKey,
                 )
                 protocolStore.signedPreKeyStore.storeSignedPreKey(preKey, tx: tx)
                 return preKey
@@ -184,7 +184,7 @@ struct PreKeyTaskManager {
                 let preKeyIds = protocolStore.kyberPreKeyStore.allocatePreKeyIds(count: 1, tx: tx)
                 let preKey = protocolStore.kyberPreKeyStore.generatePreKeyRecords(
                     forPreKeyIds: preKeyIds,
-                    signedBy: identityKey.keyPair.privateKey,
+                    signedBy: identityKey.privateKey,
                 ).first!
                 protocolStore.kyberPreKeyStore.storePreKeyRecords([preKey], isLastResort: true, tx: tx)
                 return preKey
@@ -248,7 +248,7 @@ struct PreKeyTaskManager {
                 let preKeyIds = protocolStore.kyberPreKeyStore.allocatePreKeyIds(count: 100, tx: tx)
                 let preKeys = protocolStore.kyberPreKeyStore.generatePreKeyRecords(
                     forPreKeyIds: preKeyIds,
-                    signedBy: identityKey.keyPair.privateKey,
+                    signedBy: identityKey.privateKey,
                 )
                 protocolStore.kyberPreKeyStore.storePreKeyRecords(preKeys, isLastResort: false, tx: tx)
                 return preKeys
@@ -267,10 +267,10 @@ struct PreKeyTaskManager {
 
     // MARK: Identity Key
 
-    func requireIdentityKeyPair(
+    private func requireIdentityKeyPair(
         for identity: OWSIdentity,
         tx: DBReadTransaction,
-    ) throws -> ECKeyPair {
+    ) throws -> IdentityKeyPair {
         guard let identityKey = identityManager.identityKeyPair(for: identity, tx: tx) else {
             logger.warn("cannot perform operation for \(identity); missing identity key")
             throw Error.noIdentityKey

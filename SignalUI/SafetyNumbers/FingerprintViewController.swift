@@ -46,7 +46,7 @@ public class FingerprintViewController: OWSViewController, OWSNavigationChildCon
                 let theirRecipientIdentity = identityManager.recipientIdentity(for: theirAddress, tx: tx),
                 let theirAciIdentityKey = try? theirRecipientIdentity.identityKeyObject,
                 let localIdentifiers = tsAccountManager.localIdentifiers(tx: tx),
-                let myAciIdentityKey = identityManager.identityKeyPair(for: .aci, tx: tx)?.keyPair.identityKey
+                let myAciIdentityKey = identityManager.identityKeyPair(for: .aci, tx: tx)?.identityKey
             else {
                 return nil
             }

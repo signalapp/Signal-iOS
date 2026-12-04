@@ -200,7 +200,7 @@ extension OWSIdentityManager {
         remoteAci: Aci,
         tx: DBReadTransaction,
     ) -> CallIdentityKeys? {
-        guard let localIdentityKey = identityKeyPair(for: .aci, tx: tx)?.keyPair.identityKey else {
+        guard let localIdentityKey = identityKeyPair(for: .aci, tx: tx)?.identityKey else {
             owsFailDebug("missing localIdentityKey")
             return nil
         }

@@ -126,7 +126,7 @@ public class QuickRestoreManager {
             }
             accountType = .phoneNumberfull(RegistrationProvisioningMessage.PhoneNumberState(
                 phoneNumber: myE164,
-                pniIdentityKeyPair: pniIdentityKeyPair.identityKeyPair,
+                pniIdentityKeyPair: pniIdentityKeyPair,
             ))
         case .phoneNumberless:
             guard BuildFlags.phoneNumberlessCanSendQuickRestoreMessage else {
@@ -153,7 +153,7 @@ public class QuickRestoreManager {
 
         let registrationMessage = RegistrationProvisioningMessage(
             aci: myAci,
-            aciIdentityKeyPair: aciIdentityKeyPair.identityKeyPair,
+            aciIdentityKeyPair: aciIdentityKeyPair,
             accountEntropyPool: accountEntropyPool,
             accountType: accountType,
             pin: pinCode,

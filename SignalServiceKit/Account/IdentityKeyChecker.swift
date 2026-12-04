@@ -29,7 +29,7 @@ class IdentityKeyCheckerImpl: IdentityKeyChecker {
 
         let remoteIdentityKey = try await self.profileFetcher.fetchIdentityPublicKey(serviceId: localIdentifier)
         let localIdentityKey = self.db.read(block: { tx -> IdentityKey? in
-            return self.identityManager.identityKeyPair(for: identity, tx: tx)?.keyPair.identityKey
+            return self.identityManager.identityKeyPair(for: identity, tx: tx)?.identityKey
         })
         return remoteIdentityKey == localIdentityKey
     }

@@ -13,14 +13,14 @@ import LibSignalClient
 /// sent through our message-sending machinery, and is instead part of a
 /// PNI distribution request (and thereafter distributed by the service).
 final class PniDistributionSyncMessage {
-    let pniIdentityKeyPair: ECKeyPair
+    let pniIdentityKeyPair: IdentityKeyPair
     let signedPreKey: LibSignalClient.SignedPreKeyRecord
     let pqLastResortPreKey: LibSignalClient.KyberPreKeyRecord
     let registrationId: UInt32
     let e164: E164
 
     init(
-        pniIdentityKeyPair: ECKeyPair,
+        pniIdentityKeyPair: IdentityKeyPair,
         signedPreKey: LibSignalClient.SignedPreKeyRecord,
         pqLastResortPreKey: LibSignalClient.KyberPreKeyRecord,
         registrationId: UInt32,
@@ -36,7 +36,7 @@ final class PniDistributionSyncMessage {
     /// Build a serialized message proto for this sync message.
     func buildSerializedMessageProto() throws -> Data {
         let changeNumberBuilder = SSKProtoSyncMessagePniChangeNumber.builder()
-        changeNumberBuilder.setIdentityKeyPair(pniIdentityKeyPair.identityKeyPair.serialize())
+        changeNumberBuilder.setIdentityKeyPair(pniIdentityKeyPair.serialize())
         changeNumberBuilder.setSignedPreKey(signedPreKey.serialize())
         changeNumberBuilder.setLastResortKyberPreKey(pqLastResortPreKey.serialize())
         changeNumberBuilder.setRegistrationID(registrationId)

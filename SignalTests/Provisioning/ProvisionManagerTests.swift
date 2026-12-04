@@ -66,8 +66,8 @@ public class ProvisioningManagerTests {
         db.write { tx in
             accountKeyStore.setAccountEntropyPool(accountEntropyPool, tx: tx)
             accountKeyStore.setMediaRootBackupKey(mrbk, tx: tx)
-            mockIdentityManager.setIdentityKeyPair(myAciIdentityKeyPair.asECKeyPair, for: .aci, tx: tx)
-            mockIdentityManager.setIdentityKeyPair(myPniIdentityKeyPair.asECKeyPair, for: .pni, tx: tx)
+            mockIdentityManager.setIdentityKeyPair(myAciIdentityKeyPair, for: .aci, tx: tx)
+            mockIdentityManager.setIdentityKeyPair(myPniIdentityKeyPair, for: .pni, tx: tx)
             _ = try! SignalRecipient.insertRecord(aci: myAci, phoneNumber: myPhoneNumber, pni: myPni, tx: tx)
         }
 

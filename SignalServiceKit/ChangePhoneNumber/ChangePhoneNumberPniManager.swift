@@ -46,7 +46,7 @@ public protocol ChangePhoneNumberPniManager {
     /// server has committed a new PNI identity, with the state from a prior
     /// call to ``generatePniIdentity``.
     func finalizePniIdentity(
-        identityKey: ECKeyPair,
+        identityKey: IdentityKeyPair,
         signedPreKey: Result<LibSignalClient.SignedPreKeyRecord, DecodingError>,
         lastResortPreKey: Result<LibSignalClient.KyberPreKeyRecord, DecodingError>,
         registrationId: UInt32,
@@ -62,14 +62,14 @@ public enum ChangePhoneNumberPni {
     /// Represents a change-number operation that has not yet been finalized.
     public struct PendingState {
         public let newE164: E164
-        public let pniIdentityKeyPair: ECKeyPair
+        public let pniIdentityKeyPair: IdentityKeyPair
         public let localDevicePniSignedPreKeyRecord: LibSignalClient.SignedPreKeyRecord
         public let localDevicePniPqLastResortPreKeyRecord: LibSignalClient.KyberPreKeyRecord
         public let localDevicePniRegistrationId: UInt32
 
         public init(
             newE164: E164,
-            pniIdentityKeyPair: ECKeyPair,
+            pniIdentityKeyPair: IdentityKeyPair,
             localDevicePniSignedPreKeyRecord: LibSignalClient.SignedPreKeyRecord,
             localDevicePniPqLastResortPreKeyRecord: LibSignalClient.KyberPreKeyRecord,
             localDevicePniRegistrationId: UInt32,
@@ -131,8 +131,8 @@ class ChangePhoneNumberPniManagerImpl: ChangePhoneNumberPniManager {
 
         let pniIdentityKeyPair = identityManager.generateNewIdentityKeyPair()
 
-        let localDevicePniSignedPreKeyRecord = SignedPreKeyStoreImpl.generateSignedPreKey(keyId: PreKeyId.random(), signedBy: pniIdentityKeyPair.keyPair.privateKey)
-        let localDevicePniPqLastResortPreKeyRecord = pniKyberPreKeyStore.generateLastResortKyberPreKeyForChangeNumber(signedBy: pniIdentityKeyPair.keyPair.privateKey)
+        let localDevicePniSignedPreKeyRecord = SignedPreKeyStoreImpl.generateSignedPreKey(keyId: PreKeyId.random(), signedBy: pniIdentityKeyPair.privateKey)
+        let localDevicePniPqLastResortPreKeyRecord = pniKyberPreKeyStore.generateLastResortKyberPreKeyForChangeNumber(signedBy: pniIdentityKeyPair.privateKey)
 
         let pendingState = ChangePhoneNumberPni.PendingState(
             newE164: newE164,
@@ -157,7 +157,7 @@ class ChangePhoneNumberPniManagerImpl: ChangePhoneNumberPniManager {
     // MARK: - Saving the New Identity
 
     func finalizePniIdentity(
-        identityKey: ECKeyPair,
+        identityKey: IdentityKeyPair,
         signedPreKey: Result<LibSignalClient.SignedPreKeyRecord, DecodingError>,
         lastResortPreKey: Result<LibSignalClient.KyberPreKeyRecord, DecodingError>,
         registrationId: UInt32,

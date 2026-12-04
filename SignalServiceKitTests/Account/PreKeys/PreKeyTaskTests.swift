@@ -109,7 +109,7 @@ final class PreKeyTaskTests: XCTestCase {
     }
 
     func testCreateAll() async throws {
-        mockIdentityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
+        mockIdentityManager.identityKeyPairs[.aci] = IdentityKeyPair.generate()
         var signedEcPreKeyCount = 0
         mockKeysService.addSetSignedEcPreKeyMock({ _, _ in signedEcPreKeyCount += 1 })
         var lastResortKemPreKeyCount = 0
@@ -129,7 +129,7 @@ final class PreKeyTaskTests: XCTestCase {
     }
 
     func testCreateSignedEcPreKey() async throws {
-        mockIdentityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
+        mockIdentityManager.identityKeyPairs[.aci] = IdentityKeyPair.generate()
         var signedEcPreKeyCount = 0
         mockKeysService.addSetSignedEcPreKeyMock({ _, _ in signedEcPreKeyCount += 1 })
         mockKeysService.addSetSignedEcPreKeyMock({ _, _ in signedEcPreKeyCount += 1 })
@@ -163,7 +163,7 @@ final class PreKeyTaskTests: XCTestCase {
     }
 
     func testCreateLastResortKemPreKey() async throws {
-        mockIdentityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
+        mockIdentityManager.identityKeyPairs[.aci] = IdentityKeyPair.generate()
         var lastResortKemPreKeyCount = 0
         mockKeysService.addSetLastResortKemPreKeyMock({ _, _ in lastResortKemPreKeyCount += 1 })
         mockKeysService.addSetLastResortKemPreKeyMock({ _, _ in lastResortKemPreKeyCount += 1 })
@@ -197,7 +197,7 @@ final class PreKeyTaskTests: XCTestCase {
     }
 
     func testCreateOneTimeEcPreKeys() async throws {
-        mockIdentityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
+        mockIdentityManager.identityKeyPairs[.aci] = IdentityKeyPair.generate()
         var oneTimeEcPreKeyCount = 0
         mockKeysService.addSetOneTimeEcPreKeysMock({ _, preKeys in oneTimeEcPreKeyCount += preKeys.count })
         mockKeysService.addSetOneTimeEcPreKeysMock({ _, preKeys in oneTimeEcPreKeyCount += preKeys.count })
@@ -233,7 +233,7 @@ final class PreKeyTaskTests: XCTestCase {
     }
 
     func testCreateOneTimeKemPreKeys() async throws {
-        mockIdentityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
+        mockIdentityManager.identityKeyPairs[.aci] = IdentityKeyPair.generate()
         var oneTimeKemPreKeyCount = 0
         mockKeysService.addSetOneTimeKemPreKeysMock({ _, preKeys in oneTimeKemPreKeyCount += preKeys.count })
         mockKeysService.addSetOneTimeKemPreKeysMock({ _, preKeys in oneTimeKemPreKeyCount += preKeys.count })
@@ -278,7 +278,7 @@ final class PreKeyTaskTests: XCTestCase {
     }
 
     func test422WhileSettingKeysReportsSuspectedPniIdentityKeyIssue() async {
-        mockIdentityManager.identityKeyPairs[.pni] = ECKeyPair.generateKeyPair()
+        mockIdentityManager.identityKeyPairs[.pni] = IdentityKeyPair.generate()
         mockKeysService.addSetSignedEcPreKeyMock({ _, _ in throw SignalError.networkProtocolError("") })
         var didValidateIdentityKey = false
         mockIdentityKeyMismatchManager.validateIdentityKeyMock = { _ in
@@ -293,7 +293,7 @@ final class PreKeyTaskTests: XCTestCase {
 
     func testNoRotationImmediatelyAfterRegistration() async throws {
         let identityKey = IdentityKeyPair.generate()
-        mockIdentityManager.identityKeyPairs[.aci] = identityKey.asECKeyPair
+        mockIdentityManager.identityKeyPairs[.aci] = identityKey
         let registrationBundle = taskManager.createForRegistration(signedBy: identityKey)
         XCTAssertEqual(aciSignedPreKeyCount(), 0)
         XCTAssertEqual(aciKyberLastResortPreKeyCount(), 0)
@@ -311,7 +311,7 @@ final class PreKeyTaskTests: XCTestCase {
     }
 
     func testCullPreKeys() async throws {
-        mockIdentityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
+        mockIdentityManager.identityKeyPairs[.aci] = IdentityKeyPair.generate()
         mockKeysService.addSetSignedEcPreKeyMock({ _, _ in })
         mockKeysService.addSetSignedEcPreKeyMock({ _, _ in })
         mockKeysService.addSetLastResortKemPreKeyMock({ _, _ in })

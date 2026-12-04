@@ -38,7 +38,7 @@ struct RegistrationIdentityManager {
         // a numberless account), don't clear it until the end of registration.
         // (Unlike registration IDs and pre keys, we maintain identity keys where
         // possible to avoid spurious Safety Number changes.)
-        identityManager.setIdentityKeyPair(generatedIdentity?.preKeyBundle.identityKey.asECKeyPair, for: identity, tx: tx)
+        identityManager.setIdentityKeyPair(generatedIdentity?.preKeyBundle.identityKey, for: identity, tx: tx)
         guard let generatedIdentity else {
             // Other identity state is cleared before the registration attempt, so do
             // nothing if it shouldn't exist (because it already doesn't).

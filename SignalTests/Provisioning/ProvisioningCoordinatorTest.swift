@@ -156,20 +156,20 @@ public class ProvisioningCoordinatorTest: XCTestCase {
             provisioningMessage.profileKey,
         )
         XCTAssertEqual(
-            identityManagerMock.identityKeyPairs[.aci]?.publicKey,
-            provisioningMessage.aciIdentityKeyPair.asECKeyPair.publicKey,
+            identityManagerMock.identityKeyPairs[.aci]?.publicKey.keyBytes,
+            provisioningMessage.aciIdentityKeyPair.publicKey.keyBytes,
         )
         XCTAssertEqual(
-            identityManagerMock.identityKeyPairs[.pni]?.publicKey,
-            pniIdentityKeyPair.asECKeyPair.publicKey,
+            identityManagerMock.identityKeyPairs[.pni]?.publicKey.keyBytes,
+            pniIdentityKeyPair.publicKey.keyBytes,
         )
         let masterKey = provisioningMessage.aep.getMasterKey()
         XCTAssertEqual(svrMock.syncedMasterKey?.rawData, masterKey.rawData)
     }
 
-    private func keyPairForTesting() throws -> ECKeyPair {
+    private func keyPairForTesting() throws -> IdentityKeyPair {
         let privateKey = try PrivateKey(Array(repeating: 0, count: 31) + [.random(in: 0..<0x48)])
-        return ECKeyPair(IdentityKeyPair(publicKey: privateKey.publicKey, privateKey: privateKey))
+        return IdentityKeyPair(publicKey: privateKey.publicKey, privateKey: privateKey)
     }
 }
 

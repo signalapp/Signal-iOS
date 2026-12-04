@@ -28,7 +28,7 @@ class OWSRecipientIdentityTest: SSKBaseTest {
         if let value = identityKeys[serviceId] {
             return value
         }
-        let data = ECKeyPair.generateKeyPair().publicKey
+        let data = IdentityKeyPair.generate().publicKey.keyBytes
         identityKeys[serviceId] = data
         return data
     }

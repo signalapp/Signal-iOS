@@ -68,8 +68,8 @@ class ChangePhoneNumberPniManagerTest: XCTestCase {
         XCTAssertEqual(e164, pendingState.newE164)
 
         XCTAssertEqual(identityManagerMock.generatedKeyPairs.count, 1)
-        XCTAssertEqual(identityManagerMock.generatedKeyPairs.first?.keyPair.identityKey, parameters.pniIdentityKey)
-        XCTAssertEqual(identityManagerMock.generatedKeyPairs.first, pendingState.pniIdentityKeyPair)
+        XCTAssertEqual(identityManagerMock.generatedKeyPairs.first?.identityKey, parameters.pniIdentityKey)
+        XCTAssertEqual(identityManagerMock.generatedKeyPairs.first?.serialize(), pendingState.pniIdentityKeyPair.serialize())
 
         XCTAssertEqual(registrationIdGeneratorMock.generatedRegistrationIds.count, 1)
         XCTAssertEqual(registrationIdGeneratorMock.generatedRegistrationIds.first, pendingState.localDevicePniRegistrationId)
@@ -115,8 +115,8 @@ class ChangePhoneNumberPniManagerTest: XCTestCase {
         }
 
         XCTAssertEqual(
-            identityManagerMock.identityKeyPairs,
-            [.pni: pendingState.pniIdentityKeyPair],
+            identityManagerMock.identityKeyPairs.mapValues { $0.serialize() },
+            [.pni: pendingState.pniIdentityKeyPair].mapValues { $0.serialize() },
         )
 
         db.read { tx in
@@ -164,7 +164,7 @@ private class PniDistributionParameterBuilderMock: PniDistributionParamaterBuild
         localIdentifiers: LocalIdentifiers,
         localDeviceId: DeviceId,
         localNewPhoneNumber: E164,
-        localPniIdentityKeyPair: ECKeyPair,
+        localPniIdentityKeyPair: IdentityKeyPair,
         localDevicePniSignedPreKey: LibSignalClient.SignedPreKeyRecord,
         localDevicePniPqLastResortPreKey: LibSignalClient.KyberPreKeyRecord,
         localDevicePniRegistrationId: UInt32,

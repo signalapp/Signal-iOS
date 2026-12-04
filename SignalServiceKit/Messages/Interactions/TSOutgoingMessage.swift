@@ -539,9 +539,7 @@ extension TSOutgoingMessage {
             return nil
         }
 
-        let signature = pniIdentityKeyPair.identityKeyPair.signAlternateIdentity(
-            aciIdentityKeyPair.identityKeyPair.identityKey,
-        )
+        let signature = pniIdentityKeyPair.signAlternateIdentity(aciIdentityKeyPair.identityKey)
 
         let builder = SSKProtoPniSignatureMessage.builder()
         builder.setPni(pni.rawUUID.data)

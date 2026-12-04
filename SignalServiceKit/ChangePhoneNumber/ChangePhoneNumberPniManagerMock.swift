@@ -20,24 +20,24 @@ public class ChangePhoneNumberPniManagerMock: ChangePhoneNumberPniManager {
         localIdentifiers: LocalIdentifiers,
         localDeviceId: DeviceId,
     ) async -> (PniDistribution.Parameters, ChangePhoneNumberPni.PendingState) {
-        let keyPair = ECKeyPair.generateKeyPair()
+        let keyPair = IdentityKeyPair.generate()
         let registrationId = UInt32.random(in: 1...0x3fff)
 
-        let localPqKey1 = self.mockKyberStore.generateLastResortKyberPreKeyForChangeNumber(signedBy: keyPair.keyPair.privateKey)
-        let localPqKey2 = self.mockKyberStore.generateLastResortKyberPreKeyForChangeNumber(signedBy: keyPair.keyPair.privateKey)
+        let localPqKey1 = self.mockKyberStore.generateLastResortKyberPreKeyForChangeNumber(signedBy: keyPair.privateKey)
+        let localPqKey2 = self.mockKyberStore.generateLastResortKyberPreKeyForChangeNumber(signedBy: keyPair.privateKey)
 
         return (
             PniDistribution.Parameters.mock(
                 pniIdentityKeyPair: keyPair,
                 localDeviceId: localDeviceId,
-                localDevicePniSignedPreKey: SignedPreKeyStoreImpl.generateSignedPreKey(keyId: PreKeyId.random(), signedBy: keyPair.keyPair.privateKey),
+                localDevicePniSignedPreKey: SignedPreKeyStoreImpl.generateSignedPreKey(keyId: PreKeyId.random(), signedBy: keyPair.privateKey),
                 localDevicePniPqLastResortPreKey: localPqKey1,
                 localDevicePniRegistrationId: registrationId,
             ),
             ChangePhoneNumberPni.PendingState(
                 newE164: newE164,
                 pniIdentityKeyPair: keyPair,
-                localDevicePniSignedPreKeyRecord: SignedPreKeyStoreImpl.generateSignedPreKey(keyId: PreKeyId.random(), signedBy: keyPair.keyPair.privateKey),
+                localDevicePniSignedPreKeyRecord: SignedPreKeyStoreImpl.generateSignedPreKey(keyId: PreKeyId.random(), signedBy: keyPair.privateKey),
                 localDevicePniPqLastResortPreKeyRecord: localPqKey2,
                 localDevicePniRegistrationId: registrationId,
             ),
@@ -45,7 +45,7 @@ public class ChangePhoneNumberPniManagerMock: ChangePhoneNumberPniManager {
     }
 
     public func finalizePniIdentity(
-        identityKey: ECKeyPair,
+        identityKey: IdentityKeyPair,
         signedPreKey: Result<LibSignalClient.SignedPreKeyRecord, DecodingError>,
         lastResortPreKey: Result<LibSignalClient.KyberPreKeyRecord, DecodingError>,
         registrationId: UInt32,

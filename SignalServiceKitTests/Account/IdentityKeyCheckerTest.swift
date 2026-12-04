@@ -14,8 +14,8 @@ final class IdentityKeyCheckerTest: XCTestCase {
     private var identityManagerMock: MockIdentityManager!
     private var profileFetcherMock: ProfileFetcherMock!
 
-    private var identityKey1: ECKeyPair!
-    private var identityKey2: ECKeyPair!
+    private var identityKey1: IdentityKeyPair!
+    private var identityKey2: IdentityKeyPair!
 
     override func setUp() {
         db = InMemoryDB()
@@ -35,8 +35,8 @@ final class IdentityKeyCheckerTest: XCTestCase {
             identityManager: identityManagerMock,
             profileFetcher: profileFetcherMock,
         )
-        identityKey1 = ECKeyPair.generateKeyPair()
-        identityKey2 = ECKeyPair.generateKeyPair()
+        identityKey1 = IdentityKeyPair.generate()
+        identityKey2 = IdentityKeyPair.generate()
     }
 
     override func tearDown() {
@@ -61,7 +61,7 @@ final class IdentityKeyCheckerTest: XCTestCase {
 
     func testDoesNotMatchIfRemotePniIdentityKeyDiffers() async throws {
         identityManagerMock.identityKeyPairs[.pni] = identityKey1
-        profileFetcherMock.profileFetchResult = .value(identityKey2.identityKeyPair.identityKey)
+        profileFetcherMock.profileFetchResult = .value(identityKey2.identityKey)
 
         let result = try await checkForMatch()
         XCTAssertFalse(result)
@@ -69,7 +69,7 @@ final class IdentityKeyCheckerTest: XCTestCase {
 
     func testMatchesIfRemotePniIdentityKeyMatches() async throws {
         identityManagerMock.identityKeyPairs[.pni] = identityKey1
-        profileFetcherMock.profileFetchResult = .value(identityKey1.identityKeyPair.identityKey)
+        profileFetcherMock.profileFetchResult = .value(identityKey1.identityKey)
 
         let result = try await checkForMatch()
         XCTAssertTrue(result)

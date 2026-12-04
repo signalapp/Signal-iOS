@@ -98,7 +98,7 @@ extension TSPaymentAddress: TSPaymentBaseModel {
         }
         // Sign the MC public address.
         let identityManager = DependenciesBridge.shared.identityManager
-        guard let identityKeyPair: ECKeyPair = identityManager.identityKeyPair(for: .aci, tx: tx) else {
+        guard let identityKeyPair = identityManager.identityKeyPair(for: .aci, tx: tx) else {
             throw OWSAssertionError("Missing identityKeyPair")
         }
         let signatureData = try Self.sign(
@@ -147,8 +147,9 @@ extension TSPaymentAddress: TSPaymentBaseModel {
         return instance
     }
 
-    static func sign(identityKeyPair: ECKeyPair, publicAddressData: Data) throws -> Data {
-        let privateKey: LibSignalClient.PrivateKey = identityKeyPair.identityKeyPair.privateKey
+    @nonobjc
+    static func sign(identityKeyPair: IdentityKeyPair, publicAddressData: Data) throws -> Data {
+        let privateKey = identityKeyPair.privateKey
         return privateKey.generateSignature(message: publicAddressData)
     }
 

@@ -306,7 +306,7 @@ public final class KeyTransparencyManager {
         if let localIdentityKey = identityManager.identityKeyPair(for: .aci, tx: tx) {
             aciInfo = KeyTransparency.AciInfo(
                 aci: localIdentifiers.aci,
-                identityKey: localIdentityKey.identityKeyPair.identityKey,
+                identityKey: localIdentityKey.identityKey,
             )
         } else {
             return .failure(OWSAssertionError("Missing AciInfo.", logger: logger))

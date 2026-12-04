@@ -19,12 +19,12 @@ public protocol OWSIdentityManager {
     func recipientIdentity(for recipientUniqueId: RecipientUniqueId, tx: DBReadTransaction) -> OWSRecipientIdentity?
     func removeRecipientIdentity(for recipientUniqueId: RecipientUniqueId, tx: DBWriteTransaction)
 
-    func generateNewIdentityKeyPair() -> ECKeyPair
+    func generateNewIdentityKeyPair() -> IdentityKeyPair
 
     /// The local identity key for the given identity type, if present.
-    func identityKeyPair(for identity: OWSIdentity, tx: DBReadTransaction) -> ECKeyPair?
+    func identityKeyPair(for identity: OWSIdentity, tx: DBReadTransaction) -> IdentityKeyPair?
     /// Set the local identity key for the given identity type.
-    func setIdentityKeyPair(_ keyPair: ECKeyPair?, for identity: OWSIdentity, tx: DBWriteTransaction)
+    func setIdentityKeyPair(_ keyPair: IdentityKeyPair?, for identity: OWSIdentity, tx: DBWriteTransaction)
 
     /// The raw data of the `IdentityKey` for the given address, if known.
     func identityKey(for address: SignalServiceAddress, tx: DBReadTransaction) -> Data?
@@ -274,7 +274,7 @@ public class OWSIdentityManagerImpl: OWSIdentityManager {
         }
         return IdentityStore(
             identityManager: self,
-            identityKeyPair: identityKeyPair.identityKeyPair,
+            identityKeyPair: identityKeyPair,
             fetchLocalRegistrationId: { [tsAccountManager] in
                 guard let registrationId = tsAccountManager.getRegistrationId(for: identity, tx: $0) else {
                     owsFail("Missing registrationId for \(identity)")
@@ -323,18 +323,18 @@ public class OWSIdentityManagerImpl: OWSIdentityManager {
 
     // MARK: - Local Identity
 
-    public func generateNewIdentityKeyPair() -> ECKeyPair {
-        ECKeyPair.generateKeyPair()
+    public func generateNewIdentityKeyPair() -> IdentityKeyPair {
+        return .generate()
     }
 
-    public func identityKeyPair(for identity: OWSIdentity, tx: DBReadTransaction) -> ECKeyPair? {
-        return ownIdentityKeyValueStore.getObject(identity.persistenceKey, ofClass: ECKeyPair.self, transaction: tx)
+    public func identityKeyPair(for identity: OWSIdentity, tx: DBReadTransaction) -> IdentityKeyPair? {
+        return ownIdentityKeyValueStore.getObject(identity.persistenceKey, ofClass: ECKeyPair.self, transaction: tx)?.identityKeyPair
     }
 
-    public func setIdentityKeyPair(_ keyPair: ECKeyPair?, for identity: OWSIdentity, tx: DBWriteTransaction) {
+    public func setIdentityKeyPair(_ keyPair: IdentityKeyPair?, for identity: OWSIdentity, tx: DBWriteTransaction) {
         // Under no circumstances may we *clear* our *ACI* identity key.
         owsPrecondition(keyPair != nil || identity != .aci)
-        ownIdentityKeyValueStore.setObject(keyPair, key: identity.persistenceKey, transaction: tx)
+        ownIdentityKeyValueStore.setObject(keyPair?.asECKeyPair, key: identity.persistenceKey, transaction: tx)
     }
 
     // MARK: - Remote Identity Keys
@@ -576,7 +576,7 @@ public class OWSIdentityManagerImpl: OWSIdentityManager {
 
     private func isTrustedLocalKey(_ identityKey: Data, tx: DBReadTransaction) -> Bool {
         let localIdentityKeyPair = identityKeyPair(for: .aci, tx: tx)
-        guard localIdentityKeyPair?.publicKey == identityKey else {
+        guard localIdentityKeyPair?.publicKey.keyBytes == identityKey else {
             owsFailDebug("Wrong identity key for local account.")
             return false
         }
@@ -1067,7 +1067,7 @@ class OWSIdentityManagerObjCBridge: NSObject {
 
 extension OWSIdentityManager {
     @discardableResult
-    func generateAndPersistNewIdentityKey(for identity: OWSIdentity) -> ECKeyPair {
+    func generateAndPersistNewIdentityKey(for identity: OWSIdentity) -> IdentityKeyPair {
         let result = generateNewIdentityKeyPair()
         DependenciesBridge.shared.db.write { tx in
             setIdentityKeyPair(result, for: identity, tx: tx)

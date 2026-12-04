@@ -109,17 +109,17 @@ class OWSIdentityManagerTests: SSKBaseTest {
         let identityManager = DependenciesBridge.shared.identityManager
 
         let newKey = identityManager.generateAndPersistNewIdentityKey(for: .aci)
-        XCTAssertEqual(newKey.publicKey.count, 32)
+        XCTAssertEqual(newKey.publicKey.keyBytes.count, 32)
 
         let pniKey = identityManager.generateAndPersistNewIdentityKey(for: .pni)
-        XCTAssertEqual(pniKey.publicKey.count, 32)
-        XCTAssertNotEqual(pniKey.privateKey, newKey.privateKey)
+        XCTAssertEqual(pniKey.publicKey.keyBytes.count, 32)
+        XCTAssertNotEqual(pniKey.privateKey.serialize(), newKey.privateKey.serialize())
 
         let fetchedKey = SSKEnvironment.shared.databaseStorageRef.read { tx in identityManager.identityKeyPair(for: .aci, tx: tx)! }
-        XCTAssertEqual(newKey.privateKey, fetchedKey.privateKey)
+        XCTAssertEqual(newKey.privateKey.serialize(), fetchedKey.privateKey.serialize())
 
         let fetchedPniKey = SSKEnvironment.shared.databaseStorageRef.read { tx in identityManager.identityKeyPair(for: .pni, tx: tx)! }
-        XCTAssertEqual(pniKey.privateKey, fetchedPniKey.privateKey)
+        XCTAssertEqual(pniKey.privateKey.serialize(), fetchedPniKey.privateKey.serialize())
     }
 
     func testShouldSharePhoneNumber() {

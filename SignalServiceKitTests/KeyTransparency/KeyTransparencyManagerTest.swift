@@ -38,7 +38,7 @@ struct KeyTransparencyManagerTest {
             recipientFetcher: recipientFetcher,
         ))
         identityManager.recipientIdentities = [:]
-        identityManager.identityKeyPairs[.aci] = ECKeyPair.generateKeyPair()
+        identityManager.identityKeyPairs[.aci] = IdentityKeyPair.generate()
         self.identityManager = identityManager
 
         localUsernameManager.startingUsernameState = .unset

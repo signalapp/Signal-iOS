@@ -91,7 +91,7 @@ struct OWSDeviceServiceImpl: OWSDeviceService {
     func refreshDevices() async throws -> Bool {
         guard
             let identityKeyPair = db.read(block: { tx in
-                identityManager.identityKeyPair(for: .aci, tx: tx)?.keyPair
+                identityManager.identityKeyPair(for: .aci, tx: tx)
             })
         else {
             throw OWSAssertionError("Missing ACI identity key pair: will fail to refresh devices!")
@@ -212,7 +212,7 @@ struct OWSDeviceServiceImpl: OWSDeviceService {
 
         let newNameEncrypted = try OWSDeviceNames.encryptDeviceName(
             plaintext: newName,
-            identityKeyPair: identityKeyPair.keyPair,
+            identityKeyPair: identityKeyPair,
         ).base64EncodedString()
 
         let response = try await self.networkManager.asyncRequest(

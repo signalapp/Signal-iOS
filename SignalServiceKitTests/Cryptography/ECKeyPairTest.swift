@@ -9,16 +9,6 @@ import XCTest
 @testable import SignalServiceKit
 
 final class ECKeyPairTest: XCTestCase {
-    func testInvalidPublicSerializationLibsignalExtensions() throws {
-        let keyPair = ECKeyPair.generateKeyPair()
-
-        let serializedPublic = keyPair.publicKey
-        let deserializedPublic = try PublicKey(keyData: serializedPublic)
-        XCTAssertEqual(deserializedPublic, keyPair.identityKeyPair.publicKey)
-        XCTAssertThrowsError(try PublicKey(keyData: serializedPublic.dropFirst()))
-        XCTAssertThrowsError(try PublicKey(keyData: serializedPublic + [0x41]))
-    }
-
     func testEncodeDecode() throws {
         let privateKey = try PrivateKey(Array(repeating: 0, count: 31) + [0x41])
         let keyPair = ECKeyPair(IdentityKeyPair(publicKey: privateKey.publicKey, privateKey: privateKey))
@@ -32,7 +22,7 @@ final class ECKeyPairTest: XCTestCase {
 
     func testStableDecoding() throws {
         let privateKey = try PrivateKey(Array(repeating: 0, count: 31) + [0x41])
-        let keyPair = ECKeyPair(IdentityKeyPair(publicKey: privateKey.publicKey, privateKey: privateKey))
+        let keyPair = IdentityKeyPair(publicKey: privateKey.publicKey, privateKey: privateKey)
 
         let encodedData = try XCTUnwrap(Data(
             base64Encoded: "YnBsaXN0MDDUAQIDBAUGBwpYJHZlcnNpb25ZJGFyY2hpdmVyVCR0b3BYJG9iamVjdHMSAAGGoF8QD05TS2V5ZWRBcmNoaXZlctEICVRyb290gAGjCwwTVSRudWxs0w0ODxAREl8QFVRTRUNLZXlQYWlyUHJpdmF0ZUtleV8QFFRTRUNLZXlQYWlyUHVibGljS2V5ViRjbGFzc08QIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBTxAg/TOE4TKtAqVsePRVR+5AA43HkAK5DSntkOCO7nYq5xWAAtIUFRYXWiRjbGFzc25hbWVYJGNsYXNzZXNZRUNLZXlQYWlyohYYWE5TT2JqZWN0AAgAEQAaACQAKQAyADcASQBMAFEAUwBXAF0AZAB8AJMAmgC9AOAA4gDnAPIA+wEFAQgAAAAAAAACAQAAAAAAAAAZAAAAAAAAAAAAAAAAAAABEQ==",
@@ -41,8 +31,7 @@ final class ECKeyPairTest: XCTestCase {
             NSKeyedUnarchiver.unarchivedObject(ofClass: ECKeyPair.self, from: encodedData),
         )
 
-        XCTAssertEqual(decodedKeyPair.identityKeyPair.privateKey.serialize(), keyPair.identityKeyPair.privateKey.serialize())
-        XCTAssertEqual(decodedKeyPair.identityKeyPair.publicKey, keyPair.identityKeyPair.publicKey)
+        XCTAssertEqual(decodedKeyPair.identityKeyPair.serialize(), keyPair.serialize())
     }
 
     func testInvalidEncodings() throws {

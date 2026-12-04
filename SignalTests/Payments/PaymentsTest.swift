@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
 
+import LibSignalClient
 import XCTest
 
 @testable import MobileCoin
@@ -41,20 +42,20 @@ class PaymentsTest: SignalBaseTest {
     }
 
     func test_paymentAddressSigning() {
-        let identityKeyPair = ECKeyPair.generateKeyPair()
+        let identityKeyPair = IdentityKeyPair.generate()
         let publicAddressData = Randomness.generateRandomBytes(256)
         let signatureData = try! TSPaymentAddress.sign(
             identityKeyPair: identityKeyPair,
             publicAddressData: publicAddressData,
         )
         XCTAssertTrue(TSPaymentAddress.verifySignature(
-            identityKey: identityKeyPair.keyPair.identityKey,
+            identityKey: identityKeyPair.identityKey,
             publicAddressData: publicAddressData,
             signatureData: signatureData,
         ))
         let fakeSignatureData = Randomness.generateRandomBytes(UInt(signatureData.count))
         XCTAssertFalse(TSPaymentAddress.verifySignature(
-            identityKey: identityKeyPair.keyPair.identityKey,
+            identityKey: identityKeyPair.identityKey,
             publicAddressData: publicAddressData,
             signatureData: fakeSignatureData,
         ))
