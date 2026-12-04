@@ -36,9 +36,9 @@ class ZkParamsMigratorTest: XCTestCase {
             versionedProfiles: versionedProfilesRef,
         )
 
-        let groupAuthCredentialStore = KeyValueStore(collection: "GroupsV2Impl.authCredentialStoreStore")
+        let groupAuthCredentialStore = NewKeyValueStore(collection: "GroupsV2Impl.authCredentialStoreStore")
         mockDb.write { tx in
-            groupAuthCredentialStore.setData(Data(), key: "0", transaction: tx)
+            groupAuthCredentialStore.writeValue(Data(), forKey: "0", tx: tx)
         }
     }
 

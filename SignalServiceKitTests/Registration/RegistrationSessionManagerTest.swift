@@ -14,15 +14,13 @@ public class RegistrationSessionManagerTest: XCTestCase {
     private var date = Date()
 
     private var db: InMemoryDB!
-    private var kvStore: KeyValueStore!
+    private var kvStore: NewKeyValueStore!
     private var networkManager: MockNetworkManager!
 
     override public func setUp() {
         db = InMemoryDB()
 
-        kvStore = KeyValueStore(
-            collection: RegistrationSessionManagerImpl.KvStore.collectionName,
-        )
+        kvStore = NewKeyValueStore(collection: RegistrationSessionManagerImpl.KvStore.collectionName)
 
         networkManager = MockNetworkManager()
 
@@ -30,6 +28,14 @@ public class RegistrationSessionManagerTest: XCTestCase {
             dateProvider: { self.date },
             db: db,
             networkManager: networkManager,
+        )
+    }
+
+    private func fetchSession(tx: DBReadTransaction) throws -> RegistrationSession? {
+        return try kvStore.fetchJSONAsValue(
+            RegistrationSession.self,
+            forKey: RegistrationSessionManagerImpl.KvStore.sessionKey,
+            tx: tx,
         )
     }
 
@@ -194,13 +200,7 @@ public class RegistrationSessionManagerTest: XCTestCase {
         }
 
         // The session should be in storage.
-        var savedSession = try db.read { transaction in
-            let session: RegistrationSession? = try kvStore.getCodableValue(
-                forKey: RegistrationSessionManagerImpl.KvStore.sessionKey,
-                transaction: transaction,
-            )
-            return session
-        }
+        var savedSession = try db.read { tx in try fetchSession(tx: tx) }
         XCTAssertEqual(savedSession, responseSession)
 
         // Now we should get back the same session if we try again, with a request
@@ -228,13 +228,7 @@ public class RegistrationSessionManagerTest: XCTestCase {
         }
 
         // The new (shuffled id) session should be in storage.
-        savedSession = try db.read { transaction in
-            let session: RegistrationSession? = try kvStore.getCodableValue(
-                forKey: RegistrationSessionManagerImpl.KvStore.sessionKey,
-                transaction: transaction,
-            )
-            return session
-        }
+        savedSession = try db.read { tx in try fetchSession(tx: tx) }
         XCTAssertEqual(savedSession, responseSession)
 
         // If we have the service respond that the session is invalid, we should get a fresh
@@ -266,13 +260,7 @@ public class RegistrationSessionManagerTest: XCTestCase {
         }
 
         // The new (shuffled id) session should be in storage.
-        savedSession = try db.read { transaction in
-            let session: RegistrationSession? = try kvStore.getCodableValue(
-                forKey: RegistrationSessionManagerImpl.KvStore.sessionKey,
-                transaction: transaction,
-            )
-            return session
-        }
+        savedSession = try db.read { tx in try fetchSession(tx: tx) }
         XCTAssertEqual(savedSession, responseSession)
 
         // If we complete the session, that should reset everything and behave like the first time.
@@ -280,13 +268,7 @@ public class RegistrationSessionManagerTest: XCTestCase {
         db.write { registrationSessionManager.clearPersistedSession($0) }
 
         // Should have no saved session
-        savedSession = try db.read { transaction in
-            let session: RegistrationSession? = try kvStore.getCodableValue(
-                forKey: RegistrationSessionManagerImpl.KvStore.sessionKey,
-                transaction: transaction,
-            )
-            return session
-        }
+        savedSession = try db.read { tx in try fetchSession(tx: tx) }
         XCTAssertNil(savedSession)
 
         responseBody = stubWireSession()
@@ -306,13 +288,7 @@ public class RegistrationSessionManagerTest: XCTestCase {
         }
 
         // The session should be in storage.
-        savedSession = try db.read { transaction in
-            let session: RegistrationSession? = try kvStore.getCodableValue(
-                forKey: RegistrationSessionManagerImpl.KvStore.sessionKey,
-                transaction: transaction,
-            )
-            return session
-        }
+        savedSession = try db.read { tx in try fetchSession(tx: tx) }
         XCTAssertEqual(savedSession, responseSession)
 
         // If we try and request with a different e164 it should also get a new session and wipe the old one.
@@ -334,13 +310,7 @@ public class RegistrationSessionManagerTest: XCTestCase {
         }
 
         // The session should be in storage.
-        savedSession = try db.read { transaction in
-            let session: RegistrationSession? = try kvStore.getCodableValue(
-                forKey: RegistrationSessionManagerImpl.KvStore.sessionKey,
-                transaction: transaction,
-            )
-            return session
-        }
+        savedSession = try db.read { tx in try fetchSession(tx: tx) }
         XCTAssertEqual(savedSession, responseSession)
     }
 

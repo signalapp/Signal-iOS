@@ -74,7 +74,7 @@ struct SenderKeyManagerTest {
         let otherAci = Aci.randomForTesting()
         let otherAddress = ProtocolAddress(otherAci, deviceId: .primary)
         let distributionId = UUID()
-        let oldStore = KeyValueStore(collection: "SenderKeyStore_KeyMetadata")
+        let oldStore = NewKeyValueStore(collection: "SenderKeyStore_KeyMetadata")
         let senderKey = KeyMetadata(
             record: try MockSenderKeyStore.randomReceivingKey(
                 aci: otherAci,
@@ -88,8 +88,8 @@ struct SenderKeyManagerTest {
             distributionId: distributionId,
         )
         let oldKeyId = OldSenderKeyStore.buildKeyId(authorAci: otherAci, distributionId: distributionId)
-        try db.write { tx in
-            try oldStore.setCodable(senderKey, key: oldKeyId, transaction: tx)
+        db.write { tx in
+            oldStore.writeValueAsJSON(senderKey, forKey: oldKeyId, tx: tx)
         }
         try db.write { tx in
             let senderKeyRecord = try senderKeyReceivingManager.loadSenderKey(
@@ -106,7 +106,7 @@ struct SenderKeyManagerTest {
             )
         }
         db.read { tx in
-            #expect(oldStore.allKeys(transaction: tx) == [])
+            #expect(oldStore.fetchKeys(tx: tx) == [])
             #expect(try! SignalRecipient.fetchCount(tx.database) >= 1)
             #expect(try! SignalServiceKit.SenderKeyRecord.fetchCount(tx.database) == 1)
         }

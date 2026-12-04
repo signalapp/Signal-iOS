@@ -57,9 +57,9 @@ class SDSDatabaseStorageObservationTest: SSKBaseTest {
 
         mockObserver.clear()
 
-        let keyValueStore = KeyValueStore(collection: "test")
+        let keyValueStore = NewKeyValueStore(collection: "test")
         self.write { transaction in
-            keyValueStore.setBool(true, key: "test", transaction: transaction)
+            keyValueStore.writeValue(true, forKey: "test", tx: transaction)
         }
         waitForRunLoop()
 

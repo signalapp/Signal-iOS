@@ -14,13 +14,13 @@ class SDSDatabaseStorageRollbackTest: SSKBaseTest {
     // MARK: - Test Life Cycle
 
     var databaseStorage: SDSDatabaseStorage!
-    var kvStore: KeyValueStore!
+    var kvStore: NewKeyValueStore!
     let key = "boolKey"
 
     override func setUp() {
         super.setUp()
 
-        kvStore = KeyValueStore(collection: "SDSDatabaseStorageRollbackTest")
+        kvStore = NewKeyValueStore(collection: "SDSDatabaseStorageRollbackTest")
         databaseStorage = SSKEnvironment.shared.databaseStorageRef
     }
 
@@ -30,46 +30,46 @@ class SDSDatabaseStorageRollbackTest: SSKBaseTest {
 
     func test_writeNoRollback() {
         try? databaseStorage.write { tx in
-            XCTAssertFalse(kvStore.getBool(key, defaultValue: false, transaction: tx))
-            kvStore.setBool(true, key: key, transaction: tx)
+            XCTAssertFalse(kvStore.fetchValue(Bool.self, forKey: key, tx: tx) ?? false)
+            kvStore.writeValue(true, forKey: key, tx: tx)
             throw SomeError()
         }
 
         // Even though we threw an error, "normal" writes don't rollback.
         databaseStorage.read { tx in
-            XCTAssertTrue(kvStore.getBool(key, defaultValue: false, transaction: tx))
+            XCTAssertTrue(kvStore.fetchValue(Bool.self, forKey: key, tx: tx) ?? false)
         }
     }
 
     func test_writeNoRollback_async() async {
         try? await databaseStorage.awaitableWrite { tx in
-            XCTAssertFalse(kvStore.getBool(key, defaultValue: false, transaction: tx))
-            kvStore.setBool(true, key: key, transaction: tx)
+            XCTAssertFalse(kvStore.fetchValue(Bool.self, forKey: key, tx: tx) ?? false)
+            kvStore.writeValue(true, forKey: key, tx: tx)
             throw SomeError()
         }
 
         // Even though we threw an error, "normal" writes don't rollback.
         databaseStorage.read { tx in
-            XCTAssertTrue(kvStore.getBool(key, defaultValue: false, transaction: tx))
+            XCTAssertTrue(kvStore.fetchValue(Bool.self, forKey: key, tx: tx) ?? false)
         }
     }
 
     func test_writeWithRollbackIfThrows() {
         try? databaseStorage.writeWithRollbackIfThrows { tx in
-            XCTAssertFalse(kvStore.getBool(key, defaultValue: false, transaction: tx))
-            kvStore.setBool(true, key: key, transaction: tx)
+            XCTAssertFalse(kvStore.fetchValue(Bool.self, forKey: key, tx: tx) ?? false)
+            kvStore.writeValue(true, forKey: key, tx: tx)
             throw SomeError()
         }
 
         // Should have rolled back.
         databaseStorage.read { tx in
-            XCTAssertFalse(kvStore.getBool(key, defaultValue: false, transaction: tx))
+            XCTAssertFalse(kvStore.fetchValue(Bool.self, forKey: key, tx: tx) ?? false)
         }
 
         // Run it again but catch the throw this time.
         databaseStorage.writeWithRollbackIfThrows { tx in
             do {
-                kvStore.setBool(true, key: key, transaction: tx)
+                kvStore.writeValue(true, forKey: key, tx: tx)
                 throw SomeError()
             } catch {
                 // Suppress error
@@ -78,26 +78,26 @@ class SDSDatabaseStorageRollbackTest: SSKBaseTest {
 
         // Should NOT have rolled back.
         databaseStorage.read { tx in
-            XCTAssertTrue(kvStore.getBool(key, defaultValue: false, transaction: tx))
+            XCTAssertTrue(kvStore.fetchValue(Bool.self, forKey: key, tx: tx) ?? false)
         }
     }
 
     func test_writeWithRollbackIfThrows_async() async {
         try? await databaseStorage.awaitableWriteWithRollbackIfThrows { tx in
-            XCTAssertFalse(kvStore.getBool(key, defaultValue: false, transaction: tx))
-            kvStore.setBool(true, key: key, transaction: tx)
+            XCTAssertFalse(kvStore.fetchValue(Bool.self, forKey: key, tx: tx) ?? false)
+            kvStore.writeValue(true, forKey: key, tx: tx)
             throw SomeError()
         }
 
         // Should have rolled back.
         databaseStorage.read { tx in
-            XCTAssertFalse(kvStore.getBool(key, defaultValue: false, transaction: tx))
+            XCTAssertFalse(kvStore.fetchValue(Bool.self, forKey: key, tx: tx) ?? false)
         }
 
         // Run it again but catch the throw this time.
         await databaseStorage.awaitableWriteWithRollbackIfThrows { tx in
             do {
-                kvStore.setBool(true, key: key, transaction: tx)
+                kvStore.writeValue(true, forKey: key, tx: tx)
                 throw SomeError()
             } catch {
                 // Suppress error
@@ -106,7 +106,7 @@ class SDSDatabaseStorageRollbackTest: SSKBaseTest {
 
         // Should NOT have rolled back.
         databaseStorage.read { tx in
-            XCTAssertTrue(kvStore.getBool(key, defaultValue: false, transaction: tx))
+            XCTAssertTrue(kvStore.fetchValue(Bool.self, forKey: key, tx: tx) ?? false)
         }
     }
 }

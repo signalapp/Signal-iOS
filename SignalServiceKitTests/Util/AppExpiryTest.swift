@@ -10,7 +10,7 @@ final class AppExpiryTest: XCTestCase {
     private var appVersion: AppVersionNumber4!
     private var buildDate: Date!
     private var db: (any DB)!
-    private var keyValueStore: KeyValueStore!
+    private var keyValueStore: NewKeyValueStore!
 
     private var appExpiry: AppExpiry!
 
@@ -26,9 +26,7 @@ final class AppExpiryTest: XCTestCase {
         appVersion = try! AppVersionNumber4(AppVersionNumber("1.2.3.4"))
         buildDate = Date()
         db = InMemoryDB()
-        keyValueStore = KeyValueStore(
-            collection: AppExpiry.keyValueCollection,
-        )
+        keyValueStore = NewKeyValueStore(collection: AppExpiry.keyValueCollection)
 
         appExpiry = AppExpiry(appVersion: appVersion, buildDate: buildDate)
     }
@@ -44,7 +42,7 @@ final class AppExpiryTest: XCTestCase {
     func testWarmCachesWithInvalidDataInDatabase() throws {
         let data = Data([1, 2, 3])
         db.write { tx in
-            keyValueStore.setData(data, key: AppExpiry.keyValueKey, transaction: tx)
+            keyValueStore.writeValue(data, forKey: AppExpiry.keyValueKey, tx: tx)
         }
 
         db.read { self.appExpiry.warmCaches(with: $0) }
@@ -61,7 +59,7 @@ final class AppExpiryTest: XCTestCase {
     func testWarmCachesIgnoresPersistedValueWithDifferentVersion() {
         let savedJson = #"{"appVersion":"6.5.4.3","mode":"immediately"}"#.data(using: .utf8)!
         db.write { tx in
-            keyValueStore.setData(savedJson, key: AppExpiry.keyValueKey, transaction: tx)
+            keyValueStore.writeValue(savedJson, forKey: AppExpiry.keyValueKey, tx: tx)
         }
 
         db.read { self.appExpiry.warmCaches(with: $0) }
@@ -72,7 +70,7 @@ final class AppExpiryTest: XCTestCase {
     func testWarmCachesIgnoresPersistedValueWithOldKeyName() throws {
         let savedJson = #"{"version4":"6.5.4.3","mode":"immediately"}"#.data(using: .utf8)!
         db.write { tx in
-            keyValueStore.setData(savedJson, key: AppExpiry.keyValueKey, transaction: tx)
+            keyValueStore.writeValue(savedJson, forKey: AppExpiry.keyValueKey, tx: tx)
         }
 
         db.read { self.appExpiry.warmCaches(with: $0) }
@@ -86,7 +84,7 @@ final class AppExpiryTest: XCTestCase {
             "mode": "default",
         ])
         db.write { tx in
-            keyValueStore.setData(savedJson, key: AppExpiry.keyValueKey, transaction: tx)
+            keyValueStore.writeValue(savedJson, forKey: AppExpiry.keyValueKey, tx: tx)
         }
 
         db.read { self.appExpiry.warmCaches(with: $0) }
@@ -100,7 +98,7 @@ final class AppExpiryTest: XCTestCase {
             "mode": "immediately",
         ])
         db.write { tx in
-            keyValueStore.setData(savedJson, key: AppExpiry.keyValueKey, transaction: tx)
+            keyValueStore.writeValue(savedJson, forKey: AppExpiry.keyValueKey, tx: tx)
         }
 
         db.read { self.appExpiry.warmCaches(with: $0) }
@@ -119,7 +117,7 @@ final class AppExpiryTest: XCTestCase {
         }
         """.data(using: .utf8)!
         db.write { tx in
-            keyValueStore.setData(savedJson, key: AppExpiry.keyValueKey, transaction: tx)
+            keyValueStore.writeValue(savedJson, forKey: AppExpiry.keyValueKey, tx: tx)
         }
 
         db.read { self.appExpiry.warmCaches(with: $0) }
