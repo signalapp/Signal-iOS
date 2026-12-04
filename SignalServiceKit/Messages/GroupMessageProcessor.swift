@@ -14,10 +14,7 @@ private struct IncomingGroupsV2MessageJobInfo {
     let groupContextInfo: GroupV2ContextInfo
 
     var sourceAci: Aci? {
-        return Aci.parseFrom(
-            serviceIdBinary: envelope.sourceServiceIDBinary,
-            serviceIdString: envelope.sourceServiceID,
-        )
+        return try? envelope.sourceServiceIDBinary.map({ try Aci.parseFrom(serviceIdBinary: $0) })
     }
 }
 

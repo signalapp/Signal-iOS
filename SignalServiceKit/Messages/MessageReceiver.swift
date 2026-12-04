@@ -407,10 +407,7 @@ public final class MessageReceiver {
                             tx: tx,
                         )
                     } else {
-                        let serviceId = ServiceId.parseFrom(
-                            serviceIdBinary: sent.destinationServiceIDBinary,
-                            serviceIdString: sent.destinationServiceID,
-                        )
+                        let serviceId = try? sent.destinationServiceIDBinary.map({ try ServiceId.parseFrom(serviceIdBinary: $0) })
                         // If we observe a linked device sending our profile key to another user,
                         // we can infer that that user belongs in our profile whitelist.
                         let destinationAddress = SignalServiceAddress(
@@ -447,10 +444,7 @@ public final class MessageReceiver {
                     case .success, .invalidReaction:
                         break
                     case .associatedMessageMissing:
-                        let messageAuthor = Aci.parseFrom(
-                            serviceIdBinary: reaction.targetAuthorAciBinary,
-                            serviceIdString: reaction.targetAuthorAci,
-                        )
+                        let messageAuthor = try? reaction.targetAuthorAciBinary.map({ try Aci.parseFrom(serviceIdBinary: $0) })
                         SSKEnvironment.shared.earlyMessageManagerRef.recordEarlyEnvelope(
                             envelope,
                             plainTextData: request.plaintextData,
@@ -683,10 +677,7 @@ public final class MessageReceiver {
                 tx: tx,
             )
             for readReceiptProto in earlyReceipts {
-                let messageAuthor = Aci.parseFrom(
-                    serviceIdBinary: readReceiptProto.senderAciBinary,
-                    serviceIdString: readReceiptProto.senderAci,
-                )
+                let messageAuthor = try? readReceiptProto.senderAciBinary.map({ try Aci.parseFrom(serviceIdBinary: $0) })
                 SSKEnvironment.shared.earlyMessageManagerRef.recordEarlyReadReceiptFromLinkedDevice(
                     timestamp: decryptedEnvelope.timestamp,
                     associatedMessageTimestamp: readReceiptProto.timestamp,
@@ -701,10 +692,7 @@ public final class MessageReceiver {
                 tx: tx,
             )
             for viewedReceiptProto in earlyReceipts {
-                let messageAuthor = Aci.parseFrom(
-                    serviceIdBinary: viewedReceiptProto.senderAciBinary,
-                    serviceIdString: viewedReceiptProto.senderAci,
-                )
+                let messageAuthor = try? viewedReceiptProto.senderAciBinary.map({ try Aci.parseFrom(serviceIdBinary: $0) })
                 SSKEnvironment.shared.earlyMessageManagerRef.recordEarlyViewedReceiptFromLinkedDevice(
                     timestamp: decryptedEnvelope.timestamp,
                     associatedMessageTimestamp: viewedReceiptProto.timestamp,
@@ -773,12 +761,6 @@ public final class MessageReceiver {
                     return
                 }
                 updatedPni = Pni(fromUUID: _updatedPni)
-            } else if let updatedPniString = envelope.updatedPni {
-                guard let _updatedPni = Pni.parseFrom(pniString: updatedPniString) else {
-                    owsFailDebug("Couldn't parse updated PNI")
-                    return
-                }
-                updatedPni = _updatedPni
             } else {
                 owsFailDebug("Can't change number without PNI")
                 return
@@ -968,18 +950,10 @@ public final class MessageReceiver {
                 }
                 blockedAcis[aci] = BlockedTimestamp(clamping: blockedAci.timestamp)
             }
-        } else if !blocked.acisBinary.isEmpty {
+        } else {
             for aciBinary in blocked.acisBinary {
                 guard let aci = try? Aci.parseFrom(serviceIdBinary: aciBinary) else {
                     owsFailDebug("Blocked ACI binary was nil")
-                    continue
-                }
-                blockedAcis[aci] = .unspecified
-            }
-        } else {
-            for aciString in blocked.acis {
-                guard let aci = Aci.parseFrom(aciString: aciString) else {
-                    owsFailDebug("Blocked ACI was nil.")
                     continue
                 }
                 blockedAcis[aci] = .unspecified
@@ -1207,10 +1181,7 @@ public final class MessageReceiver {
                     wasReceivedByUD: request.wasReceivedByUD,
                     serverDeliveryTimestamp: request.serverDeliveryTimestamp,
                     associatedMessageTimestamp: reaction.timestamp,
-                    associatedMessageAuthor: Aci.parseFrom(
-                        serviceIdBinary: reaction.targetAuthorAciBinary,
-                        serviceIdString: reaction.targetAuthorAci,
-                    ),
+                    associatedMessageAuthor: try? reaction.targetAuthorAciBinary.map({ try Aci.parseFrom(serviceIdBinary: $0) }),
                     transaction: tx,
                 )
             }
@@ -1462,7 +1433,7 @@ public final class MessageReceiver {
         if
             let storyContext = dataMessage.storyContext,
             storyContext.hasSentTimestamp,
-            storyContext.hasAuthorAci || storyContext.hasAuthorAciBinary
+            storyContext.hasAuthorAciBinary
         {
             guard Timestamp.isValid(storyContext.sentTimestamp) else {
                 Logger.warn("Discarding story reply with too-large storyTimestamp.")
@@ -1470,7 +1441,7 @@ public final class MessageReceiver {
             }
 
             storyTimestamp = storyContext.sentTimestamp
-            storyAuthorAci = Aci.parseFrom(serviceIdBinary: storyContext.authorAciBinary, serviceIdString: storyContext.authorAci)
+            storyAuthorAci = try? storyContext.authorAciBinary.map({ try Aci.parseFrom(serviceIdBinary: $0) })
             Logger.info("Processing storyContext for message w/ts \(envelope.timestamp), storyTimestamp: \(String(describing: storyTimestamp)), authorAci: \(String(describing: storyAuthorAci))")
             guard let storyAuthorAci else {
                 Logger.warn("Discarding story reply with invalid ACI.")
@@ -2427,10 +2398,7 @@ public final class MessageReceiver {
 
 extension SSKProtoEnvelope {
     var formattedAddress: String {
-        let serviceId = ServiceId.parseFrom(
-            serviceIdBinary: self.sourceServiceIDBinary,
-            serviceIdString: self.sourceServiceID,
-        )
+        let serviceId = try? self.sourceServiceIDBinary.map({ try ServiceId.parseFrom(serviceIdBinary: $0) })
         return "\(serviceId as Optional).\(sourceDevice)"
     }
 }

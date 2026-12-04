@@ -42,10 +42,7 @@ class ContactsInputStream {
             _ = try inputStream.decodeData(count: Int(contactDetails.avatar.length))
         }
 
-        let aci = Aci.parseFrom(
-            serviceIdBinary: contactDetails.hasAciBinary ? contactDetails.aciBinary : nil,
-            serviceIdString: contactDetails.hasAci ? contactDetails.aci : nil,
-        )
+        let aci = contactDetails.hasAciBinary ? (try? Aci.parseFrom(serviceIdBinary: contactDetails.aciBinary)) : nil
         let phoneNumber = E164.expectNilOrValid(stringValue: contactDetails.hasContactE164 ? contactDetails.contactE164 : nil)
 
         return ContactDetails(

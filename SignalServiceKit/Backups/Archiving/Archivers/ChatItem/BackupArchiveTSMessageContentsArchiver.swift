@@ -522,12 +522,7 @@ class BackupArchiveTSMessageContentsArchiver {
             bodyRange.start = bodyRangeParam.start
             bodyRange.length = bodyRangeParam.length
 
-            if
-                let mentionAci = Aci.parseFrom(
-                    serviceIdBinary: bodyRangeParam.mentionAciBinary,
-                    serviceIdString: bodyRangeParam.mentionAci,
-                )
-            {
+            if let mentionAci = try? bodyRangeParam.mentionAciBinary.map({ try Aci.parseFrom(serviceIdBinary: $0) }) {
                 bodyRange.associatedValue = .mentionAci(
                     mentionAci.serviceIdBinary,
                 )

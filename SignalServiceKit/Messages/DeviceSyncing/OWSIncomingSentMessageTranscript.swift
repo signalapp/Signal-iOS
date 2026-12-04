@@ -47,11 +47,8 @@ public class OWSIncomingSentMessageTranscript: SentMessageTranscript {
 
             groupId = contextInfo.groupId
             recipientAddress = nil
-        } else if sentProto.hasDestinationServiceID || sentProto.hasDestinationServiceIDBinary || sentProto.destinationE164 != nil {
-            let serviceId = ServiceId.parseFrom(
-                serviceIdBinary: sentProto.destinationServiceIDBinary,
-                serviceIdString: sentProto.destinationServiceID,
-            )
+        } else if sentProto.hasDestinationServiceIDBinary || sentProto.destinationE164 != nil {
+            let serviceId = try? sentProto.destinationServiceIDBinary.map({ try ServiceId.parseFrom(serviceIdBinary: $0) })
             let destinationAddress = SignalServiceAddress(
                 serviceId: serviceId,
                 legacyPhoneNumber: sentProto.destinationE164?.nilIfEmpty,
@@ -153,10 +150,7 @@ public class OWSIncomingSentMessageTranscript: SentMessageTranscript {
         var recipientStates = [SignalServiceAddress: TSOutgoingMessageRecipientState]()
         for statusProto in sentProto.unidentifiedStatus {
             guard
-                let serviceId = ServiceId.parseFrom(
-                    serviceIdBinary: statusProto.destinationServiceIDBinary,
-                    serviceIdString: statusProto.destinationServiceID,
-                ),
+                let serviceId = try? statusProto.destinationServiceIDBinary.map({ try ServiceId.parseFrom(serviceIdBinary: $0) }),
                 statusProto.hasUnidentified
             else {
                 owsFailDebug("Delivery status proto is missing value.")
@@ -323,10 +317,10 @@ public class OWSIncomingSentMessageTranscript: SentMessageTranscript {
         if
             let storyContext = dataMessage.storyContext,
             storyContext.hasSentTimestamp,
-            storyContext.hasAuthorAci || storyContext.hasAuthorAciBinary
+            storyContext.hasAuthorAciBinary
         {
             storyTimestamp = storyContext.sentTimestamp
-            storyAuthorAci = Aci.parseFrom(serviceIdBinary: storyContext.authorAciBinary, serviceIdString: storyContext.authorAci)
+            storyAuthorAci = try? storyContext.authorAciBinary.map({ try Aci.parseFrom(serviceIdBinary: $0) })
             guard storyAuthorAci != nil else {
                 owsFailDebug("Couldn't parse story author")
                 return nil

@@ -335,12 +335,7 @@ public class SyncManagerImpl: SyncManager {
                     .fetchThread(forGroupId: groupId, tx: transaction)
                     .map({ .groupThread($0) })
             }
-            if
-                let threadAci = Aci.parseFrom(
-                    serviceIdBinary: syncMessage.threadAciBinary,
-                    serviceIdString: syncMessage.threadAci,
-                )
-            {
+            if let threadAci = try? syncMessage.threadAciBinary.map({ try Aci.parseFrom(serviceIdBinary: $0) }) {
                 return TSContactThread
                     .getWithContactAddress(SignalServiceAddress(threadAci), transaction: transaction)
                     .map({ .contactThread(threadAci, $0) })

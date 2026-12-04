@@ -98,7 +98,7 @@ public final class MessageBodyRanges: NSObject, NSCopying, NSSecureCoding {
                 continue
             }
             let range = NSRange(location: location, length: length)
-            if let mentionAci = Aci.parseFrom(serviceIdBinary: proto.mentionAciBinary, serviceIdString: proto.mentionAci) {
+            if let mentionAci = try? proto.mentionAciBinary.map({ try Aci.parseFrom(serviceIdBinary: $0) }) {
                 mentions.append(NSRangedValue(mentionAci, range: range))
             } else if
                 let protoStyle = proto.style,

@@ -819,7 +819,7 @@ public class OWSIdentityManagerImpl: OWSIdentityManager {
     // MARK: - Verified
 
     public func processIncomingVerifiedProto(_ verified: SSKProtoVerified, tx: DBWriteTransaction) throws {
-        guard let aci = Aci.parseFrom(serviceIdBinary: verified.destinationAciBinary, serviceIdString: verified.destinationAci) else {
+        guard let aci = try? verified.destinationAciBinary.map({ try Aci.parseFrom(serviceIdBinary: $0) }) else {
             return owsFailDebug("Verification state sync message missing destination.")
         }
         Logger.info("Received verification state message for \(aci)")

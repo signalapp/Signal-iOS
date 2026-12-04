@@ -623,7 +623,7 @@ class OWSMessageDecrypter {
             updatedEnvelope: try envelopeBuilder.build(),
             sourceAci: decryptResult.senderAci,
             sourceDeviceId: decryptResult.senderDeviceId,
-            wasReceivedByUD: !(validatedEnvelope.envelope.hasSourceServiceID || validatedEnvelope.envelope.hasSourceServiceIDBinary),
+            wasReceivedByUD: !validatedEnvelope.envelope.hasSourceServiceIDBinary,
             plaintextData: decryptResult.paddedPayload.withoutPadding(),
             isPlaintextCipher: decryptResult.messageType == .plaintext,
         )

@@ -291,12 +291,7 @@ public final class StoryMessage: NSObject, SDSCodableModel, Decodable {
 
         var recipientStates: [ServiceId: StoryRecipientState] = [:]
         for recipient in proto.storyMessageRecipients {
-            guard
-                let serviceId = ServiceId.parseFrom(
-                    serviceIdBinary: recipient.destinationServiceIDBinary,
-                    serviceIdString: recipient.destinationServiceID,
-                )
-            else {
+            guard let serviceId = try? recipient.destinationServiceIDBinary.map({ try ServiceId.parseFrom(serviceIdBinary: $0) }) else {
                 throw OWSAssertionError("Invalid ServiceId on story recipient")
             }
 
@@ -624,12 +619,7 @@ public final class StoryMessage: NSObject, SDSCodableModel, Decodable {
             var newRecipientStates = [ServiceId: StoryRecipientState]()
 
             for recipient in recipients {
-                guard
-                    let serviceId = ServiceId.parseFrom(
-                        serviceIdBinary: recipient.destinationServiceIDBinary,
-                        serviceIdString: recipient.destinationServiceID,
-                    )
-                else {
+                guard let serviceId = try? recipient.destinationServiceIDBinary.map({ try ServiceId.parseFrom(serviceIdBinary: $0) }) else {
                     owsFailDebug("Missing UUID for story recipient")
                     continue
                 }

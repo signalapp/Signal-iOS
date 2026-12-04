@@ -52,12 +52,7 @@ struct AddressableMessage {
             return nil
         }
 
-        if
-            let authorAci = ServiceId.parseFrom(
-                serviceIdBinary: proto.authorServiceIDBinary,
-                serviceIdString: proto.authorServiceID,
-            ) as? Aci
-        {
+        if let authorAci = try? proto.authorServiceIDBinary.map({ try Aci.parseFrom(serviceIdBinary: $0) }) {
             author = .aci(authorAci)
         } else if let authorE164 = E164(proto.authorE164) {
             author = .e164(authorE164)
@@ -87,12 +82,7 @@ enum ConversationIdentifier {
     case groupIdentifier(GroupIdentifier)
 
     init?(proto: SSKProtoConversationIdentifier) {
-        if
-            let serviceId = ServiceId.parseFrom(
-                serviceIdBinary: proto.threadServiceIDBinary,
-                serviceIdString: proto.threadServiceID,
-            )
-        {
+        if let serviceId = try? proto.threadServiceIDBinary.map({ try ServiceId.parseFrom(serviceIdBinary: $0) }) {
             self = .serviceId(serviceId)
         } else if let e164 = E164(proto.threadE164) {
             self = .e164(e164)

@@ -92,12 +92,7 @@ public struct QuotedReplyManager {
             throw OWSAssertionError("Quoted message invalid timestamp! \(timestamp)")
         }
 
-        guard
-            let quoteAuthor = Aci.parseFrom(
-                serviceIdBinary: quoteProto.authorAciBinary,
-                serviceIdString: quoteProto.authorAci,
-            )
-        else {
+        guard let quoteAuthor = try? quoteProto.authorAciBinary.map({ try Aci.parseFrom(serviceIdBinary: $0) }) else {
             throw OWSAssertionError("Quoted message missing or invalid author!")
         }
 

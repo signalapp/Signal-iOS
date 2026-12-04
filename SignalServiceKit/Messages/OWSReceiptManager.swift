@@ -511,7 +511,6 @@ public class OWSReceiptManager: NSObject {
 
     private func processReceiptsFromLinkedDevice<T>(
         _ receiptProtos: [T],
-        senderAci: KeyPath<T, String?>,
         senderAciBinary: KeyPath<T, Data?>,
         messageTimestamp: KeyPath<T, UInt64>,
         tx: DBWriteTransaction,
@@ -522,12 +521,7 @@ public class OWSReceiptManager: NSObject {
         let messageTimestamps = receiptProtos.map { $0[keyPath: messageTimestamp] }
         Logger.info("Handling \(receiptProtos.count) \(T.self)(s) w/timestamps: \(messageTimestamps)")
         for receiptProto in receiptProtos {
-            guard
-                let senderAci = Aci.parseFrom(
-                    serviceIdBinary: receiptProto[keyPath: senderAciBinary],
-                    serviceIdString: receiptProto[keyPath: senderAci],
-                )
-            else {
+            guard let senderAci = try? receiptProto[keyPath: senderAciBinary].map({ try Aci.parseFrom(serviceIdBinary: $0) }) else {
                 owsFailDebug("Missing ACI.")
                 continue
             }
@@ -582,7 +576,6 @@ public class OWSReceiptManager: NSObject {
     ) -> [SSKProtoSyncMessageRead] {
         return processReceiptsFromLinkedDevice(
             readReceiptProtos,
-            senderAci: \.senderAci,
             senderAciBinary: \.senderAciBinary,
             messageTimestamp: \.timestamp,
             tx: tx,
@@ -602,7 +595,6 @@ public class OWSReceiptManager: NSObject {
     ) -> [SSKProtoSyncMessageViewed] {
         return processReceiptsFromLinkedDevice(
             viewedReceiptProtos,
-            senderAci: \.senderAci,
             senderAciBinary: \.senderAciBinary,
             messageTimestamp: \.timestamp,
             tx: tx,

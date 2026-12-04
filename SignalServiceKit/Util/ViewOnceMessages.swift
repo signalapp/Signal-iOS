@@ -174,12 +174,7 @@ public class ViewOnceMessages: NSObject {
         envelope: SSKProtoEnvelope,
         transaction: DBWriteTransaction,
     ) -> ViewOnceSyncMessageProcessingResult {
-        guard
-            let messageSender = Aci.parseFrom(
-                serviceIdBinary: message.senderAciBinary,
-                serviceIdString: message.senderAci,
-            )
-        else {
+        guard let messageSender = try? message.senderAciBinary.map({ try Aci.parseFrom(serviceIdBinary: $0) }) else {
             owsFailDebug("Invalid messageSender.")
             return .invalidSyncMessage
         }
