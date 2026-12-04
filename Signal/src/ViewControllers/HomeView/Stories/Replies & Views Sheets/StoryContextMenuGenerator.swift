@@ -562,8 +562,8 @@ extension StoryThumbnailView.Attachment {
             return false
         case .text:
             return true
-        case .file(let attachment):
-            guard let stream = attachment.attachment.asStream() else {
+        case .file(let referencedAttachment):
+            guard let stream = referencedAttachment.attachment.asStream() else {
                 return false
             }
             return MimeTypeUtil.isSupportedVisualMediaMimeType(stream.mimeType)

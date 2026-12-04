@@ -248,26 +248,26 @@ public class BackupAttachmentUploadScheduler {
         let needsUploadThumbnail: Bool
 
         static func forAttachment(
-            _ attachment: AttachmentStream,
+            _ attachmentStream: AttachmentStream,
             currentUploadEra: String,
             remoteConfig: RemoteConfig,
         ) -> Self {
             let needsUploadFullsize = { () -> Bool in
-                if attachment.encryptedByteCount > remoteConfig.backupAttachmentMaxEncryptedBytes {
-                    Logger.info("Skipping upload of too-large attachment \(attachment.id), \(attachment.encryptedByteCount) bytes")
+                if attachmentStream.encryptedByteCount > remoteConfig.backupAttachmentMaxEncryptedBytes {
+                    Logger.info("Skipping upload of too-large attachment \(attachmentStream.id), \(attachmentStream.encryptedByteCount) bytes")
                     return false
                 }
-                if let mediaTierInfo = attachment.attachment.mediaTierInfo {
+                if let mediaTierInfo = attachmentStream.attachment.mediaTierInfo {
                     return !mediaTierInfo.isUploaded(currentUploadEra: currentUploadEra)
                 } else {
                     return true
                 }
             }()
             let needsUploadThumbnail = { () -> Bool in
-                if let thumbnailMediaTierInfo = attachment.attachment.thumbnailMediaTierInfo {
+                if let thumbnailMediaTierInfo = attachmentStream.attachment.thumbnailMediaTierInfo {
                     return !thumbnailMediaTierInfo.isUploaded(currentUploadEra: currentUploadEra)
                 } else {
-                    return AttachmentBackupThumbnail.canBeThumbnailed(attachment.attachment)
+                    return AttachmentBackupThumbnail.canBeThumbnailed(attachmentStream.attachment)
                 }
             }()
             return Self(

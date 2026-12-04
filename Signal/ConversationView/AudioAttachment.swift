@@ -104,17 +104,17 @@ public class AudioAttachment: Equatable {
 
     public var attachment: Attachment {
         switch state {
-        case .attachmentStream(let attachmentStream):
-            return attachmentStream.attachment
+        case .attachmentStream(let referencedAttachmentStream):
+            return referencedAttachmentStream.attachment
         case .attachmentPointer(let attachmentPointer, _):
             return attachmentPointer.attachment
         }
     }
 
-    public var attachmentStream: ReferencedAttachmentStream? {
+    public var referencedAttachmentStream: ReferencedAttachmentStream? {
         switch state {
-        case .attachmentStream(let attachmentStream):
-            return attachmentStream
+        case .attachmentStream(let referencedAttachmentStream):
+            return referencedAttachmentStream
         case .attachmentPointer:
             return nil
         }
@@ -148,8 +148,8 @@ public class AudioAttachment: Equatable {
 
     public var isVoiceMessage: Bool {
         let renderingFlag: AttachmentReference.RenderingFlag = switch state {
-        case .attachmentStream(let attachmentStream):
-            attachmentStream.reference.renderingFlag
+        case .attachmentStream(let referencedAttachmentStream):
+            referencedAttachmentStream.reference.renderingFlag
         case .attachmentPointer(let attachmentPointer, _):
             attachmentPointer.reference.renderingFlag
         }
@@ -159,8 +159,8 @@ public class AudioAttachment: Equatable {
 
     public var sourceFilename: String? {
         switch state {
-        case .attachmentStream(let attachmentStream):
-            return attachmentStream.reference.sourceFilename
+        case .attachmentStream(let referencedAttachmentStream):
+            return referencedAttachmentStream.reference.sourceFilename
         case .attachmentPointer(let attachmentPointer, _):
             return attachmentPointer.reference.sourceFilename
         }

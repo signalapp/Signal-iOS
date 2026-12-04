@@ -15,8 +15,8 @@ class CVComponentSticker: CVComponentBase, CVComponent, CVAccessibilityComponent
         sticker.stickerMetadata
     }
 
-    private var attachmentStream: ReferencedAttachmentStream? {
-        sticker.attachmentStream
+    private var referencedAttachmentStream: ReferencedAttachmentStream? {
+        sticker.referencedAttachmentStream
     }
 
     private var attachmentPointer: ReferencedAttachmentPointer? {
@@ -205,7 +205,7 @@ class CVComponentSticker: CVComponentBase, CVComponent, CVAccessibilityComponent
 
         guard
             let stickerMetadata,
-            attachmentStream != nil
+            referencedAttachmentStream != nil
         else {
             // Not yet downloaded.
             return false

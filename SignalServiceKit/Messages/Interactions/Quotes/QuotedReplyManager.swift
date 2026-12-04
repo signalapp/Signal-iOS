@@ -496,11 +496,11 @@ public struct QuotedReplyManager {
         if originalMessage.messageSticker != nil {
             guard
                 let originalMessageRowId = originalMessage.sqliteRowId,
-                let attachment = attachmentStore.fetchAnyReferencedAttachment(
+                let referencedAttachment = attachmentStore.fetchAnyReferencedAttachment(
                     for: .messageSticker(messageRowId: originalMessageRowId),
                     tx: tx,
                 ),
-                let stickerData = try? attachment.attachment.asStream()?.decryptedRawData()
+                let stickerData = try? referencedAttachment.attachment.asStream()?.decryptedRawData()
             else {
                 owsFailDebug("Couldn't load sticker data")
                 return nil
@@ -534,8 +534,8 @@ public struct QuotedReplyManager {
 
             return createDraftReply(content: .attachment(
                 nil,
-                attachmentRef: attachment.reference,
-                attachment: attachment.attachment,
+                attachmentRef: referencedAttachment.reference,
+                attachment: referencedAttachment.attachment,
                 thumbnailImage: UIImage(cgImage: thumbnailImage),
             ))
         }

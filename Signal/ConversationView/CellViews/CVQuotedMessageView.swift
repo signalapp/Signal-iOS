@@ -659,7 +659,7 @@ class CVQuotedMessageView: ManualStackViewWithLayer {
                 }
                 return wrapper
 
-            case .attachment(_, let attachment, let thumbnailImage), .mediaStory(_, let attachment, let thumbnailImage):
+            case .attachment(_, let referencedAttachment, let thumbnailImage), .mediaStory(_, let referencedAttachment, let thumbnailImage):
                 if let thumbnailImage {
                     quotedImageView.image = thumbnailImage
                     // We need to specify a contentMode since the size of the image
@@ -681,7 +681,7 @@ class CVQuotedMessageView: ManualStackViewWithLayer {
                         wrapper.addSubviewToCenterOnSuperviewWithDesiredSize(contentImageView)
                     }
                     return wrapper
-                } else if attachment.attachment.asStream() == nil, attachment.attachment.asAnyPointer() != nil {
+                } else if referencedAttachment.attachment.asStream() == nil, referencedAttachment.attachment.asAnyPointer() != nil {
                     let wrapper = ManualLayoutViewWithLayer(name: "thumbnailDownloadFailedWrapper")
                     wrapper.backgroundColor = UIColor(rgbHex: 0xB5B5B5)
 

@@ -291,10 +291,10 @@ struct CVComponentState: Equatable {
             }
         }
 
-        var attachmentStream: ReferencedAttachmentStream? {
+        var referencedAttachmentStream: ReferencedAttachmentStream? {
             switch self {
-            case .available(stickerMetadata: _, let attachmentStream, isUploading: _, imageMetadata: _):
-                return attachmentStream
+            case .available(stickerMetadata: _, let referencedAttachmentStream, isUploading: _, imageMetadata: _):
+                return referencedAttachmentStream
             case .invalidImage, .downloading, .skipped:
                 return nil
             }
@@ -1335,10 +1335,10 @@ private extension CVComponentState.Builder {
                 var mediaAlbumHasFailedAttachment = false
                 var mediaAlbumHasSkippedAttachment = false
                 // TODO
-                for attachment in bodyAttachments {
+                for referencedAttachment in bodyAttachments {
                     guard
-                        attachment.attachment.asStream() == nil,
-                        let pointer = attachment.attachment.asAnyPointer()
+                        referencedAttachment.attachment.asStream() == nil,
+                        let pointer = referencedAttachment.attachment.asAnyPointer()
                     else {
                         continue
                     }
@@ -1359,8 +1359,8 @@ private extension CVComponentState.Builder {
                             .paidExpiringSoon(let optimizeLocalStorage):
                             if
                                 optimizeLocalStorage,
-                                canAutoDownloadAttachment(pointer: pointer, referencedAttachment: attachment),
-                                attachment.attachment.localRelativeFilePathThumbnail != nil
+                                canAutoDownloadAttachment(pointer: pointer, referencedAttachment: referencedAttachment),
+                                referencedAttachment.attachment.localRelativeFilePathThumbnail != nil
                             {
                                 // If optimize storage is enabled, auto-downloads are enabled,
                                 // and the backup thumbnail is present, show the backup thumbnail

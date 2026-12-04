@@ -408,10 +408,10 @@ class StoryContextViewController: OWSViewController, DatabaseChangeDelegate,
     private func buildStoryItem(for message: StoryMessage, transaction: DBReadTransaction) -> StoryItem? {
         let replyCount = message.replyCount
 
-        let attachment: ReferencedAttachment?
+        let referencedAttachment: ReferencedAttachment?
         switch message.attachment {
         case .media:
-            attachment = message.id.map {
+            referencedAttachment = message.id.map {
                 return DependenciesBridge.shared.attachmentStore.fetchAnyReferencedAttachment(
                     for: .storyMessageMedia(storyMessageRowId: $0),
                     tx: transaction,
@@ -427,15 +427,15 @@ class StoryContextViewController: OWSViewController, DatabaseChangeDelegate,
             return .init(message: message, numberOfReplies: replyCount, attachment: .text(preloadedAttachment))
         }
 
-        guard let attachment else {
+        guard let referencedAttachment else {
             owsFailDebug("Missing attachment for StoryMessage with timestamp \(message.timestamp)")
             return nil
         }
-        if attachment.attachment.asStream() == nil, let attachmentPointer = attachment.attachment.asAnyPointer() {
+        if referencedAttachment.attachment.asStream() == nil, let attachmentPointer = referencedAttachment.attachment.asAnyPointer() {
             let downloadState = attachmentPointer.downloadState(tx: transaction)
             let pointer = StoryItem.Attachment.Pointer(
-                reference: attachment.reference,
-                attachment: attachmentPointer,
+                reference: referencedAttachment.reference,
+                attachmentPointer: attachmentPointer,
                 downloadState: downloadState,
             )
             return StoryItem(
@@ -443,9 +443,9 @@ class StoryContextViewController: OWSViewController, DatabaseChangeDelegate,
                 numberOfReplies: replyCount,
                 attachment: .pointer(pointer),
             )
-        } else if let attachmentStream = attachment.attachment.asStream() {
+        } else if let attachmentStream = referencedAttachment.attachment.asStream() {
             let stream = StoryItem.Attachment.Stream(
-                attachment: .init(reference: attachment.reference, attachmentStream: attachmentStream),
+                referencedAttachmentStream: .init(reference: referencedAttachment.reference, attachmentStream: attachmentStream),
             )
             return StoryItem(
                 message: message,
@@ -453,7 +453,7 @@ class StoryContextViewController: OWSViewController, DatabaseChangeDelegate,
                 attachment: .stream(stream),
             )
         } else {
-            owsFailDebug("Unexpected attachment type \(type(of: attachment))")
+            owsFailDebug("Unexpected attachment type \(type(of: referencedAttachment))")
             return nil
         }
     }
@@ -464,9 +464,9 @@ class StoryContextViewController: OWSViewController, DatabaseChangeDelegate,
                 let attachment: StoryThumbnailView.Attachment
                 switch currentItem.attachment {
                 case .pointer(let pointer):
-                    attachment = .file(.init(reference: pointer.reference, attachment: pointer.attachment.attachment))
+                    attachment = .file(.init(reference: pointer.reference, attachment: pointer.attachmentPointer.attachment))
                 case .stream(let stream):
-                    attachment = .file(stream.attachment)
+                    attachment = .file(stream.referencedAttachmentStream)
                 case .text(let textAttachment):
                     attachment = .text(textAttachment)
                 }

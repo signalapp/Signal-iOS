@@ -91,8 +91,8 @@ extension ConversationViewController {
     }
 
     func pinnedMessageData(for message: TSMessage) -> PinnedMessageBannerData? {
-        func needsThumbnail(mimeType: String, attachment: ReferencedAttachment) -> Bool {
-            if MimeTypeUtil.isSupportedDefinitelyAnimatedMimeType(mimeType) || attachment.reference.renderingFlag == .shouldLoop {
+        func needsThumbnail(mimeType: String, referencedAttachment: ReferencedAttachment) -> Bool {
+            if MimeTypeUtil.isSupportedDefinitelyAnimatedMimeType(mimeType) || referencedAttachment.reference.renderingFlag == .shouldLoop {
                 return false
             }
             return MimeTypeUtil.isSupportedImageMimeType(mimeType) || MimeTypeUtil.isSupportedVideoMimeType(mimeType)
@@ -103,7 +103,7 @@ extension ConversationViewController {
         }
 
         return DependenciesBridge.shared.db.read { tx in
-            let attachment = DependenciesBridge.shared.attachmentStore
+            let referencedAttachment = DependenciesBridge.shared.attachmentStore
                 .fetchAnyReferencedAttachment(for: .messageBodyAttachment(messageRowId: messageRowId), tx: tx)
 
             var authorAddress: SignalServiceAddress?
@@ -115,7 +115,7 @@ extension ConversationViewController {
 
             guard
                 let authorAddress,
-                let previewText = pinnedMessagePreviewText(tx, message: message, mediaAttachment: attachment)
+                let previewText = pinnedMessagePreviewText(tx, message: message, mediaAttachment: referencedAttachment)
             else {
                 return nil
             }
@@ -127,7 +127,7 @@ extension ConversationViewController {
             )
 
             var thumbnail: UIImageView?
-            if let attachment, needsThumbnail(mimeType: attachment.attachment.mimeType, attachment: attachment) {
+            if let referencedAttachment, needsThumbnail(mimeType: referencedAttachment.attachment.mimeType, referencedAttachment: referencedAttachment) {
                 thumbnail = mediaAttachmentThumbnail(messageRowId: messageRowId, tx: tx)
             }
 
@@ -139,20 +139,20 @@ extension ConversationViewController {
         }
     }
 
-    private func mediaSymbol(attachment: ReferencedAttachment?) -> NSAttributedString? {
-        guard let attachment else {
+    private func mediaSymbol(referencedAttachment: ReferencedAttachment?) -> NSAttributedString? {
+        guard let referencedAttachment else {
             return nil
         }
-        let mimeType = attachment.attachment.mimeType
+        let mimeType = referencedAttachment.attachment.mimeType
         if MimeTypeUtil.isSupportedAudioMimeType(mimeType) {
-            if attachment.reference.renderingFlag == .voiceMessage {
+            if referencedAttachment.reference.renderingFlag == .voiceMessage {
                 return SignalSymbol.audio.attributedString(
                     dynamicTypeBaseSize: 15.0,
                 )
             }
         }
 
-        if MimeTypeUtil.isSupportedDefinitelyAnimatedMimeType(mimeType) || attachment.reference.renderingFlag == .shouldLoop {
+        if MimeTypeUtil.isSupportedDefinitelyAnimatedMimeType(mimeType) || referencedAttachment.reference.renderingFlag == .shouldLoop {
             return SignalSymbol.gifRectangle.attributedString(
                 dynamicTypeBaseSize: 15.0,
             )
@@ -211,7 +211,7 @@ extension ConversationViewController {
             // Generic files are a special case because the caption should be the filename.
             let fileSymbol = SignalSymbol.file.attributedString(dynamicTypeBaseSize: 15)
             if
-                mediaSymbol(attachment: mediaAttachment) == fileSymbol,
+                mediaSymbol(referencedAttachment: mediaAttachment) == fileSymbol,
                 let fileName = mediaAttachment?.previewText(includeFileName: true, includeEmoji: false)
             {
                 return fileSymbol + " " + NSAttributedString(string: fileName)
@@ -225,7 +225,7 @@ extension ConversationViewController {
         }
 
         // Attachments
-        let attachmentIcon = mediaSymbol(attachment: mediaAttachment)
+        let attachmentIcon = mediaSymbol(referencedAttachment: mediaAttachment)
         let attachmentDescription = mediaAttachment?.previewText(includeFileName: true, includeEmoji: false)
         if let attachmentDescription = attachmentDescription?.nilIfEmpty {
             if let attachmentIcon {

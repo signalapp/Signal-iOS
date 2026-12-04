@@ -174,7 +174,7 @@ class StoryItemMediaView: UIView, VideoPlayerDelegate {
             // we don't mark pointers viewed.
             attachmentIdToMarkViewed = nil
         case .stream(let stream):
-            attachmentIdToMarkViewed = stream.attachment.attachment.id
+            attachmentIdToMarkViewed = stream.referencedAttachmentStream.attachment.id
         case .text(let preloadedTextAttachment):
             attachmentIdToMarkViewed = preloadedTextAttachment.linkPreviewAttachment?.attachment.asStream()?.id
         }
@@ -875,7 +875,7 @@ class StoryItemMediaView: UIView, VideoPlayerDelegate {
         case .stream(let stream):
             let container = UIView()
 
-            guard let thumbnailImage = stream.attachment.attachmentStream.thumbnailImageSync(quality: .small) else {
+            guard let thumbnailImage = stream.referencedAttachmentStream.attachmentStream.thumbnailImageSync(quality: .small) else {
                 owsFailDebug("Failed to generate thumbnail for attachment stream")
                 return buildContentUnavailableView()
             }
@@ -884,22 +884,22 @@ class StoryItemMediaView: UIView, VideoPlayerDelegate {
             container.addSubview(backgroundImageView)
             backgroundImageView.autoPinEdgesToSuperviewEdges()
 
-            switch stream.attachment.attachmentStream.contentType {
+            switch stream.referencedAttachmentStream.attachmentStream.contentType {
             case .video:
-                let videoView = buildVideoView(attachment: stream.attachment)
+                let videoView = buildVideoView(attachment: stream.referencedAttachmentStream)
                 container.addSubview(videoView)
                 videoView.autoPinEdgesToSuperviewEdges()
             case .image:
-                guard let imageMetadata = stream.attachment.attachmentStream.imageMetadata() else {
+                guard let imageMetadata = stream.referencedAttachmentStream.attachmentStream.imageMetadata() else {
                     owsFailDebug("Failed to get image metadata")
                     return buildContentUnavailableView()
                 }
 
                 let imageView: UIView
                 if imageMetadata.isAnimated {
-                    imageView = buildYYImageView(attachment: stream.attachment.attachmentStream)
+                    imageView = buildYYImageView(attachment: stream.referencedAttachmentStream.attachmentStream)
                 } else {
-                    imageView = buildImageView(attachment: stream.attachment.attachmentStream)
+                    imageView = buildImageView(attachment: stream.referencedAttachmentStream.attachmentStream)
                 }
                 container.addSubview(imageView)
                 imageView.autoPinEdgesToSuperviewEdges()
@@ -912,13 +912,13 @@ class StoryItemMediaView: UIView, VideoPlayerDelegate {
         case .pointer(let pointer):
             let container = UIView()
 
-            if let blurHashImageView = buildBlurHashImageViewIfAvailable(attachment: pointer.attachment.attachment) {
+            if let blurHashImageView = buildBlurHashImageViewIfAvailable(attachment: pointer.attachmentPointer.attachment) {
                 container.addSubview(blurHashImageView)
                 blurHashImageView.autoPinEdgesToSuperviewEdges()
             }
 
             let view = buildDownloadStateView(
-                for: pointer.attachment,
+                for: pointer.attachmentPointer,
                 downloadState: pointer.downloadState,
             )
             container.addSubview(view)
@@ -1074,27 +1074,27 @@ class StoryItem: Equatable {
     enum Attachment: Equatable {
         struct Pointer: Equatable {
             let reference: AttachmentReference
-            let attachment: AttachmentPointer
+            let attachmentPointer: AttachmentPointer
             let downloadState: AttachmentDownloadState
             var caption: String? { reference.storyMediaCaption?.text }
             var captionStyles: [NSRangedValue<MessageBodyRanges.CollapsedStyle>] { reference.storyMediaCaption?.collapsedStyles ?? [] }
 
             static func ==(lhs: StoryItem.Attachment.Pointer, rhs: StoryItem.Attachment.Pointer) -> Bool {
-                return lhs.attachment.id == rhs.attachment.id
+                return lhs.attachmentPointer.id == rhs.attachmentPointer.id
                     && lhs.reference.hasSameOwner(as: rhs.reference)
                     && lhs.downloadState == rhs.downloadState
             }
         }
 
         struct Stream: Equatable {
-            let attachment: ReferencedAttachmentStream
-            var isLoopingVideo: Bool { attachment.reference.renderingFlag == .shouldLoop }
-            var caption: String? { attachment.reference.storyMediaCaption?.text }
-            var captionStyles: [NSRangedValue<MessageBodyRanges.CollapsedStyle>] { attachment.reference.storyMediaCaption?.collapsedStyles ?? [] }
+            let referencedAttachmentStream: ReferencedAttachmentStream
+            var isLoopingVideo: Bool { referencedAttachmentStream.reference.renderingFlag == .shouldLoop }
+            var caption: String? { referencedAttachmentStream.reference.storyMediaCaption?.text }
+            var captionStyles: [NSRangedValue<MessageBodyRanges.CollapsedStyle>] { referencedAttachmentStream.reference.storyMediaCaption?.collapsedStyles ?? [] }
 
             static func ==(lhs: StoryItem.Attachment.Stream, rhs: StoryItem.Attachment.Stream) -> Bool {
-                return lhs.attachment.attachmentStream.id == rhs.attachment.attachmentStream.id
-                    && lhs.attachment.reference.hasSameOwner(as: rhs.attachment.reference)
+                return lhs.referencedAttachmentStream.attachmentStream.id == rhs.referencedAttachmentStream.attachmentStream.id
+                    && lhs.referencedAttachmentStream.reference.hasSameOwner(as: rhs.referencedAttachmentStream.reference)
             }
         }
 
@@ -1135,7 +1135,7 @@ class StoryItem: Equatable {
         return SSKEnvironment.shared.databaseStorageRef.write { tx in
             guard
                 case .pointer(let pointer) = attachment,
-                pointer.attachment.downloadState(tx: tx) != .enqueuedOrDownloading
+                pointer.attachmentPointer.downloadState(tx: tx) != .enqueuedOrDownloading
             else {
                 return false
             }

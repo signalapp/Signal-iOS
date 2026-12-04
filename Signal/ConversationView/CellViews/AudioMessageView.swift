@@ -25,7 +25,7 @@ class AudioMessageView: ManualStackView, CVAudioPlayerListener {
     }
 
     private var attachment: Attachment { presentation.audioAttachment.attachment }
-    private var attachmentStream: AttachmentStream? { presentation.audioAttachment.attachmentStream?.attachmentStream }
+    private var attachmentStream: AttachmentStream? { presentation.audioAttachment.referencedAttachmentStream?.attachmentStream }
     private var durationSeconds: TimeInterval? { presentation.audioAttachment.durationSeconds }
 
     private weak var audioMessageViewDelegate: AudioMessageViewDelegate?

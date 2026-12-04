@@ -105,7 +105,7 @@ class CVAudioPlayer: NSObject, AudioPlayerDelegate, CVAudioPlaybackDelegate {
     private func ensurePlayback(for audioAttachment: AudioAttachment, forAutoplay: Bool = false) -> CVAudioPlayback? {
         AssertIsOnMainThread()
 
-        guard let referencedAttachmentStream = audioAttachment.attachmentStream else {
+        guard let referencedAttachmentStream = audioAttachment.referencedAttachmentStream else {
             return nil
         }
 
@@ -190,7 +190,7 @@ class CVAudioPlayer: NSObject, AudioPlayerDelegate, CVAudioPlaybackDelegate {
             return
         }
 
-        guard let audioAttachment, audioAttachment.attachmentStream != nil else {
+        guard let audioAttachment, audioAttachment.referencedAttachmentStream != nil else {
             if audioPlayback?.playbackID == autoplayPlaybackID {
                 // Play a tone indicating the last track completed.
                 playStandardSound(.endLastTrack)

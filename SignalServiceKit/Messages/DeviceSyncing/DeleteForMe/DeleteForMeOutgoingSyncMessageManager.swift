@@ -154,11 +154,11 @@ public extension DeleteForMeOutgoingSyncMessageManager {
         var deletedAttachmentIdentifiers = [TSMessage: [Outgoing.AttachmentIdentifier]]()
 
         for (message, attachments) in deletedAttachments {
-            let attachmentIdentifiers: [Outgoing.AttachmentIdentifier] = attachments.map { attachment in
+            let attachmentIdentifiers: [Outgoing.AttachmentIdentifier] = attachments.map { referencedAttachment in
                 return Outgoing.AttachmentIdentifier(
-                    clientUuid: attachment.reference.knownIdInOwningMessage,
-                    ciphertextDigest: attachment.attachment.asStream()?.ciphertextDigest,
-                    plaintextHash: attachment.attachment.asStream()?.plaintextHash,
+                    clientUuid: referencedAttachment.reference.knownIdInOwningMessage,
+                    ciphertextDigest: referencedAttachment.attachment.asStream()?.ciphertextDigest,
+                    plaintextHash: referencedAttachment.attachment.asStream()?.plaintextHash,
                 )
             }
 

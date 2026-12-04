@@ -260,14 +260,14 @@ public class StoryManager {
             case .text:
                 unviewedDownloadedStoriesForContext += 1
             case .media:
-                guard let attachment = otherMessage.fileAttachment(tx: transaction) else {
+                guard let referencedAttachment = otherMessage.fileAttachment(tx: transaction) else {
                     owsFailDebug("Missing attachment")
                     return
                 }
-                if attachment.attachment.asStream() != nil {
+                if referencedAttachment.attachment.asStream() != nil {
                     unviewedDownloadedStoriesForContext += 1
                 } else if
-                    let pointer = attachment.attachment.asAnyPointer(),
+                    let pointer = referencedAttachment.attachment.asAnyPointer(),
                     pointer.downloadState(tx: transaction) == .enqueuedOrDownloading
                 {
                     unviewedDownloadedStoriesForContext += 1

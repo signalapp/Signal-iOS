@@ -23,7 +23,7 @@ class CVComponentAudioAttachment:
         CVAudioPlaybackID(audioAttachment: audioAttachment)
     }
 
-    private var attachmentStream: AttachmentStream? { audioAttachment.attachmentStream?.attachmentStream }
+    private var attachmentStream: AttachmentStream? { audioAttachment.referencedAttachmentStream?.attachmentStream }
     private let footerOverlay: CVComponent?
 
     init(itemModel: CVItemModel, audioAttachment: AudioAttachment, nextAudioAttachment: AudioAttachment?, footerOverlay: CVComponent?) {
@@ -200,7 +200,7 @@ class CVComponentAudioAttachment:
             return true
         }
 
-        if audioAttachment.attachmentStream != nil {
+        if audioAttachment.referencedAttachmentStream != nil {
             AppEnvironment.shared.cvAudioPlayerRef.setPlaybackRate(
                 renderItem.itemViewState.audioPlaybackRate,
                 forThreadUniqueId: renderItem.itemModel.thread.uniqueId,

@@ -146,13 +146,13 @@ public class WallpaperImageStoreImpl: WallpaperImageStore {
 
     private func loadWallpaperImage(ownerId: AttachmentReference.Owner.ID, tx: DBReadTransaction) -> UIImage? {
         guard
-            let attachment = attachmentStore.fetchAnyReferencedAttachment(
+            let referencedAttachment = attachmentStore.fetchAnyReferencedAttachment(
                 for: ownerId,
                 tx: tx,
             )
         else {
             return nil
         }
-        return try? attachment.attachment.asStream()?.decryptedImage()
+        return try? referencedAttachment.attachment.asStream()?.decryptedImage()
     }
 }

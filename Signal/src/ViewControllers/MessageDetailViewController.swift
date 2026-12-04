@@ -320,8 +320,8 @@ class MessageDetailViewController: OWSTableViewController2 {
             self.expiryLabel = expiryLabel
         }
 
-        if bodyMediaAttachments?.count == 1, let attachment = bodyMediaAttachments?.first {
-            if let sourceFilename = attachment.reference.sourceFilename {
+        if bodyMediaAttachments?.count == 1, let referencedAttachment = bodyMediaAttachments?.first {
+            if let sourceFilename = referencedAttachment.reference.sourceFilename {
                 messageStack.addArrangedSubview(Self.buildValueLabel(
                     name: OWSLocalizedString(
                         "MESSAGE_METADATA_VIEW_SOURCE_FILENAME",
@@ -333,9 +333,9 @@ class MessageDetailViewController: OWSTableViewController2 {
 
             if
                 let formattedByteCount = byteCountFormatter.string(
-                    for: attachment.attachment.asStream()?.unencryptedByteCount
-                        ?? attachment.attachment.mediaTierInfo?.unencryptedByteCount
-                        ?? attachment.attachment.latestTransitTierInfo?.unencryptedByteCount,
+                    for: referencedAttachment.attachment.asStream()?.unencryptedByteCount
+                        ?? referencedAttachment.attachment.mediaTierInfo?.unencryptedByteCount
+                        ?? referencedAttachment.attachment.latestTransitTierInfo?.unencryptedByteCount,
                 )
             {
                 messageStack.addArrangedSubview(Self.buildValueLabel(
@@ -351,7 +351,7 @@ class MessageDetailViewController: OWSTableViewController2 {
 
             if DebugFlags.messageDetailsExtraInfo {
                 if
-                    let thumbnail = AttachmentBackupThumbnail(attachment: attachment.attachment),
+                    let thumbnail = AttachmentBackupThumbnail(attachment: referencedAttachment.attachment),
                     let thumbnailSize = try? OWSFileSystem.fileSize(of: thumbnail.fileURL),
                     let formattedThumbnailByteCount = byteCountFormatter.string(for: thumbnailSize)
                 {
@@ -361,7 +361,7 @@ class MessageDetailViewController: OWSTableViewController2 {
                     ))
                 }
 
-                let mimeType = attachment.attachment.mimeType
+                let mimeType = referencedAttachment.attachment.mimeType
                 messageStack.addArrangedSubview(Self.buildValueLabel(
                     name: OWSLocalizedString(
                         "MESSAGE_METADATA_VIEW_ATTACHMENT_MIME_TYPE",

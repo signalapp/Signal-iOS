@@ -54,24 +54,24 @@ public class AttachmentViewOnceManagerImpl: AttachmentViewOnceManager {
             }
         }
 
-        let attachment = db.read { tx in
+        let referencedAttachment = db.read { tx in
             return attachmentStore.fetchAnyReferencedAttachment(
                 for: .messageBodyAttachment(messageRowId: messageRowId),
                 tx: tx,
             )
         }
-        guard let attachmentStream = attachment?.asReferencedStream else {
+        guard let referencedAttachmentStream = referencedAttachment?.asReferencedStream else {
             owsFailDebug("Viewing unavailable view once attachment")
             return nil
         }
 
         let viewOnceType: ViewOnceContent.ContentType
-        switch attachmentStream.attachmentStream.contentType {
+        switch referencedAttachmentStream.attachmentStream.contentType {
         case .file, .audio:
             owsFailDebug("Unexpected content type.")
             return nil
         case .image:
-            guard let imageMetadata = attachmentStream.attachmentStream.imageMetadata() else {
+            guard let imageMetadata = referencedAttachmentStream.attachmentStream.imageMetadata() else {
                 Logger.warn("View-once image with invalid image metadata")
                 return nil
             }
@@ -81,7 +81,7 @@ public class AttachmentViewOnceManagerImpl: AttachmentViewOnceManager {
             } else {
                 viewOnceType = .stillImage
             }
-        case .video where attachmentStream.reference.renderingFlag == .shouldLoop:
+        case .video where referencedAttachmentStream.reference.renderingFlag == .shouldLoop:
             viewOnceType = .loopingVideo
         case .video:
             viewOnceType = .video
@@ -102,7 +102,7 @@ public class AttachmentViewOnceManagerImpl: AttachmentViewOnceManager {
         //   b) the file was moved and will be cleaned up on next
         //   launch like any other temp file if it hasn't been
         //   deleted already.
-        let originalFileUrl = attachmentStream.attachmentStream.fileURL
+        let originalFileUrl = referencedAttachmentStream.attachmentStream.fileURL
         guard OWSFileSystem.fileOrFolderExists(url: originalFileUrl) else {
             owsFailDebug("Missing attachment file.")
             return nil
@@ -139,9 +139,9 @@ public class AttachmentViewOnceManagerImpl: AttachmentViewOnceManager {
             messageId: message.uniqueId,
             type: viewOnceType,
             fileUrl: tempFileUrl,
-            encryptionKey: attachmentStream.attachmentStream.attachment.encryptionKey,
-            plaintextLength: attachmentStream.attachmentStream.unencryptedByteCount,
-            mimeType: attachmentStream.attachmentStream.mimeType,
+            encryptionKey: referencedAttachmentStream.attachmentStream.attachment.encryptionKey,
+            plaintextLength: referencedAttachmentStream.attachmentStream.unencryptedByteCount,
+            mimeType: referencedAttachmentStream.attachmentStream.mimeType,
         )
     }
 }

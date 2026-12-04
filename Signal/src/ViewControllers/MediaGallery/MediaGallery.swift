@@ -520,14 +520,14 @@ class MediaGallery {
     var galleryDates: [GalleryDate] { sections.sectionDates }
 
     private func buildGalleryItem(
-        attachment: ReferencedAttachment,
+        referencedAttachment: ReferencedAttachment,
         spoilerState: SpoilerRenderState,
         transaction: DBReadTransaction,
     ) -> MediaGalleryItem? {
 
         let message: TSMessage
         let threadRowId: Int64
-        switch attachment.reference.owner {
+        switch referencedAttachment.reference.owner {
         case .message(let messageSource):
             if
                 let owningMessage = InteractionFinder.fetch(
@@ -587,7 +587,7 @@ class MediaGallery {
         } ?? []
         // Re-normalize the index in the album; albumOrder may have gaps but MediaGalleryItem.albumIndex
         // needs to have no gaps as its used to index _into_ the ordered attachments.
-        let albumOrder = attachment.reference.orderInOwningMessage
+        let albumOrder = referencedAttachment.reference.orderInOwningMessage
         let albumIndex: Int
         if let albumOrder {
             albumIndex = itemsInAlbum.firstIndex(where: { $0.orderInOwningMessage == albumOrder }) ?? 0
@@ -598,7 +598,7 @@ class MediaGallery {
         return MediaGalleryItem(
             message: message,
             sender: sender,
-            referencedAttachment: .init(reference: attachment.reference, attachment: attachment.attachment),
+            referencedAttachment: .init(reference: referencedAttachment.reference, attachment: referencedAttachment.attachment),
             albumIndex: Int(albumIndex),
             numItemsInAlbum: itemsInAlbum.count,
             spoilerState: spoilerState,
@@ -727,7 +727,7 @@ class MediaGallery {
         return SSKEnvironment.shared.databaseStorageRef.read { transaction -> MediaGalleryItem? in
             guard
                 let focusedItem = buildGalleryItem(
-                    attachment: referencedAttachment,
+                    referencedAttachment: referencedAttachment,
                     spoilerState: spoilerState,
                     transaction: transaction,
                 )
@@ -1237,7 +1237,7 @@ extension MediaGallery {
                 block(offset, attachment.reference.referenceId) {
                     guard
                         let item: MediaGalleryItem = mediaGallery.buildGalleryItem(
-                            attachment: attachment,
+                            referencedAttachment: attachment,
                             spoilerState: mediaGallery.spoilerState,
                             transaction: transaction,
                         )

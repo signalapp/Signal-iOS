@@ -118,10 +118,10 @@ public class QuotedReplyModel {
                 return nil
             case .attachmentStub(_, let stub):
                 return stub.mimeType
-            case .attachment(_, let attachment, _):
-                return attachment.attachment.mimeType
-            case .mediaStory(_, let attachment, _):
-                return attachment.attachment.mimeType
+            case .attachment(_, let referencedAttachment, _):
+                return referencedAttachment.attachment.mimeType
+            case .mediaStory(_, let referencedAttachment, _):
+                return referencedAttachment.attachment.mimeType
             case .textStory:
                 return nil
             case .expiredStory:
@@ -141,10 +141,10 @@ public class QuotedReplyModel {
                 return nil
             case .attachmentStub:
                 return nil
-            case .attachment(_, let attachment, _):
-                return attachment.attachment.asStream()?.contentType
-            case .mediaStory(_, let attachment, _):
-                return attachment.attachment.asStream()?.contentType
+            case .attachment(_, let referencedAttachment, _):
+                return referencedAttachment.attachment.asStream()?.contentType
+            case .mediaStory(_, let referencedAttachment, _):
+                return referencedAttachment.attachment.asStream()?.contentType
             case .textStory:
                 return nil
             case .expiredStory:

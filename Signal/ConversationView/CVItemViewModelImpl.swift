@@ -167,7 +167,7 @@ class CVItemViewModelImpl: CVComponentStateWrapper {
         }
         if
             let sticker = componentState.sticker,
-            sticker.attachmentStream == nil
+            sticker.referencedAttachmentStream == nil
         {
             return true
         }
@@ -290,7 +290,7 @@ extension CVComponentState {
     }
 
     var audioAttachmentStream: ReferencedAttachmentStream? {
-        audioAttachment?.attachmentStream
+        audioAttachment?.referencedAttachmentStream
     }
 
     var genericAttachmentStream: ReferencedAttachmentStream? {
@@ -327,7 +327,7 @@ extension CVComponentState {
     }
 
     var stickerAttachment: AttachmentStream? {
-        sticker?.attachmentStream?.attachmentStream
+        sticker?.referencedAttachmentStream?.attachmentStream
     }
 
     var linkPreviewModel: OWSLinkPreview? {

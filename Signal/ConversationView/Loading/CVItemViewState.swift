@@ -555,19 +555,19 @@ struct CVItemModelBuilder: CVItemBuilding {
         if
             let nextMessage = nextItem?.interaction as? TSMessage,
             let rowId = nextMessage.sqliteRowId,
-            let attachment = DependenciesBridge.shared.attachmentStore
+            let referencedAttachment = DependenciesBridge.shared.attachmentStore
                 .fetchAnyReferencedAttachment(for: .messageBodyAttachment(messageRowId: rowId), tx: transaction),
-            attachment.attachment.asStream()?.contentType.isAudio
-            ?? MimeTypeUtil.isSupportedAudioMimeType(attachment.attachment.mimeType)
+            referencedAttachment.attachment.asStream()?.contentType.isAudio
+            ?? MimeTypeUtil.isSupportedAudioMimeType(referencedAttachment.attachment.mimeType)
         {
-            if let stream = attachment.asReferencedStream {
+            if let stream = referencedAttachment.asReferencedStream {
                 itemViewState.nextAudioAttachment = AudioAttachment(
                     attachmentStream: stream,
                     owningMessage: nextMessage,
                     metadata: nil,
                     receivedAtDate: nextMessage.receivedAtDate,
                 )
-            } else if let pointer = attachment.asReferencedAnyPointer {
+            } else if let pointer = referencedAttachment.asReferencedAnyPointer {
                 itemViewState.nextAudioAttachment = AudioAttachment(
                     attachmentPointer: pointer,
                     owningMessage: nextMessage,

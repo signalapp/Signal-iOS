@@ -101,8 +101,8 @@ class CVMediaView: ManualLayoutViewWithLayer {
         AssertIsOnMainThread()
 
         switch cvAttachment {
-        case .undownloadable(let attachment):
-            configureForError(attachment: attachment.attachment)
+        case .undownloadable(let referencedAttachment):
+            configureForError(attachment: referencedAttachment.attachment)
 
         case .backupThumbnail(let thumbnail):
             configureForBackupThumbnailMedia(thumbnail.attachmentBackupThumbnail)
