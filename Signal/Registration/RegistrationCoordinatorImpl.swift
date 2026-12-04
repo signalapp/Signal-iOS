@@ -1351,6 +1351,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             case localFileBackupURLBookmarkData
             case signalLoginState
             case accountState
+            case liveAccountEntropyPool
         }
     }
 
