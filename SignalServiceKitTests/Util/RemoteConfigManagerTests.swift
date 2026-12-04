@@ -34,6 +34,15 @@ struct RemoteConfigTests {
         #expect(remoteConfig.enableGifSearch == testCase.isEnabled)
     }
 
+    /// Regression test for previous crash loop on this value.
+    @Test(arguments: ["nan", "inf", "-1", "3888000000"])
+    func invalidMessageQueueTime(rawValue: String) {
+        let remoteConfig = RemoteConfig(clockSkew: 0, valueFlags: [
+            "global.messageQueueTimeInSeconds": rawValue,
+        ])
+        #expect(remoteConfig.messageQueueTimeMs == 45 * UInt64.dayInMs)
+    }
+
     @Test
     func testHotSwapping() {
         let remoteConfig = RemoteConfig(clockSkew: 0, valueFlags: [

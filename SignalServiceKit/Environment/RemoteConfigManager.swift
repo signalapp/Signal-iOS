@@ -721,8 +721,19 @@ public class RemoteConfig {
 
     // MARK: -
 
+    /// Parses an interval (in seconds) from the server.
+    ///
+    /// We must handle these carefully because they can cause a crash loop if
+    /// we try to cast an invalid one.
+    ///
+    /// NB: The one year limit is arbitrary. It's larger than any value we expect to configure
+    /// right now and small enough to not cause a crash.
     private func interval(_ flag: ValueFlag, defaultInterval: TimeInterval) -> TimeInterval {
-        guard let intervalString: String = value(flag), let interval = TimeInterval(intervalString) else {
+        guard let intervalString: String = value(flag) else {
+            return defaultInterval
+        }
+        guard let interval = TimeInterval(intervalString), 0 <= interval, interval <= .year else {
+            Logger.warn("Ignoring invalid interval for \(flag.rawValue): \(intervalString)")
             return defaultInterval
         }
         return interval

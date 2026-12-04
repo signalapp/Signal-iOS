@@ -710,7 +710,13 @@ public class StorageServiceManagerImpl: NSObject, StorageServiceManager {
     private func cleanUpDeletedCallLinks() async {
         let callLinkStore = DependenciesBridge.shared.callLinkStore
         let db = DependenciesBridge.shared.db
-        let deletionThresholdMs = Date.ows_millisecondTimestamp() - RemoteConfig.current.messageQueueTimeMs
+        let (deletionThresholdMs, underflow) = Date.ows_millisecondTimestamp().subtractingReportingOverflow(
+            RemoteConfig.current.messageQueueTimeMs,
+        )
+        if underflow {
+            // Someone is playing games with their local clock, ignore them.
+            return
+        }
 
         let callLinkRecords = db.read { tx in
             callLinkStore.fetchWhere(adminDeletedAtTimestampMsIsLessThan: deletionThresholdMs, tx: tx)
