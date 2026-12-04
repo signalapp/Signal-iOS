@@ -120,6 +120,7 @@ class StickerKeyboard: CustomKeyboard, StickerPickerViewDelegate, UIGestureRecog
 
     func didSelectSticker(_ stickerMetadata: any StickerMetadata) {
         delegate?.stickerKeyboard(self, didSelect: stickerMetadata)
+        collapse()
     }
 
     func select(page: StickerPickerPage, bouncingSticker: StickerInfo? = nil) {
@@ -138,6 +139,7 @@ class StickerKeyboard: CustomKeyboard, StickerPickerViewDelegate, UIGestureRecog
 
     func sendSticker(_ stickerMetadata: any StickerMetadata) {
         delegate?.sendSticker(stickerMetadata)
+        collapse()
     }
 
     func queueStickerPackForSending(_ stickerPackInfo: StickerPackInfo) {
@@ -159,6 +161,13 @@ class StickerKeyboard: CustomKeyboard, StickerPickerViewDelegate, UIGestureRecog
         guard let heightBeforeContextMenu else { return }
         self.heightBeforeContextMenu = nil
         animateHeightChange(to: heightBeforeContextMenu)
+    }
+
+    private func collapse() {
+        heightBeforeContextMenu = nil
+        let minHeight = minHeight()
+        guard minHeight > 0, heightConstraint.constant > minHeight else { return }
+        animateHeightChange(to: minHeight)
     }
 
     private func animateHeightChange(to height: CGFloat) {
@@ -236,7 +245,7 @@ class StickerKeyboard: CustomKeyboard, StickerPickerViewDelegate, UIGestureRecog
         // Dragging down. Require user to be scrolled to the top before accepting the gesture.
         guard stickerPickerView.currentCollectionIsScrolledToTop else { return nil }
         if isExpanded {
-            return .collapse
+            return searchBar.isHidden ? .showSearch : .collapse
         }
         return searchBar.isHidden ? .showSearch : nil
     }

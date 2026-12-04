@@ -1006,6 +1006,10 @@ extension ConversationViewController {
         return navigationController
     }
 
+    func didCloseStickerSearch() {
+        openStickerKeyboard()
+    }
+
     // MARK: - StickerPickerDelegate
 
     func didSelectSticker(_ stickerMetadata: any StickerMetadata) {
