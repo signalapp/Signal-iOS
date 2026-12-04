@@ -520,11 +520,11 @@ class _MessageBackup_StoryManagerWrapper: _MessageBackup_StoryManagerShim {
     }
 
     func areViewReceiptsEnabled(tx: DBReadTransaction) -> Bool {
-        StoryManager.areViewReceiptsEnabled(transaction: tx)
+        StoryManager.areViewReceiptsEnabled(tx: tx)
     }
 
     func setAreViewReceiptsEnabled(value: Bool, tx: DBWriteTransaction) {
-        StoryManager.setAreViewReceiptsEnabled(value, shouldUpdateStorageService: false, transaction: tx)
+        StoryManager.setAreViewReceiptsEnabled(value, shouldUpdateStorageService: false, tx: tx)
     }
 }
 

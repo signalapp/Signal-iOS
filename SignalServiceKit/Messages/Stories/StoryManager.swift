@@ -11,7 +11,6 @@ public class StoryManager {
 
     public class func setup(appReadiness: AppReadiness) {
         cacheAreStoriesEnabled()
-        cacheAreViewReceiptsEnabled()
 
         appReadiness.runNowOrWhenAppDidBecomeReadyAsync {
             let db = DependenciesBridge.shared.db
@@ -390,24 +389,16 @@ extension StoryManager {
 extension StoryManager {
     private static let areViewReceiptsEnabledKey = "areViewReceiptsEnabledKey"
 
-    @Atomic public private(set) static var areViewReceiptsEnabled: Bool = false
-
-    public static func areViewReceiptsEnabled(transaction: DBReadTransaction) -> Bool {
-        keyValueStore.fetchValue(Bool.self, forKey: areViewReceiptsEnabledKey, tx: transaction) ?? OWSReceiptManager.areReadReceiptsEnabled(transaction: transaction)
+    public static func areViewReceiptsEnabled(tx: DBReadTransaction) -> Bool {
+        return keyValueStore.fetchValue(Bool.self, forKey: areViewReceiptsEnabledKey, tx: tx) ?? OWSReceiptManager.areReadReceiptsEnabled(transaction: tx)
     }
 
-    // TODO: should this live on OWSReceiptManager?
-    public static func setAreViewReceiptsEnabled(_ enabled: Bool, shouldUpdateStorageService: Bool = true, transaction: DBWriteTransaction) {
-        keyValueStore.writeValue(enabled, forKey: areViewReceiptsEnabledKey, tx: transaction)
-        areViewReceiptsEnabled = enabled
+    public static func setAreViewReceiptsEnabled(_ enabled: Bool, shouldUpdateStorageService: Bool = true, tx: DBWriteTransaction) {
+        keyValueStore.writeValue(enabled, forKey: areViewReceiptsEnabledKey, tx: tx)
 
         if shouldUpdateStorageService {
             SSKEnvironment.shared.storageServiceManagerRef.recordPendingLocalAccountUpdates()
         }
-    }
-
-    private static func cacheAreViewReceiptsEnabled() {
-        areViewReceiptsEnabled = SSKEnvironment.shared.databaseStorageRef.read { areViewReceiptsEnabled(transaction: $0) }
     }
 }
 

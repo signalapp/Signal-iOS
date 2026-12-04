@@ -224,7 +224,7 @@ public class OWSReceiptManager: NSObject {
             enqueueLinkedDeviceViewedReceipt(forStoryMessage: storyMessage, transaction: transaction)
             transaction.addSyncCompletion { self.scheduleProcessing() }
 
-            if StoryManager.areViewReceiptsEnabled {
+            if StoryManager.areViewReceiptsEnabled(tx: transaction) {
                 enqueueSenderViewedReceipt(forStoryMessage: storyMessage, transaction: transaction)
             }
         }
@@ -1174,7 +1174,7 @@ public class OWSReceiptManager: NSObject {
             let localAci = DependenciesBridge.shared.tsAccountManager.localIdentifiers(tx: tx)!.aci
             let storyMessage = StoryFinder.story(timestamp: sentTimestamp, author: localAci, transaction: tx)
             if let storyMessage {
-                if StoryManager.areViewReceiptsEnabled {
+                if StoryManager.areViewReceiptsEnabled(tx: tx) {
                     storyMessage.markAsViewed(
                         at: viewedTimestamp,
                         by: recipientAci,

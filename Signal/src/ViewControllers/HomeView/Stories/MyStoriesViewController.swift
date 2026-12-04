@@ -509,7 +509,9 @@ class SentStoryCell: UITableViewCell {
                 : OWSLocalizedString("STORY_SEND_FAILED", comment: "Text indicating that the story send has failed")
             subtitleLabel.text = OWSLocalizedString("STORY_SEND_FAILED_RETRY", comment: "Text indicating that you can tap to retry sending")
         case .sent:
-            if StoryManager.areViewReceiptsEnabled {
+            let databaseStorage = SSKEnvironment.shared.databaseStorageRef
+            let areViewReceiptsEnabled = databaseStorage.read { tx in StoryManager.areViewReceiptsEnabled(tx: tx) }
+            if areViewReceiptsEnabled {
                 let format = OWSLocalizedString(
                     "STORY_VIEWS_%d",
                     tableName: "PluralAware",

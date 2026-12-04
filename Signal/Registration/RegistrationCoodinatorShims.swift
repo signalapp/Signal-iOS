@@ -348,7 +348,7 @@ public class _RegistrationCoordinator_ReceiptManagerWrapper: _RegistrationCoordi
     }
 
     public func setAreStoryViewedReceiptsEnabled(_ areEnabled: Bool, _ tx: DBWriteTransaction) {
-        StoryManager.setAreViewReceiptsEnabled(areEnabled, transaction: tx)
+        StoryManager.setAreViewReceiptsEnabled(areEnabled, tx: tx)
     }
 }
 

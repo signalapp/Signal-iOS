@@ -674,7 +674,9 @@ class StoryContextViewController: OWSViewController, DatabaseChangeDelegate,
                 }
             case .outgoing:
                 var textSegments = [String]()
-                if StoryManager.areViewReceiptsEnabled {
+                let databaseStorage = SSKEnvironment.shared.databaseStorageRef
+                let areViewReceiptsEnabled = databaseStorage.read { tx in StoryManager.areViewReceiptsEnabled(tx: tx) }
+                if areViewReceiptsEnabled {
                     let format = OWSLocalizedString(
                         "STORY_VIEWS_COUNT_%d",
                         tableName: "PluralAware",
@@ -684,7 +686,7 @@ class StoryContextViewController: OWSViewController, DatabaseChangeDelegate,
                         String.localizedStringWithFormat(format, currentItem.message.remoteViewCount(in: context)),
                     )
                 }
-                if case .groupId = context, StoryManager.areViewReceiptsEnabled || currentItem.numberOfReplies > 0 {
+                if case .groupId = context, areViewReceiptsEnabled || currentItem.numberOfReplies > 0 {
                     let format = OWSLocalizedString(
                         "STORY_REPLIES_COUNT_%d",
                         tableName: "PluralAware",

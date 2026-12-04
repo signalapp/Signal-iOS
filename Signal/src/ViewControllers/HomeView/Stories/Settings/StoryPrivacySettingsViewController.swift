@@ -126,7 +126,10 @@ class StoryPrivacySettingsViewController: OWSTableViewController2, NewStoryHeade
         )
         viewReceiptsSection.add(.switch(
             withText: OWSLocalizedString("STORIES_SETTINGS_VIEW_RECEIPTS", comment: "Title for the 'view receipts' setting in stories settings"),
-            isOn: { StoryManager.areViewReceiptsEnabled },
+            isOn: {
+                let databaseStorage = SSKEnvironment.shared.databaseStorageRef
+                return databaseStorage.read { tx in StoryManager.areViewReceiptsEnabled(tx: tx) }
+            },
             actionBlock: { [weak self] uiSwitch in
                 self?.didToggleViewReceipts(uiSwitch)
             },
@@ -238,7 +241,7 @@ class StoryPrivacySettingsViewController: OWSTableViewController2, NewStoryHeade
 
     private func didToggleViewReceipts(_ sender: UISwitch) {
         SSKEnvironment.shared.databaseStorageRef.write {
-            StoryManager.setAreViewReceiptsEnabled(sender.isOn, transaction: $0)
+            StoryManager.setAreViewReceiptsEnabled(sender.isOn, tx: $0)
         }
     }
 

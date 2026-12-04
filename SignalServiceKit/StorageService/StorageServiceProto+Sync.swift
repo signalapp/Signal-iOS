@@ -1498,7 +1498,7 @@ class StorageServiceAccountRecordUpdater: StorageServiceRecordUpdater {
         let readReceiptsEnabled = OWSReceiptManager.areReadReceiptsEnabled(transaction: transaction)
         builder.setReadReceipts(readReceiptsEnabled)
 
-        let storyViewReceiptsEnabled = StoryManager.areViewReceiptsEnabled(transaction: transaction)
+        let storyViewReceiptsEnabled = StoryManager.areViewReceiptsEnabled(tx: transaction)
         builder.setStoryViewReceiptsEnabled(.init(storyViewReceiptsEnabled))
 
         let sealedSenderIndicatorsEnabled = preferences.shouldShowUnidentifiedDeliveryIndicators(transaction: transaction)
@@ -1787,10 +1787,10 @@ class StorageServiceAccountRecordUpdater: StorageServiceRecordUpdater {
             receiptManager.setAreReadReceiptsEnabled(record.readReceipts, transaction: transaction)
         }
 
-        let localViewReceiptsEnabled = StoryManager.areViewReceiptsEnabled(transaction: transaction)
+        let localViewReceiptsEnabled = StoryManager.areViewReceiptsEnabled(tx: transaction)
         if let storyViewReceiptsEnabled = record.storyViewReceiptsEnabled.boolValue {
             if storyViewReceiptsEnabled != localViewReceiptsEnabled {
-                StoryManager.setAreViewReceiptsEnabled(storyViewReceiptsEnabled, shouldUpdateStorageService: false, transaction: transaction)
+                StoryManager.setAreViewReceiptsEnabled(storyViewReceiptsEnabled, shouldUpdateStorageService: false, tx: transaction)
             }
         } else {
             needsUpdate = true
