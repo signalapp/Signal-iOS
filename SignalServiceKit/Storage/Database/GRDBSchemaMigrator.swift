@@ -386,6 +386,7 @@ public class GRDBSchemaMigrator {
         case addHiddenToStickerPack
         case migrateSomeKeyValueStores3
         case migrateSomeKeyValueStores4
+        case addLastReceivedIdentityKeyToRecipientIdentity
 
         // NOTE: Every time we add a migration id, consider
         // incrementing grdbSchemaVersionLatest.
@@ -521,7 +522,7 @@ public class GRDBSchemaMigrator {
     }
 
     public static let grdbSchemaVersionDefault: UInt = 0
-    public static let grdbSchemaVersionLatest: UInt = 174
+    public static let grdbSchemaVersionLatest: UInt = 175
 
     private class DatabaseMigratorWrapper {
         // Run with immediate (or disabled) foreign key checks so that pre-existing
@@ -6232,6 +6233,14 @@ public class GRDBSchemaMigrator {
                 try migrator.migrateDate("iOSUpgradeNagDate", tx: tx)
                 try migrator.migrateString("LastRecordedPushToken", tx: tx)
             }
+            return .success(())
+        }
+
+        migrator.registerMigration(.addLastReceivedIdentityKeyToRecipientIdentity) { tx in
+            try tx.database.alter(table: "model_OWSRecipientIdentity") {
+                $0.add(column: "lastReceivedIdentityKeyIfDifferent", .blob)
+            }
+
             return .success(())
         }
 

@@ -172,6 +172,14 @@ public class IdentityStore: IdentityKeyStore {
     public func identity(for address: ProtocolAddress, context: StoreContext) throws -> LibSignalClient.IdentityKey? {
         return try identityManager.identityKey(for: address.serviceId, tx: context.asTransaction)
     }
+
+    public func recordReceivedIdentity(
+        _ identity: IdentityKey,
+        for address: ProtocolAddress,
+        context: StoreContext,
+    ) throws {
+        identityManager.recordReceivedIdentityKey(identity, for: address.serviceId, tx: context.asTransaction)
+    }
 }
 
 extension NSNotification.Name {
@@ -410,6 +418,7 @@ public class OWSIdentityManagerImpl: OWSIdentityManager {
         }
 
         guard existingIdentity.identityKey != identityKey else {
+            noteReceivedIdentityKey(identityKey, for: serviceId, identity: &existingIdentity, tx: tx)
             return .newOrUnchanged
         }
 
@@ -436,6 +445,40 @@ public class OWSIdentityManagerImpl: OWSIdentityManager {
             storageServiceManager.recordPendingUpdates(updatedRecipientUniqueIds: [recipient.uniqueId])
         }
         return .replacedExisting
+    }
+
+    /// Called when a message is decrypted on an archived session, which may
+    /// belong to a retired identity key. Unlike `saveIdentityKey`, this never
+    /// changes the stored identity key.
+    func recordReceivedIdentityKey(
+        _ identityKey: IdentityKey,
+        for serviceId: ServiceId,
+        tx: DBWriteTransaction,
+    ) {
+        guard
+            case .success(let recipientUniqueId)? = recipientIdFinder.recipientUniqueId(for: serviceId, tx: tx),
+            var identity = OWSRecipientIdentity.fetch(recipientUniqueId: recipientUniqueId, tx: tx)
+        else {
+            return
+        }
+        noteReceivedIdentityKey(identityKey.publicKey.keyBytes, for: serviceId, identity: &identity, tx: tx)
+    }
+
+    /// Inserts a safety number change if a message was received under a
+    /// different identity key than the last one, such as a retired key on an
+    /// archived session, or the stored key again afterwards.
+    private func noteReceivedIdentityKey(
+        _ identityKey: Data,
+        for serviceId: ServiceId,
+        identity: inout OWSRecipientIdentity,
+        tx: DBWriteTransaction,
+    ) {
+        guard identity.lastReceivedIdentityKey != identityKey else {
+            return
+        }
+        Logger.info("Received under a different identity key for \(serviceId)")
+        identity.updateWith(lastReceivedIdentityKey: identityKey, tx: tx)
+        insertIdentityChangeInfoMessage(for: serviceId, wasIdentityVerified: false, tx: tx)
     }
 
     public func insertIdentityChangeInfoMessage(
@@ -501,6 +544,7 @@ public class OWSIdentityManagerImpl: OWSIdentityManager {
                 isFirstKnownKey: fromValue.isFirstKnownKey,
                 createdAt: fromValue.createdAt,
                 verificationState: fromValue.verificationState,
+                lastReceivedIdentityKey: fromValue.lastReceivedIdentityKey,
             )
             newIdentity.insert(tx: tx)
         }

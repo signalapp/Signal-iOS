@@ -483,7 +483,9 @@ public class ProfileFetcherJob {
                 self.reconcileLocalProfileIfNeeded(fetchedProfile: fetchedProfile)
             }
 
-            self.identityManager.saveIdentityKey(profile.identityKey, for: serviceId, shouldUpdateStorageService: true, tx: transaction)
+            if (try? self.identityManager.identityKey(for: serviceId, tx: transaction)) != profile.identityKey {
+                self.identityManager.saveIdentityKey(profile.identityKey, for: serviceId, shouldUpdateStorageService: true, tx: transaction)
+            }
         }
     }
 

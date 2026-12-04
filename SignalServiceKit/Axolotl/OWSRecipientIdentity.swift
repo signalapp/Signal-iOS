@@ -68,12 +68,23 @@ public struct OWSRecipientIdentity: Codable, FetchableRecord, MutablePersistable
 
     public private(set) var verificationState: OWSVerificationState
 
+    /// The identity key of the last message received from this recipient, or
+    /// `nil` if it's the same as `identityKey`.
+    private var lastReceivedIdentityKeyIfDifferent: Data?
+
+    /// The identity key of the last message received from this recipient.
+    /// Usually `identityKey`, but may be a retired key.
+    public var lastReceivedIdentityKey: Data {
+        return lastReceivedIdentityKeyIfDifferent ?? identityKey
+    }
+
     public init(
         uniqueId: String,
         identityKey: Data,
         isFirstKnownKey: Bool,
         createdAt: Date,
         verificationState: OWSVerificationState,
+        lastReceivedIdentityKey: Data? = nil,
     ) {
         self.id = nil
         self.uniqueId = uniqueId
@@ -81,6 +92,7 @@ public struct OWSRecipientIdentity: Codable, FetchableRecord, MutablePersistable
         self.isFirstKnownKey = isFirstKnownKey
         self.createdAt = createdAt
         self.verificationState = verificationState
+        self.lastReceivedIdentityKeyIfDifferent = lastReceivedIdentityKey == identityKey ? nil : lastReceivedIdentityKey
     }
 
     public enum CodingKeys: String, CodingKey, ColumnExpression {
@@ -92,6 +104,7 @@ public struct OWSRecipientIdentity: Codable, FetchableRecord, MutablePersistable
         case createdAt
         case isFirstKnownKey
         case verificationState
+        case lastReceivedIdentityKeyIfDifferent
     }
 
     public init(from decoder: any Decoder) throws {
@@ -102,6 +115,7 @@ public struct OWSRecipientIdentity: Codable, FetchableRecord, MutablePersistable
         self.createdAt = try container.decode(Date.self, forKey: .createdAt)
         self.isFirstKnownKey = try container.decode(Bool.self, forKey: .isFirstKnownKey)
         self.verificationState = OWSVerificationState(rawValue: UInt64(bitPattern: try container.decode(Int64.self, forKey: .verificationState))) ?? .noLongerVerified
+        self.lastReceivedIdentityKeyIfDifferent = try container.decodeIfPresent(Data.self, forKey: .lastReceivedIdentityKeyIfDifferent)
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -114,6 +128,7 @@ public struct OWSRecipientIdentity: Codable, FetchableRecord, MutablePersistable
         try container.encode(self.createdAt, forKey: .createdAt)
         try container.encode(self.isFirstKnownKey, forKey: .isFirstKnownKey)
         try container.encode(Int64(bitPattern: self.verificationState.rawValue), forKey: .verificationState)
+        try container.encodeIfPresent(self.lastReceivedIdentityKeyIfDifferent, forKey: .lastReceivedIdentityKeyIfDifferent)
     }
 
     public var wasIdentityVerified: Bool {
@@ -313,6 +328,7 @@ public struct OWSRecipientIdentity: Codable, FetchableRecord, MutablePersistable
         self.isFirstKnownKey = isFirstKnownKey
         self.createdAt = createdAt
         self.verificationState = verificationState
+        self.lastReceivedIdentityKeyIfDifferent = nil
         updateColumns(
             [
                 CodingKeys.identityKey.set(to: identityKey),
@@ -320,6 +336,21 @@ public struct OWSRecipientIdentity: Codable, FetchableRecord, MutablePersistable
                 CodingKeys.createdAt.set(to: createdAt.timeIntervalSince1970),
                 CodingKeys.verificationState
                     .set(to: Int64(bitPattern: verificationState.rawValue)),
+                CodingKeys.lastReceivedIdentityKeyIfDifferent.set(to: nil),
+            ],
+            tx: tx,
+        )
+    }
+
+    mutating func updateWith(
+        lastReceivedIdentityKey: Data,
+        tx: DBWriteTransaction,
+    ) {
+        let lastReceivedIdentityKeyIfDifferent = lastReceivedIdentityKey == identityKey ? nil : lastReceivedIdentityKey
+        self.lastReceivedIdentityKeyIfDifferent = lastReceivedIdentityKeyIfDifferent
+        updateColumns(
+            [
+                CodingKeys.lastReceivedIdentityKeyIfDifferent.set(to: lastReceivedIdentityKeyIfDifferent),
             ],
             tx: tx,
         )
