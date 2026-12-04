@@ -3547,18 +3547,12 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         _ signalLoginState: InMemorySignalLoginState?,
     ) {
         inMemoryState.signalLoginState = signalLoginState
-        let persistedState: PersistedSignalLoginState?
-        if let signalLoginState {
-            guard let _persistedState = signalLoginState.asPersistedState else {
-                return
-            }
-            persistedState = _persistedState
-        } else {
-            persistedState = nil
-        }
-        deps.db.write { tx in
-            updatePersistedState(tx) {
-                $0.signalLoginState = persistedState
+        let persistedSignalLoginState = signalLoginState?.asPersistedState
+        if persistedSignalLoginState != nil || self.persistedState.signalLoginState != nil {
+            deps.db.write { tx in
+                updatePersistedState(tx) {
+                    $0.signalLoginState = persistedSignalLoginState
+                }
             }
         }
     }
