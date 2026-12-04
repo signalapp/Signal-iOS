@@ -803,10 +803,13 @@ class ConversationSettingsViewController: OWSTableViewController2, BadgeCollecti
             guard !unsupportedAcis.isEmpty else {
                 return nil
             }
-            let sortedNames = SSKEnvironment.shared.contactManagerImplRef.sortedComparableNames(
+            var sortedNames = SSKEnvironment.shared.contactManagerImplRef.sortedComparableNames(
                 for: unsupportedAcis.map(SignalServiceAddress.init),
                 tx: tx,
             )
+            if let localIndex = sortedNames.firstIndex(where: { $0.address.isLocalAddress }) {
+                sortedNames.insert(sortedNames.remove(at: localIndex), at: 0)
+            }
             return GroupDataDeletionUnsupportedMembersView(members: sortedNames.map { comparableName in
                 GroupDataDeletionUnsupportedMembersView.Member(
                     name: comparableName.address.isLocalAddress ? CommonStrings.you : comparableName.displayName.resolvedValue(),
