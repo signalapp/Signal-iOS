@@ -9,9 +9,9 @@ import SignalRingRTC
 import SignalServiceKit
 import SignalUI
 
-protocol CallDrawerDelegate: AnyObject {
-    func didPresentViewController(_ viewController: UIViewController)
-    func didTapDone()
+protocol CallDrawerSheetDelegate: AnyObject {
+    func callDrawerSheet(_ callDrawerSheet: CallDrawerSheet, didPresent viewController: UIViewController)
+    func callDrawerSheetDoneTapped(_ callDrawerSheet: CallDrawerSheet)
 }
 
 // MARK: - GroupCallSheet
@@ -56,7 +56,8 @@ class CallDrawerSheet: InteractiveSheetViewController, UITableViewDelegate, Call
                 comment: "Title for a 'done' button on a sheet showing the group call members list",
             ),
         ) { [weak self] _ in
-            self?.callDrawerDelegate?.didTapDone()
+            guard let self else { return }
+            self.callDrawerSheetDelegate?.callDrawerSheetDoneTapped(self)
         })
         container.addSubview(doneButton)
         doneButton.setTitleColor(UIColor.Signal.label, for: .normal)
@@ -90,7 +91,7 @@ class CallDrawerSheet: InteractiveSheetViewController, UITableViewDelegate, Call
     private let call: SignalCall
     private let callSheetDataSource: CallDrawerSheetDataSource
 
-    private weak var callDrawerDelegate: CallDrawerDelegate?
+    private weak var callDrawerSheetDelegate: CallDrawerSheetDelegate?
 
     private var callLinkDataSource: CallLinkSheetDataSource? {
         self.callSheetDataSource as? CallLinkSheetDataSource
@@ -122,8 +123,8 @@ class CallDrawerSheet: InteractiveSheetViewController, UITableViewDelegate, Call
         callService: CallService,
         confirmationToastManager: CallControlsConfirmationToastManager,
         callControlsDelegate: CallControlsDelegate,
+        delegate: CallDrawerSheetDelegate? = nil,
         sheetPanDelegate: (any SheetPanDelegate)?,
-        callDrawerDelegate: CallDrawerDelegate? = nil,
     ) {
         self.call = call
         self.callSheetDataSource = callSheetDataSource
@@ -137,7 +138,7 @@ class CallDrawerSheet: InteractiveSheetViewController, UITableViewDelegate, Call
         super.init()
 
         self.sheetPanDelegate = sheetPanDelegate
-        self.callDrawerDelegate = callDrawerDelegate
+        self.callDrawerSheetDelegate = delegate
 
         self.overrideUserInterfaceStyle = .dark
         callSheetDataSource.addObserver(self, syncStateImmediately: true)
@@ -170,7 +171,7 @@ class CallDrawerSheet: InteractiveSheetViewController, UITableViewDelegate, Call
 
     override func present(_ viewControllerToPresent: UIViewController, animated flag: Bool, completion: (() -> Void)? = nil) {
         super.present(viewControllerToPresent, animated: flag, completion: completion)
-        self.callDrawerDelegate?.didPresentViewController(viewControllerToPresent)
+        callDrawerSheetDelegate?.callDrawerSheet(self, didPresent: viewControllerToPresent)
     }
 
     // MARK: - Table setup

@@ -474,7 +474,7 @@ class WindowManager {
 
         let callNavigationController: UINavigationController = {
             let viewController = WindowRootViewController()
-            viewController.view.backgroundColor = Theme.launchScreenBackgroundColor
+            viewController.view.backgroundColor = .Signal.background
 
             // We don't use OWSNavigationController for the call window, since
             // it adjusts the size of the nav bar to reflect the call window. We

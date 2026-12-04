@@ -10,20 +10,36 @@ import WebRTC
 
 // TODO: Add category so that button handlers can be defined where button is created.
 // TODO: Ensure buttons enabled & disabled as necessary.
-class IndividualCallViewController: OWSViewController, IndividualCallObserver {
+class IndividualCallViewController: CallViewController, IndividualCallObserver {
 
-    // MARK: - Properties
+    // MARK: Call Data
 
     let thread: TSContactThread
-    let call: SignalCall
-    let individualCall: IndividualCall
-    private var hasDismissed = false
 
-    private var isCallMinimized = false {
-        didSet {
-            scheduleBottomSheetTimeoutIfNecessary()
-        }
+    let individualCall: IndividualCall
+
+    // MARK: CallViewController
+
+    override func configureRootViewTapGestureRecognizer(_ tapGestureRecognizer: UITapGestureRecognizer) {
+        tapGestureRecognizer.require(toFail: panGesture)
     }
+
+    // MARK: Call Drawer
+
+    override func callDrawerSheetDataSource() -> any CallDrawerSheetDataSource {
+        IndividualCallSheetDataSource(
+            thread: thread,
+            call: call,
+            individualCall: individualCall,
+        )
+    }
+
+    override var callDrawerSheetMustBeVisible: Bool {
+        if super.callDrawerSheetMustBeVisible { return true }
+        return !individualCall.isRemoteVideoEnabled && !isIncomingRing
+    }
+
+    override var initialCallDrawerSheetState: CallViewController.CallDrawerSheetState { .hidden }
 
     // MARK: - Views
 
@@ -38,27 +54,6 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
     }()
 
     private var callDurationTimer: Timer?
-
-    private lazy var callControlsConfirmationToastManager = CallControlsConfirmationToastManager(
-        presentingContainerView: callControlsConfirmationToastContainerView,
-    )
-    private lazy var callControlsConfirmationToastContainerView = UIView()
-
-    private lazy var bottomSheet = CallDrawerSheet(
-        call: call,
-        callSheetDataSource: IndividualCallSheetDataSource(
-            thread: thread,
-            call: call,
-            individualCall: individualCall,
-        ),
-        callService: callService,
-        confirmationToastManager: callControlsConfirmationToastManager,
-        callControlsDelegate: self,
-        sheetPanDelegate: self,
-        callDrawerDelegate: self,
-    )
-
-    private var callService: CallService { AppEnvironment.shared.callService }
 
     /// When the local member view (which is displayed picture-in-picture) is
     /// tapped, it expands. If the frame is expanded, its enlarged frame is
@@ -198,33 +193,28 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
 
     // MARK: - Gestures
 
-    private lazy var tapGesture = UITapGestureRecognizer(target: self, action: #selector(didTouchRootView))
     private lazy var panGesture = UIPanGestureRecognizer(target: self, action: #selector(handleLocalVideoPan))
-
-    private var bottomSheetState: BottomSheetState = .hidden {
-        didSet {
-            guard oldValue != bottomSheetState else { return }
-            updateCallUI()
-        }
-    }
 
     // MARK: - Initializers
 
     init(call: SignalCall, individualCall: IndividualCall) {
-        // TODO: Eventually unify UI for group and individual calls
-        self.call = call
         self.individualCall = individualCall
-        self.thread = TSContactThread.getOrCreateThread(contactAddress: individualCall.remoteAddress)
 
-        let type = CallMemberView.MemberType.remoteInIndividual(individualCall)
-        remoteMemberView = CallMemberView(type: type)
-        localVideoView = CallMemberView(type: CallMemberView.MemberType.local)
+        thread = TSContactThread.getOrCreateThread(contactAddress: individualCall.remoteAddress)
+        remoteMemberView = CallMemberView(type: .remoteInIndividual(individualCall))
+        localVideoView = CallMemberView(type: .local)
 
-        super.init()
+        super.init(call: call)
 
-        self.localVideoView.animatableLocalMemberViewDelegate = self
+        localVideoView.animatableLocalMemberViewDelegate = self
+        localVideoView.addGestureRecognizer(panGesture)
+        panGesture.delegate = self
 
         self.callService.callServiceState.addObserver(self)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
     }
 
     deinit {
@@ -238,17 +228,18 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
         }
     }
 
-    // MARK: - View Lifecycle
+    // MARK: UIViewController
 
     @objc
     private func didBecomeActive() {
-        if self.isViewLoaded {
-            bottomSheetState = .callControls
+        if isViewLoaded {
+            callDrawerSheetStateManager.submitState(.callControls)
         }
     }
 
     override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
         super.viewWillTransition(to: size, with: coordinator)
+
         coordinator.animate(alongsideTransition: { [weak self] _ in
             self?.updateLocalVideoLayout()
         }, completion: { [weak self] _ in
@@ -261,7 +252,8 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
 
-        self.dismissBottomSheet(animated)
+        dismissCallDrawerSheet(animated: animated)
+
         callService.audioService.delegate = nil
 
         callDurationTimer?.invalidate()
@@ -272,23 +264,17 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
         super.viewWillAppear(animated)
 
         updateCallUI()
+
         if call.offerMediaType == .video {
             callService.sendInitialPhoneOrientationNotification()
         }
     }
 
-    override func loadView() {
-        view = UIView()
-        view.clipsToBounds = true
-        view.backgroundColor = UIColor.black
-        view.layoutMargins = UIEdgeInsets(top: 16, left: 20, bottom: 16, right: 20)
+    override func viewDidLoad() {
+        super.viewDidLoad()
 
         createViews()
         createViewConstraints()
-    }
-
-    override func viewDidLoad() {
-        super.viewDidLoad()
 
         self.callService.callServiceState.removeObserver(self)
 
@@ -326,20 +312,9 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
         return UIDevice.current.isIPad ? .all : .portrait
     }
 
-    override var preferredStatusBarStyle: UIStatusBarStyle {
-        return .lightContent
-    }
-
     // MARK: - Create Views
 
     private func createViews() {
-        view.isUserInteractionEnabled = true
-
-        view.addGestureRecognizer(tapGesture)
-        localVideoView.addGestureRecognizer(panGesture)
-        panGesture.delegate = self
-        tapGesture.require(toFail: panGesture)
-
         // The callee's avatar is rendered behind the blurred background.
         backgroundAvatarView.contentMode = .scaleAspectFill
         backgroundAvatarView.isUserInteractionEnabled = false
@@ -383,18 +358,7 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
 
     private var callControlsConfirmationToastContainerViewBottomConstraint: NSLayoutConstraint?
     private var callControlsConfirmationToastContainerViewBottomConstraintConstant: CGFloat {
-        return -self.bottomSheet.minimizedHeight - 16
-    }
-
-    private func presentBottomSheet(_ animated: Bool) {
-        guard bottomSheet.presentingViewController == nil else { return }
-        bottomSheet.setBottomSheetMinimizedHeight()
-        present(bottomSheet, animated: animated)
-    }
-
-    private func dismissBottomSheet(_ animated: Bool = true) {
-        guard bottomSheet.presentingViewController != nil else { return }
-        bottomSheet.dismiss(animated: animated)
+        return -(callDrawerSheet.minimizedHeight + 16)
     }
 
     private func createVideoViews() {
@@ -537,8 +501,11 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
         rect.size.width -= view.layoutMargins.left + view.layoutMargins.right
 
         let useTighterBounding: Bool
-        switch bottomSheetState {
-        case .callControls, .transitioning, .callInfo:
+        switch callDrawerSheetStateManager.sheetState {
+        case .callControls,
+             .callControlsAndOverflow,
+             .transitioning,
+             .callInfo:
             useTighterBounding = true
         case .hidden:
             useTighterBounding = false
@@ -550,7 +517,7 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
         let bottomInset = (
             !useTighterBounding
                 ? view.layoutMargins.bottom
-                : bottomSheet.minimizedHeight + 14,
+                : callDrawerSheet.minimizedHeight + 14,
         )
         rect.origin.y += topInset
         rect.size.height -= topInset + bottomInset
@@ -766,8 +733,11 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
         [.localRinging_Anticipatory, .localRinging_ReadyToAnswer].contains(individualCall.state)
     }
 
-    private func updateCallUI() {
-        assert(Thread.isMainThread)
+    override func updateCallUI(
+        viewSize: CGSize? = nil,
+        shouldAnimateViewFrames: Bool = false,
+        callDrawerSheetStateChangedFrom oldSheetState: CallDrawerSheetState? = nil,
+    ) {
         updateCallStatusLabel()
 
         // Marquee scrolling is distracting during a video call, disable it.
@@ -805,25 +775,29 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
         }
 
         let hideCallControls: Bool
-        switch (isIncomingRing, bottomSheetState) {
+        switch (isIncomingRing, callDrawerSheetStateManager.sheetState) {
         case (true, _):
             // When incoming ring, on-screen call controls should always
             // be displayed, but the bottom sheet should never.
-            dismissBottomSheet(true)
+            dismissCallDrawerSheet()
             hideCallControls = false
-        case (false, .callControls):
-            presentBottomSheet(true)
+
+        case (false, .callControls),
+             (false, .callControlsAndOverflow):
+            presentCallDrawerSheet()
             hideCallControls = false
+
         case (false, .hidden):
             if !self.individualCall.isRemoteVideoEnabled {
                 // When the remote video is enabled, call controls should
                 // be forced at all times.
-                bottomSheetState = .callControls
+                callDrawerSheetStateManager.submitState(.callControls)
                 hideCallControls = false
                 break
             }
-            dismissBottomSheet(true)
+            dismissCallDrawerSheet()
             hideCallControls = true
+
         case (false, .transitioning), (false, .callInfo):
             hideCallControls = false
         }
@@ -883,7 +857,7 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
 
         callControlsConfirmationToastContainerViewBottomConstraint?.constant = callControlsConfirmationToastContainerViewBottomConstraintConstant
 
-        scheduleBottomSheetTimeoutIfNecessary()
+        scheduleCallDrawerSheetTimeoutIfNecessary()
     }
 
     private func displayNeedPermissionErrorAndDismiss() {
@@ -922,100 +896,25 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
         updateCallStatusLabel()
     }
 
-    // MARK: - Drawer timeout
+    // MARK: CallControlsDelegate
 
-    private enum BottomSheetState {
-        case callControls
-        case transitioning
-        case callInfo
-        case hidden
+    override func didPressRing() {
+        owsFailDebug("Ring button should not be available in Call Controls for individual calls!")
     }
 
-    @objc
-    private func didTouchRootView(sender: UIGestureRecognizer) {
-        switch bottomSheetState {
-        case .callControls:
-            if bottomSheetMustBeVisible {
-                return
-            }
-            bottomSheetState = .hidden
-        case .callInfo:
-            bottomSheetState = .callControls
-            bottomSheet.minimizeHeight(animated: true)
-        case .hidden:
-            bottomSheetState = .callControls
-        case .transitioning:
-            break
-        }
+    override func didPressJoin() {
+        owsFailDebug("Join button should not be available in Call Controls for individual calls!")
     }
 
-    private var sheetTimeoutTimer: Timer?
-    private func scheduleBottomSheetTimeoutIfNecessary() {
-        let shouldAutomaticallyDismissDrawer: Bool = {
-            switch bottomSheetState {
-            case .hidden:
-                return false
-            case .callControls:
-                break
-            case .callInfo, .transitioning:
-                return false
-            }
-
-            if bottomSheetMustBeVisible {
-                return false
-            }
-
-            if isCallMinimized {
-                return false
-            }
-
-            return true
-        }()
-
-        guard shouldAutomaticallyDismissDrawer else {
-            cancelBottomSheetTimeout()
-            return
-        }
-
-        guard sheetTimeoutTimer == nil else { return }
-        sheetTimeoutTimer = .scheduledTimer(withTimeInterval: 5, repeats: false) { [weak self] _ in
-            self?.timeoutBottomSheet()
-        }
+    override func didPressHangup() {
+        dismissIfPossible(shouldDelay: false)
     }
 
-    private var bottomSheetMustBeVisible: Bool {
-        if UIAccessibility.isVoiceOverRunning {
-            return true
-        }
-        return !self.individualCall.isRemoteVideoEnabled && !self.isIncomingRing
+    override func didPressMore() {
+        owsFailDebug("More button should not be available in Call Controls for individual calls!")
     }
 
-    private func cancelBottomSheetTimeout() {
-        sheetTimeoutTimer?.invalidate()
-        sheetTimeoutTimer = nil
-    }
-
-    private func timeoutBottomSheet() {
-        self.sheetTimeoutTimer = nil
-        bottomSheetState = .hidden
-    }
-
-    private func showCallControlsIfHidden() {
-        switch bottomSheetState {
-        case .callControls:
-            break
-        case .hidden:
-            bottomSheetState = .callControls
-        case .callInfo, .transitioning:
-            break
-        }
-    }
-
-    private func showCallControlsIfTheyMustBeVisible() {
-        if bottomSheetMustBeVisible {
-            showCallControlsIfHidden()
-        }
-    }
+    // MARK: -
 
     private func didPressAnswerCall(audioOnly: Bool) {
         Logger.info("")
@@ -1050,7 +949,7 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
 
     private func _minimize() {
         isCallMinimized = true
-        cancelBottomSheetTimeout()
+        cancelCallDrawerSheetTimeout()
         AppEnvironment.shared.windowManagerRef.leaveCallView()
     }
 
@@ -1082,7 +981,7 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
         AssertIsOnMainThread()
         updateRemoteVideoTrack(remoteVideoTrack: isVideoMuted ? nil : call.remoteVideoTrack)
         showCallControlsIfTheyMustBeVisible()
-        scheduleBottomSheetTimeoutIfNecessary()
+        scheduleCallDrawerSheetTimeoutIfNecessary()
     }
 
     func individualCallRemoteSharingScreenDidChange(_ call: IndividualCall, isRemoteSharingScreen: Bool) {
@@ -1112,7 +1011,7 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
             self.remoteVideoTrack?.add(remoteVideoView)
         }
 
-        bottomSheetState = .callControls
+        callDrawerSheetStateManager.submitState(.callControls)
 
         if remoteVideoTrack != nil {
             playRemoteEnabledVideoHapticFeedback()
@@ -1138,6 +1037,8 @@ class IndividualCallViewController: OWSViewController, IndividualCallObserver {
     }
 
     // MARK: - Dismiss
+
+    private var hasDismissed = false
 
     private func dismissIfPossible(shouldDelay: Bool) {
         if hasDismissed {
@@ -1206,7 +1107,7 @@ extension IndividualCallViewController: CallViewControllerWindowReference {
 
         updateLocalVideoLayout()
 
-        bottomSheetState = .callControls
+        callDrawerSheetStateManager.submitState(.callControls)
 
         animateReturnFromPip(pipSnapshot: pipSnapshot, pipFrame: pipWindow.frame, homeViewSnapshot: homeViewSnapshot)
     }
@@ -1243,24 +1144,6 @@ extension IndividualCallViewController: CallViewControllerWindowReference {
             homeViewSnapshot.removeFromSuperview()
             pipSnapshot.removeFromSuperview()
         }
-    }
-}
-
-extension IndividualCallViewController: CallControlsDelegate {
-    func didPressRing() {
-        owsFailDebug("Ring button should not be available in Call Controls for individual calls!")
-    }
-
-    func didPressJoin() {
-        owsFailDebug("Join button should not be available in Call Controls for individual calls!")
-    }
-
-    func didPressHangup() {
-        dismissIfPossible(shouldDelay: false)
-    }
-
-    func didPressMore() {
-        owsFailDebug("More button should not be available in Call Controls for individual calls!")
     }
 }
 
@@ -1350,7 +1233,7 @@ private class PermissionErrorView: UIView {
         needPermissionLabel.numberOfLines = 0
         needPermissionLabel.lineBreakMode = .byWordWrapping
         needPermissionLabel.textAlignment = .center
-        needPermissionLabel.textColor = Theme.darkThemePrimaryColor
+        needPermissionLabel.textColor = .Signal.label
         needPermissionLabel.font = .dynamicTypeBody
 
         return needPermissionLabel
@@ -1396,44 +1279,5 @@ private class PermissionErrorView: UIView {
 
     required init(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
-    }
-}
-
-extension IndividualCallViewController: SheetPanDelegate {
-    func sheetPanDidBegin() {
-        bottomSheetState = .transitioning
-        self.callControlsConfirmationToastManager.forceDismissToast()
-    }
-
-    func sheetPanDidEnd() {
-        self.setBottomSheetStateAfterTransition()
-    }
-
-    func sheetPanDecelerationDidBegin() {
-        bottomSheetState = .transitioning
-    }
-
-    func sheetPanDecelerationDidEnd() {
-        self.setBottomSheetStateAfterTransition()
-    }
-
-    private func setBottomSheetStateAfterTransition() {
-        if bottomSheet.isPresentingCallInfo() {
-            bottomSheetState = .callInfo
-        } else if bottomSheet.isPresentingCallControls() {
-            bottomSheetState = .callControls
-        } else if bottomSheet.isCrossFading() {
-            bottomSheetState = .transitioning
-        }
-    }
-}
-
-extension IndividualCallViewController: CallDrawerDelegate {
-    func didPresentViewController(_ viewController: UIViewController) {
-    }
-
-    func didTapDone() {
-        bottomSheetState = .callControls
-        bottomSheet.minimizeHeight(animated: true)
     }
 }
