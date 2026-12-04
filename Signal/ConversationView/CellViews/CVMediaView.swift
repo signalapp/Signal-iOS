@@ -12,7 +12,7 @@ class CVMediaView: ManualLayoutViewWithLayer {
 
     private let mediaCache: CVMediaCache
     private let loopingPlaybackState: CVLoopingPlaybackState
-    let attachment: CVAttachment
+    let cvAttachment: CVAttachment
     private let interaction: TSInteraction
     private let conversationStyle: ConversationStyle
     private let maxMessageWidth: CGFloat
@@ -33,7 +33,7 @@ class CVMediaView: ManualLayoutViewWithLayer {
     init(
         mediaCache: CVMediaCache,
         loopingPlaybackState: CVLoopingPlaybackState,
-        attachment: CVAttachment,
+        cvAttachment: CVAttachment,
         interaction: TSInteraction,
         maxMessageWidth: CGFloat,
         isBorderless: Bool,
@@ -45,7 +45,7 @@ class CVMediaView: ManualLayoutViewWithLayer {
     ) {
         self.mediaCache = mediaCache
         self.loopingPlaybackState = loopingPlaybackState
-        self.attachment = attachment
+        self.cvAttachment = cvAttachment
         self.interaction = interaction
         self.maxMessageWidth = maxMessageWidth
         self.isBorderless = isBorderless
@@ -100,7 +100,7 @@ class CVMediaView: ManualLayoutViewWithLayer {
     private func createContents() {
         AssertIsOnMainThread()
 
-        switch attachment {
+        switch cvAttachment {
         case .undownloadable(let attachment):
             configureForError(attachment: attachment.attachment)
 
@@ -150,7 +150,7 @@ class CVMediaView: ManualLayoutViewWithLayer {
     private func addProgressViewIfNeeded() -> Bool {
         let direction: CVAttachmentProgressView.Direction
         switch CVAttachmentProgressView.progressType(
-            cvAttachment: attachment,
+            cvAttachment: cvAttachment,
         ) {
         case .none:
             removeProgressView()
@@ -164,11 +164,11 @@ class CVMediaView: ManualLayoutViewWithLayer {
             return false
 
         case .uploading:
-            direction = .upload(attachmentID: attachment.attachmentID)
+            direction = .upload(attachmentID: cvAttachment.attachmentID)
 
         case .downloading(let downloadState):
             direction = .download(
-                attachmentID: attachment.attachmentID,
+                attachmentID: cvAttachment.attachmentID,
                 downloadState: downloadState,
             )
         }
@@ -352,7 +352,7 @@ class CVMediaView: ManualLayoutViewWithLayer {
     }
 
     private var hasBlurHash: Bool {
-        return BlurHash.isValidBlurHash(attachment.attachment.attachment.blurHash)
+        return BlurHash.isValidBlurHash(cvAttachment.referencedAttachment.attachment.blurHash)
     }
 
     private func configureForError(attachment: Attachment) {

@@ -428,7 +428,7 @@ extension CVRootComponentHost {
         )
     }
 
-    func albumItemView(forAttachment attachment: ReferencedAttachment) -> UIView? {
+    func albumItemView(forAttachment referencedAttachment: ReferencedAttachment) -> UIView? {
         guard let renderItem else {
             owsFailDebug("Missing renderItem.")
             return nil
@@ -442,7 +442,7 @@ extension CVRootComponentHost {
             return nil
         }
         return messageComponent.albumItemView(
-            forAttachment: attachment,
+            forAttachment: referencedAttachment,
             componentView: componentView,
         )
     }

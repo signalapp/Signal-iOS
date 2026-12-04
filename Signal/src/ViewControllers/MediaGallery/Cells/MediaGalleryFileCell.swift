@@ -62,7 +62,7 @@ class MediaGalleryFileCell: MediaTileListModeCell {
             return defaultCellHeight
         }
         let genericAttachment = CVComponentState.GenericAttachment(
-            attachment: .stream(attachment, isUploading: false, imageMetadata: nil),
+            cvAttachment: .stream(attachment, isUploading: false, imageMetadata: nil),
         )
 
         let genericAttachmentViewSize = CVComponentGenericAttachment.measure(
@@ -86,7 +86,7 @@ class MediaGalleryFileCell: MediaTileListModeCell {
     private var itemModel: CVItemModel?
 
     private var genericAttachmentView: CVComponentView?
-    private var attachmentType: CVAttachment?
+    private var cvAttachment: CVAttachment?
 
     private let genericAttachmentContainerView: UIView = {
         let view = UIView.container()
@@ -157,7 +157,7 @@ class MediaGalleryFileCell: MediaTileListModeCell {
             coreState: coreState,
         )
 
-        self.attachmentType = {
+        self.cvAttachment = {
             if let stream = fileItem.referencedAttachment.asReferencedStream {
                 return .stream(stream, isUploading: false, imageMetadata: nil)
             } else if let backupPointer = fileItem.referencedAttachment.asReferencedBackupThumbnail {
@@ -168,9 +168,9 @@ class MediaGalleryFileCell: MediaTileListModeCell {
             }
             return nil
         }()
-        guard let attachmentType else { return }
+        guard let cvAttachment else { return }
 
-        let genericAttachment = CVComponentState.GenericAttachment(attachment: attachmentType)
+        let genericAttachment = CVComponentState.GenericAttachment(cvAttachment: cvAttachment)
         let component = CVComponentGenericAttachment(
             itemModel: itemModel,
             genericAttachment: genericAttachment,
@@ -233,13 +233,13 @@ class MediaGalleryFileCell: MediaTileListModeCell {
     private func handleTapGesture(_ sender: UITapGestureRecognizer) {
         guard
             let itemModel,
-            let attachmentType
+            let cvAttachment
         else {
             return
         }
         let genericAttachment = CVComponentGenericAttachment(
             itemModel: itemModel,
-            genericAttachment: .init(attachment: attachmentType),
+            genericAttachment: .init(cvAttachment: cvAttachment),
         )
 
         if

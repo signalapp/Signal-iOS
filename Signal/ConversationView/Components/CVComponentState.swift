@@ -17,14 +17,14 @@ enum CVAttachment: Equatable {
     case undownloadable(ReferencedAttachment)
 
     var contentType: Attachment.ContentType {
-        return attachment.attachment.contentType
+        return referencedAttachment.attachment.contentType
     }
 
     var attachmentID: Attachment.IDType {
-        return attachment.attachment.id
+        return referencedAttachment.attachment.id
     }
 
-    var attachment: ReferencedAttachment {
+    var referencedAttachment: ReferencedAttachment {
         switch self {
         case .stream(let stream, _, _):
             return stream
@@ -34,39 +34,6 @@ enum CVAttachment: Equatable {
             return thumbnail
         case .undownloadable(let attachment):
             return attachment
-        }
-    }
-
-    var attachmentStream: AttachmentStream? {
-        switch self {
-        case .stream(let stream, _, _):
-            return stream.attachmentStream
-        case .pointer, .backupThumbnail:
-            return nil
-        case .undownloadable:
-            return nil
-        }
-    }
-
-    var attachmentPointer: AttachmentPointer? {
-        switch self {
-        case .stream, .backupThumbnail:
-            return nil
-        case .pointer(let pointer, _):
-            return pointer.attachmentPointer
-        case .undownloadable:
-            return nil
-        }
-    }
-
-    var attachmentBackupThumbnail: AttachmentBackupThumbnail? {
-        switch self {
-        case .stream, .pointer:
-            return nil
-        case .backupThumbnail(let thumbnail):
-            return thumbnail.attachmentBackupThumbnail
-        case .undownloadable:
-            return nil
         }
     }
 
@@ -226,18 +193,24 @@ struct CVComponentState: Equatable {
     let bodyMedia: BodyMedia?
 
     struct GenericAttachment: Equatable {
-        let attachment: CVAttachment
+        let cvAttachment: CVAttachment
 
         var attachmentStream: AttachmentStream? {
-            attachment.attachmentStream
+            switch cvAttachment {
+            case .stream(let referencedAttachmentStream, isUploading: _, imageMetadata: _):
+                return referencedAttachmentStream.attachmentStream
+            case .pointer, .backupThumbnail, .undownloadable:
+                return nil
+            }
         }
 
         var attachmentPointer: AttachmentPointer? {
-            attachment.attachmentPointer
-        }
-
-        var attachmentBackupThumbnail: AttachmentBackupThumbnail? {
-            attachment.attachmentBackupThumbnail
+            switch cvAttachment {
+            case .pointer(let referencedAttachmentPointer, downloadState: _):
+                return referencedAttachmentPointer.attachmentPointer
+            case .stream, .backupThumbnail, .undownloadable:
+                return nil
+            }
         }
     }
 
@@ -1386,7 +1359,7 @@ private extension CVComponentState.Builder {
                             .paidExpiringSoon(let optimizeLocalStorage):
                             if
                                 optimizeLocalStorage,
-                                canAutoDownloadAttachment(pointer: pointer, reference: attachment),
+                                canAutoDownloadAttachment(pointer: pointer, referencedAttachment: attachment),
                                 attachment.attachment.localRelativeFilePathThumbnail != nil
                             {
                                 // If optimize storage is enabled, auto-downloads are enabled,
@@ -1437,14 +1410,14 @@ private extension CVComponentState.Builder {
         return result
     }
 
-    private func canAutoDownloadAttachment(pointer: AttachmentPointer, reference: ReferencedAttachment) -> Bool {
+    private func canAutoDownloadAttachment(pointer: AttachmentPointer, referencedAttachment: ReferencedAttachment) -> Bool {
         let mediaBandwidthPreferenceStore = DependenciesBridge.shared.mediaBandwidthPreferenceStore
         let reachabilityManager = SSKEnvironment.shared.reachabilityManagerRef
 
         let policy = AutoDownloadPolicy.build(
             context: .body,
-            mimeType: reference.attachment.mimeType,
-            renderingFlag: reference.reference.renderingFlag,
+            mimeType: referencedAttachment.attachment.mimeType,
+            renderingFlag: referencedAttachment.reference.renderingFlag,
             plaintextSize: UInt64(safeCast: pointer.unencryptedByteCount),
         )
         switch policy {
@@ -1831,7 +1804,7 @@ private extension CVComponentState.Builder {
                     owsFailDebug("Invalid attachment.")
                 }
                 mediaAlbumItems.append(CVMediaAlbumItem(
-                    attachment: cvAttachment,
+                    cvAttachment: cvAttachment,
                     attachmentStream: nil,
                     hasCaption: hasCaption,
                     mediaSize: mediaSize,
@@ -1841,7 +1814,7 @@ private extension CVComponentState.Builder {
             case .stream(let referencedAttachmentStream, isUploading: _, let imageMetadata):
                 let attachmentStream = referencedAttachmentStream.attachmentStream
                 let brokenAlbumItem = CVMediaAlbumItem(
-                    attachment: cvAttachment,
+                    cvAttachment: cvAttachment,
                     attachmentStream: nil,
                     hasCaption: hasCaption,
                     mediaSize: .zero,
@@ -1856,7 +1829,7 @@ private extension CVComponentState.Builder {
                 case .video:
                     if let mediaSizePixels = attachmentStream.mediaSizePixels {
                         mediaAlbumItems.append(CVMediaAlbumItem(
-                            attachment: cvAttachment,
+                            cvAttachment: cvAttachment,
                             attachmentStream: attachmentStream,
                             hasCaption: hasCaption,
                             mediaSize: mediaSizePixels,
@@ -1872,7 +1845,7 @@ private extension CVComponentState.Builder {
                         imageMetadata != nil
                     {
                         mediaAlbumItems.append(CVMediaAlbumItem(
-                            attachment: cvAttachment,
+                            cvAttachment: cvAttachment,
                             attachmentStream: attachmentStream,
                             hasCaption: hasCaption,
                             mediaSize: mediaSizePixels,
@@ -1894,7 +1867,7 @@ private extension CVComponentState.Builder {
                     owsFailDebug("Invalid attachment.")
                 }
                 mediaAlbumItems.append(CVMediaAlbumItem(
-                    attachment: cvAttachment,
+                    cvAttachment: cvAttachment,
                     attachmentStream: nil,
                     hasCaption: hasCaption,
                     mediaSize: mediaSize,
@@ -1909,7 +1882,7 @@ private extension CVComponentState.Builder {
                     owsFailDebug("Invalid attachment.")
                 }
                 mediaAlbumItems.append(CVMediaAlbumItem(
-                    attachment: cvAttachment,
+                    cvAttachment: cvAttachment,
                     attachmentStream: nil,
                     hasCaption: hasCaption,
                     mediaSize: mediaSize,
@@ -1935,7 +1908,7 @@ private extension CVComponentState.Builder {
                 message: message,
                 tx: transaction,
             )
-            self.genericAttachment = .init(attachment: cvAttachment)
+            self.genericAttachment = .init(cvAttachment: cvAttachment)
             return
         }
 

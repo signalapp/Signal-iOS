@@ -17,7 +17,7 @@ class CVComponentBodyMedia: CVComponentBase, CVComponent {
 
     private var areAllItemsImages: Bool {
         return items.allSatisfy {
-            switch $0.attachment.contentType {
+            switch $0.cvAttachment.contentType {
             case .image: true
             case .video, .audio, .file: false
             }
@@ -225,7 +225,7 @@ class CVComponentBodyMedia: CVComponentBase, CVComponent {
                 let pendingManualDownloadAttachments = items
                     .lazy
                     .compactMap { (item: CVMediaAlbumItem) -> ReferencedAttachment? in
-                        switch item.attachment {
+                        switch item.cvAttachment {
                         case .stream:
                             return nil
                         case .backupThumbnail:
@@ -429,7 +429,7 @@ class CVComponentBodyMedia: CVComponentBase, CVComponent {
             return true
         }
 
-        switch mediaView.attachment {
+        switch mediaView.cvAttachment {
         case .pointer(let pointer, let downloadState):
             switch downloadState {
             case .failed, .none:
@@ -441,7 +441,7 @@ class CVComponentBodyMedia: CVComponentBase, CVComponent {
             }
         case .stream(let referencedAttachmentStream, isUploading: _, imageMetadata: _):
             let itemViewModel = CVItemViewModelImpl(renderItem: renderItem)
-            if let item = items.first(where: { $0.attachment.attachment.attachment.id == referencedAttachmentStream.attachment.id }), item.isBroken {
+            if let item = items.first(where: { $0.cvAttachment.referencedAttachment.attachment.id == referencedAttachmentStream.attachment.id }), item.isBroken {
                 componentDelegate.didTapBrokenVideo()
                 return true
             }
@@ -471,7 +471,7 @@ class CVComponentBodyMedia: CVComponentBase, CVComponent {
     }
 
     func albumItemView(
-        forAttachment attachment: ReferencedAttachment,
+        forAttachment referencedAttachment: ReferencedAttachment,
         componentView: CVComponentView,
     ) -> UIView? {
         guard let componentView = componentView as? CVComponentViewBodyMedia else {
@@ -481,8 +481,8 @@ class CVComponentBodyMedia: CVComponentBase, CVComponent {
         let albumView = componentView.albumView
         guard
             let albumItemView = (albumView.itemViews.first {
-                $0.attachment.attachment.attachment.id == attachment.attachment.id
-                    && $0.attachment.attachment.reference.hasSameOwner(as: attachment.reference)
+                $0.cvAttachment.referencedAttachment.attachment.id == referencedAttachment.attachment.id
+                    && $0.cvAttachment.referencedAttachment.reference.hasSameOwner(as: referencedAttachment.reference)
             })
         else {
             assert(albumView.moreItemsView != nil)
@@ -610,7 +610,7 @@ extension CVComponentBodyMedia: CVAccessibilityComponent {
 
         let contentType: Attachment.ContentType
         let imageMetadata: ImageMetadata?
-        switch mediaItem.attachment {
+        switch mediaItem.cvAttachment {
         case .stream(let referencedAttachmentStream, isUploading: _, let _imageMetadata):
             contentType = referencedAttachmentStream.attachment.contentType
             imageMetadata = _imageMetadata

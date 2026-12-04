@@ -61,7 +61,7 @@ class CVMediaAlbumView: ManualStackViewWithLayer {
             return CVMediaView(
                 mediaCache: mediaCache,
                 loopingPlaybackState: loopingPlaybackState,
-                attachment: item.attachment,
+                cvAttachment: item.cvAttachment,
                 interaction: interaction,
                 maxMessageWidth: maxMessageWidth,
                 isBorderless: isBorderless,
@@ -621,13 +621,13 @@ class CVMediaAlbumView: ManualStackViewWithLayer {
 
 struct CVMediaAlbumItem: Equatable {
 
-    let attachment: CVAttachment
+    let cvAttachment: CVAttachment
 
     /// This property will only be set if the attachment is downloaded and valid.
     let attachmentStream: AttachmentStream?
 
     var renderingFlag: AttachmentReference.RenderingFlag {
-        attachment.attachment.reference.renderingFlag
+        cvAttachment.referencedAttachment.reference.renderingFlag
     }
 
     let hasCaption: Bool
@@ -641,7 +641,7 @@ struct CVMediaAlbumItem: Equatable {
     let threadHasPendingMessageRequest: Bool
 
     static func ==(lhs: CVMediaAlbumItem, rhs: CVMediaAlbumItem) -> Bool {
-        return lhs.attachment == rhs.attachment
+        return lhs.cvAttachment == rhs.cvAttachment
             && lhs.hasCaption == rhs.hasCaption
             && lhs.mediaSize == rhs.mediaSize
             && lhs.isBroken == rhs.isBroken

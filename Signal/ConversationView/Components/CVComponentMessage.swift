@@ -2158,7 +2158,7 @@ class CVComponentMessage: CVComponentBase, CVRootComponent {
     }
 
     func albumItemView(
-        forAttachment attachment: ReferencedAttachment,
+        forAttachment referencedAttachment: ReferencedAttachment,
         componentView: CVComponentView,
     ) -> UIView? {
         guard let componentView = componentView as? CVComponentViewMessage else {
@@ -2180,7 +2180,7 @@ class CVComponentMessage: CVComponentBase, CVRootComponent {
         }
         let bodyMediaComponentView = componentAndView.componentView
         return bodyMediaComponent.albumItemView(
-            forAttachment: attachment,
+            forAttachment: referencedAttachment,
             componentView: bodyMediaComponentView,
         )
     }

@@ -160,7 +160,7 @@ class CVItemViewModelImpl: CVComponentStateWrapper {
             return true
         }
         if
-            let genericAttachment = componentState.genericAttachment?.attachment.attachment,
+            let genericAttachment = componentState.genericAttachment?.cvAttachment.referencedAttachment,
             genericAttachment.attachment.asStream() == nil
         {
             return true
@@ -174,7 +174,7 @@ class CVItemViewModelImpl: CVComponentStateWrapper {
         guard let bodyMedia = componentState.bodyMedia else {
             return false
         }
-        return bodyMedia.items.contains(where: { $0.attachment.attachment.attachment.asStream() == nil })
+        return bodyMedia.items.contains(where: { $0.cvAttachment.referencedAttachment.attachment.asStream() == nil })
     }
 
     // MARK: - Actions
@@ -295,7 +295,7 @@ extension CVComponentState {
 
     var genericAttachmentStream: ReferencedAttachmentStream? {
         guard
-            let reference = genericAttachment?.attachment.attachment.reference,
+            let reference = genericAttachment?.cvAttachment.referencedAttachment.reference,
             let stream = genericAttachment?.attachmentStream
         else {
             return nil
@@ -311,7 +311,7 @@ extension CVComponentState {
             guard let stream = item.attachmentStream else {
                 return nil
             }
-            return .init(reference: item.attachment.attachment.reference, attachmentStream: stream)
+            return .init(reference: item.cvAttachment.referencedAttachment.reference, attachmentStream: stream)
         }
     }
 

@@ -14,10 +14,10 @@ class CVComponentGenericAttachment: CVComponentBase, CVComponent, CVAccessibilit
 
     var componentKey: CVComponentKey { .genericAttachment }
 
-    var attachmentId: Attachment.IDType { genericAttachment.attachment.attachment.attachment.id }
+    var attachmentId: Attachment.IDType { genericAttachment.cvAttachment.referencedAttachment.attachment.id }
 
     private let genericAttachment: CVComponentState.GenericAttachment
-    private var attachment: ReferencedAttachment { genericAttachment.attachment.attachment }
+    private var referencedAttachment: ReferencedAttachment { genericAttachment.cvAttachment.referencedAttachment }
     private var attachmentStream: AttachmentStream? { genericAttachment.attachmentStream }
     private var attachmentPointer: AttachmentPointer? { genericAttachment.attachmentPointer }
 
@@ -149,10 +149,10 @@ class CVComponentGenericAttachment: CVComponentBase, CVComponent, CVAccessibilit
         genericAttachment: CVComponentState.GenericAttachment,
         textColor: UIColor,
     ) -> CVLabelConfig {
-        var text: String = genericAttachment.attachment.attachment.reference.sourceFilename?.ows_stripped() ?? ""
+        var text: String = genericAttachment.cvAttachment.referencedAttachment.reference.sourceFilename?.ows_stripped() ?? ""
         if
             text.isEmpty,
-            let fileExtension = MimeTypeUtil.fileExtensionForMimeType(genericAttachment.attachment.attachment.attachment.mimeType)
+            let fileExtension = MimeTypeUtil.fileExtensionForMimeType(genericAttachment.cvAttachment.referencedAttachment.attachment.mimeType)
         {
             text = (fileExtension as NSString).localizedUppercase
         }
@@ -185,7 +185,7 @@ class CVComponentGenericAttachment: CVComponentBase, CVComponent, CVAccessibilit
                 textComponents.append(OWSFormat.localizedFileSizeString(from: UInt64(safeCast: attachmentPointer.unencryptedByteCount)))
             }
 
-            switch genericAttachment.attachment {
+            switch genericAttachment.cvAttachment {
             case .stream, .pointer(_, .enqueuedOrDownloading), .backupThumbnail, .undownloadable:
                 break
             case .pointer(_, .failed), .pointer(_, .none):
@@ -198,9 +198,6 @@ class CVComponentGenericAttachment: CVComponentBase, CVComponent, CVAccessibilit
         } else if let attachmentStream = genericAttachment.attachmentStream {
             let fileSize = attachmentStream.unencryptedByteCount
             text = OWSFormat.localizedFileSizeString(from: UInt64(safeCast: fileSize))
-        } else if let _ = genericAttachment.attachmentBackupThumbnail {
-            // TODO:[Backups]: Handle similar to attachment pointers above
-            owsFailDebug("Not implemented yet")
         } else {
             let attributedString = NSAttributedString.composed(of: [
                 NSAttributedString.with(
@@ -232,10 +229,10 @@ class CVComponentGenericAttachment: CVComponentBase, CVComponent, CVAccessibilit
     }
 
     private var fileTypeLabelConfig: CVLabelConfig {
-        let filename: String = attachment.reference.sourceFilename ?? ""
+        let filename: String = referencedAttachment.reference.sourceFilename ?? ""
         var fileExtension: String = (filename as NSString).pathExtension
         if fileExtension.isEmpty {
-            fileExtension = MimeTypeUtil.fileExtensionForMimeType(attachment.attachment.mimeType) ?? ""
+            fileExtension = MimeTypeUtil.fileExtensionForMimeType(referencedAttachment.attachment.mimeType) ?? ""
         }
         let text = (fileExtension as NSString).localizedUppercase
 
@@ -249,7 +246,7 @@ class CVComponentGenericAttachment: CVComponentBase, CVComponent, CVAccessibilit
 
     private func tryToBuildProgressView() -> UIView? {
 
-        let cvAttachment = genericAttachment.attachment
+        let cvAttachment = genericAttachment.cvAttachment
         let direction: CVAttachmentProgressView.Direction
         switch CVAttachmentProgressView.progressType(
             cvAttachment: cvAttachment,
@@ -281,7 +278,7 @@ class CVComponentGenericAttachment: CVComponentBase, CVComponent, CVAccessibilit
         genericAttachment: CVComponentState.GenericAttachment,
     ) -> Bool {
         switch CVAttachmentProgressView.progressType(
-            cvAttachment: genericAttachment.attachment,
+            cvAttachment: genericAttachment.cvAttachment,
         ) {
         case .none, .uploading:
             // We currently only show progress for downloads here.
@@ -373,7 +370,7 @@ class CVComponentGenericAttachment: CVComponentBase, CVComponent, CVAccessibilit
         renderItem: CVRenderItem,
     ) -> Bool {
 
-        switch genericAttachment.attachment {
+        switch genericAttachment.cvAttachment {
         case .stream:
             switch componentDelegate.didTapGenericAttachment(self) {
             case .handledByDelegate:
@@ -420,7 +417,7 @@ class CVComponentGenericAttachment: CVComponentBase, CVComponent, CVAccessibilit
             return nil
         }
 
-        let sourceFilename = genericAttachment.attachment.attachment.reference.sourceFilename
+        let sourceFilename = genericAttachment.cvAttachment.referencedAttachment.reference.sourceFilename
         guard let url = try? attachmentStream.makeDecryptedCopy(filename: sourceFilename) else {
             return nil
         }
@@ -448,7 +445,7 @@ class CVComponentGenericAttachment: CVComponentBase, CVComponent, CVAccessibilit
     }
 
     func showShareUI(from view: UIView) {
-        guard let attachmentStream = (try? [genericAttachment.attachment.attachment.asReferencedStream].compacted().asShareableAttachments())?.first else {
+        guard let attachmentStream = (try? [genericAttachment.cvAttachment.referencedAttachment.asReferencedStream].compacted().asShareableAttachments())?.first else {
             owsFailDebug("should not show the share UI unless there's a downloaded attachment")
             return
         }
