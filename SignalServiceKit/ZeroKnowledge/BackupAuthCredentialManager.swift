@@ -9,6 +9,13 @@ public import LibSignalClient
 public enum BackupAuthCredentialType: String, Codable, CaseIterable, CodingKeyRepresentable {
     case media
     case messages
+
+    var libsignalType: LibSignalClient.BackupCredentialType {
+        switch self {
+        case .media: .media
+        case .messages: .messages
+        }
+    }
 }
 
 public enum BackupAuthCredentialFetchError: Error {
@@ -452,6 +459,7 @@ class BackupAuthCredentialManagerImpl: BackupAuthCredentialManager {
                 let receivedCredential = try backupRequestContext.receive(
                     backupAuthResponse,
                     timestamp: redemptionDate,
+                    type: key.credentialType.libsignalType,
                     params: backupServerPublicParams,
                 )
 
