@@ -1345,6 +1345,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             case deprecatedBackupKeyAccountEntropyPool = "backupKeyAccountEntropyPool"
             case localFileBackupURLBookmarkData
             case signalLoginState
+            case accountState
         }
     }
 
