@@ -80,7 +80,7 @@ public enum BuildFlags {
     /// If enabled, the "Register Without Number" button is shown, and users can
     /// enter the credentials for an existing Signal Login.
     public static let phoneNumberlessRegistrationCanUseExistingLogin = build <= .internal
-    public static let phoneNumberlessRegistrationCanRestoreOrTransfer = build <= .dev
+    public static let phoneNumberlessRegistrationCanRestoreOrTransfer = build <= .internal
 
     /// If enabled, the purchase flow is enabled. If disabled, the purchase flow
     /// will show an error instructing to install Signal from the App Store.

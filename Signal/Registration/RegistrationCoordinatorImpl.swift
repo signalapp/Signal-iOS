@@ -274,11 +274,17 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         updateRestoreMethod(.declined)
     }
 
+    private func updateRestoreMethod(_ restoreMethod: RegistrationRestoreMethod) {
+        deps.db.write { tx in
+            _updateRestoreMethod(restoreMethod, tx: tx)
+        }
+    }
+
     /// Note: This method does _not_ report the restore method back to the old device.
     /// This is due to the fact we either lack the necessary information (e.g. - device transfer info)
     /// and/or the user hasn't fully committed to the restore method yet (e.g. - they hit cancel on restore from
     /// backup and choose device transfer instead).
-    private func updateRestoreMethod(_ restoreMethod: RegistrationRestoreMethod) {
+    private func _updateRestoreMethod(_ restoreMethod: RegistrationRestoreMethod, tx: DBWriteTransaction) {
         logger.info("User chose restore method: \(restoreMethod)")
 
         inMemoryState.needsToAskForDeviceTransfer = false
@@ -289,11 +295,9 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         case .declined, .local, .remote:
             hasDeclinedTransfer = true
         }
-        deps.db.write { tx in
-            updatePersistedState(tx) {
-                $0.hasDeclinedTransfer = hasDeclinedTransfer
-                setRestoreMethod(restoreMethod, onPersistedState: &$0, inMemoryState: &inMemoryState)
-            }
+        updatePersistedState(tx) {
+            $0.hasDeclinedTransfer = hasDeclinedTransfer
+            setRestoreMethod(restoreMethod, onPersistedState: &$0, inMemoryState: &inMemoryState)
         }
     }
 
@@ -348,24 +352,24 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 + " capabilities: \(message.capabilites.map(\.rawValue))",
         )
 
-        inMemoryState.accountEntropyPool = message.accountEntropyPool
         inMemoryState.registrationMessage = message
+    }
+
+    private func exportStateFromRegistrationMessage(_ message: RegistrationProvisioningMessage, tx: DBWriteTransaction) {
+        inMemoryState.accountEntropyPool = message.accountEntropyPool
         inMemoryState.pinFromUser = message.pin
         inMemoryState.pinFromDisk = message.pin
         inMemoryState.askForPinDuringReregistration = false
 
         switch message.accountType {
         case .phoneNumberfull(let phoneNumberState):
-            deps.db.write { tx in
-                updatePersistedState(tx) {
-                    $0.e164 = phoneNumberState.phoneNumber
-                }
-                updateMasterKeyAndLocalState(masterKey: message.accountEntropyPool.getMasterKey(), tx: tx)
+            updatePersistedState(tx) {
+                $0.e164 = phoneNumberState.phoneNumber
             }
+            updateMasterKeyAndLocalState(masterKey: message.accountEntropyPool.getMasterKey(), tx: tx)
         case .phoneNumberless:
             owsFail("#less not supported")
         }
-        // TODO: Display prompt for restore method selection
     }
 
     public func submitCaptcha(_ token: String) -> Guarantee<RegistrationStep> {
@@ -1837,9 +1841,11 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             case .quickRestore:
                 if persistedState.restoreMethod == nil {
                     return .quickRestore
-                } else if case .deviceTransfer = persistedState.restoreMethod {
+                }
+                if case .deviceTransfer = persistedState.restoreMethod {
                     return .quickRestore
-                } else if
+                }
+                if
                     persistedState.restoreMethod?.isBackup == true,
                     !inMemoryState.hasConfirmedRestoreFromBackup
                 {
@@ -1847,19 +1853,19 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 }
             case .manualRestore:
                 if persistedState.restoreMethod == nil {
-                    // If the restore method is nil, we need to ask for it,
-                    // regardless of if the AEP is present or not.
+                    // If the restore method is nil, we need to ask for it, regardless of if
+                    // the AEP is present or not.
                     return .manualRestore
-                } else if
+                }
+                if
                     inMemoryState.accountEntropyPool == nil,
                     persistedState.restoreMethod != .declined
                 {
-                    // If the restore method is anything but declined, we need
-                    // to ensure the AEP is present.
-                    // (Otherwise, if the user has selected the normal registration
-                    // path (restoreMethod == .declined), the AEP isn't necessarily required.
-                    // If present, the AEP _can_ be used, otherwise PIN or SMS
-                    // based registration will happen.
+                    // If the restore method is anything but declined, we need to ensure the
+                    // AEP is present. (Otherwise, if the user has selected the normal
+                    // registration path (restoreMethod == .declined), the AEP isn't
+                    // necessarily required. If present, the AEP _can_ be used, otherwise PIN
+                    // or SMS based registration will happen.
                     return .manualRestore
                 }
             case .none:
@@ -1969,10 +1975,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     }
 
     private func nextStepForQuickRestore() throws -> RegistrationStep {
-        guard
-            inMemoryState.accountEntropyPool != nil,
-            let registrationMessage = inMemoryState.registrationMessage
-        else {
+        guard let registrationMessage = inMemoryState.registrationMessage else {
             return .scanQuickRegistrationQrCode
         }
 
@@ -2034,11 +2037,24 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             owsFailDebug("Quick restore declined, but attempting to ask for restore method again.")
             fallthrough
         case .none:
-            return .chooseRestoreMethod(chooseRestoreMethodState(restorePath: .quickRestore(
-                backupTier: backupTier,
-                platform: platform,
-                noBackupOkAction: { [self] in resetRestoreMode() },
-            )))
+            return .chooseRestoreMethod(RegistrationChooseRestoreMethodState(
+                restorePath: .quickRestore(
+                    backupTier: backupTier,
+                    platform: platform,
+                    noBackupOkAction: { [self] in resetRestoreMode() },
+                ),
+                chooseMethod: { [self] restoreMethod in
+                    deps.db.write { tx in
+                        switch restoreMethod {
+                        case .deviceTransfer:
+                            break
+                        case .declined, .local, .remote:
+                            exportStateFromRegistrationMessage(registrationMessage, tx: tx)
+                        }
+                        _updateRestoreMethod(restoreMethod, tx: tx)
+                    }
+                },
+            ))
         }
     }
 
@@ -3803,8 +3819,13 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 return .registrationStep(.chooseRestoreMethod(RegistrationChooseRestoreMethodState(
                     restorePath: .unspecified,
                     chooseMethod: { [self] restoreMethod in
-                        // TODO: [#less] Add support for Device Transfer.
-                        setSignalLoginState(.reRegister(aci: aci, aep: aep, restoreMethod: restoreMethod, mfa: mfa))
+                        switch restoreMethod {
+                        case .deviceTransfer:
+                            setSignalLoginState(nil)
+                            updateRestoreMethod(restoreMethod)
+                        case .declined, .local, .remote:
+                            setSignalLoginState(.reRegister(aci: aci, aep: aep, restoreMethod: restoreMethod, mfa: mfa))
+                        }
                     },
                 )))
             } catch let error as Registration.MfaError {
