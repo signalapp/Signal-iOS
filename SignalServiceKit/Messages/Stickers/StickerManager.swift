@@ -963,6 +963,30 @@ public class StickerManager {
             )
 
             return await db.awaitableWrite { transaction -> Bool in
+                // Pack may have been uninstalled in the meantime.
+                // The only time we want to continue installing a sticker from an uninstalled pack is
+                // if we show it in the ManageStickersVC and its the cover.
+                let stickerPack = fetchStickerPack(stickerPackId: stickerInfo.packId, transaction: transaction)
+                guard
+                    let stickerPack,
+                    stickerPack.isInstalled || (stickerPack.isVisible() && stickerPack.coverInfo == stickerInfo)
+                else {
+                    Logger.warn("Skipping install of sticker for packs that has since been uninstalled")
+                    transaction.addSyncCompletion {
+                        if
+                            let stickerDataUrl = self.stickerDataUrl(
+                                stickerInfo: stickerInfo,
+                                contentType: contentType,
+                                isFavorites: false,
+                                verifyExists: false,
+                            )
+                        {
+                            try? OWSFileSystem.deleteFileIfExists(url: stickerDataUrl)
+                        }
+                    }
+                    return false
+                }
+
                 installedSticker.insert(tx: transaction)
 
                 // For every attachment referencing this sticker, we can now enqueue a "download"

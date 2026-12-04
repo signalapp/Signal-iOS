@@ -47,6 +47,7 @@ final class StickerInstallFlowTest {
     func installStickerHappyPath() async throws {
         let plaintext = sampleStickerPlaintext()
         let info = randomStickerInfo()
+        await insertInstalledPack(containing: info)
 
         let didInstall = await stickerManager.installSticker(
             stickerInfo: info,
@@ -89,6 +90,7 @@ final class StickerInstallFlowTest {
     func installStickerReturnsFalseWhenAlreadyInstalled() async throws {
         let plaintext = sampleStickerPlaintext()
         let info = randomStickerInfo()
+        await insertInstalledPack(containing: info)
 
         #expect(await stickerManager.installSticker(
             stickerInfo: info,
@@ -108,6 +110,7 @@ final class StickerInstallFlowTest {
     func installStickerRepairsRecordWithMissingFile() async throws {
         let plaintext = sampleStickerPlaintext()
         let info = randomStickerInfo()
+        await insertInstalledPack(containing: info)
 
         #expect(await stickerManager.installSticker(
             stickerInfo: info,
@@ -150,10 +153,41 @@ final class StickerInstallFlowTest {
         #expect(try metadata.readStickerData() == plaintext)
     }
 
+    @Test
+    func ensureDownloadsInstallsOnlyCoverForUninstalledDefaultPack() async throws {
+        let packInfo = try #require(DefaultStickerPack.packsToNotAutoInstall.first)
+        let items = (0..<UInt32(4)).map {
+            StickerPackItem(stickerId: $0, emojiString: "", contentType: MimeType.imagePng.rawValue)
+        }
+        let pack = await db.awaitableWrite { tx in
+            var pack = StickerPackRecord(info: packInfo, title: nil, author: nil, cover: items[0], items: items)
+            pack.insert(tx: tx)
+            return pack
+        }
+
+        try await stickerManager.ensureDownloadsAsync(forStickerPack: pack).awaitable()
+
+        // Manage Stickers only shows default packs whose cover is installed.
+        let installedStickers = db.read { tx in
+            stickerManager.installedStickers(forStickerPack: pack, verifyExists: true, transaction: tx)
+        }
+        #expect(installedStickers == [pack.coverInfo])
+    }
+
     // MARK: - Helpers
 
     private func sampleStickerPlaintext() -> Data {
         return UIImage(systemName: "circle")!.pngData()!
+    }
+
+    /// `installSticker` only installs stickers whose pack is installed.
+    private func insertInstalledPack(containing stickerInfo: StickerInfo) async {
+        await db.awaitableWrite { tx in
+            let item = StickerPackItem(stickerId: stickerInfo.stickerId, emojiString: "", contentType: MimeType.imagePng.rawValue)
+            var pack = StickerPackRecord(info: stickerInfo.packInfo, title: nil, author: nil, cover: item, items: [item])
+            pack.insert(tx: tx)
+            pack.updateWith(isInstalled: true, tx: tx)
+        }
     }
 
     private func randomStickerInfo() -> StickerInfo {

@@ -148,6 +148,7 @@ class StickerManagerTest2: SSKBaseTest {
 
         let stickerInfo = StickerInfo.defaultValue
         let stickerData = Randomness.generateRandomBytes(1)
+        await insertInstalledPack(containing: stickerInfo)
 
         let success = await stickerManager.installSticker(
             stickerInfo: stickerInfo,
@@ -172,6 +173,16 @@ class StickerManagerTest2: SSKBaseTest {
 
         SSKEnvironment.shared.databaseStorageRef.read { tx in
             XCTAssertEqual(0, stickerManager.suggestedStickers(for: "🇨🇦", tx: tx).count)
+        }
+    }
+
+    /// `installSticker` only installs stickers whose pack is installed.
+    private func insertInstalledPack(containing stickerInfo: StickerInfo) async {
+        await SSKEnvironment.shared.databaseStorageRef.awaitableWrite { tx in
+            let item = StickerPackItem(stickerId: stickerInfo.stickerId, emojiString: "", contentType: MimeType.imagePng.rawValue)
+            var pack = StickerPackRecord(info: stickerInfo.packInfo, title: nil, author: nil, cover: item, items: [item])
+            pack.insert(tx: tx)
+            pack.updateWith(isInstalled: true, tx: tx)
         }
     }
 }

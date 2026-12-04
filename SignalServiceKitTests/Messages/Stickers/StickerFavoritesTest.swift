@@ -150,6 +150,7 @@ final class StickerFavoritesTest {
     func addFavoriteIsIndependentOfInstalledSticker() async throws {
         let plaintext = sampleStickerPlaintext()
         let metadata = transientStickerMetadata(plaintext: plaintext)
+        await insertInstalledPack(containing: metadata.stickerInfo)
 
         #expect(await stickerManager.installSticker(
             stickerInfo: metadata.stickerInfo,
@@ -706,6 +707,16 @@ final class StickerFavoritesTest {
             emojiString: emojiString,
             stickerData: plaintext ?? sampleStickerPlaintext(),
         )
+    }
+
+    /// `installSticker` only installs stickers whose pack is installed.
+    private func insertInstalledPack(containing stickerInfo: StickerInfo) async {
+        await db.awaitableWrite { tx in
+            let item = StickerPackItem(stickerId: stickerInfo.stickerId, emojiString: "", contentType: MimeType.imagePng.rawValue)
+            var pack = StickerPackRecord(info: stickerInfo.packInfo, title: nil, author: nil, cover: item, items: [item])
+            pack.insert(tx: tx)
+            pack.updateWith(isInstalled: true, tx: tx)
+        }
     }
 
     private func sampleStickerPlaintext() -> Data {
