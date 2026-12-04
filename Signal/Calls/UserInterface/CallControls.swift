@@ -35,19 +35,22 @@ class CallControls: UIView {
         return stackView
     }()
 
+    // red stateless
     private lazy var hangUpButton = CallButton(
         image: .phoneDownFill28,
-        backgroundColor: UIColor(rgbHex: 0xEB5545),
+        backgroundColor: .Signal.red,
         accessibilityLabel: viewModel.hangUpButtonAccessibilityLabel,
         primaryAction: UIAction { [viewModel] _ in viewModel.didPressHangup() },
     )
 
+    // shows dropdown icon
     private(set) lazy var audioSourceButton = CallButton(
         image: .speakerFill28,
         accessibilityLabel: viewModel.audioSourceAccessibilityLabel,
         primaryAction: UIAction { [viewModel] _ in viewModel.didPressAudioSource() },
     )
 
+    // muted / not muted
     private lazy var muteButton = CallButton(
         image: .micFill28,
         selectedImage: .micSlashFill28,
@@ -55,6 +58,7 @@ class CallControls: UIView {
         primaryAction: UIAction { [viewModel] _ in viewModel.didPressMute() },
     )
 
+    // camera on / off
     private lazy var videoButton = CallButton(
         image: .videoFill28,
         selectedImage: .videoSlashFill28,
@@ -62,6 +66,7 @@ class CallControls: UIView {
         primaryAction: UIAction { [viewModel] _ in viewModel.didPressVideo() },
     )
 
+    // ring on / off
     private lazy var ringButton = CallButton(
         image: .bellRingFill28,
         selectedImage: .bellSlashFill28,
@@ -69,14 +74,14 @@ class CallControls: UIView {
         primaryAction: UIAction { [viewModel] _ in viewModel.didPressRing() },
     )
 
-    // stateless
+    // stateless front / back camera
     private lazy var flipCameraButton = CallButton(
         image: .switchCamera28,
         accessibilityLabel: viewModel.flipCameraButtonAccessibilityLabel,
         primaryAction: UIAction { [viewModel] _ in viewModel.didPressFlipCamera() },
     )
 
-    // stateless
+    // stateless •••
     private lazy var moreButton = CallButton(
         image: .more28,
         accessibilityLabel: viewModel.moreButtonAccessibilityLabel,
@@ -96,6 +101,7 @@ class CallControls: UIView {
 
     private lazy var joinButtonActivityIndicator = UIActivityIndicatorView(style: .medium)
 
+    // big green "Start Call" / "Join Call"
     private lazy var joinButton = CallButton(
         title: " ", // don't allow button to collapse
         backgroundColor: .Signal.green,
@@ -131,7 +137,6 @@ class CallControls: UIView {
         CallControlsViewModel.joinButtonLabel(for: call)
     }
 
-    private weak var delegate: CallControlsDelegate!
     private let viewModel: CallControlsViewModel
 
     init(
@@ -140,14 +145,13 @@ class CallControls: UIView {
         confirmationToastManager: CallControlsConfirmationToastManager,
         delegate: CallControlsDelegate,
     ) {
-        let viewModel = CallControlsViewModel(
+        viewModel = CallControlsViewModel(
             call: call,
             callService: callService,
             confirmationToastManager: confirmationToastManager,
             delegate: delegate,
         )
-        self.viewModel = viewModel
-        self.delegate = delegate
+
         super.init(frame: .zero)
 
         viewModel.refreshView = { [weak self] in
@@ -187,8 +191,6 @@ class CallControls: UIView {
             updateControls()
         }
     }
-
-    private var heightAfterLastUpdate: CGFloat = 0
 
     private var animator: UIViewPropertyAnimator?
 
@@ -252,7 +254,8 @@ class CallControls: UIView {
         flipCameraButton.accessibilityLabel = viewModel.flipCameraButtonAccessibilityLabel
         moreButton.accessibilityLabel = viewModel.moreButtonAccessibilityLabel
 
-        if heightAfterLastUpdate != currentHeight {
+        let currentHeight = currentHeight()
+        if lastReportedHeight != currentHeight {
             // callControlsHeightDidChange will animate changes
             animator?.stopAnimation(true)
             audioSourceButton.isHiddenInStackView = viewModel.audioSourceButtonIsHidden
@@ -275,7 +278,7 @@ class CallControls: UIView {
             self.animator = animator
         }
 
-        heightAfterLastUpdate = currentHeight
+        lastReportedHeight = currentHeight
     }
 
     required init(coder: NSCoder) {
@@ -290,7 +293,9 @@ class CallControls: UIView {
         callControlsHeightObservers.append(observer)
     }
 
-    var currentHeight: CGFloat {
+    private var lastReportedHeight: CGFloat = 0
+
+    func currentHeight() -> CGFloat {
         let buttonRowHeight = muteButton.intrinsicContentSize.height
         var height = buttonRowHeight + LayoutConstants.bottomPadding
         if !viewModel.joinButtonIsHidden {
@@ -723,7 +728,7 @@ extension CallControlsViewModel {
 // MARK: - Accessibility
 
 extension CallControlsViewModel {
-    public var hangUpButtonAccessibilityLabel: String {
+    var hangUpButtonAccessibilityLabel: String {
         switch call.mode {
         case .individual:
             return OWSLocalizedString(
@@ -738,7 +743,7 @@ extension CallControlsViewModel {
         }
     }
 
-    public var audioSourceAccessibilityLabel: String {
+    var audioSourceAccessibilityLabel: String {
         // TODO: This is not the most helpful descriptor.
         return OWSLocalizedString(
             "CALL_VIEW_AUDIO_SOURCE_LABEL",
@@ -746,7 +751,7 @@ extension CallControlsViewModel {
         )
     }
 
-    public var muteButtonAccessibilityLabel: String {
+    var muteButtonAccessibilityLabel: String {
         if call.isOutgoingAudioMuted {
             return OWSLocalizedString(
                 "CALL_VIEW_UNMUTE_LABEL",
@@ -760,7 +765,7 @@ extension CallControlsViewModel {
         }
     }
 
-    public var videoButtonAccessibilityLabel: String {
+    var videoButtonAccessibilityLabel: String {
         if call.isOutgoingVideoMuted {
             return OWSLocalizedString(
                 "CALL_VIEW_TURN_VIDEO_ON_LABEL",
@@ -774,7 +779,7 @@ extension CallControlsViewModel {
         }
     }
 
-    public var ringButtonAccessibilityLabel: String? {
+    var ringButtonAccessibilityLabel: String? {
         switch call.mode {
         case .individual, .callLink:
             // These call types do not use the ring button.
@@ -799,14 +804,14 @@ extension CallControlsViewModel {
         return nil
     }
 
-    public var flipCameraButtonAccessibilityLabel: String {
+    var flipCameraButtonAccessibilityLabel: String {
         return OWSLocalizedString(
             "CALL_VIEW_SWITCH_CAMERA_DIRECTION",
             comment: "Accessibility label to toggle front- vs. rear-facing camera",
         )
     }
 
-    public var moreButtonAccessibilityLabel: String {
+    var moreButtonAccessibilityLabel: String {
         return OWSLocalizedString(
             "CALL_VIEW_MORE_LABEL",
             comment: "Accessibility label for the More button in the Call Controls row.",

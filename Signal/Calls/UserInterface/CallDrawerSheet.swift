@@ -204,13 +204,18 @@ class CallDrawerSheet: InteractiveSheetViewController, UITableViewDelegate, Call
     private lazy var dataSource = DiffableDataSource(
         tableView: tableView,
     ) { [weak self] tableView, indexPath, id -> UITableViewCell? in
+
+        guard let self else {
+            owsFailBeta("Empty cell")
+            return UITableViewCell()
+        }
+
         switch id {
         case let .member(section: section, id: memberID):
             let cell = tableView.dequeueReusableCell(CallMemberCell.self, for: indexPath)
-
             cell.delegate = self
 
-            guard let viewModel = self?.viewModelsByID[memberID] else {
+            guard let viewModel = self.viewModelsByID[memberID] else {
                 owsFailDebug("missing view model")
                 cell.hideContent()
                 return cell
@@ -227,7 +232,7 @@ class CallDrawerSheet: InteractiveSheetViewController, UITableViewDelegate, Call
         case .callLink(.editName):
             let cell = tableView.dequeueReusableCell(withIdentifier: "UITableViewCell", for: indexPath)
             var config = cell.defaultContentConfiguration()
-            config.text = self?.callLinkAdminManager?.editCallNameButtonTitle
+            config.text = self.callLinkAdminManager?.editCallNameButtonTitle
             cell.contentConfiguration = config
             cell.accessoryType = .disclosureIndicator
             cell.contentView.layoutMargins.top = 14
@@ -235,10 +240,8 @@ class CallDrawerSheet: InteractiveSheetViewController, UITableViewDelegate, Call
             return cell
         case .unknownMembers:
             let cell = tableView.dequeueReusableCell(UnknownMembersCell.self, for: indexPath)
-            if let self {
-                cell.parentViewController = self
-                cell.unknownMembers = self.unknownMembers
-            }
+            cell.parentViewController = self
+            cell.unknownMembers = self.unknownMembers
             return cell
         }
     }
@@ -301,7 +304,7 @@ class CallDrawerSheet: InteractiveSheetViewController, UITableViewDelegate, Call
     private let inCallHeader = HeaderView(section: .inCall)
 
     func setBottomSheetMinimizedHeight() {
-        minimizedHeight = callControls.currentHeight + self.bottomPadding
+        minimizedHeight = callControls.currentHeight() + self.bottomPadding
     }
 
     private func setTableViewTopTranslation(to translation: CGFloat) {
@@ -452,7 +455,6 @@ class CallDrawerSheet: InteractiveSheetViewController, UITableViewDelegate, Call
 
     @MainActor
     private func updateSnapshotAndHeaders() {
-        AssertIsOnMainThread()
         var snapshot = Snapshot()
 
         let isCallAdmin = callLinkDataSource?.isAdmin ?? false
@@ -650,15 +652,10 @@ class CallDrawerSheet: InteractiveSheetViewController, UITableViewDelegate, Call
         self.lastKnownHeight = height
     }
 
-    override func themeDidChange() {
-        // The call drawer always uses dark styling regardless of the
-        // system setting, so ignore.
-    }
-
     // MARK: - UITableViewDelegate
 
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
-        let section = dataSource.snapshot().sectionIdentifiers[section]
+        guard let section = dataSource.sectionIdentifier(for: section) else { return nil }
         switch section {
         case .callLink, .admin:
             return nil
@@ -670,7 +667,7 @@ class CallDrawerSheet: InteractiveSheetViewController, UITableViewDelegate, Call
     }
 
     func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
-        let section = dataSource.snapshot().sectionIdentifiers[section]
+        guard let section = dataSource.sectionIdentifier(for: section) else { return 0 }
         switch section {
         case .callLink:
             return HeightConstants.tableViewTopPadding
@@ -684,8 +681,7 @@ class CallDrawerSheet: InteractiveSheetViewController, UITableViewDelegate, Call
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        let section = dataSource.snapshot().sectionIdentifiers[indexPath.section]
-        let row = dataSource.snapshot().itemIdentifiers(inSection: section)[indexPath.row]
+        guard let row = dataSource.itemIdentifier(for: indexPath) else { return }
         switch row {
         case .callLink(.share):
             tableView.deselectRow(at: indexPath, animated: true)
@@ -699,7 +695,6 @@ class CallDrawerSheet: InteractiveSheetViewController, UITableViewDelegate, Call
     }
 
     private func shareCallLink(sourceView: UIView) {
-        AssertIsOnMainThread()
         guard let callLinkDataSource else {
             owsFailDebug("Contains call link section without a call link data source")
             return
@@ -732,11 +727,10 @@ class CallDrawerSheet: InteractiveSheetViewController, UITableViewDelegate, Call
         contextMenuConfigurationForRowAt indexPath: IndexPath,
         point: CGPoint,
     ) -> UIContextMenuConfiguration? {
-        let snapshot = dataSource.snapshot()
-        let section = snapshot.sectionIdentifiers[indexPath.section]
-        let rowID = snapshot.itemIdentifiers(inSection: section)[indexPath.row]
 
-        switch rowID {
+        guard let row = dataSource.itemIdentifier(for: indexPath) else { return nil }
+
+        switch row {
         case .callLink, .unknownMembers:
             return nil
         case .member(section: _, id: let memberId):
@@ -816,12 +810,10 @@ class CallDrawerSheet: InteractiveSheetViewController, UITableViewDelegate, Call
     // MARK: - CallDrawerSheetDataSourceObserver
 
     func callSheetMembershipDidChange(_ dataSource: CallDrawerSheetDataSource) {
-        AssertIsOnMainThread()
         updateMembers()
     }
 
     func callSheetRaisedHandsDidChange(_ dataSource: CallDrawerSheetDataSource) {
-        AssertIsOnMainThread()
         updateSnapshotAndHeaders()
     }
 
