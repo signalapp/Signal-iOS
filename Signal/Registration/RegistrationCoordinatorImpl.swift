@@ -2489,9 +2489,11 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             updatePersistedState(tx) { $0.shouldSkipRegistrationSplash = true }
         }
         inMemoryState.reglockToken = localMasterKey?.deriveRegistrationLock()
-        // If we have a local master key, theres no need to restore after registration.
-        // (we will still back up though)
-        inMemoryState.shouldRestoreSVRMasterKeyAfterRegistration = localMasterKey == nil
+        // If we have a local master key, there's no need to restore after
+        // registration. If we're going through the Signal Login pathway, we
+        // already have the "right" (aka "live") AEP for the account, so we don't
+        // need to pull anything from SVR.
+        inMemoryState.shouldRestoreSVRMasterKeyAfterRegistration = localMasterKey == nil && persistedState.liveAccountEntropyPool == nil
         inMemoryState.didHaveSVRBackupsPriorToReg = deps.ows2FAManager.shouldMasterKeyBeBackedUp(tx: tx)
     }
 
@@ -3915,6 +3917,10 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 }
                 $0.e164WithKnownReglockEnabled = reglock ? E164(accountIdentity.localIdentifiers.phoneNumber) : nil
             }
+            // We always have an AEP when using the Signal Login pathway, so we never
+            // need to pull from SVR after registering via this mechanism (even for
+            // accounts with phone numbers).
+            inMemoryState.shouldRestoreSVRMasterKeyAfterRegistration = false
         }
     }
 
