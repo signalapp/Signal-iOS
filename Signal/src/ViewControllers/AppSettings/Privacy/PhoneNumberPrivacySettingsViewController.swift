@@ -243,22 +243,34 @@ class PhoneNumberPrivacySettingsViewController: OWSTableViewController2 {
         return container
     }
 
-    private func sharingDescriptionEverybody() -> UITextView {
-        buildFooterTextView(text: OWSLocalizedString(
+    private func buildFooterLabel(text: String) -> UILabel {
+        let label = UILabel()
+        label.textColor = OWSTableViewController2.defaultFooterTextColor
+        label.font = OWSTableViewController2.defaultFooterFont
+        label.adjustsFontForContentSizeCategory = true
+        label.textAlignment = .natural
+        label.lineBreakMode = .byWordWrapping
+        label.numberOfLines = 0
+        label.text = text
+        return label
+    }
+
+    private func sharingDescriptionEverybody() -> UILabel {
+        buildFooterLabel(text: OWSLocalizedString(
             "PHONE_NUMBER_SHARING_EVERYBODY_DESCRIPTION",
             comment: "A user friendly description of the 'everybody' phone number sharing mode.",
         ))
     }
 
-    private func sharingDescriptionNobodyDiscoverabilityNobody() -> UITextView {
-        buildFooterTextView(text: OWSLocalizedString(
+    private func sharingDescriptionNobodyDiscoverabilityNobody() -> UILabel {
+        buildFooterLabel(text: OWSLocalizedString(
             "PHONE_NUMBER_SHARING_NOBODY_DESCRIPTION_DISCOVERABILITY_NOBODY",
             comment: "A user-friendly description of the 'nobody' phone number sharing mode when phone number discovery is set to 'nobody'.",
         ))
     }
 
-    private func sharingDescriptionNobodyDiscoverabilityEverybody() -> UITextView {
-        buildFooterTextView(text: OWSLocalizedString(
+    private func sharingDescriptionNobodyDiscoverabilityEverybody() -> UILabel {
+        buildFooterLabel(text: OWSLocalizedString(
             "PHONE_NUMBER_SHARING_NOBODY_DESCRIPTION_DISCOVERABILITY_EVERYBODY",
             comment: "A user-friendly description of the 'nobody' phone number sharing mode when phone number discovery is set to 'everybody'.",
         ))
