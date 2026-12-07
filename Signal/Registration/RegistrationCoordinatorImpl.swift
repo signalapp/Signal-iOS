@@ -4013,9 +4013,8 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         //    the master key / reglock token that was used for registration.
         if !isBackup {
             if
-                let backupStepNextStep = await performSVRBackupStepsIfNeeded(
+                let backupStepNextStep = await createPinAndEnableReglockIfNeeded(
                     resetPINReminderInterval: true,
-                    mightHaveDataInSvr: mightHaveDataInSvr,
                     authedAccount: authedAccount,
                 )
             {
@@ -4180,9 +4179,8 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         }
 
         if
-            let step = await performSVRBackupStepsIfNeeded(
+            let step = await createPinAndEnableReglockIfNeeded(
                 resetPINReminderInterval: false,
-                mightHaveDataInSvr: mightHaveDataInSvr,
                 authedAccount: authedAccount,
             )
         {
@@ -4193,27 +4191,56 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     }
 
     // returns nil if no steps performed.
-    private func showPinEntryIfNeeded(mightHaveDataInSvr: Bool) -> RegistrationStep? {
+    private func performSVRRestoreStepsIfNeeded(
+        mightHaveDataInSvr: Bool,
+        authedAccount: AuthedAccount.Explicit,
+    ) async throws -> RegistrationStep? {
+        guard
+            mightHaveDataInSvr,
+            authedAccount.localIdentifiers.hasPhoneNumber,
+            inMemoryState.shouldRestoreSVRMasterKeyAfterRegistration,
+            !persistedState.hasSkippedPinEntry,
+            !persistedState.hasGivenUpTryingToRestoreWithSVR
+        else {
+            return nil
+        }
+
+        logger.info("")
+        guard let pin = inMemoryState.pinFromUser ?? inMemoryState.pinFromDisk else {
+            return .pinEntry(RegistrationPinState(
+                operation: .enteringExistingPin(
+                    skippability: .canSkipAndCreateNew,
+                    remainingAttempts: nil,
+                ),
+                error: nil,
+                contactSupportMode: self.contactSupportRegistrationPINMode(),
+                exitConfiguration: pinCodeEntryExitConfiguration(),
+            ))
+        }
+
+        return try await self.restoreSVRBackupPostRegistration(pin: pin, authedAccount: authedAccount)
+    }
+
+    // returns nil if no steps performed.
+    private func createPinAndEnableReglockIfNeeded(
+        resetPINReminderInterval: Bool,
+        authedAccount: AuthedAccount.Explicit,
+    ) async -> RegistrationStep? {
         logger.info("")
 
-        let isRestoringPinBackup: Bool = (
-            mightHaveDataInSvr &&
-                !persistedState.hasGivenUpTryingToRestoreWithSVR &&
-                persistedState.restoreMethod?.isBackup != true,
-        )
+        guard let phoneNumber = authedAccount.localIdentifiers.phoneNumber else {
+            logger.info("not creating pin because there's no phone number")
+            return nil
+        }
 
-        if !persistedState.hasSkippedPinEntry {
-            if isRestoringPinBackup {
-                return .pinEntry(RegistrationPinState(
-                    operation: .enteringExistingPin(
-                        skippability: .canSkipAndCreateNew,
-                        remainingAttempts: nil,
-                    ),
-                    error: nil,
-                    contactSupportMode: self.contactSupportRegistrationPINMode(),
-                    exitConfiguration: pinCodeEntryExitConfiguration(),
-                ))
-            } else if let blob = inMemoryState.unconfirmedPinBlob {
+        guard !persistedState.hasSkippedPinEntry else {
+            logger.info("not creating pin because it was skipped")
+            return nil
+        }
+
+        guard let pin = inMemoryState.pinFromUser ?? inMemoryState.pinFromDisk else {
+            logger.info("asking to create pin")
+            if let blob = inMemoryState.unconfirmedPinBlob {
                 return .pinEntry(RegistrationPinState(
                     operation: .confirmingNewPin(blob),
                     error: nil,
@@ -4229,66 +4256,17 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 ))
             }
         }
-        return nil
-    }
 
-    // returns nil if no steps performed.
-    private func performSVRRestoreStepsIfNeeded(
-        mightHaveDataInSvr: Bool,
-        authedAccount: AuthedAccount.Explicit,
-    ) async throws -> RegistrationStep? {
-        guard
-            authedAccount.localIdentifiers.hasPhoneNumber,
-            inMemoryState.shouldRestoreSVRMasterKeyAfterRegistration
-        else {
-            return nil
-        }
-
-        logger.info("")
-        guard let pin = inMemoryState.pinFromUser ?? inMemoryState.pinFromDisk else {
-            return showPinEntryIfNeeded(mightHaveDataInSvr: mightHaveDataInSvr)
-        }
-
-        if
-            !persistedState.hasSkippedPinEntry,
-            mightHaveDataInSvr,
-            !persistedState.hasGivenUpTryingToRestoreWithSVR
-        {
-            // If we have no SVR data, fetch it.
-            return try await self.restoreSVRBackupPostRegistration(pin: pin, authedAccount: authedAccount)
-        }
-        return nil
-    }
-
-    // returns nil if no steps performed.
-    private func performSVRBackupStepsIfNeeded(
-        resetPINReminderInterval: Bool,
-        mightHaveDataInSvr: Bool,
-        authedAccount: AuthedAccount.Explicit,
-    ) async -> RegistrationStep? {
-        logger.info("")
-
-        guard let phoneNumber = authedAccount.localIdentifiers.phoneNumber else {
-            logger.info("[SVR] Skip: no phone number")
-            return nil
-        }
-
-        guard let pin = inMemoryState.pinFromUser ?? inMemoryState.pinFromDisk else {
-            logger.info("[SVR] Show PIN entry")
-            return showPinEntryIfNeeded(mightHaveDataInSvr: mightHaveDataInSvr)
-        }
-
-        if !persistedState.hasSkippedPinEntry {
-            if !inMemoryState.hasSetUpPinAndReglock {
-                logger.info("[SVR] Mark PIN enabled")
-                markPinEnabled(pin: pin, resetReminderInterval: resetPINReminderInterval)
-                if let phoneNumber = E164(phoneNumber), shouldUseReglock(forPhoneNumber: phoneNumber) {
-                    logger.info("[SVR] Mark RegLock enabled")
-                    markRegistrationLockEnabled()
-                }
-                inMemoryState.hasSetUpPinAndReglock = true
+        if !inMemoryState.hasSetUpPinAndReglock {
+            logger.info("setting pin")
+            markPinEnabled(pin: pin, resetReminderInterval: resetPINReminderInterval)
+            if let phoneNumber = E164(phoneNumber), shouldUseReglock(forPhoneNumber: phoneNumber) {
+                logger.info("enabling reglock")
+                markRegistrationLockEnabled()
             }
+            inMemoryState.hasSetUpPinAndReglock = true
         }
+
         return nil
     }
 
