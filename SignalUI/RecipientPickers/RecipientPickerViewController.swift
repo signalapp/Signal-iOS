@@ -771,7 +771,7 @@ extension RecipientPickerViewController {
     }
 
     private func noContactsTableItem() -> OWSTableItem {
-        return OWSTableItem.softCenterLabel(
+        OWSTableItem.contentUnavailableCell(
             withText: OWSLocalizedString(
                 "SETTINGS_BLOCK_LIST_NO_CONTACTS",
                 comment: "A label that indicates the user has no Signal contacts that they haven't blocked.",
@@ -973,10 +973,12 @@ extension RecipientPickerViewController {
             // No Search Results
             return [
                 OWSTableSection(items: [
-                    OWSTableItem.softCenterLabel(withText: OWSLocalizedString(
-                        "SETTINGS_BLOCK_LIST_NO_SEARCH_RESULTS",
-                        comment: "A label that indicates the user's search has no matching results.",
-                    )),
+                    OWSTableItem.contentUnavailableCell(
+                        withText: OWSLocalizedString(
+                            "SETTINGS_BLOCK_LIST_NO_SEARCH_RESULTS",
+                            comment: "A label that indicates the user's search has no matching results.",
+                        ),
+                    ),
                 ]),
             ]
         }

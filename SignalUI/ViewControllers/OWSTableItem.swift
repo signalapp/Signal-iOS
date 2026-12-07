@@ -167,24 +167,12 @@ public class OWSTableItem {
         return item
     }
 
-    public static func softCenterLabel(
+    public static func contentUnavailableCell(
         withText text: String,
     ) -> OWSTableItem {
         return OWSTableItem(customCellBlock: {
             let cell = OWSTableItem.newCell()
-            let textLabel = UILabel()
-            textLabel.text = text
-            // These cells look quite different.
-            //
-            // Smaller font.
-            textLabel.font = OWSTableItem.primaryLabelFont
-            // Soft color.
-            // TODO: Theme, review with design.
-            textLabel.textColor = UIColor.ows_middleGray
-            // Centered.
-            textLabel.textAlignment = .center
-            cell.contentView.addSubview(textLabel)
-            textLabel.autoPinEdgesToSuperviewMargins()
+            cell.contentConfiguration = UIListContentConfiguration.Signal.contentUnavailableCell(text: text)
             cell.isUserInteractionEnabled = false
             return cell
         })

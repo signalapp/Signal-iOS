@@ -196,7 +196,7 @@ public class GroupMemberRequestsAndInvitesViewController: OWSTableViewController
                 }))
             }
         } else {
-            section.add(OWSTableItem.softCenterLabel(
+            section.add(OWSTableItem.contentUnavailableCell(
                 withText: OWSLocalizedString(
                     "PENDING_GROUP_MEMBERS_NO_PENDING_MEMBER_REQUESTS",
                     comment: "Label indicating that a group has no pending member requests.",
@@ -295,7 +295,7 @@ public class GroupMemberRequestsAndInvitesViewController: OWSTableViewController
             comment: "Title for the 'people you invited' section of the 'member requests and invites' view.",
         )
         if membersInvitedByLocalUser.isEmpty {
-            localSection.add(OWSTableItem.softCenterLabel(
+            localSection.add(OWSTableItem.contentUnavailableCell(
                 withText: OWSLocalizedString(
                     "PENDING_GROUP_MEMBERS_NO_PENDING_MEMBERS",
                     comment: "Label indicating that a group has no pending members.",
@@ -341,7 +341,7 @@ public class GroupMemberRequestsAndInvitesViewController: OWSTableViewController
         )
 
         if membersInvitedByOtherUsers.isEmpty {
-            otherUsersSection.add(OWSTableItem.softCenterLabel(
+            otherUsersSection.add(OWSTableItem.contentUnavailableCell(
                 withText: OWSLocalizedString(
                     "PENDING_GROUP_MEMBERS_NO_PENDING_MEMBERS",
                     comment: "Label indicating that a group has no pending members.",
