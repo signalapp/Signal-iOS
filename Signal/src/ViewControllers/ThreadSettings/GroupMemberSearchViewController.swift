@@ -66,7 +66,6 @@ class GroupMemberSearchViewController: OWSViewController {
 
     private let collation = UILocalizedIndexedCollation.current()
 
-    private static let headerReuseIdentifier = "memberSectionHeader"
     private static let emptyCellReuseIdentifier = "emptyCell"
 
     private static let searchResultsSectionTitle = OWSLocalizedString(
@@ -156,7 +155,6 @@ class GroupMemberSearchViewController: OWSViewController {
 
         tableView.register(ContactTableViewCell.self)
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: Self.emptyCellReuseIdentifier)
-        tableView.register(UITableViewHeaderFooterView.self, forHeaderFooterViewReuseIdentifier: Self.headerReuseIdentifier)
         tableView.delegate = self
         tableView.keyboardDismissMode = .onDrag
         tableView.separatorInset = UIEdgeInsets(
@@ -524,30 +522,22 @@ extension GroupMemberSearchViewController: UITableViewDelegate {
     }
 
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
-        let headerTitle: String?
-        switch dataSource.sectionIdentifier(for: section) {
-        case .members(let collationIndex):
-            headerTitle = collation.sectionTitles[collationIndex].uppercased()
-        case .searchResults:
-            headerTitle = Self.searchResultsSectionTitle
-        case .empty where isSearching:
-            headerTitle = Self.searchResultsSectionTitle
-        case .empty, .actions, nil:
-            headerTitle = nil
-        }
+        guard let section = dataSource.sectionIdentifier(for: section) else { return nil }
 
         guard
-            let headerTitle,
-            let header = tableView.dequeueReusableHeaderFooterView(withIdentifier: Self.headerReuseIdentifier)
-        else {
-            return nil
-        }
-        var configuration = UIListContentConfiguration.groupedHeader()
-        configuration.text = headerTitle
-        configuration.textProperties.font = OWSTableViewController2.defaultHeaderFont
-        configuration.textProperties.color = OWSTableViewController2.defaultHeaderTextColor
-        header.contentConfiguration = configuration
-        return header
+            let headerTitle: String = switch section
+        {
+        case .members(let collationIndex):
+            collation.sectionTitles[collationIndex].uppercased()
+        case .searchResults:
+            Self.searchResultsSectionTitle
+        case .empty where isSearching:
+            Self.searchResultsSectionTitle
+        case .empty, .actions:
+            nil
+        } else { return nil }
+
+        return OWSTableHeaderFooter.headerView(title: headerTitle)
     }
 }
 

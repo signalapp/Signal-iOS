@@ -87,6 +87,8 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
     public var overrideCellBackgroundColor: UIColor?
 
     private static let cellIdentifier = "cellIdentifier"
+    private static let sectionHeaderReuseIdentifier = "header"
+    private static let sectionFooterReuseIdentifier = "footer"
 
     override public init() {
         super.init()
@@ -182,6 +184,8 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
         updateBottomEdgeConstraints()
 
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: Self.cellIdentifier)
+        tableView.register(UITableViewHeaderFooterView.self, forHeaderFooterViewReuseIdentifier: Self.sectionHeaderReuseIdentifier)
+        tableView.register(UITableViewHeaderFooterView.self, forHeaderFooterViewReuseIdentifier: Self.sectionFooterReuseIdentifier)
         tableView.register(HostingHeaderFooterView.self, forHeaderFooterViewReuseIdentifier: HostingHeaderFooterView.reuseId)
 
         applyContents()
@@ -624,6 +628,73 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
         return insets
     }
 
+    public static func headerContentConfiguration(
+        text: String? = nil,
+        style: UITableView.Style = .insetGrouped,
+    ) -> UIListContentConfiguration {
+        var config: UIListContentConfiguration
+        if #available(iOS 18, *) {
+            config = .header()
+        } else {
+            config = switch style {
+            case .plain:
+                .plainHeader()
+            case .grouped, .insetGrouped:
+                .groupedHeader()
+            @unknown default:
+                .groupedHeader()
+            }
+        }
+        config.text = text
+        config.textProperties.transform = .none
+        config.textProperties.color = defaultHeaderTextColor
+        config.textProperties.font = defaultHeaderFont
+        config.directionalLayoutMargins = headerTextInsets
+        return config
+    }
+
+    public static func footerContentConfiguration(
+        text: String? = nil,
+        style: UITableView.Style = .insetGrouped,
+    ) -> UIListContentConfiguration {
+        var config: UIListContentConfiguration
+        if #available(iOS 18, *) {
+            config = .footer()
+        } else {
+            config = switch style {
+            case .plain:
+                .plainFooter()
+            case .grouped, .insetGrouped:
+                .groupedFooter()
+            @unknown default:
+                .groupedFooter()
+            }
+        }
+        config.text = text
+        config.textProperties.color = defaultFooterTextColor
+        config.textProperties.font = defaultFooterFont
+        config.directionalLayoutMargins = footerTextInsets
+        return config
+    }
+
+    private func headerContentConfiguration(for section: OWSTableSection) -> UIListContentConfiguration? {
+        // UIListContentConfiguration does support attributed text,
+        // but section.headerAttributedTitle might contains hyperlinks
+        // which require UITextView.
+        guard let headerTitle = section.headerTitle else { return nil }
+
+        return Self.headerContentConfiguration(text: headerTitle, style: tableViewStyle)
+    }
+
+    private func footerContentConfiguration(for section: OWSTableSection) -> UIListContentConfiguration? {
+        // UIListContentConfiguration does support attributed text,
+        // but section.footerAttributedTitle often contains hyperlinks
+        // which require UITextView.
+        guard let footerTitle = section.footerTitle else { return nil }
+
+        return Self.footerContentConfiguration(text: footerTitle, style: tableViewStyle)
+    }
+
     private func buildEmptyHeaderFooterView(height: CGFloat) -> UIView {
         let view = UIView()
         view.autoSetDimension(.height, toSize: height)
@@ -722,6 +793,18 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
             return nil
         }
 
+        // Standard UITableViewHeaderFooterView for plain text.
+        // Only use those when using standard horizontal margins for header text (iOS 26+)
+        // because custom margins are negative and are not supported by UIListContentConfiguration.
+        if
+            Self.useNativeSectionTitleAppearance,
+            let contentConfiguration = headerContentConfiguration(for: section),
+            let headerFooterView = tableView.dequeueReusableHeaderFooterView(withIdentifier: Self.sectionHeaderReuseIdentifier)
+        {
+            headerFooterView.contentConfiguration = contentConfiguration
+            return headerFooterView
+        }
+
         let hostedView: UIView
         let insets: NSDirectionalEdgeInsets
         if let customHeaderView = section.customHeaderView {
@@ -767,6 +850,17 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
         // Don't bother dequeueing a reusable footer if we know there's nothing to display.
         guard section.hasFooter else {
             return nil
+        }
+
+        // Standard UITableViewHeaderFooterView for plain text.
+        // Unlike section header titles, footer text uses default horizontal margins on all iOS versions.
+        // That means we can always use UIListContentConfiguration.
+        if
+            let contentConfiguration = footerContentConfiguration(for: section),
+            let headerFooterView = tableView.dequeueReusableHeaderFooterView(withIdentifier: Self.sectionFooterReuseIdentifier)
+        {
+            headerFooterView.contentConfiguration = contentConfiguration
+            return headerFooterView
         }
 
         let hostedView: UIView
