@@ -192,7 +192,7 @@ public enum RegistrationRequestFactory {
 
         let parameters: [String: Any] = [
             "number": e164.stringValue,
-            "passwords": credentials.map {
+            "tokens": credentials.map {
                 "\($0.credential.username):\($0.credential.password)"
             },
         ]
