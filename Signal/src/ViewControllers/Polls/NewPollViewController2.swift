@@ -141,6 +141,7 @@ class NewPollViewController2: OWSViewController, UITableViewDelegate, OWSNavigat
         let tableView = UITableView(frame: .zero, style: .insetGrouped)
         tableView.delegate = self
         tableView.rowHeight = UITableView.automaticDimension
+        tableView.preservesSuperviewLayoutMargins = true
         tableView.register(TextViewTableViewCell.self, forCellReuseIdentifier: TextViewTableViewCell.reuseIdentifier)
         tableView.register(ToggleTableViewCell.self, forCellReuseIdentifier: ToggleTableViewCell.reuseIdentifier)
         return tableView
@@ -570,10 +571,9 @@ private class TextViewTableViewCell: UITableViewCell, TextViewWithPlaceholderDel
         selectionStyle = .none
         textView.editorFont = .dynamicTypeBodyClamped
         textView.delegate = self
-        contentView.preservesSuperviewLayoutMargins = false
-        contentView.layoutMargins = UIEdgeInsets(hMargin: 16, vMargin: 7)
         contentView.addSubview(textView)
-        textView.autoPinEdgesToSuperviewMargins()
+        textView.autoPinWidthToSuperviewMargins()
+        textView.autoPinHeightToSuperview(withMargin: 7)
 
         // Not a subview of contentView, because we want this sitting under the
         // "grabber handle" shown when we're in edit mode.
