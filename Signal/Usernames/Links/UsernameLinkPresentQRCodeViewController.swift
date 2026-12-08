@@ -50,6 +50,8 @@ class UsernameLinkPresentQRCodeViewController: OWSTableViewController2 {
     private weak var usernameChangeDelegate: UsernameChangeDelegate?
 
     private var qrCodeColor: QRCodeColor!
+
+    private var usesHdrQRCode = false
     private var _usernameLinkState: UsernameLinkState!
 
     /// A layer of indirection to avoid needing to handle `nil` in switches,
@@ -120,6 +122,7 @@ class UsernameLinkPresentQRCodeViewController: OWSTableViewController2 {
             let qrCodeView = QRCodeView(
                 qrCodeTintColor: qrCodeColor,
                 contentInset: 16,
+                usesHighDynamicRange: usesHdrQRCode,
             )
 
             switch usernameLinkState {
@@ -477,6 +480,11 @@ class UsernameLinkPresentQRCodeViewController: OWSTableViewController2 {
             return localUsernameManager.usernameLinkQRCodeColor(tx: tx)
         }
 
+        if #available(iOS 26, *) {
+            let screen = AppEnvironment.shared.windowManagerRef.rootWindow.screen
+            usesHdrQRCode = screen.potentialEDRHeadroom > 1
+        }
+
         if let usernameLink = originalUsernameLink {
             usernameLinkState = .forUsernameLink(usernameLink: usernameLink)
         } else {
@@ -542,7 +550,10 @@ class UsernameLinkPresentQRCodeViewController: OWSTableViewController2 {
     /// Sets the screen brightness to 100% to make the QR code easier to scan.
     /// Saves the old brightness in `oldBrightness` to be restored later.
     /// Called automatically in `present(_:animated:)`.
+    ///
+    /// Does nothing if the QR code is HDR.
     private func setMaxBrightness() {
+        guard !usesHdrQRCode else { return }
         // Only allow this to be called once at a time so it doesn't save a
         // previously-forced max brightness.
         guard oldBrightness == nil else { return }

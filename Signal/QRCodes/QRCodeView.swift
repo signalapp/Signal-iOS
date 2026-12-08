@@ -12,6 +12,7 @@ class QRCodeView: UIView {
 
     private let loadingSpinner = UIActivityIndicatorView()
     private let qrCodeImageView = UIImageView()
+    private let hdrForegroundView: UIView?
     private let errorImageView: UIImageView = .withTemplateImageName("error-circle", tintColor: .ows_gray25)
 
     init(
@@ -19,13 +20,28 @@ class QRCodeView: UIView {
         contentInset: CGFloat = 20,
         cornerRadius: CGFloat = 12,
         borderWidth: CGFloat = 2,
+        usesHighDynamicRange: Bool = false,
     ) {
         self.qrCodeTintColor = qrCodeTintColor
+        if usesHighDynamicRange, #available(iOS 26, *) {
+            self.hdrForegroundView = UIView()
+        } else {
+            self.hdrForegroundView = nil
+        }
 
         super.init(frame: .zero)
 
         overrideUserInterfaceStyle = .light
-        backgroundColor = .Signal.background
+        if let hdrForegroundView, #available(iOS 26, *) {
+            backgroundColor = Self.hdrColor(.white)
+            layer.preferredDynamicRange = .high
+
+            hdrForegroundView.backgroundColor = Self.hdrColor(qrCodeTintColor.foreground)
+            hdrForegroundView.layer.preferredDynamicRange = .high
+            hdrForegroundView.mask = qrCodeImageView
+        } else {
+            backgroundColor = .Signal.background
+        }
         directionalLayoutMargins = .init(margin: contentInset)
 
         layer.cornerRadius = cornerRadius
@@ -60,14 +76,14 @@ class QRCodeView: UIView {
         qrCodeImageView.layer.magnificationFilter = .nearest
         qrCodeImageView.layer.minificationFilter = .nearest
         qrCodeImageView.contentMode = .scaleAspectFit
-        addSubview(qrCodeImageView)
-        qrCodeImageView.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(qrCodeDisplayView)
+        qrCodeDisplayView.translatesAutoresizingMaskIntoConstraints = false
         // Constrain image to QRCodeView's layout margins.
         NSLayoutConstraint.activate([
-            qrCodeImageView.topAnchor.constraint(equalTo: layoutMarginsGuide.topAnchor),
-            qrCodeImageView.leadingAnchor.constraint(equalTo: layoutMarginsGuide.leadingAnchor),
-            qrCodeImageView.trailingAnchor.constraint(equalTo: layoutMarginsGuide.trailingAnchor),
-            qrCodeImageView.bottomAnchor.constraint(equalTo: layoutMarginsGuide.bottomAnchor),
+            qrCodeDisplayView.topAnchor.constraint(equalTo: layoutMarginsGuide.topAnchor),
+            qrCodeDisplayView.leadingAnchor.constraint(equalTo: layoutMarginsGuide.leadingAnchor),
+            qrCodeDisplayView.trailingAnchor.constraint(equalTo: layoutMarginsGuide.trailingAnchor),
+            qrCodeDisplayView.bottomAnchor.constraint(equalTo: layoutMarginsGuide.bottomAnchor),
         ])
 
         //
@@ -95,6 +111,28 @@ class QRCodeView: UIView {
         owsFail("Not implemented!")
     }
 
+    override func layoutSubviews() {
+        super.layoutSubviews()
+
+        if let hdrForegroundView {
+            qrCodeImageView.frame = hdrForegroundView.bounds
+        }
+    }
+
+    private var qrCodeDisplayView: UIView {
+        hdrForegroundView ?? qrCodeImageView
+    }
+
+    @available(iOS 26, *)
+    private static func hdrColor(_ color: UIColor) -> UIColor {
+        var red: CGFloat = 0
+        var green: CGFloat = 0
+        var blue: CGFloat = 0
+        var alpha: CGFloat = 0
+        color.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        return UIColor(red: red, green: green, blue: blue, alpha: alpha, linearExposure: 8)
+    }
+
     // MARK: -
 
     private enum Mode {
@@ -107,17 +145,17 @@ class QRCodeView: UIView {
         switch mode {
         case .loadingSpinner:
             loadingSpinner.startAnimating()
-            qrCodeImageView.isHidden = true
+            qrCodeDisplayView.isHidden = true
             errorImageView.isHidden = true
         case .qrCodeImage(let image):
             loadingSpinner.stopAnimating()
-            qrCodeImageView.isHidden = false
+            qrCodeDisplayView.isHidden = false
             errorImageView.isHidden = true
 
             qrCodeImageView.setTemplateImage(image, tintColor: qrCodeTintColor.foreground)
         case .errorImage:
             loadingSpinner.stopAnimating()
-            qrCodeImageView.isHidden = true
+            qrCodeDisplayView.isHidden = true
             errorImageView.isHidden = false
         }
     }
