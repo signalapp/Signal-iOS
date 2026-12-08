@@ -271,10 +271,10 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     }
 
     public func declineRestore() {
-        updateRestoreMethod(.declined)
+        updateRestoreMethod(.backupRestore(.declined))
     }
 
-    private func updateRestoreMethod(_ restoreMethod: RegistrationRestoreMethod) {
+    private func updateRestoreMethod(_ restoreMethod: RegistrationTransferOrRestoreMethod) {
         deps.db.write { tx in
             _updateRestoreMethod(restoreMethod, tx: tx)
         }
@@ -284,7 +284,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     /// This is due to the fact we either lack the necessary information (e.g. - device transfer info)
     /// and/or the user hasn't fully committed to the restore method yet (e.g. - they hit cancel on restore from
     /// backup and choose device transfer instead).
-    private func _updateRestoreMethod(_ restoreMethod: RegistrationRestoreMethod, tx: DBWriteTransaction) {
+    private func _updateRestoreMethod(_ restoreMethod: RegistrationTransferOrRestoreMethod, tx: DBWriteTransaction) {
         logger.info("User chose restore method: \(restoreMethod)")
 
         inMemoryState.needsToAskForDeviceTransfer = false
@@ -292,7 +292,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         switch restoreMethod {
         case .deviceTransfer:
             hasDeclinedTransfer = false
-        case .declined, .local, .remote:
+        case .backupRestore:
             hasDeclinedTransfer = true
         }
         updatePersistedState(tx) {
@@ -302,19 +302,19 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     }
 
     private func setRestoreMethod(
-        _ restoreMethod: RegistrationRestoreMethod,
+        _ restoreMethod: RegistrationTransferOrRestoreMethod,
         onPersistedState persistedState: inout PersistedState,
         inMemoryState: inout InMemoryState,
     ) {
         switch restoreMethod {
-        case .declined:
+        case .backupRestore(.declined):
             inMemoryState.shouldRestoreSVRMasterKeyAfterRegistration = true
             persistedState.restoreMethod = .declined
         case .deviceTransfer:
             persistedState.restoreMethod = .deviceTransfer
-        case .remote:
+        case .backupRestore(.remote):
             persistedState.restoreMethod = .remoteBackup
-        case .local(let fileUrl):
+        case .backupRestore(.local(let fileUrl)):
             persistedState.localFileBackupURLBookmarkData = try? deps.securityScopedBookmarkAccess.bookmarkDataForURL(fileUrl)
             persistedState.restoreMethod = .localBackup
         }
@@ -1841,33 +1841,41 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         if case .registering = mode {
             switch persistedState.restoreMode {
             case .quickRestore:
-                if persistedState.restoreMethod == nil {
-                    return .quickRestore
+                let shouldUseQuickRestorePathway: Bool
+                switch persistedState.restoreMethod {
+                case .none:
+                    shouldUseQuickRestorePathway = true
+                case .some(.deviceTransfer):
+                    shouldUseQuickRestorePathway = true
+                case .some(.declined):
+                    shouldUseQuickRestorePathway = false
+                case .some(.remoteBackup), .some(.localBackup):
+                    shouldUseQuickRestorePathway = !inMemoryState.hasConfirmedRestoreFromBackup
                 }
-                if case .deviceTransfer = persistedState.restoreMethod {
-                    return .quickRestore
-                }
-                if
-                    persistedState.restoreMethod?.isBackup == true,
-                    !inMemoryState.hasConfirmedRestoreFromBackup
-                {
+                if shouldUseQuickRestorePathway {
                     return .quickRestore
                 }
             case .manualRestore:
-                if persistedState.restoreMethod == nil {
+                let shouldUseManualRestorePathway: Bool
+                switch persistedState.restoreMethod {
+                case .none:
                     // If the restore method is nil, we need to ask for it, regardless of if
                     // the AEP is present or not.
-                    return .manualRestore
-                }
-                if
-                    inMemoryState.accountEntropyPool == nil,
-                    persistedState.restoreMethod != .declined
-                {
+                    shouldUseManualRestorePathway = true
+                case .some(.declined):
+                    shouldUseManualRestorePathway = false
+                case .some(.deviceTransfer):
+                    owsFailDebug("can't device transfer in this flow")
+                    fallthrough
+                case .some(.remoteBackup), .some(.localBackup):
                     // If the restore method is anything but declined, we need to ensure the
                     // AEP is present. (Otherwise, if the user has selected the normal
                     // registration path (restoreMethod == .declined), the AEP isn't
                     // necessarily required. If present, the AEP _can_ be used, otherwise PIN
                     // or SMS based registration will happen.
+                    shouldUseManualRestorePathway = inMemoryState.accountEntropyPool == nil
+                }
+                if shouldUseManualRestorePathway {
                     return .manualRestore
                 }
             case .none:
@@ -2050,7 +2058,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                         switch restoreMethod {
                         case .deviceTransfer:
                             break
-                        case .declined, .local, .remote:
+                        case .backupRestore:
                             exportStateFromRegistrationMessage(registrationMessage, tx: tx)
                         }
                         _updateRestoreMethod(restoreMethod, tx: tx)
@@ -2061,10 +2069,10 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     }
 
     private func nextStepForManualRestore() -> RegistrationStep {
-        if
-            case .manualRestore = persistedState.restoreMode,
-            persistedState.restoreMethod == nil
-        {
+        guard case .manualRestore = persistedState.restoreMode else {
+            owsFail("must be manualRestore")
+        }
+        if persistedState.restoreMethod == nil {
             return .chooseRestoreMethod(chooseRestoreMethodState(restorePath: .manualRestore(
                 cancelAction: { [self] in resetRestoreMode() },
             )))
@@ -3799,7 +3807,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 switch state.restoreMethod {
                 case .none, .some(.deviceTransfer):
                     return false
-                case .some(.declined), .some(.local), .some(.remote):
+                case .some(.backupRestore):
                     return true
                 }
             }()
@@ -3824,7 +3832,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                         case .deviceTransfer:
                             setSignalLoginState(nil)
                             updateRestoreMethod(restoreMethod)
-                        case .declined, .local, .remote:
+                        case .backupRestore:
                             setSignalLoginState(state.asReRegisterState(restoreMethod: restoreMethod))
                         }
                     },
@@ -3896,7 +3904,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         accountIdentity: AccountIdentity,
         accountState: AccountState,
         aep: SignalServiceKit.AccountEntropyPool,
-        restoreMethod: RegistrationRestoreMethod?,
+        restoreMethod: RegistrationTransferOrRestoreMethod?,
         reglock: Bool,
     ) {
         deps.db.write { tx in
@@ -5430,7 +5438,7 @@ private enum InMemorySignalLoginState {
     struct CompleteMfaState {
         let aci: Aci
         let aep: SignalServiceKit.AccountEntropyPool
-        let restoreMethod: RegistrationRestoreMethod?
+        let restoreMethod: RegistrationTransferOrRestoreMethod?
         let reglock: Bool
         let error: Registration.MfaError
         var method: MfaMethod?
@@ -5476,7 +5484,7 @@ private enum InMemorySignalLoginState {
     struct ReRegisterState {
         let aci: Aci
         let aep: SignalServiceKit.AccountEntropyPool
-        var restoreMethod: RegistrationRestoreMethod?
+        var restoreMethod: RegistrationTransferOrRestoreMethod?
         var reglock: Bool = false
         var mfa: Registration.Mfa?
 
@@ -5491,7 +5499,7 @@ private enum InMemorySignalLoginState {
             ))
         }
 
-        func asReRegisterState(restoreMethod: RegistrationRestoreMethod) -> InMemorySignalLoginState {
+        func asReRegisterState(restoreMethod: RegistrationTransferOrRestoreMethod) -> InMemorySignalLoginState {
             return _asReRegisterState {
                 $0.restoreMethod = restoreMethod
             }

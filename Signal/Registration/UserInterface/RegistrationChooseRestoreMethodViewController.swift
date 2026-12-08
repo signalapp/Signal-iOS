@@ -10,23 +10,27 @@ import UIKit
 
 public struct RegistrationChooseRestoreMethodState {
     let restorePath: RegistrationStep.RestorePath
-    let chooseMethod: @MainActor (_ method: RegistrationRestoreMethod) -> Void
+    let chooseMethod: @MainActor (_ method: RegistrationTransferOrRestoreMethod) -> Void
 }
 
-public enum RegistrationRestoreMethod: CustomStringConvertible {
+public enum RegistrationTransferOrRestoreMethod: CustomStringConvertible {
     case deviceTransfer
-    case local(fileUrl: URL)
-    case remote
-    case declined
+    case backupRestore(RegistrationRestoreMethod)
 
     public var description: String {
         switch self {
         case .deviceTransfer: return "deviceTransfer"
-        case .local: return "local"
-        case .remote: return "remote"
-        case .declined: return "declined"
+        case .backupRestore(.local): return "backupRestore(local)"
+        case .backupRestore(.remote): return "backupRestore(remote)"
+        case .backupRestore(.declined): return "backupRestore(declined)"
         }
     }
+}
+
+public enum RegistrationRestoreMethod {
+    case local(fileUrl: URL)
+    case remote
+    case declined
 }
 
 class RegistrationChooseRestoreMethodViewController: OWSViewController, UIDocumentPickerDelegate {
@@ -320,7 +324,7 @@ class RegistrationChooseRestoreMethodViewController: OWSViewController, UIDocume
     // MARK: Events
 
     private func didSelectRestoreFromBackup() {
-        state.chooseMethod(.remote)
+        state.chooseMethod(.backupRestore(.remote))
         goToNextStep()
     }
 
@@ -330,7 +334,7 @@ class RegistrationChooseRestoreMethodViewController: OWSViewController, UIDocume
     }
 
     private func didDecline() {
-        state.chooseMethod(.declined)
+        state.chooseMethod(.backupRestore(.declined))
         goToNextStep()
     }
 
@@ -437,7 +441,7 @@ class RegistrationChooseRestoreMethodViewController: OWSViewController, UIDocume
 
         do {
             try localFileBackupManager.saveSecurityScopedBookmark(url: signalBackupsURL, type: .restore)
-            state.chooseMethod(.local(fileUrl: signalBackupsURL))
+            state.chooseMethod(.backupRestore(.local(fileUrl: signalBackupsURL)))
             goToNextStep()
         } catch {
             Logger.error("Failed to save bookmark: \(error.shortDescription)")
