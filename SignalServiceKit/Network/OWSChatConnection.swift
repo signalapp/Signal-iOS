@@ -915,6 +915,8 @@ class OWSAuthConnectionUsingLibSignal: OWSChatConnectionUsingLibSignal<Authentic
 
     var onRegistrationStateChange: ((_ isDelinkedOrDeregisterd: Bool, _ tx: DBWriteTransaction) -> Void)?
 
+    private let onDeliveryLoopConnectionOpened: (() async -> Void)?
+
     private let accountManager: TSAccountManager
     private let inactivePrimaryDeviceStore: InactivePrimaryDeviceStore
 
@@ -939,6 +941,17 @@ class OWSAuthConnectionUsingLibSignal: OWSChatConnectionUsingLibSignal<Authentic
         }
         let priorityCount = 3
         self.connectionLock = ConnectionLock(filePath: appContext.appSharedDataDirectoryPath().appendingPathComponent("chat-connection.lock"), priority: priority, of: priorityCount)
+
+        self.onDeliveryLoopConnectionOpened = { () -> (() async -> Void)? in
+            guard appContext.isNSE else {
+                return nil
+            }
+            return {
+                await db.awaitableWrite { tx in
+                    DeliveryLoopStore(collection: .messageDelivery).incrementCounter(tx: tx)
+                }
+            }
+        }()
 
         super.init(
             libsignalNet: libsignalNet,
@@ -1066,12 +1079,14 @@ class OWSAuthConnectionUsingLibSignal: OWSChatConnectionUsingLibSignal<Authentic
 
         // Note that we still try to connect for an unregistered user, so that we get a consistent error thrown.
         do {
-            return try await libsignalNet.connectAuthenticatedChat(
+            let result = try await libsignalNet.connectAuthenticatedChat(
                 username: username ?? "",
                 password: password ?? "",
                 receiveStories: StoryManager.areStoriesEnabled,
                 languages: Array(HttpHeaders.topPreferredLanguages()),
             )
+            await onDeliveryLoopConnectionOpened?()
+            return result
         } catch {
             switch error {
             case SignalError.deviceDeregistered:

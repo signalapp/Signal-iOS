@@ -227,6 +227,12 @@ public class MessageProcessor: MessageWaiter {
                 return
             }
 
+            // If we manage to process this message without crashing, we suspect we
+            // don't have a delivery loop.
+            if CurrentAppContext().isNSE {
+                DeliveryLoopStore(collection: .messageDelivery).resetCounter(tx: tx)
+            }
+
             var remainingEnvelopes = batchEnvelopes[...]
             while
                 !remainingEnvelopes.isEmpty,

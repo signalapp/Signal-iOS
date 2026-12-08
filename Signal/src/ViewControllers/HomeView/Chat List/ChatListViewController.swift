@@ -280,7 +280,19 @@ class ChatListViewController: OWSViewController, HomeTabViewController {
             }
         }
 
-        Task { try? await self.checkForFailedServiceExtensionLaunches() }
+        Task {
+            await self.checkForServiceExtensionDeliveryLoops(
+                ofType: .entireOperation,
+                threshold: \.serviceExtensionDeliveryLoopEntireOperationThreshold,
+                emailFilter: "DeliveryLoopEntireOperation",
+            )
+            await self.checkForServiceExtensionDeliveryLoops(
+                ofType: .messageDelivery,
+                threshold: \.serviceExtensionDeliveryLoopMessageDeliveryThreshold,
+                emailFilter: "DeliveryLoopMessageDelivery",
+            )
+            try? await self.checkForFailedServiceExtensionLaunches()
+        }
 
         if viewState.multiSelectState.isActive {
             showToolbar()
@@ -1328,6 +1340,8 @@ class ChatListViewController: OWSViewController, HomeTabViewController {
             return
         }
 
+        let databaseStorage = SSKEnvironment.shared.databaseStorageRef
+
         try await SSKEnvironment.shared.messageProcessorRef.waitForFetchingAndProcessing()
 
         let notificationSettings = await UNUserNotificationCenter.current().notificationSettings()
@@ -1370,29 +1384,10 @@ class ChatListViewController: OWSViewController, HomeTabViewController {
             return
         }
 
-        let keyValueStore = NewKeyValueStore(collection: "FailedNSELaunches")
-        let mostRecentDateKey = "mostRecentPromptDate"
-        let promptCountKey = "promptCount"
+        let errorStore = NotificationErrorStore()
 
-        let shouldShowPrompt = SSKEnvironment.shared.databaseStorageRef.read { tx -> Bool in
-            // If we've shown the prompt recently, don't show it again.
-            let promptCount = keyValueStore.fetchValue(Int64.self, forKey: promptCountKey, tx: tx) ?? 0
-            let promptBackoff: TimeInterval = {
-                switch promptCount {
-                case 0:
-                    return 0
-                case 1, 2:
-                    return 24 * .hour
-                case 3:
-                    return 48 * .hour
-                case 4:
-                    return 72 * .hour
-                default:
-                    return 96 * .hour
-                }
-            }()
-            let mostRecentDate = keyValueStore.fetchValue(Date.self, forKey: mostRecentDateKey, tx: tx)
-            if let mostRecentDate, -mostRecentDate.timeIntervalSinceNow < promptBackoff {
+        let shouldShowPrompt = databaseStorage.read { tx -> Bool in
+            guard errorStore.canShowPrompt(tx: tx) else {
                 return false
             }
 
@@ -1421,8 +1416,83 @@ class ChatListViewController: OWSViewController, HomeTabViewController {
             return
         }
 
-        guard isChatListTopmostViewController() else {
+        let didShowActionSheet = showNotificationErrorPromptIfPossible(
+            emailFilter: "NotLaunchingNSE",
+            actionSheetMessage: String.nonPluralLocalizedStringWithFormat(
+                OWSLocalizedString(
+                    "NOTIFICATIONS_ERROR_MESSAGE",
+                    comment: "Shown as the body of an alert when notifications can't be shown due to an error.",
+                ),
+                UIDevice.current.localizedModel,
+            ),
+        )
+        guard didShowActionSheet else {
             return
+        }
+
+        let promptDate = Date()
+        await databaseStorage.awaitableWrite { tx in
+            errorStore.didShowPrompt(now: promptDate, tx: tx)
+        }
+    }
+
+    func checkForServiceExtensionDeliveryLoops(
+        ofType collection: DeliveryLoopStore.Collection,
+        threshold thresholdKeyPath: KeyPath<RemoteConfig, UInt64>,
+        emailFilter: String,
+    ) async {
+        let threshold = RemoteConfig.current[keyPath: thresholdKeyPath]
+
+        guard threshold > 0 else {
+            // Not enabled.
+            return
+        }
+
+        let databaseStorage = SSKEnvironment.shared.databaseStorageRef
+
+        let notificationSettings = await UNUserNotificationCenter.current().notificationSettings()
+        guard notificationSettings.authorizationStatus == .authorized else {
+            return
+        }
+
+        let errorStore = NotificationErrorStore()
+        let loopStore = DeliveryLoopStore(collection: collection)
+
+        let shouldShowPrompt = databaseStorage.read { tx -> Bool in
+            guard errorStore.canShowPrompt(tx: tx) else {
+                return false
+            }
+            return loopStore.fetchCounter(tx: tx) >= threshold
+        }
+
+        guard shouldShowPrompt else {
+            return
+        }
+
+        let didShowActionSheet = showNotificationErrorPromptIfPossible(
+            emailFilter: emailFilter,
+            actionSheetMessage: OWSLocalizedString(
+                "NOTIFICATION_LOOP_ERROR_MESSAGE",
+                comment: "Shown as the body of an alert when notifications can't be shown due to an error.",
+            ),
+        )
+        guard didShowActionSheet else {
+            return
+        }
+
+        let promptDate = Date()
+        await databaseStorage.awaitableWrite { tx in
+            errorStore.didShowPrompt(now: promptDate, tx: tx)
+            loopStore.resetCounter(tx: tx)
+        }
+    }
+
+    private func showNotificationErrorPromptIfPossible(
+        emailFilter: String,
+        actionSheetMessage: String,
+    ) -> Bool {
+        guard isChatListTopmostViewController() else {
+            return false
         }
 
         OWSActionSheets.showContactSupportActionSheet(
@@ -1430,26 +1500,11 @@ class ChatListViewController: OWSViewController, HomeTabViewController {
                 "NOTIFICATIONS_ERROR_TITLE",
                 comment: "Shown as the title of an alert when notifications can't be shown due to an error.",
             ),
-            message: String.nonPluralLocalizedStringWithFormat(
-                OWSLocalizedString(
-                    "NOTIFICATIONS_ERROR_MESSAGE",
-                    comment: "Shown as the body of an alert when notifications can't be shown due to an error.",
-                ),
-                UIDevice.current.localizedModel,
-            ),
-            emailFilter: .custom("NotLaunchingNSE"),
+            message: actionSheetMessage,
+            emailFilter: .custom(emailFilter),
             fromViewController: self,
         )
-
-        let promptDate = Date()
-        await SSKEnvironment.shared.databaseStorageRef.awaitableWrite { tx in
-            keyValueStore.writeValue(promptDate, forKey: mostRecentDateKey, tx: tx)
-            keyValueStore.writeValue(
-                (keyValueStore.fetchValue(Int64.self, forKey: promptCountKey, tx: tx) ?? 0) + 1,
-                forKey: promptCountKey,
-                tx: tx,
-            )
-        }
+        return true
     }
 }
 

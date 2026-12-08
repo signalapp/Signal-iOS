@@ -329,6 +329,14 @@ public class RemoteConfig {
         return !isEnabled(.serviceExtensionFailureKillSwitch)
     }
 
+    public var serviceExtensionDeliveryLoopEntireOperationThreshold: UInt64 {
+        return getUInt64Value(forFlag: .serviceExtensionDeliveryLoopEntireOperationThreshold, defaultValue: 0)
+    }
+
+    public var serviceExtensionDeliveryLoopMessageDeliveryThreshold: UInt64 {
+        return getUInt64Value(forFlag: .serviceExtensionDeliveryLoopMessageDeliveryThreshold, defaultValue: 0)
+    }
+
     // MARK: -
 
     public var backgroundRefreshInterval: TimeInterval {
@@ -895,6 +903,8 @@ private enum ValueFlag: String, FlagType {
     case ringrtcVp9DeviceModelDecodeDenylist = "ios.ringrtcVp9DeviceModelDecodeDenylist"
     case ringrtcVp9DeviceModelDenylist = "ios.ringrtcVp9DeviceModelDenylist"
     case sepaEnabledRegions = "global.donations.sepaEnabledRegions"
+    case serviceExtensionDeliveryLoopEntireOperationThreshold = "ios.serviceExtensionDeliveryLoopEntireOperationThreshold"
+    case serviceExtensionDeliveryLoopMessageDeliveryThreshold = "ios.serviceExtensionDeliveryLoopMessageDeliveryThreshold"
     case standardMediaQualityLevel = "ios.standardMediaQualityLevel"
     case videoAttachmentMaxEncryptedBytes = "ios.videoAttachments.maxBytes"
 
@@ -950,6 +960,8 @@ private enum ValueFlag: String, FlagType {
         case .ringrtcVp9DeviceModelDecodeDenylist: true
         case .ringrtcVp9DeviceModelDenylist: true
         case .sepaEnabledRegions: true
+        case .serviceExtensionDeliveryLoopEntireOperationThreshold: true
+        case .serviceExtensionDeliveryLoopMessageDeliveryThreshold: true
         case .standardMediaQualityLevel: true
         case .videoAttachmentMaxEncryptedBytes: true
 #if TESTABLE_BUILD
