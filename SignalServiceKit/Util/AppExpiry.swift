@@ -179,7 +179,7 @@ public final class AppExpiry {
         }
     }
 
-    public static let defaultExpirationInterval: TimeInterval = 90 * .day
+    public static let defaultExpirationInterval: TimeInterval = 60 * .day
 
     private var defaultExpirationDate: Date {
         return buildDate.addingTimeInterval(Self.defaultExpirationInterval)

@@ -14,7 +14,7 @@ final class AppExpiryTest: XCTestCase {
 
     private var appExpiry: AppExpiry!
 
-    private var defaultExpiry: Date { buildDate.addingTimeInterval(90 * .day) }
+    private var defaultExpiry: Date { buildDate.addingTimeInterval(60 * .day) }
 
     private func loadPersistedExpirationDate() -> Date {
         let newAppExpiry = AppExpiry(appVersion: appVersion, buildDate: buildDate)
