@@ -301,7 +301,7 @@ public class SignalApp {
         OWSFileSystem.deleteContents(ofDirectory: OWSFileSystem.cachesDirectoryPath())
         OWSFileSystem.deleteContents(ofDirectory: NSTemporaryDirectory())
 
-        UserNotificationPresenter().clearAllNotifications()
+        NotificationPresenterImpl().clearAllNotifications()
         UIApplication.shared.applicationIconBadgeNumber = 0
         AppLifecycleManager.updateApplicationShortcutItems(isRegistered: false)
 

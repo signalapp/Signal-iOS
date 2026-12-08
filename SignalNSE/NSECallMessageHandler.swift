@@ -19,7 +19,7 @@ class NSECallMessageHandler: CallMessageHandler {
     private var groupCallManager: GroupCallManager { SSKEnvironment.shared.groupCallManagerRef }
     private var identityManager: any OWSIdentityManager { DependenciesBridge.shared.identityManager }
     private var messagePipelineSupervisor: MessagePipelineSupervisor { SSKEnvironment.shared.messagePipelineSupervisorRef }
-    private var notificationPresenter: NotificationPresenterImpl { SSKEnvironment.shared.notificationPresenterRef as! NotificationPresenterImpl }
+    private var notificationPresenter: NotificationPresenter { SSKEnvironment.shared.notificationPresenterRef }
     private var profileManager: any ProfileManager { SSKEnvironment.shared.profileManagerRef }
     private var tsAccountManager: any TSAccountManager { DependenciesBridge.shared.tsAccountManager }
 

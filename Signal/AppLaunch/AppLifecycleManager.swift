@@ -1022,7 +1022,7 @@ final class AppLifecycleManager: NSObject, UNUserNotificationCenterDelegate {
         let application: UIApplication = .shared
         let userNotificationCenter: UNUserNotificationCenter = .current()
 
-        UserNotificationPresenter().clearNotificationsForAppActivate()
+        NotificationPresenterImpl().clearNotificationsForAppActivate()
         application.applicationIconBadgeNumber = 0
 
         userNotificationCenter.add(notificationRequest)
