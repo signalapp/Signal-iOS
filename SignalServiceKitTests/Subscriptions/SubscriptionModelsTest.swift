@@ -115,62 +115,47 @@ class BadgeIdsTest: XCTestCase {
 // MARK: -
 
 class DonationSubscriptionConfigurationTest: XCTestCase {
+    private typealias CachedConfig = SubscriptionConfigManager.CachedConfig
+
+    /// Amounts are in USD minor units.
     private enum CurrencyFixtures {
-        static let minimumAmount: Int = 5
+        static let minimumAmount: UInt64 = 500
 
-        static let giftPresetAmount: Int = 10
-        static let boostPresetAmounts: [Int] = [1, 2, 3]
-        static let levelOneAmount: Int = 5
-        static let levelTwoAmount: Int = 5
+        static let giftPresetAmount: UInt64 = 1000
+        static let boostPresetAmounts: [UInt64] = [100, 200, 300]
+        static let levelOneAmount: UInt64 = 500
+        static let levelTwoAmount: UInt64 = 500
 
-        static let supportedPaymentMethods: [String] = ["CARD", "PAYPAL"]
+        static let supportedPaymentMethods: [CachedConfig.PaymentMethod] = [.card, .payPal]
 
         static func withDefaultValues(
-            minimumAmount: Int = minimumAmount,
             giftLevel: UInt? = LevelFixtures.giftLevel,
-            giftPresetAmount: Int = giftPresetAmount,
             boostLevel: UInt? = LevelFixtures.boostLevel,
-            boostPresetAmounts: [Int] = boostPresetAmounts,
             levelOne: UInt? = LevelFixtures.levelOne,
-            levelOneAmount: Int = levelOneAmount,
             levelTwo: UInt? = LevelFixtures.levelTwo,
-            levelTwoAmount: Int = levelTwoAmount,
-            supportedPaymentMethods: [String] = supportedPaymentMethods,
-        ) -> [String: Any] {
-            var result: [String: Any] = [
-                "minimum": minimumAmount,
-                "supportedPaymentMethods": supportedPaymentMethods,
-            ]
+        ) -> CachedConfig.CurrencyConfig {
+            var oneTimeAmounts = [UInt64: [UInt64]]()
+            if let giftLevel {
+                oneTimeAmounts[UInt64(giftLevel)] = [giftPresetAmount]
+            }
+            if let boostLevel {
+                oneTimeAmounts[UInt64(boostLevel)] = boostPresetAmounts
+            }
 
-            result["oneTime"] = { () -> [String: [Int]] in
-                var oneTimeLevels = [String: [Int]]()
+            var subscriptionAmounts = [UInt64: UInt64]()
+            if let levelOne {
+                subscriptionAmounts[UInt64(levelOne)] = levelOneAmount
+            }
+            if let levelTwo {
+                subscriptionAmounts[UInt64(levelTwo)] = levelTwoAmount
+            }
 
-                if let giftLevel {
-                    oneTimeLevels["\(giftLevel)"] = [giftPresetAmount]
-                }
-
-                if let boostLevel {
-                    oneTimeLevels["\(boostLevel)"] = boostPresetAmounts
-                }
-
-                return oneTimeLevels
-            }()
-
-            result["subscription"] = { () -> [String: Int] in
-                var subscriptionLevels = [String: Int]()
-
-                if let levelOne {
-                    subscriptionLevels["\(levelOne)"] = levelOneAmount
-                }
-
-                if let levelTwo {
-                    subscriptionLevels["\(levelTwo)"] = levelTwoAmount
-                }
-
-                return subscriptionLevels
-            }()
-
-            return result
+            return CachedConfig.CurrencyConfig(
+                minimum: minimumAmount,
+                oneTimeAmounts: oneTimeAmounts,
+                subscriptionAmounts: subscriptionAmounts,
+                supportedPaymentMethods: supportedPaymentMethods,
+            )
         }
     }
 
@@ -183,7 +168,7 @@ class DonationSubscriptionConfigurationTest: XCTestCase {
             "sprites6": ["ldpi.png", "mdpi.png", "hdpi.png", "xhdpi.png", "xxhdpi.png", "xxxhdpi.png"],
         ]
 
-        static let badge: ProfileBadge = try! .init(jsonDictionary: badgeJson)
+        static let badge: ProfileBadge = try! ProfileBadge(jsonDictionary: badgeJson)
 
         static let giftLevel: UInt = 100
         static let boostLevel: UInt = 1
@@ -197,43 +182,38 @@ class DonationSubscriptionConfigurationTest: XCTestCase {
                 levelOne,
                 levelTwo,
             ],
-        ) -> [String: Any] {
+        ) -> [UInt64: ProfileBadge] {
             levels.reduce(into: [:]) { partialResult, level in
-                partialResult["\(level)"] = [
-                    "badge": badgeJson,
-                ]
+                partialResult[UInt64(level)] = badge
             }
         }
     }
 
-    private enum DonationSubscriptionConfigurationFixtures {
+    private enum CachedConfigFixtures {
         static func withDefaultValues(
-            currenciesJson: [String: Any] = CurrencyFixtures.withDefaultValues(),
-            levelsJson: [String: Any] = LevelFixtures.withDefaultValues(),
-        ) -> [String: Any] {
-            [
-                "sepaMaximumEuros": 10000,
-                "currencies": [
-                    "usd": currenciesJson,
-                ],
-                "levels": levelsJson,
-            ]
+            currencyConfig: CachedConfig.CurrencyConfig = CurrencyFixtures.withDefaultValues(),
+            badgesByLevel: [UInt64: ProfileBadge] = LevelFixtures.withDefaultValues(),
+        ) -> CachedConfig {
+            CachedConfig(
+                currencies: ["USD": currencyConfig],
+                badgesByLevel: badgesByLevel,
+                sepaMaximumEuros: 1_000_000,
+                backupStorageAllowanceBytesByLevel: [201: 100_000_000_000],
+                backupFreeTierMediaDays: 45,
+            )
         }
-    }
-
-    private func keyedToUSD<T>(t: T) -> [Currency.Code: T] {
-        ["USD": t]
     }
 
     func testParseValidDonationConfig() throws {
         let config = try DonationSubscriptionConfiguration.from(
-            responseBodyDict: DonationSubscriptionConfigurationFixtures.withDefaultValues(),
+            cachedConfig: CachedConfigFixtures.withDefaultValues(),
         )
 
         XCTAssertEqual(config.boost.level, LevelFixtures.boostLevel)
         XCTAssertEqual(config.boost.badge, LevelFixtures.badge)
         XCTAssertEqual(config.boost.minimumAmountsByCurrency.usd, CurrencyFixtures.minimumAmount.asUsd)
         XCTAssertEqual(config.boost.presetAmounts.usd.amounts, CurrencyFixtures.boostPresetAmounts.map { $0.asUsd })
+        XCTAssertEqual(config.boost.maximumAmountViaSepa, FiatMoney(currencyCode: "EUR", value: 10_000))
 
         XCTAssertEqual(config.gift.level, LevelFixtures.giftLevel)
         XCTAssertEqual(config.gift.badge, LevelFixtures.badge)
@@ -252,88 +232,77 @@ class DonationSubscriptionConfigurationTest: XCTestCase {
         XCTAssertEqual(config.paymentMethods.supportedPaymentMethodsByCurrency["USD"], [.paypal, .applePay, .creditOrDebitCard])
     }
 
+    func testParseZeroDecimalCurrency() throws {
+        let config = try DonationSubscriptionConfiguration.from(
+            cachedConfig: CachedConfig(
+                currencies: ["JPY": CurrencyFixtures.withDefaultValues()],
+                badgesByLevel: LevelFixtures.withDefaultValues(),
+                sepaMaximumEuros: 1_000_000,
+                backupStorageAllowanceBytesByLevel: [:],
+                backupFreeTierMediaDays: 45,
+            ),
+        )
+
+        XCTAssertEqual(
+            config.boost.minimumAmountsByCurrency["JPY"],
+            FiatMoney(currencyCode: "JPY", value: Decimal(CurrencyFixtures.minimumAmount)),
+        )
+    }
+
     func testParseConfigMissingThings() {
-        let missingBoost = DonationSubscriptionConfigurationFixtures.withDefaultValues(
-            levelsJson: LevelFixtures.withDefaultValues(
+        let missingBoost = CachedConfigFixtures.withDefaultValues(
+            badgesByLevel: LevelFixtures.withDefaultValues(
                 levels: [LevelFixtures.giftLevel, LevelFixtures.levelOne, LevelFixtures.levelTwo],
             ),
         )
 
-        let missingGift = DonationSubscriptionConfigurationFixtures.withDefaultValues(
-            levelsJson: LevelFixtures.withDefaultValues(
+        let missingGift = CachedConfigFixtures.withDefaultValues(
+            badgesByLevel: LevelFixtures.withDefaultValues(
                 levels: [LevelFixtures.boostLevel, LevelFixtures.levelOne, LevelFixtures.levelTwo],
             ),
         )
 
-        let missingBoostLevel = DonationSubscriptionConfigurationFixtures.withDefaultValues(
-            currenciesJson: CurrencyFixtures.withDefaultValues(
+        let missingBoostLevel = CachedConfigFixtures.withDefaultValues(
+            currencyConfig: CurrencyFixtures.withDefaultValues(
                 boostLevel: nil,
             ),
         )
 
-        let missingGiftLevel = DonationSubscriptionConfigurationFixtures.withDefaultValues(
-            currenciesJson: CurrencyFixtures.withDefaultValues(
+        let missingGiftLevel = CachedConfigFixtures.withDefaultValues(
+            currencyConfig: CurrencyFixtures.withDefaultValues(
                 giftLevel: nil,
             ),
         )
 
-        let missingSubscriptionLevel = DonationSubscriptionConfigurationFixtures.withDefaultValues(
-            currenciesJson: CurrencyFixtures.withDefaultValues(
+        let missingSubscriptionLevel = CachedConfigFixtures.withDefaultValues(
+            currencyConfig: CurrencyFixtures.withDefaultValues(
                 levelOne: nil,
             ),
         )
 
-        expect(
-            try DonationSubscriptionConfiguration.from(responseBodyDict: missingBoost),
-            throwsParseError: .missingBoostBadge,
-        )
-        expect(
-            try DonationSubscriptionConfiguration.from(responseBodyDict: missingGift),
-            throwsParseError: .missingGiftBadge,
-        )
-        expect(
-            try DonationSubscriptionConfiguration.from(responseBodyDict: missingBoostLevel),
-            throwsParseError: .missingBoostPresetAmounts,
-        )
-        expect(
-            try DonationSubscriptionConfiguration.from(responseBodyDict: missingGiftLevel),
-            throwsParseError: .missingGiftPresetAmount,
-        )
-        expect(
-            try DonationSubscriptionConfiguration.from(responseBodyDict: missingSubscriptionLevel),
-            throwsParseError: .missingAmountForLevel(LevelFixtures.levelOne),
-        )
+        XCTAssertThrowsError(try DonationSubscriptionConfiguration.from(cachedConfig: missingBoost))
+        XCTAssertThrowsError(try DonationSubscriptionConfiguration.from(cachedConfig: missingGift))
+        XCTAssertThrowsError(try DonationSubscriptionConfiguration.from(cachedConfig: missingBoostLevel))
+        XCTAssertThrowsError(try DonationSubscriptionConfiguration.from(cachedConfig: missingGiftLevel))
+        XCTAssertThrowsError(try DonationSubscriptionConfiguration.from(cachedConfig: missingSubscriptionLevel))
     }
 
-    func testParseConfigWithUnrecognizedPaymentMethod() throws {
-        let unexpectedPaymentMethod = DonationSubscriptionConfigurationFixtures.withDefaultValues(
-            currenciesJson: CurrencyFixtures.withDefaultValues(
-                supportedPaymentMethods: CurrencyFixtures.supportedPaymentMethods + ["cash money"],
-            ),
+    func testCachedConfigRoundTrip() throws {
+        let cachedConfig = CachedConfigFixtures.withDefaultValues()
+        let decoded = try JSONDecoder().decode(
+            CachedConfig.self,
+            from: try JSONEncoder().encode(cachedConfig),
         )
 
-        _ = try DonationSubscriptionConfiguration.from(responseBodyDict: unexpectedPaymentMethod)
-    }
+        let config = try DonationSubscriptionConfiguration.from(cachedConfig: decoded)
+        XCTAssertEqual(config.boost.badge, LevelFixtures.badge)
+        XCTAssertEqual(config.subscription.levels.count, 2)
 
-    // MARK: Utilities
-
-    private func expect(
-        _ expression: @autoclosure () throws -> DonationSubscriptionConfiguration,
-        throwsParseError expectedParseError: DonationSubscriptionConfiguration.ParseError,
-    ) {
-        do {
-            let config = try expression()
-            XCTFail("Unexpectedly parsed successfully: \(config)")
-        } catch let error {
-            if
-                let parseError = error as? DonationSubscriptionConfiguration.ParseError,
-                expectedParseError == parseError
-            {
-                return
-            }
-
-            XCTFail("Threw unexpected error: \(error)")
-        }
+        let backupConfig = try BackupSubscriptionConfiguration.from(cachedConfig: decoded)
+        XCTAssertEqual(
+            backupConfig,
+            BackupSubscriptionConfiguration(storageAllowanceBytes: 100_000_000_000, freeTierMediaDays: 45),
+        )
     }
 }
 
@@ -343,8 +312,9 @@ private extension Dictionary where Key == Currency.Code {
     }
 }
 
-private extension Int {
+private extension UInt64 {
+    /// Interprets `self` as USD minor units.
     var asUsd: FiatMoney {
-        .init(currencyCode: "USD", value: Decimal(self))
+        FiatMoney(currencyCode: "USD", value: Decimal(self) / 100)
     }
 }

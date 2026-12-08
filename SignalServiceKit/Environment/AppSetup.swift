@@ -459,12 +459,6 @@ extension AppSetup.GlobalsContinuation {
             tsAccountManager: tsAccountManager,
         )
 
-        let subscriptionConfigManager = SubscriptionConfigManager(
-            dateProvider: dateProvider,
-            db: db,
-            networkManager: networkManager,
-        )
-
         let remoteAttestationAuthFetcher = RemoteAttestationAuthFetcher(networkManager: networkManager)
         let svr = SecureValueRecovery2Impl(
             connectionFactory: SgxWebsocketConnectionFactoryImpl(websocketFactory: webSocketFactory),
@@ -536,6 +530,12 @@ extension AppSetup.GlobalsContinuation {
 
         let donationPermitFetcher = DonationPermitFetcher(
             dateProvider: dateProvider,
+            serviceProvider: chatConnectionManager,
+        )
+
+        let subscriptionConfigManager = SubscriptionConfigManager(
+            dateProvider: dateProvider,
+            db: db,
             serviceProvider: chatConnectionManager,
         )
 

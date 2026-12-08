@@ -387,6 +387,7 @@ public class GRDBSchemaMigrator {
         case migrateSomeKeyValueStores3
         case migrateSomeKeyValueStores4
         case addLastReceivedIdentityKeyToRecipientIdentity
+        case removeSubscriptionConfigResponseBody
 
         // NOTE: Every time we add a migration id, consider
         // incrementing grdbSchemaVersionLatest.
@@ -6241,6 +6242,14 @@ public class GRDBSchemaMigrator {
                 $0.add(column: "lastReceivedIdentityKeyIfDifferent", .blob)
             }
 
+            return .success(())
+        }
+
+        migrator.registerMigration(.removeSubscriptionConfigResponseBody) { tx in
+            try tx.database.execute(
+                sql: "DELETE FROM keyvalue WHERE collection = ? AND key = ?",
+                arguments: ["SubscriptionConfiguration", "lastFetchedResponseBody"],
+            )
             return .success(())
         }
 

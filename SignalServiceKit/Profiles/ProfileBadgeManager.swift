@@ -5,6 +5,7 @@
 
 import Foundation
 public import GRDB
+import LibSignalClient
 
 /// Model object for a badge. Only information for the badge itself, nothing user-specific (expirations, visibility, etc.)
 public class ProfileBadge:
@@ -69,6 +70,22 @@ public class ProfileBadge:
         localization = Locale.preferredLanguages[0]
 
         duration = try params.optional(key: "duration")
+    }
+
+    init(libSignalBadge badge: LibSignalClient.Badge, duration: TimeInterval?) throws {
+        id = badge.id
+        category = Category(rawValue: badge.category)
+        localizedName = badge.name
+        localizedDescriptionFormatString = badge.description
+
+        let preferredVariant = BadgeVariant.devicePreferred
+        guard badge.sprites6.count == 6 else { throw OWSAssertionError("Invalid number of sprites") }
+
+        resourcePath = badge.sprites6[preferredVariant.sprite6Index]
+        badgeVariant = preferredVariant
+        localization = Locale.preferredLanguages[0]
+
+        self.duration = duration
     }
 
     public required init(from decoder: Decoder) throws {

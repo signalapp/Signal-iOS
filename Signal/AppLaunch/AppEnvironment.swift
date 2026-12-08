@@ -265,7 +265,7 @@ public class AppEnvironment: NSObject {
         cron.schedulePeriodically(
             uniqueKey: .fetchSubscriptionConfig,
             approximateInterval: .day,
-            mustBeRegistered: false,
+            mustBeRegistered: true,
             mustBeConnected: true,
             operation: {
                 let subscriptionConfigManager = DependenciesBridge.shared.subscriptionConfigManager
@@ -277,7 +277,7 @@ public class AppEnvironment: NSObject {
         cron.schedulePeriodically(
             uniqueKey: .fetchDonationBadgeAssets,
             approximateInterval: .day,
-            mustBeRegistered: false,
+            mustBeRegistered: true,
             mustBeConnected: true,
             operation: {
                 let db = DependenciesBridge.shared.db
