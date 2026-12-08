@@ -4641,8 +4641,6 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         // We must set exactly one of apnRegistrationId or isManualMessageFetchEnabled.
         let isManualMessageFetchEnabled = apnRegistrationId == nil
 
-        try await sendRestoreMethodIfNecessary()
-
         let aciIdentity = deps.registrationIdentityManager.generateIdentity(signedBy: getOrGenerateAciIdentityKey())
         let pniIdentity: RegistrationIdentity?
 
@@ -4715,6 +4713,10 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             networkManager: deps.networkManager,
             logger: logger,
         )
+
+        // If we successfully registered, tell the old device.
+        try await sendRestoreMethodIfNecessary()
+
         let accountIdentity = AccountIdentity(
             localIdentifiers: accountIdentityResponse.localIdentifiers,
         )
