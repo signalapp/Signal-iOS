@@ -537,7 +537,7 @@ class ChatListViewController: OWSViewController, HomeTabViewController {
             onDidDismissContextMenu = {}
         }
 
-        let barButtonItem = createSettingsBarButtonItem(
+        return createSettingsBarButtonItem(
             databaseStorage: db,
             badgeColor: badgeColor,
             onDidDismissContextMenu: onDidDismissContextMenu,
@@ -689,11 +689,6 @@ class ChatListViewController: OWSViewController, HomeTabViewController {
                 self?.showAppSettings()
             },
         )
-        barButtonItem.accessibilityLabel = CommonStrings.openAppSettingsButton
-        if #available(iOS 27.1, *) {
-            barButtonItem.axisBehavior = .verticalPreferred
-        }
-        return barButtonItem
     }
 
     // MARK: Table View
