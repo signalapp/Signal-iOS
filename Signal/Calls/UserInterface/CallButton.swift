@@ -22,9 +22,6 @@ final class CallButton: UIButton {
 
         static let selectedBackgroundColor = UIColor.white
 
-        // 56 dp button given 28 dp icon
-        static let imageButtonContentInsets = NSDirectionalEdgeInsets(margin: 14)
-
         // from `UIButton.Configuration.largePrimary()`
         static let textButtonContentInsets = NSDirectionalEdgeInsets(hMargin: 16, vMargin: 15)
     }
@@ -77,7 +74,6 @@ final class CallButton: UIButton {
             configuration = .filled()
         }
 
-        configuration.contentInsets = Defaults.imageButtonContentInsets
         configuration.cornerStyle = .capsule
 
         return configuration
@@ -94,10 +90,6 @@ final class CallButton: UIButton {
         didSet { setNeedsUpdateConfiguration() }
     }
 
-    // Remember unmodified insets in case we need to restore them
-    // after adjusting for `showDropdownArrow`.
-    private var originalContentInsets: NSDirectionalEdgeInsets?
-
     private init(
         configuration: UIButton.Configuration,
         content: Content,
@@ -113,7 +105,6 @@ final class CallButton: UIButton {
         var config = configuration
         switch content {
         case .image:
-            config.contentInsets = Defaults.imageButtonContentInsets
             // Keep the button circular at all times.
             NSLayoutConstraint.activate([
                 widthAnchor.constraint(equalTo: heightAnchor),
@@ -197,14 +188,18 @@ final class CallButton: UIButton {
 
         switch content {
         case .image(let normal, let selected):
+            let image = isSelected ? (selected ?? normal) : normal
+            config.image = image
+
+            // Square button no matter what are the image dimensions.
+            let buttonSize = 2 * image.size.largerAxis
+            config.contentInsets = NSDirectionalEdgeInsets(
+                hMargin: (buttonSize - image.size.width) / 2,
+                vMargin: (buttonSize - image.size.height) / 2,
+            )
+
             // Dropdown is only allowed for buttons with an icon.
             if showDropdownArrow, config.attributedTitle == nil {
-                if let originalContentInsets {
-                    config.contentInsets = originalContentInsets
-                } else {
-                    originalContentInsets = config.contentInsets
-                }
-
                 // UIButton can't show two images. Workaround is to show
                 // dropdown icon as button title, loading the icon into NSAttributedString.
                 let dropdownImage = UIImage(resource: .dropdownTriangle12)
@@ -219,14 +214,8 @@ final class CallButton: UIButton {
                 config.contentInsets.leading -= 3
                 config.contentInsets.trailing -= 11
             } else if !showDropdownArrow {
-                if let originalContentInsets {
-                    config.contentInsets = originalContentInsets
-                    self.originalContentInsets = nil
-                }
                 config.attributedTitle = nil
             }
-
-            config.image = isSelected ? (selected ?? normal) : normal
 
         case .text(let title):
             config.title = title

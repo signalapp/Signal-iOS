@@ -15,18 +15,14 @@ import SignalUI
 /// those call controls need to be somewhere! This view is the place!
 class SupplementalCallControlsForFullscreenLocalMember: UIView {
 
-    private lazy var flipCameraButton: UIButton = {
-        let button = CallButton(
-            image: .switchCamera,
-            accessibilityLabel: OWSLocalizedString(
-                "CALL_VIEW_SWITCH_CAMERA_DIRECTION",
-                comment: "Accessibility label to toggle front- vs. rear-facing camera",
-            ),
-            primaryAction: UIAction { [weak self] _ in self?.didPressFlipCamera() },
-        )
-        button.configuration?.contentInsets = .init(margin: 12) // 48 dp button given 24 dp icon
-        return button
-    }()
+    private lazy var flipCameraButton = CallButton(
+        image: .switchCamera,
+        accessibilityLabel: OWSLocalizedString(
+            "CALL_VIEW_SWITCH_CAMERA_DIRECTION",
+            comment: "Accessibility label to toggle front- vs. rear-facing camera",
+        ),
+        primaryAction: UIAction { [weak self] _ in self?.didPressFlipCamera() },
+    )
 
     private func didPressFlipCamera() {
         if let isUsingFrontCamera = call.videoCaptureController.isUsingFrontCamera {

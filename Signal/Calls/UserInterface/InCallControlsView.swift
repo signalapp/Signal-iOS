@@ -93,15 +93,11 @@ class InCallControlsView: UIView {
     )
 
     /// Not actually shown as part of the controls stack.
-    private(set) lazy var internalLogBookmarkButton: CallButton = {
-        let button = CallButton(
-            image: .errorCircle,
-            accessibilityLabel: "Internal: log call issue",
-            primaryAction: UIAction { [viewModel] _ in viewModel.didPressLogBookmark() },
-        )
-        button.configuration?.contentInsets = .init(margin: 12) // 48 dp button
-        return button
-    }()
+    private(set) lazy var internalLogBookmarkButton = CallButton(
+        image: .errorCircle,
+        accessibilityLabel: "Internal: log call issue",
+        primaryAction: UIAction { [viewModel] _ in viewModel.didPressLogBookmark() },
+    )
 
     private lazy var joinButtonActivityIndicator = UIActivityIndicatorView(style: .medium)
 
