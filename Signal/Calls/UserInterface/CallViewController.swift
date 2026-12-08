@@ -39,6 +39,11 @@ class CallViewController: UIViewController, InCallControlsViewDelegate, CallDraw
         )
 
         super.init(nibName: nil, bundle: nil)
+
+        // Older iOS versions don't get this from parent.
+        if #unavailable(iOS 18) {
+            overrideUserInterfaceStyle = .dark
+        }
     }
 
     required init?(coder: NSCoder) {
