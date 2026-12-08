@@ -43,13 +43,6 @@ extension ConversationViewController {
         // Allow panning with trackpad
         collectionViewPanGestureRecognizer.allowedScrollTypesMask = .continuous
 
-        // There are cases where we don't have a navigation controller, such as if we got here through 3d touch.
-        // Make sure we only register the gesture interaction if it actually exists. This helps the swipe back
-        // gesture work reliably without conflict with audio scrubbing or swipe-to-repy.
-        if let interactivePopGestureRecognizer = navigationController?.interactivePopGestureRecognizer {
-            collectionViewPanGestureRecognizer.require(toFail: interactivePopGestureRecognizer)
-        }
-
         collectionViewGestureRecongnizersConfigured = true
     }
 
@@ -89,7 +82,8 @@ extension ConversationViewController {
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
         if
             #available(iOS 26, *),
-            otherGestureRecognizer == navigationController?.interactiveContentPopGestureRecognizer,
+            otherGestureRecognizer == navigationController?.interactiveContentPopGestureRecognizer ||
+            otherGestureRecognizer == navigationController?.navigationController?.interactiveContentPopGestureRecognizer,
             let panGestureRecognizer = gestureRecognizer as? UIPanGestureRecognizer,
             findPanHandler(sender: panGestureRecognizer) == nil
         {
@@ -101,6 +95,14 @@ extension ConversationViewController {
         let currentIsLongPressOrTap = (gestureRecognizer == collectionViewLongPressGestureRecognizer || gestureRecognizer == collectionViewContextMenuGestureRecognizer || gestureRecognizer == collectionViewTapGestureRecognizer)
         let otherIsLongPressOrTap = (otherGestureRecognizer == collectionViewLongPressGestureRecognizer || otherGestureRecognizer == collectionViewContextMenuGestureRecognizer || otherGestureRecognizer == collectionViewTapGestureRecognizer)
         return currentIsLongPressOrTap && otherIsLongPressOrTap
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRequireFailureOf otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        guard gestureRecognizer == collectionViewPanGestureRecognizer else { return false }
+        // Allow edge swipes to win over conversation view swipes, including in
+        // a nested navigation controller when the split view is collapsed.
+        return otherGestureRecognizer == navigationController?.interactivePopGestureRecognizer
+            || otherGestureRecognizer == navigationController?.navigationController?.interactivePopGestureRecognizer
     }
 
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive event: UIEvent) -> Bool {
