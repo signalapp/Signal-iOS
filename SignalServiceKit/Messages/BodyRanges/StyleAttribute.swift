@@ -20,16 +20,8 @@ public struct StyleDisplayConfiguration: Equatable {
     public let revealAllIds: Bool
     public let revealedIds: Set<StyleId>
 
-    /// If true, unrevealed spoiler text will be invisible (clear).
-    /// If false, unrevealed spoiler text will use `textColor` as its background color.
-    public let useAnimatedSpoilers: Bool
-
     public var spoilerColor: ThemedColor {
-        if useAnimatedSpoilers, let spoilerAnimationColorOverride {
-            return spoilerAnimationColorOverride
-        } else {
-            return textColor
-        }
+        return spoilerAnimationColorOverride ?? textColor
     }
 
     public init(
@@ -39,7 +31,6 @@ public struct StyleDisplayConfiguration: Equatable {
         revealedSpoilerBgColor: ThemedColor? = nil,
         revealAllIds: Bool,
         revealedIds: Set<StyleId>,
-        useAnimatedSpoilers: Bool,
     ) {
         self.baseFont = baseFont
         self.textColor = textColor
@@ -47,7 +38,6 @@ public struct StyleDisplayConfiguration: Equatable {
         self.revealedSpoilerBgColor = revealedSpoilerBgColor
         self.revealAllIds = revealAllIds
         self.revealedIds = revealedIds
-        self.useAnimatedSpoilers = useAnimatedSpoilers
     }
 
     public func hashForSpoilerFrames(into hasher: inout Hasher) {
@@ -97,11 +87,7 @@ struct StyleAttribute: Equatable, Hashable {
             isSpoilerRevealed = config.revealAllIds || config.revealedIds.contains(spoilerId)
             if !isSpoilerRevealed! {
                 attributes[.foregroundColor] = UIColor.clear
-                if config.useAnimatedSpoilers {
-                    attributes[.backgroundColor] = UIColor.clear
-                } else {
-                    attributes[.backgroundColor] = config.spoilerColor.color(isDarkThemeEnabled: isDarkThemeEnabled)
-                }
+                attributes[.backgroundColor] = UIColor.clear
             } else if let revealedSpoilerBgColor = config.revealedSpoilerBgColor {
                 attributes[.foregroundColor] = config.textColor.color(isDarkThemeEnabled: isDarkThemeEnabled)
                 attributes[.backgroundColor] = revealedSpoilerBgColor.color(isDarkThemeEnabled: isDarkThemeEnabled)
@@ -129,15 +115,9 @@ struct StyleAttribute: Equatable, Hashable {
                 else {
                     continue
                 }
-                let backgroundColor: UIColor
-                if config.useAnimatedSpoilers {
-                    backgroundColor = .clear
-                } else {
-                    backgroundColor = searchRanges.matchingBackgroundColor.color(isDarkThemeEnabled: isDarkThemeEnabled)
-                }
                 string.addAttributes(
                     [
-                        .backgroundColor: backgroundColor,
+                        .backgroundColor: UIColor.clear,
                         .foregroundColor: UIColor.clear,
                     ],
                     range: intersection,

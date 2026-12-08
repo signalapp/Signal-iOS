@@ -44,10 +44,6 @@ jobs:
         run: |
           Scripts/check_xcode_version.py --relaxed
 
-      - name: Download Metal toolchain
-        run: |
-          xcodebuild -downloadComponent MetalToolchain
-
       - name: Download iOS runtime
         run: |
           xcodebuild -downloadPlatform iOS

@@ -6,10 +6,8 @@
 import Foundation
 public import SignalServiceKit
 
-public typealias SurfaceArea = CGFloat
-
 /// A single rectangle in which to render spoilers.
-public struct SpoilerFrame {
+public struct SpoilerFrame: Equatable {
 
     public enum Style: Int {
         /// Fade effect, small particles
@@ -76,27 +74,9 @@ public class SpoilerAnimationManager {
     /// how many ranges we allow in a body.
     public static let maxSpoilerFrameCount = MessageBodyRanges.maxRangesPerMessage * 4
 
-    // Lazily loaded, but only set once.
-    private static let metalConfig: SpoilerMetalConfiguration? = SpoilerMetalConfiguration()
-
-    public static var canRenderAnimatedSpoilers: Bool {
-        return metalConfig != nil
-    }
-
-    private lazy var renderer: SpoilerRenderer? = {
-        guard let metalConfig = Self.metalConfig else {
-            return nil
-        }
-        return SpoilerRenderer(metalConfig: metalConfig)
-    }()
+    private lazy var renderer = SpoilerRenderer()
 
     public init() {}
-
-    /// Prepares a view for rendering spoilers, before actually having spoilers available
-    /// to render. (e.g. adds necessary subviews).
-    public func prepareViewForRendering(_ view: UIView) {
-        renderer?.prepareForRendering(onto: view)
-    }
 
     /// Add a view animator. Handles duplicates, so adding is idempotent.
     public func addViewAnimator(_ animator: SpoilerableViewAnimator) {
@@ -115,7 +95,7 @@ public class SpoilerAnimationManager {
 
     public func removeViewAnimator(_ animator: SpoilerableViewAnimator) {
         if let view = animator.spoilerableView {
-            renderer?.removeSpoilerViews(from: view)
+            renderer.removeSpoilerViews(from: view)
         }
         animators.removeAll(where: {
             // Clear out nil view ones as well.
@@ -128,10 +108,6 @@ public class SpoilerAnimationManager {
     private var animators: [SpoilerableViewAnimator] = []
 
     private func redraw(animator: SpoilerableViewAnimator, forceRecomputeFrames: Bool = false) {
-        guard Self.canRenderAnimatedSpoilers, let metalConfig = Self.metalConfig else {
-            return
-        }
-
         guard let view = animator.spoilerableView else {
             return
         }
@@ -140,27 +116,21 @@ public class SpoilerAnimationManager {
             animator: animator,
             forceRecomputeFrames: forceRecomputeFrames,
             viewBounds: view.bounds.size,
-            metalConfig: metalConfig,
         )
-        renderer?.render(result, onto: view)
+        renderer.render(result, onto: view)
     }
 
     // MARK: - Caches
 
     typealias Spec = SpoilerRenderer.Spec
 
-    // Computing frames is expensive. Doing it periodically, for
-    // every bit of text shown on screen, adds up.
-    // To avoid this, we cache the last computed frame, and rely on animators
-    // to provide a cache key (which should be cheap to compute) to determine
-    // when we should discard the cache and recompute frames.
+    /// The spoiler region specs for each `spoilerFramesCacheKey`
     private var specCache = [Int: [Spec]]()
 
     private func getOrLoadSpoilerSpecs(
         animator: SpoilerableViewAnimator,
         forceRecomputeFrames: Bool,
         viewBounds: CGSize,
-        metalConfig: SpoilerMetalConfiguration,
     ) -> [Spec] {
         let cacheKey = animator.spoilerFramesCacheKey
         if !forceRecomputeFrames, let cachedFrames = specCache[cacheKey] {
@@ -170,7 +140,6 @@ public class SpoilerAnimationManager {
         let result = specs(
             forComputedFrames: computedFrames,
             viewBounds: viewBounds,
-            metalConfig: metalConfig,
         )
         specCache[cacheKey] = result
         return result
@@ -181,93 +150,37 @@ public class SpoilerAnimationManager {
     private func specs(
         forComputedFrames computedFrames: [SpoilerFrame],
         viewBounds: CGSize,
-        metalConfig: SpoilerMetalConfiguration,
     ) -> [Spec] {
-        // A Metal texture, and by extension an MTKView, can
-        // only be of a fixed maximum size. If the view is bigger,
-        // break it up into smaller tiles so we can make a separate
-        // view/texture for each.
-        // A single tile is a single `Spec` in the resulting array.
-        // We need to put each spoiler frame into the appropriate tile.
-        let tileSize = metalConfig.maxTextureDimensionPoints
-
+        // Split large text views to keep the size of each mask reasonable
+        let tileSize = SpoilerParticleView.regionSize
+        let viewRect = CGRect(origin: .zero, size: viewBounds)
         var specs = [Spec]()
-        /// tile column -> tile row -> index in `specs`.
-        var specIndexMap = [CGFloat: [CGFloat: Int]]()
+        var specIndices = [SpoilerParticleView.TileCoordinate: Int]()
 
-        for (frameIndex, frame) in computedFrames.enumerated() {
-            // Only allow a certain number of frames, then stop.
-            if frameIndex > Self.maxSpoilerFrameCount {
-                return specs
-            }
-            guard frame.frame.intersects(CGRect(x: 0, y: 0, width: viewBounds.width, height: viewBounds.height)) else {
-                continue
-            }
-            let config: SpoilerRenderer.Config = {
-                switch frame.style {
-                case .standard: return .standard(color: frame.color)
-                case .highlight: return .highlight(color: frame.color)
-                }
-            }()
+        for frame in computedFrames.prefix(Self.maxSpoilerFrameCount) {
+            let clipped = frame.frame.intersection(viewRect)
+            guard !clipped.isNull, !clipped.isEmpty else { continue }
+            let columns = Int(floor(clipped.minX / tileSize))..<Int(ceil(clipped.maxX / tileSize))
+            let rows = Int(floor(clipped.minY / tileSize))..<Int(ceil(clipped.maxY / tileSize))
 
-            // A spoiler frame can span multiple tiles. We need to
-            // divide it up between the tiles it intersects.
-            let startColumn = floor(frame.frame.minX / tileSize)
-            let startRow = floor(frame.frame.minY / tileSize)
-            let endColumn = floor(frame.frame.maxX / tileSize)
-            let endRow = floor(frame.frame.maxY / tileSize)
-
-            var column: CGFloat = startColumn
-            var row: CGFloat = startRow
-            while column <= endColumn {
-                let tileMinX = column * tileSize
-                let tileMaxX = min(viewBounds.width, (column + 1) * tileSize)
-                while row <= endRow {
-                    let tileMinY = row * tileSize
-                    let tileMaxY = min(viewBounds.height, (row + 1) * tileSize)
-
-                    let xInTile = max(0, frame.frame.x - tileMinX)
-                    let yInTile = max(0, frame.frame.y - tileMinY)
-                    let widthInTile = min(frame.frame.maxX, tileMaxX) - tileMinX - xInTile
-                    let heightInTile = min(frame.frame.maxY, tileMaxY) - tileMinY - yInTile
-                    let frameInTile = CGRect(
-                        x: xInTile,
-                        y: yInTile,
-                        width: widthInTile,
-                        height: heightInTile,
+            for column in columns {
+                for row in rows {
+                    let origin = CGPoint(x: CGFloat(column) * tileSize, y: CGFloat(row) * tileSize)
+                    let region = CGRect(x: origin.x, y: origin.y, width: tileSize, height: tileSize)
+                    let fragment = clipped.intersection(region)
+                    let localFrame = SpoilerFrame(
+                        frame: fragment.offsetBy(dx: -origin.x, dy: -origin.y),
+                        color: frame.color,
+                        style: frame.style,
                     )
-                    let surfaceAreaInTile = frameInTile.width * frameInTile.height
-                    let spoilerFrameInTile = SpoilerRenderer.SpoilerFrame(
-                        frame: frameInTile,
-                        surfaceArea: surfaceAreaInTile,
-                        config: config,
-                    )
-                    if
-                        let index = specIndexMap[column]?[row],
-                        var spec = specs[safe: index]
-                    {
-                        spec.totalSurfaceArea += surfaceAreaInTile
-                        spec.spoilerFrames.append(spoilerFrameInTile)
-                        specs[index] = spec
+                    let key = SpoilerParticleView.TileCoordinate(column: column, row: row)
+                    if let index = specIndices[key] {
+                        specs[index].spoilerFrames.append(localFrame)
                     } else {
-                        let spec = Spec(
-                            spoilerFrames: [spoilerFrameInTile],
-                            totalSurfaceArea: surfaceAreaInTile,
-                            boundingRect: CGRect(
-                                x: tileMinX,
-                                y: tileMinY,
-                                width: tileMaxX - tileMinX,
-                                height: tileMaxY - tileMinY,
-                            ),
-                        )
-                        specs.append(spec)
-                        var subMap = specIndexMap[column] ?? [:]
-                        subMap[row] = specs.count - 1
-                        specIndexMap[column] = subMap
+                        specIndices[key] = specs.count
+                        specs.append(Spec(spoilerFrames: [localFrame], boundingRect: region.intersection(viewRect)))
                     }
-                    row += 1
                 }
-                column += 1
             }
         }
         return specs

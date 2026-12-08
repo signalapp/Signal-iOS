@@ -296,7 +296,6 @@ public class HydratedMessageBody: Equatable, Hashable {
             revealAllSpoilers: Bool = false,
             revealedSpoilerIds: Set<StyleId> = Set(),
             searchRanges: SearchRanges? = nil,
-            useAnimatedSpoilers: Bool,
         ) {
             self.init(
                 baseFont: baseFont,
@@ -313,7 +312,6 @@ public class HydratedMessageBody: Equatable, Hashable {
                     revealedSpoilerBgColor: revealedSpoilerBgColor,
                     revealAllIds: revealAllSpoilers,
                     revealedIds: revealedSpoilerIds,
-                    useAnimatedSpoilers: useAnimatedSpoilers,
                 ),
                 searchRanges: searchRanges,
             )

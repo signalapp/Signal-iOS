@@ -3,293 +3,106 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
 
-import Foundation
-import MetalKit
-public import SignalServiceKit
+import SignalServiceKit
+import UIKit
 
-/// Produces the actual particle effects used to tile spoilered regions.
-public class SpoilerRenderer {
+final class SpoilerRenderer {
 
-    /// Configuration that applies to every particle within a given spoiler frame.
-    public struct Config: Hashable, Equatable {
-        // The first particle set will have this alpha
-        fileprivate let maxAlpha: CGFloat
-        // Subsequent particle sets will reduce their alpha by this much.
-        fileprivate let alphaDropoffRate: CGFloat
-        public let particleSizePixels: UInt8
-        fileprivate let color: ThemedColor
-
-        public static func standard(color: ThemedColor) -> Self {
-            let displayScale = UITraitCollection.current.displayScale
-            return .init(
-                maxAlpha: 0.9,
-                alphaDropoffRate: 0.2,
-                particleSizePixels: displayScale > 2 ? 2 : 1,
-                color: color,
-            )
-        }
-
-        public static func highlight(color: ThemedColor) -> Self {
-            return .init(
-                maxAlpha: 0.9,
-                alphaDropoffRate: 0.05,
-                particleSizePixels: 3,
-                color: color,
-            )
-        }
-
-        // Values from 0 to 255.
-        var colorRGB: SIMD3<UInt8> {
-            let (r, g, b, _) = color.forCurrentTheme.components() ?? (0, 0, 0, 0)
-            return .init(
-                UInt8(clamping: Int(r * 255)),
-                UInt8(clamping: Int(g * 255)),
-                UInt8(clamping: Int(b * 255)),
-            )
-        }
-
-        // Value from 0 (transparent) to 255 (opaque).
-        var particleBaseAlpha: UInt8 {
-            return UInt8(clamping: Int(maxAlpha * 255))
-        }
-
-        // Value from 0 (transparent) to 255 (opaque).
-        var particleAlphaDropoff: UInt8 {
-            return UInt8(clamping: Int(alphaDropoffRate * 255))
-        }
+    struct Spec: Equatable {
+        var spoilerFrames: [SpoilerFrame]
+        let boundingRect: CGRect
     }
 
-    /// A single frame into which to render spoilers.
-    public struct SpoilerFrame {
-        public var frame: CGRect
-        public var surfaceArea: SurfaceArea
-        public var config: Config
-    }
-
-    /// A set of spoiler frames within a larger boundingRect.
-    /// The boundingRect is expressed in the containing view's coordinates,
-    /// and is no larger than SpoilerMetalConfiguration.maxTextureDimensionPoints
-    /// on either dimension.
-    /// If a view is larger than a single spec can fit, multiple specs must
-    /// be provided to tile the entire view.
-    public struct Spec {
-        public var spoilerFrames: [SpoilerFrame]
-        public var totalSurfaceArea: SurfaceArea
-        public var boundingRect: CGRect
-    }
-
-    private let metalConfig: SpoilerMetalConfiguration
-
-    public init(metalConfig: SpoilerMetalConfiguration) {
-        self.metalConfig = metalConfig
-
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(didEnterForeground),
-            name: .OWSApplicationWillEnterForeground,
-            object: nil,
-        )
-        NotificationCenter.default.addObserver(
-            self,
-            selector:
-            #selector(didEnterBackground),
-            name: .OWSApplicationDidEnterBackground,
-            object: nil,
-        )
-        NotificationCenter.default.addObserver(
-            self,
-            selector:
-            #selector(reduceMotionSettingChanged),
-            name: UIAccessibility.reduceTransparencyStatusDidChangeNotification,
-            object: nil,
-        )
+    init() {
+        let center = NotificationCenter.default
+        center.addObserver(self, selector: #selector(didEnterForeground), name: .OWSApplicationWillEnterForeground, object: nil)
+        center.addObserver(self, selector: #selector(didEnterBackground), name: .OWSApplicationDidEnterBackground, object: nil)
+        center.addObserver(self, selector: #selector(updateClock), name: UIAccessibility.reduceMotionStatusDidChangeNotification, object: nil)
+        center.addObserver(self, selector: #selector(updateTheme), name: .themeDidChange, object: nil)
+        updateClock()
     }
 
     deinit {
         NotificationCenter.default.removeObserver(self)
     }
 
-    /// Prepares a view for rendering spoilers, before actually having spoilers available
-    /// to render. (e.g. adds necessary subviews).
-    /// Only prepares a single tile at most.
-    public func prepareForRendering(onto view: UIView) {
-        if view.subviews.contains(where: { $0 is SpoilerParticleView }) {
-            return
-        }
-        let particleView = SpoilerParticleView(
-            metalConfig: metalConfig,
-            renderer: self,
-        )
-        particleView.isInUse = false
-        view.addSubview(particleView)
-    }
+    func render(_ specs: [Spec], onto view: UIView) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        defer { CATransaction.commit() }
 
-    public func render(_ specs: [Spec], onto view: UIView) {
-        // We pop from this array as we use the views.
-        var particleViews = view.subviews.compactMap { $0 as? SpoilerParticleView }
-        for spec in specs {
-            let particleView: SpoilerParticleView = {
-                if !particleViews.isEmpty {
-                    let existing = particleViews.remove(at: 0)
-                    if !existing.isInUse {
-                        existing.isInUse = true
-                        self.particleViews.append(Weak(value: existing))
-                    }
-                    return existing
-                } else {
-                    let particleView = SpoilerParticleView(
-                        metalConfig: metalConfig,
-                        renderer: self,
-                    )
-                    particleView.isInUse = true
-                    self.particleViews.append(Weak(value: particleView))
-                    view.addSubview(particleView)
-                    return particleView
-                }
-            }()
-            particleView.isHidden = specs.isEmpty
-            particleView.frame = spec.boundingRect
-            particleView.spec = spec
-            particleView.commitChanges()
-            didChangeAnimationState()
-        }
-        // Remove any extra, unused views.
-        removeSpoilerViews(particleViews)
-        recomputeFidelity()
-    }
-
-    public func removeSpoilerViews(from view: UIView) {
-        removeSpoilerViews(
-            view.subviews.lazy
-                .compactMap { $0 as? SpoilerParticleView },
-        )
-        recomputeFidelity()
-    }
-
-    private func recomputeFidelity() {
-        let totalSurfaceArea: SurfaceArea = self.particleViews.reduce(0, { sum, weakView in
-            guard
-                let spec = weakView.value?.spec,
-                weakView.value?.isInUse == true,
-                weakView.value?.isHidden == false
-            else {
-                return sum
+        let existing = view.subviews.compactMap { $0 as? SpoilerParticleView }
+        for (index, spec) in specs.enumerated() {
+            let particleView: SpoilerParticleView
+            if let reused = existing[safe: index] {
+                particleView = reused
+            } else {
+                particleView = SpoilerParticleView()
+                view.addSubview(particleView)
+                particleViews.append(Weak(value: particleView))
+                applyClock(to: particleView)
             }
-            return sum + spec.totalSurfaceArea
-        })
-        let fidelity = SpoilerParticleView.Fidelity.forTotalSurfaceArea(totalSurfaceArea)
-        self.particleViews.forEach {
-            $0.value?.fidelity = fidelity
+            particleView.configure(with: spec)
         }
+        existing.dropFirst(specs.count).forEach { $0.removeFromSuperview() }
+        particleViews.removeAll { $0.value == nil }
     }
 
-    private func removeSpoilerViews(_ spoilerViews: [SpoilerParticleView]) {
-        // We hide, instead of actually removing, so we can
-        // efficiently reuse them later (as often happens
-        // with table view cell reuse).
-        var removedViews = Set<SpoilerParticleView>()
-        spoilerViews
-            .forEach {
-                $0.isHidden = true
-                removedViews.insert($0)
-            }
-        // Cull from our tracked views.
-        if !particleViews.isEmpty {
-            let particleViewsCount = particleViews.count
-            for offsetFromEnd in 1...particleViews.count {
-                let index = particleViewsCount - offsetFromEnd
-                let weakView = particleViews[index]
-                guard let view = weakView.value else {
-                    particleViews.remove(at: index).value?.isInUse = false
-                    continue
-                }
-                if removedViews.contains(view) {
-                    particleViews.remove(at: index).value?.isInUse = false
-                }
-            }
-        }
-        didChangeAnimationState()
+    func removeSpoilerViews(from view: UIView) {
+        view.subviews.compactMap { $0 as? SpoilerParticleView }.forEach { $0.removeFromSuperview() }
     }
 
     private var particleViews = [Weak<SpoilerParticleView>]()
+    private var isAppInForeground = true
+    private var startedAt: CFTimeInterval?
+    private var timeOffset: CFTimeInterval = SpoilerParticleView.animationStart
 
-    // MARK: - Time management
+    private func applyClock(to view: SpoilerParticleView) {
+        view.setPlayback(startedAt: startedAt, timeOffset: timeOffset)
+    }
 
-    // We report the "duration" of the animation to our Metal shader on the
-    // hot path for rendering, so we need that to be as efficient as conceivably
-    // possible, down to using primitive types.
-    // The principle here is while we are animating, we keep the start time and
-    // subtract it from the current time. When we pause, we put the current duration
-    // into `extraAnimationDurationMs`, and remove the start time. When we resume again,
-    // we set a new start time and add the extra duration. This means if we animate
-    // for 5 seconds, pause for 2, and animate for 2 again, the "duration" will be
-    // 7 (2 duration + 5 "extra").
-
-    // If nil, we are not currently animating and therefore not tracking time changes.
-    private var animationStart: CFTimeInterval?
-    private var extraAnimationDuration: CFTimeInterval = 0
-
-    // Reset duration every hour so numbers don't get too big.
-    private static var maxDuration: CFTimeInterval = .hour
-
-    private func didChangeAnimationState() {
-        self.particleViews.removeAll(where: { $0.value == nil })
-        let wantsToAnimate =
-            isAppInForeground
-                && !UIAccessibility.isReduceMotionEnabled
-                && !self.particleViews.isEmpty
-        let wasAnimating = animationStart != nil
-
-        guard wantsToAnimate != wasAnimating else {
-            return
-        }
-
-        let currentDate = CACurrentMediaTime()
-        if wantsToAnimate {
-            // resuming, set the current date (and preserve any extra)
-            animationStart = currentDate
+    @objc
+    private func updateClock() {
+        let shouldAnimate = isAppInForeground && !UIAccessibility.isReduceMotionEnabled
+        guard shouldAnimate != (startedAt != nil) else { return }
+        let now = CACurrentMediaTime()
+        if let startedAt {
+            timeOffset += now - startedAt
+            self.startedAt = nil
         } else {
-            // pausing, write the current duration to the extra.
-            extraAnimationDuration += currentDate - (animationStart ?? currentDate)
-            if extraAnimationDuration > Self.maxDuration {
-                extraAnimationDuration = 0
+            startedAt = now
+        }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        particleViews.removeAll { $0.value == nil }
+        for entry in particleViews {
+            if let view = entry.value {
+                applyClock(to: view)
             }
-            animationStart = nil
         }
+        CATransaction.commit()
     }
 
-    /// This method is on the hot path of rendering; should be as efficient as possible.
-    public func getAnimationDuration() -> UInt32 {
-        guard let animationStart else {
-            return UInt32(extraAnimationDuration * 1000)
+    @objc
+    private func updateTheme() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        particleViews.removeAll { $0.value == nil }
+        for entry in particleViews {
+            entry.value?.refreshAppearance()
         }
-        let currentDate = CACurrentMediaTime()
-        let duration = (currentDate - animationStart) + extraAnimationDuration
-        if duration > Self.maxDuration {
-            self.extraAnimationDuration = 0
-            self.animationStart = currentDate
-            return 0
-        } else {
-            return UInt32(duration * 1000)
-        }
+        CATransaction.commit()
     }
-
-    // MARK: - Events
-
-    private var isAppInForeground = true { didSet { didChangeAnimationState() }}
 
     @objc
     private func didEnterForeground() {
         isAppInForeground = true
+        updateClock()
     }
 
     @objc
     private func didEnterBackground() {
         isAppInForeground = false
-    }
-
-    @objc
-    private func reduceMotionSettingChanged() {
-        didChangeAnimationState()
+        updateClock()
     }
 }
