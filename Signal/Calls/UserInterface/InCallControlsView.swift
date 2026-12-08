@@ -7,14 +7,18 @@ import SignalRingRTC
 import SignalServiceKit
 import SignalUI
 
-protocol CallControlsDelegate: AnyObject {
+protocol InCallControlsViewDelegate: AnyObject {
     func didPressRing()
     func didPressJoin()
     func didPressHangup()
     func didPressMore()
 }
 
-class CallControls: UIView {
+protocol InCallControlsViewHeightObserver {
+    func callControlsHeightDidChange(newHeight: CGFloat)
+}
+
+class InCallControlsView: UIView {
     private lazy var topStackView = {
         let buttons = [
             audioSourceButton,
@@ -143,7 +147,7 @@ class CallControls: UIView {
         call: SignalCall,
         callService: CallService,
         confirmationToastManager: CallControlsConfirmationToastManager,
-        delegate: CallControlsDelegate,
+        delegate: InCallControlsViewDelegate,
     ) {
         viewModel = CallControlsViewModel(
             call: call,
@@ -287,9 +291,9 @@ class CallControls: UIView {
 
     // MARK: Height Observing
 
-    private var callControlsHeightObservers: WeakArray<any CallControlsHeightObserver> = []
+    private var callControlsHeightObservers: WeakArray<any InCallControlsViewHeightObserver> = []
 
-    func addHeightObserver(_ observer: CallControlsHeightObserver) {
+    func addHeightObserver(_ observer: InCallControlsViewHeightObserver) {
         callControlsHeightObservers.append(observer)
     }
 
@@ -311,17 +315,13 @@ class CallControls: UIView {
     }
 }
 
-protocol CallControlsHeightObserver {
-    func callControlsHeightDidChange(newHeight: CGFloat)
-}
-
 // MARK: - View Model
 
 @MainActor
-private class CallControlsViewModel {
+private class CallControlsViewModel: GroupCallObserver, IndividualCallObserver, CallAudioServiceDelegate {
     private let call: SignalCall
     private let callService: CallService
-    private weak var delegate: CallControlsDelegate?
+    private weak var delegate: InCallControlsViewDelegate?
     private let confirmationToastManager: CallControlsConfirmationToastManager
     fileprivate var refreshView: (() -> Void)?
 
@@ -330,7 +330,7 @@ private class CallControlsViewModel {
         call: SignalCall,
         callService: CallService,
         confirmationToastManager: CallControlsConfirmationToastManager,
-        delegate: CallControlsDelegate,
+        delegate: InCallControlsViewDelegate,
     ) {
         self.call = call
         self.callService = callService
@@ -577,9 +577,9 @@ private class CallControlsViewModel {
     var audioSourceButtonIsSelected: Bool {
         return callService.audioService.isSpeakerEnabled
     }
-}
 
-extension CallControlsViewModel: GroupCallObserver {
+    // MARK: GroupCallObserver
+
     func groupCallLocalDeviceStateChanged(_ call: GroupCall) {
         refreshView?()
     }
@@ -599,9 +599,9 @@ extension CallControlsViewModel: GroupCallObserver {
     func groupCallEnded(_ call: GroupCall, reason: CallEndReason) {
         refreshView?()
     }
-}
 
-extension CallControlsViewModel: IndividualCallObserver {
+    // MARK: IndividualCallObserver
+
     func individualCallStateDidChange(_ call: IndividualCall, state: CallState) {
         refreshView?()
     }
@@ -625,9 +625,9 @@ extension CallControlsViewModel: IndividualCallObserver {
     func individualCallRemoteSharingScreenDidChange(_ call: IndividualCall, isRemoteSharingScreen: Bool) {
         refreshView?()
     }
-}
 
-extension CallControlsViewModel: CallAudioServiceDelegate {
+    // MARK: CallAudioServiceDelegate
+
     func callAudioServiceDidChangeAudioSession(_ callAudioService: CallAudioService) {
         refreshView?()
     }
@@ -635,9 +635,9 @@ extension CallControlsViewModel: CallAudioServiceDelegate {
     func callAudioServiceDidChangeAudioSource(_ callAudioService: CallAudioService, audioSource: AudioSource?) {
         refreshView?()
     }
-}
 
-extension CallControlsViewModel {
+    // MARK: Actions
+
     @MainActor
     func didPressHangup() {
         callService.callUIAdapter.localHangupCall(call)
@@ -723,11 +723,9 @@ extension CallControlsViewModel {
     func didPressMore() {
         delegate?.didPressMore()
     }
-}
 
-// MARK: - Accessibility
+    // MARK: Accessibility
 
-extension CallControlsViewModel {
     var hangUpButtonAccessibilityLabel: String {
         switch call.mode {
         case .individual:

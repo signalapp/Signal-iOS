@@ -896,7 +896,7 @@ class IndividualCallViewController: CallViewController, IndividualCallObserver {
         updateCallStatusLabel()
     }
 
-    // MARK: CallControlsDelegate
+    // MARK: InCallControlsViewDelegate
 
     override func didPressRing() {
         owsFailDebug("Ring button should not be available in Call Controls for individual calls!")

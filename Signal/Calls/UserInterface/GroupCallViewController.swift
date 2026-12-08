@@ -909,7 +909,7 @@ final class GroupCallViewController: CallViewController {
         }
     }
 
-    // MARK: CallControlsDelegate
+    // MARK: InCallControlsViewDelegate
 
     override func didPressRing() {
         switch groupCall.concreteType {
@@ -1578,7 +1578,7 @@ extension GroupCallViewController: CallViewControllerWindowReference {
         let approveText: String
         let denyText: String
         if localDeviceHasNotJoined {
-            approveText = CallControls.joinButtonTitle(for: call)
+            approveText = InCallControlsView.joinButtonTitle(for: call)
             denyText = cancelString
         } else {
             approveText = continueCallString

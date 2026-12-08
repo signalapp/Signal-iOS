@@ -6,7 +6,7 @@
 import SignalServiceKit
 import SignalUI
 
-class CallViewController: UIViewController, CallControlsDelegate, CallDrawerSheetDelegate,
+class CallViewController: UIViewController, InCallControlsViewDelegate, CallDrawerSheetDelegate,
     CallDrawerSheetStateDelegate, SheetPanDelegate
 {
 
@@ -280,7 +280,7 @@ class CallViewController: UIViewController, CallControlsDelegate, CallDrawerShee
         scheduleCallDrawerSheetTimeoutIfNecessary()
     }
 
-    // MARK: CallControlsDelegate
+    // MARK: InCallControlsViewDelegate
 
     func didPressRing() { owsFailDebug("must override") }
 
