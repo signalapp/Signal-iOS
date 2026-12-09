@@ -199,13 +199,25 @@ class RegistrationPhoneNumberViewController: OWSViewController {
                 validationWarningLabel,
                 .vStretchingSpacer(),
             ] + (
-                BuildFlags.phoneNumberlessRegistrationCanUseExistingLogin ? [registerWithoutNumberButton.enclosedInVerticalStackView(isFullWidthButton: false)] : []
+                canRegisterWithoutNumber() ? [registerWithoutNumberButton.enclosedInVerticalStackView(isFullWidthButton: false)] : []
             ),
             shouldAvoidKeyboard: true,
         )
         stackView.setCustomSpacing(24, after: explanationLabel)
 
         configureUI()
+    }
+
+    private func canRegisterWithoutNumber() -> Bool {
+        guard BuildFlags.phoneNumberlessRegistrationCanUseExistingLogin else {
+            return false
+        }
+        // If we're re-registering, the user is required to keep the same phone
+        // number, so we don't allow them to switch into the Signal Login flow.
+        if case .reregistration = self.state {
+            return false
+        }
+        return true
     }
 
     override func viewDidAppear(_ animated: Bool) {
