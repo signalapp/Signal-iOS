@@ -20,15 +20,15 @@ class IncomingCallControlsView: UIView {
         )
     }
 
-    private func createAnswerButton(withVideo: Bool) -> UIView {
+    private func createAnswerButton(isAudioOnlyCall: Bool) -> UIView {
         CallButtonWithTitle(
             title: OWSLocalizedString(
                 "CALL_CONTROLS_INCOMING_ANSWER",
                 comment: "Text for the big green \"Answer\" button on the incoming call screen.",
             ),
-            image: withVideo ? .videoFill40 : .phoneFill40,
+            image: isAudioOnlyCall ? .phoneFill40 : .videoFill40,
             backgroundColor: .Signal.green,
-            primaryAction: UIAction { [weak self] _ in self?.didAcceptCall(withVideo) },
+            primaryAction: UIAction { [weak self] _ in self?.didAcceptCall(false) },
         )
     }
 
@@ -39,15 +39,15 @@ class IncomingCallControlsView: UIView {
                 comment: "Text for the smaller \"Answer\" button on the incoming video call screen.",
             ),
             image: .videoSlashFill28,
-            primaryAction: UIAction { [weak self] _ in self?.didAcceptCall(false) },
+            primaryAction: UIAction { [weak self] _ in self?.didAcceptCall(true) },
         )
     }
 
     private let didDeclineCall: () -> Void
 
-    private let didAcceptCall: (_ withVideo: Bool) -> Void
+    private let didAcceptCall: (_ isAudioOnly: Bool) -> Void
 
-    init(isVideoCall: Bool, didDeclineCall: @escaping () -> Void, didAcceptCall: @escaping (_ withVideo: Bool) -> Void) {
+    init(isVideoCall: Bool, didDeclineCall: @escaping () -> Void, didAcceptCall: @escaping (_ isAudioOnly: Bool) -> Void) {
         self.didDeclineCall = didDeclineCall
         self.didAcceptCall = didAcceptCall
 
@@ -59,7 +59,7 @@ class IncomingCallControlsView: UIView {
         declineButton.translatesAutoresizingMaskIntoConstraints = false
         mainButtonsContainer.addSubview(declineButton)
 
-        let acceptButton = createAnswerButton(withVideo: isVideoCall)
+        let acceptButton = createAnswerButton(isAudioOnlyCall: !isVideoCall)
         acceptButton.translatesAutoresizingMaskIntoConstraints = false
         mainButtonsContainer.addSubview(acceptButton)
 

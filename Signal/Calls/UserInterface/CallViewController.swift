@@ -79,6 +79,50 @@ class CallViewController: UIViewController, InCallControlsViewDelegate, CallDraw
         scheduleCallDrawerSheetTimeoutIfNecessary()
     }
 
+    // MARK: - Incoming Call Controls
+
+    private var incomingCallControlsView: IncomingCallControlsView?
+
+    var areIncomingCallControlsVisible: Bool {
+        !(incomingCallControlsView?.isHidden ?? true)
+    }
+
+    func showIncomingCallControls(isVideoCall: Bool) {
+        if let incomingCallControlsView {
+            incomingCallControlsView.isHidden = false
+            return
+        }
+
+        let callControlsView = IncomingCallControlsView(
+            isVideoCall: isVideoCall,
+            didDeclineCall: { [unowned self] in self.declineIncomingCall() },
+            didAcceptCall: { [unowned self] isAudioOnly in self.acceptIncomingCall(isAudioOnly: isAudioOnly) },
+        )
+        callControlsView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(callControlsView)
+        NSLayoutConstraint.activate([
+            callControlsView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            callControlsView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+            callControlsView.bottomAnchor.constraint(equalTo: view.layoutMarginsGuide.bottomAnchor, constant: -30),
+        ])
+        self.incomingCallControlsView = callControlsView
+    }
+
+    func hideIncomingCallControls() {
+        incomingCallControlsView?.removeFromSuperview()
+        incomingCallControlsView = nil
+    }
+
+    /// Accept incoming ringing call.
+    func acceptIncomingCall(isAudioOnly: Bool) {
+        Logger.info("isAudioOnly: [\(isAudioOnly)]")
+    }
+
+    /// Decline incoming ringing call.
+    func declineIncomingCall() {
+        Logger.info("")
+    }
+
     // MARK: - Call Drawer
 
     enum CallDrawerSheetState {

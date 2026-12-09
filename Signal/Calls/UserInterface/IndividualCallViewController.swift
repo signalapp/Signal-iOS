@@ -83,21 +83,6 @@ class IndividualCallViewController: CallViewController, IndividualCallObserver {
         return view
     }()
 
-    private lazy var bottomContainerView = UIView.container()
-
-    private lazy var bottomGradientView: UIView = {
-        let gradientLayer = CAGradientLayer()
-        gradientLayer.colors = [
-            UIColor.black.withAlphaComponent(0).cgColor,
-            UIColor.ows_blackAlpha60.cgColor,
-        ]
-        let view = OWSLayerView(frame: .zero) { view in
-            gradientLayer.frame = view.bounds
-        }
-        view.layer.addSublayer(gradientLayer)
-        return view
-    }()
-
     let gradientMargin: CGFloat = 46
 
     // MARK: - Contact Views
@@ -105,84 +90,6 @@ class IndividualCallViewController: CallViewController, IndividualCallObserver {
     private lazy var contactNameLabel = MarqueeLabel()
     private lazy var callStatusLabel = UILabel()
     private lazy var backButton = UIButton()
-
-    // MARK: - Incoming Voice Call Controls
-
-    private lazy var incomingAudioCallControls = UIStackView(
-        arrangedSubviews: [
-            UIView.hStretchingSpacer(),
-            audioDeclineIncomingButton,
-            UIView.spacer(withWidth: 124),
-            audioAnswerIncomingButton,
-            UIView.hStretchingSpacer(),
-        ],
-    )
-
-    private lazy var audioAnswerIncomingButton = CallButtonWithTitle(
-        title: OWSLocalizedString(
-            "CALL_VIEW_ACCEPT_INCOMING_CALL_LABEL",
-            comment: "label for accepting incoming calls",
-        ),
-        image: .phoneFill28,
-        backgroundColor: .Signal.green,
-        primaryAction: UIAction { [weak self] _ in self?.didPressAnswerCall(audioOnly: false) },
-    )
-
-    private lazy var audioDeclineIncomingButton = CallButtonWithTitle(
-        title: OWSLocalizedString(
-            "CALL_VIEW_DECLINE_INCOMING_CALL_LABEL",
-            comment: "label for declining incoming calls",
-        ),
-        image: .phoneDownFill28,
-        backgroundColor: .Signal.red,
-        primaryAction: UIAction { [weak self] _ in self?.didPressDeclineCall() },
-    )
-
-    // MARK: - Incoming Video Call Controls
-
-    private lazy var incomingVideoCallControls = UIStackView(
-        arrangedSubviews: [
-            videoAnswerIncomingAudioOnlyButton,
-            incomingVideoCallBottomControls,
-        ],
-    )
-
-    private lazy var incomingVideoCallBottomControls = UIStackView(
-        arrangedSubviews: [
-            UIView.hStretchingSpacer(),
-            videoDeclineIncomingButton,
-            UIView.spacer(withWidth: 124),
-            videoAnswerIncomingButton,
-            UIView.hStretchingSpacer(),
-        ],
-    )
-
-    private lazy var videoAnswerIncomingButton = CallButtonWithTitle(
-        title: OWSLocalizedString(
-            "CALL_VIEW_ACCEPT_INCOMING_CALL_LABEL",
-            comment: "label for accepting incoming calls",
-        ),
-        image: .videoFill28,
-        backgroundColor: .Signal.green,
-        primaryAction: UIAction { [weak self] _ in self?.didPressAnswerCall(audioOnly: false) },
-    )
-    private lazy var videoAnswerIncomingAudioOnlyButton = CallButtonWithTitle(
-        title: OWSLocalizedString(
-            "CALL_VIEW_ACCEPT_INCOMING_CALL_AUDIO_ONLY_LABEL",
-            comment: "label for accepting incoming video calls as audio only",
-        ),
-        image: .videoSlashFill28,
-        primaryAction: UIAction { [weak self] _ in self?.didPressAnswerCall(audioOnly: true) },
-    )
-    private lazy var videoDeclineIncomingButton = CallButtonWithTitle(
-        title: OWSLocalizedString(
-            "CALL_VIEW_DECLINE_INCOMING_CALL_LABEL",
-            comment: "label for declining incoming calls",
-        ),
-        image: .phoneDownFill28,
-        backgroundColor: .Signal.red,
-        primaryAction: UIAction { [weak self] _ in self?.didPressDeclineCall() },
-    )
 
     // MARK: - Video Views
 
@@ -333,13 +240,6 @@ class IndividualCallViewController: CallViewController, IndividualCallObserver {
         topGradientView.autoPinWidthToSuperview()
         topGradientView.autoPinEdge(toSuperviewEdge: .top)
 
-        view.addSubview(bottomContainerView)
-        bottomContainerView.autoPinWidthToSuperview()
-        bottomContainerView.autoPinEdge(toSuperviewEdge: .bottom)
-        bottomContainerView.addSubview(bottomGradientView)
-        bottomGradientView.autoPinWidthToSuperview()
-        bottomGradientView.autoPinEdge(toSuperviewEdge: .bottom)
-
         // Confirmation toasts should sit on top of the `localVideoView`
         // and most other UI elements, so this `addSubview` should remain towards
         // the end of the setup.
@@ -353,7 +253,6 @@ class IndividualCallViewController: CallViewController, IndividualCallObserver {
         callControlsConfirmationToastContainerView.autoHCenterInSuperview()
 
         createContactViews()
-        createIncomingCallControls()
     }
 
     private var callControlsConfirmationToastContainerViewBottomConstraint: NSLayoutConstraint?
@@ -431,33 +330,11 @@ class IndividualCallViewController: CallViewController, IndividualCallObserver {
         }
     }
 
-    private func createIncomingCallControls() {
-        incomingAudioCallControls.axis = .horizontal
-        incomingAudioCallControls.alignment = .center
-        bottomContainerView.addSubview(incomingAudioCallControls)
-
-        incomingVideoCallBottomControls.axis = .horizontal
-        incomingVideoCallBottomControls.alignment = .center
-
-        incomingVideoCallControls.axis = .vertical
-        incomingVideoCallControls.spacing = 20
-        bottomContainerView.addSubview(incomingVideoCallControls)
-
-        // Ensure that the controls are always horizontally centered
-        for stackView in [incomingAudioCallControls, incomingVideoCallBottomControls] {
-            guard let leadingSpacer = stackView.arrangedSubviews.first, let trailingSpacer = stackView.arrangedSubviews.last else {
-                return owsFailDebug("failed to get spacers")
-            }
-            leadingSpacer.autoMatch(.width, to: .width, of: trailingSpacer)
-        }
-    }
-
     // MARK: - Layout
 
     private func createViewConstraints() {
 
         let contactVSpacing: CGFloat = 3
-        let bottomMargin = CGFloat.scaleFromIPhone5To7Plus(23, 41)
 
         backButton.autoPinEdge(toSuperviewEdge: .leading)
 
@@ -477,14 +354,6 @@ class IndividualCallViewController: CallViewController, IndividualCallObserver {
 
         remoteMemberView.applyChangesToCallMemberViewAndVideoView { view in
             view.autoPinEdgesToSuperviewEdges()
-        }
-
-        incomingVideoCallControls.autoPinEdge(toSuperviewEdge: .top)
-
-        for controls in [incomingVideoCallControls, incomingAudioCallControls] {
-            controls.autoPinWidthToSuperviewMargins()
-            controls.autoPinEdge(toSuperviewEdge: .bottom, withInset: bottomMargin)
-            controls.setContentHuggingVerticalHigh()
         }
     }
 
@@ -554,7 +423,6 @@ class IndividualCallViewController: CallViewController, IndividualCallObserver {
 
         guard !isRenderingLocalVanityVideo else {
             view.bringSubviewToFront(topGradientView)
-            view.bringSubviewToFront(bottomContainerView)
             view.layoutIfNeeded()
             localVideoView.applyChangesToCallMemberViewAndVideoView { aView in
                 aView.frame = view.frame
@@ -757,22 +625,14 @@ class IndividualCallViewController: CallViewController, IndividualCallObserver {
 
         // Show Incoming vs. Ongoing call controls
         if [.localRinging_Anticipatory, .localRinging_ReadyToAnswer].contains(individualCall.state) {
-            let isVideoOffer = individualCall.offerMediaType == .video
-            incomingVideoCallControls.isHidden = !isVideoOffer
-            incomingAudioCallControls.isHidden = isVideoOffer
+            showIncomingCallControls(isVideoCall: individualCall.offerMediaType == .video)
         } else {
-            incomingVideoCallControls.isHidden = true
-            incomingAudioCallControls.isHidden = true
+            hideIncomingCallControls()
         }
 
         // Rework control state if remote video is available.
         remoteMemberView.isFullScreen = true
         remoteMemberView.isScreenShare = individualCall.isRemoteSharingScreen
-
-        // Layout controls immediately to avoid spurious animation.
-        for controls in [incomingVideoCallControls, incomingAudioCallControls] {
-            controls.layoutIfNeeded()
-        }
 
         let hideCallControls: Bool
         switch (isIncomingRing, callDrawerSheetStateManager.sheetState) {
@@ -802,13 +662,10 @@ class IndividualCallViewController: CallViewController, IndividualCallObserver {
             hideCallControls = false
         }
 
-        self.bottomContainerView.isHidden = false
         self.topGradientView.isHidden = false
         UIView.animate(withDuration: 0.15) {
-            self.bottomContainerView.alpha = hideCallControls ? 0 : 1
             self.topGradientView.alpha = hideCallControls ? 0 : 1
         } completion: { _ in
-            self.bottomContainerView.isHidden = hideCallControls
             self.topGradientView.isHidden = hideCallControls
         }
 
@@ -866,10 +723,10 @@ class IndividualCallViewController: CallViewController, IndividualCallObserver {
         }
         hasDismissed = true
 
+        hideIncomingCallControls()
+
         contactNameLabel.removeFromSuperview()
         callStatusLabel.removeFromSuperview()
-        incomingAudioCallControls.removeFromSuperview()
-        incomingVideoCallControls.removeFromSuperview()
         backButton.removeFromSuperview()
         remoteMemberView.applyChangesToCallMemberViewAndVideoView { view in
             view.removeFromSuperview()
@@ -914,12 +771,12 @@ class IndividualCallViewController: CallViewController, IndividualCallObserver {
         owsFailDebug("More button should not be available in Call Controls for individual calls!")
     }
 
-    // MARK: -
+    // MARK: Incoming Call Actions
 
-    private func didPressAnswerCall(audioOnly: Bool) {
-        Logger.info("")
+    override func acceptIncomingCall(isAudioOnly: Bool) {
+        super.acceptIncomingCall(isAudioOnly: isAudioOnly)
 
-        if audioOnly {
+        if isAudioOnly {
             // Answer without video, set state before answering.
             callService.callUIAdapter.setHasLocalVideo(call: call, hasLocalVideo: false)
         }
@@ -932,16 +789,15 @@ class IndividualCallViewController: CallViewController, IndividualCallObserver {
         callService.callUIAdapter.setIsMuted(call: call, isMuted: false)
     }
 
-    /**
-     * Denies an incoming not-yet-connected call, Do not confuse with `didPressHangup`.
-     */
-    private func didPressDeclineCall() {
-        Logger.info("")
+    override func declineIncomingCall() {
+        super.declineIncomingCall()
 
         callService.callUIAdapter.localHangupCall(call)
 
         dismissIfPossible(shouldDelay: false)
     }
+
+    // MARK: -
 
     private func didTapLeaveCall() {
         _minimize()

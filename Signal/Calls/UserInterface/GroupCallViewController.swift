@@ -53,7 +53,6 @@ final class GroupCallViewController: CallViewController {
         groupCall: groupCall,
         callService: callService,
     )
-    private var incomingCallControlsView: IncomingCallControlsView?
     private lazy var callHeader = CallHeader(groupCall: groupCall, delegate: self)
     private lazy var notificationView = GroupCallNotificationView(groupCall: groupCall)
 
@@ -1068,7 +1067,7 @@ final class GroupCallViewController: CallViewController {
         {
             dismissCallDrawerSheet(animated: false)
 
-            ensureIncomingCallControlsVisible()
+            showIncomingCallControls(isVideoCall: true)
 
             // These views aren't visible at this point, but we need them to be configured anyway.
             updateMemberViewFrames(viewSize: viewSize)
@@ -1079,12 +1078,12 @@ final class GroupCallViewController: CallViewController {
             self.hasShownCallControls = true
         }
 
-        if let incomingCallControlsView, !incomingCallControlsView.isHidden {
+        if areIncomingCallControlsVisible {
             // We were showing the incoming call controls, but now we don't want to.
             // To make sure all views transition properly, pretend we were showing the regular controls all along.
             presentCallDrawerSheet()
 
-            incomingCallControlsView.isHidden = true
+            hideIncomingCallControls()
         }
 
         callControlDisplayStateDidChange(
@@ -1325,40 +1324,27 @@ final class GroupCallViewController: CallViewController {
             .present(from: presenter, dismissalDelegate: self)
     }
 
-    // MARK: - Ringing/Incoming Call Controls
+    // MARK: - Incoming Call Controls
 
-    private func ensureIncomingCallControlsVisible() {
-        if let incomingCallControlsView {
-            incomingCallControlsView.isHidden = false
-            return
-        }
+    override func acceptIncomingCall(isAudioOnly: Bool) {
+        super.acceptIncomingCall(isAudioOnly: isAudioOnly)
 
-        let callControlsView = IncomingCallControlsView(
-            isVideoCall: true,
-            didDeclineCall: { [unowned self] in self.dismissCall() },
-            didAcceptCall: { [unowned self] hasVideo in self.acceptRingingIncomingCall(hasVideo: hasVideo) },
-        )
-        callControlsView.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(callControlsView)
-        NSLayoutConstraint.activate([
-            callControlsView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
-            callControlsView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
-            callControlsView.bottomAnchor.constraint(equalTo: view.layoutMarginsGuide.bottomAnchor, constant: -30),
-        ])
-        self.incomingCallControlsView = callControlsView
-    }
-
-    private func acceptRingingIncomingCall(hasVideo: Bool) {
         // Explicitly unmute video in order to request permissions as needed.
         // (Audio is unmuted as part of the call UI adapter.)
+        callService.updateIsLocalVideoMuted(isLocalVideoMuted: isAudioOnly)
 
-        callService.updateIsLocalVideoMuted(isLocalVideoMuted: !hasVideo)
         // When turning off video, default speakerphone to on.
-        if !hasVideo, !callService.audioService.hasExternalInputs {
+        if isAudioOnly, !callService.audioService.hasExternalInputs {
             callService.audioService.requestSpeakerphone(call: call, isEnabled: true)
         }
 
         callService.callUIAdapter.answerCall(call)
+    }
+
+    override func declineIncomingCall() {
+        super.declineIncomingCall()
+
+        dismissCall()
     }
 
     // MARK: Profile updates
