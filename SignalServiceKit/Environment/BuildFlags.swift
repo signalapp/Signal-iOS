@@ -92,7 +92,7 @@ public enum BuildFlags {
     public static var phoneNumberlessRegistrationCanPurchaseLogin: Bool {
         switch build {
         case .dev: true
-        case .internal: false
+        case .internal: true
         case .beta: false
         case .production: false
         }
