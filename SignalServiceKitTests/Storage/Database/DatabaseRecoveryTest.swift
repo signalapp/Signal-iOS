@@ -272,7 +272,7 @@ final class DatabaseRecoveryTest: SSKBaseTest {
         let databaseStorage = try newDatabase()
         try GRDBSchemaMigrator.migrateDatabase(databaseStorage: databaseStorage)
         databaseStorage.write { transaction in
-            try! transaction.database.drop(table: KeyValueStore.tableName)
+            try! transaction.database.drop(table: NewKeyValueStore.tableName)
         }
         try XCTUnwrap(databaseStorage.grdbStorage.pool.close())
 

@@ -70,7 +70,7 @@ class SDSDatabaseStorageObservationTest: SSKBaseTest {
         XCTAssertEqual(mockObserver.lastChange?.didUpdateThreads, false)
         XCTAssertEqual(mockObserver.lastChange?.didUpdate(tableName: OWSDevice.databaseTableName), false)
         XCTAssertEqual(mockObserver.lastChange?.didUpdate(tableName: "invalid table name"), false)
-        XCTAssertEqual(mockObserver.lastChange?.didUpdate(tableName: KeyValueStore.tableName), true)
+        XCTAssertEqual(mockObserver.lastChange?.didUpdate(tableName: NewKeyValueStore.tableName), true)
 
         mockObserver.clear()
 
@@ -87,7 +87,7 @@ class SDSDatabaseStorageObservationTest: SSKBaseTest {
         XCTAssertEqual(mockObserver.lastChange?.didUpdateThreads, true)
         XCTAssertEqual(mockObserver.lastChange?.didUpdate(tableName: OWSDevice.databaseTableName), false)
         XCTAssertEqual(mockObserver.lastChange?.didUpdate(tableName: "invalid table name"), false)
-        XCTAssertEqual(mockObserver.lastChange?.didUpdate(tableName: KeyValueStore.tableName), false)
+        XCTAssertEqual(mockObserver.lastChange?.didUpdate(tableName: NewKeyValueStore.tableName), false)
 
         mockObserver.clear()
 
@@ -111,7 +111,7 @@ class SDSDatabaseStorageObservationTest: SSKBaseTest {
         XCTAssertEqual(mockObserver.lastChange?.didUpdateThreads, true)
         XCTAssertEqual(mockObserver.lastChange?.didUpdate(tableName: OWSDevice.databaseTableName), false)
         XCTAssertEqual(mockObserver.lastChange?.didUpdate(tableName: "invalid table name"), false)
-        XCTAssertEqual(mockObserver.lastChange?.didUpdate(tableName: KeyValueStore.tableName), true)
+        XCTAssertEqual(mockObserver.lastChange?.didUpdate(tableName: NewKeyValueStore.tableName), true)
         XCTAssertEqual(mockObserver.lastChange?.didUpdate(interaction: lastMessage), true)
         XCTAssertEqual(mockObserver.lastChange?.didUpdate(interaction: unsavedMessage), false)
 
@@ -130,7 +130,7 @@ class SDSDatabaseStorageObservationTest: SSKBaseTest {
         XCTAssertEqual(mockObserver.lastChange?.didUpdateThreads, true)
         XCTAssertEqual(mockObserver.lastChange?.didUpdate(tableName: OWSDevice.databaseTableName), false)
         XCTAssertEqual(mockObserver.lastChange?.didUpdate(tableName: "invalid table name"), false)
-        XCTAssertEqual(mockObserver.lastChange?.didUpdate(tableName: KeyValueStore.tableName), false)
+        XCTAssertEqual(mockObserver.lastChange?.didUpdate(tableName: NewKeyValueStore.tableName), false)
         XCTAssertEqual(mockObserver.lastChange?.didUpdate(interaction: lastMessage), false)
         XCTAssertEqual(mockObserver.lastChange?.didUpdate(interaction: unsavedMessage), false)
 
@@ -149,7 +149,7 @@ class SDSDatabaseStorageObservationTest: SSKBaseTest {
         XCTAssertEqual(mockObserver.lastChange?.didUpdateThreads, true)
         XCTAssertEqual(mockObserver.lastChange?.didUpdate(tableName: OWSDevice.databaseTableName), false)
         XCTAssertEqual(mockObserver.lastChange?.didUpdate(tableName: "invalid table name"), false)
-        XCTAssertEqual(mockObserver.lastChange?.didUpdate(tableName: KeyValueStore.tableName), false)
+        XCTAssertEqual(mockObserver.lastChange?.didUpdate(tableName: NewKeyValueStore.tableName), false)
         XCTAssertEqual(mockObserver.lastChange?.didUpdate(interaction: lastMessage), true)
         XCTAssertEqual(mockObserver.lastChange?.didUpdate(interaction: unsavedMessage), false)
     }

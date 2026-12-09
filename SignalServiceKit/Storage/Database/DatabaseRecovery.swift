@@ -408,7 +408,7 @@ public enum DatabaseRecovery {
 
         static let tablesThatMustBeCopiedFlawlessly: [String] = [
             // The app will be too unpredictable with strange key-value stores.
-            KeyValueStore.tableName,
+            NewKeyValueStore.tableName,
             // If we get a disappearing timer wrong, users might send messages incorrectly.
             DisappearingMessagesConfigurationRecord.databaseTableName,
             // We don't want to get our linked devices wrong.
