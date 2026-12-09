@@ -1102,7 +1102,7 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
                     children: [self.unhideAction(pack: pack)],
                 )
             } else {
-                let hideAction: [UIAction] = if showHideAction, BuildFlags.stickerPackHide {
+                let hideAction: [UIAction] = if showHideAction {
                     [self.hideAction(pack: pack)]
                 } else {
                     []
