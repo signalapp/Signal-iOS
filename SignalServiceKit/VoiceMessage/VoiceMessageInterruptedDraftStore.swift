@@ -27,7 +27,7 @@ public class VoiceMessageInterruptedDraftStore {
     }
 
     private static func directoryPath(threadUniqueId: String, transaction: DBReadTransaction) -> String? {
-        keyValueStore.getString(threadUniqueId, transaction: transaction)
+        keyValueStore.fetchValue(String.self, forKey: threadUniqueId, tx: transaction)
     }
 
     public static func directoryUrl(threadUniqueId: String, transaction: DBReadTransaction) -> URL? {
@@ -39,7 +39,7 @@ public class VoiceMessageInterruptedDraftStore {
 
     // MARK: -
 
-    private static let keyValueStore = KeyValueStore(collection: "DraftVoiceMessage")
+    private static let keyValueStore = NewKeyValueStore(collection: "DraftVoiceMessage")
     private static let waveformKeyValueStore = NewKeyValueStore(collection: "DraftVoiceMessageWaveform")
 
     /// A draft's waveform, serialized as one byte per sample; see
@@ -72,11 +72,11 @@ public class VoiceMessageInterruptedDraftStore {
     }
 
     public static func hasDraft(for threadUniqueId: String, transaction: DBReadTransaction) -> Bool {
-        keyValueStore.getString(threadUniqueId, transaction: transaction) != nil
+        keyValueStore.fetchValue(String.self, forKey: threadUniqueId, tx: transaction) != nil
     }
 
     public static func allDraftFilePaths(transaction: DBReadTransaction) -> Set<String> {
-        return Set(keyValueStore.allKeys(transaction: transaction).compactMap { key -> String? in
+        return Set(keyValueStore.fetchKeys(tx: transaction).compactMap { key -> String? in
             guard let directoryPath = self.directoryPath(threadUniqueId: key, transaction: transaction) else {
                 return nil
             }
@@ -96,13 +96,13 @@ public class VoiceMessageInterruptedDraftStore {
                 owsFailDebug("Failed to delete voice memo draft")
             }
         }
-        keyValueStore.removeValue(forKey: threadUniqueId, transaction: transaction)
+        keyValueStore.removeValue(forKey: threadUniqueId, tx: transaction)
         waveformKeyValueStore.removeValue(forKey: threadUniqueId, tx: transaction)
     }
 
     public static func saveDraft(audioFileUrl: URL, threadUniqueId: String, transaction: DBWriteTransaction) -> URL {
         let relativeDirectoryPath = UUID().uuidString
-        keyValueStore.setString(relativeDirectoryPath, key: threadUniqueId, transaction: transaction)
+        keyValueStore.writeValue(relativeDirectoryPath, forKey: threadUniqueId, tx: transaction)
         let directoryUrl = directoryUrl(relativePath: relativeDirectoryPath)
         do {
             OWSFileSystem.ensureDirectoryExists(directoryUrl.path)

@@ -15,7 +15,7 @@ class ZkParamsMigratorTest: XCTestCase {
     }
 
     private var authCredentialStore: AuthCredentialStore!
-    private var migrationStore: KeyValueStore!
+    private var migrationStore: NewKeyValueStore!
     private var mockDb: InMemoryDB!
     private var versionedProfilesRef: MockVersionedProfiles!
     private var zkParamsMigrator: ZkParamsMigrator!
@@ -24,7 +24,7 @@ class ZkParamsMigratorTest: XCTestCase {
         super.setUp()
 
         authCredentialStore = AuthCredentialStore()
-        migrationStore = KeyValueStore(collection: "GroupsV2Impl.serviceStore")
+        migrationStore = NewKeyValueStore(collection: "GroupsV2Impl.serviceStore")
         mockDb = InMemoryDB()
         versionedProfilesRef = MockVersionedProfiles()
         zkParamsMigrator = ZkParamsMigrator(
@@ -47,8 +47,8 @@ class ZkParamsMigratorTest: XCTestCase {
 
         mockDb.write { tx in
             // These should not use the constants in case the constants are changed.
-            migrationStore.setInt(4, key: "lastZKgroupVersionCounterKey", transaction: tx)
-            migrationStore.setString(Constants.serverPublicParams2022_08_08, key: "lastServerPublicParamsKey", transaction: tx)
+            migrationStore.writeValue(4 as Int64, forKey: "lastZKgroupVersionCounterKey", tx: tx)
+            migrationStore.writeValue(Constants.serverPublicParams2022_08_08, forKey: "lastServerPublicParamsKey", tx: tx)
         }
 
         zkParamsMigrator.migrateIfNeeded()
@@ -59,9 +59,9 @@ class ZkParamsMigratorTest: XCTestCase {
         XCTAssertTrue(versionedProfilesRef.didClearProfileKeyCredentials)
 
         mockDb.read { tx in
-            XCTAssertNil(migrationStore.getString(ZkParamsMigrator.Constants.lastServerPublicParamsKey, transaction: tx))
+            XCTAssertNil(migrationStore.fetchValue(String.self, forKey: ZkParamsMigrator.Constants.lastServerPublicParamsKey, tx: tx))
             XCTAssertEqual(
-                migrationStore.getInt(ZkParamsMigrator.Constants.lastZkGroupVersionCounterKey, transaction: tx),
+                migrationStore.fetchValue(Int64.self, forKey: ZkParamsMigrator.Constants.lastZkGroupVersionCounterKey, tx: tx),
                 ZkParamsMigrator.Constants.zkGroupMigrationCounter,
             )
         }

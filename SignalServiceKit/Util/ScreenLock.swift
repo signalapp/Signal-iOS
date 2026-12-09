@@ -41,7 +41,7 @@ public class ScreenLock: NSObject {
 
     // MARK: - KV Store
 
-    public let keyValueStore = KeyValueStore(collection: "OWSScreenLock_Collection")
+    public let keyValueStore = NewKeyValueStore(collection: "OWSScreenLock_Collection")
 
     // MARK: - Properties
 
@@ -54,11 +54,11 @@ public class ScreenLock: NSObject {
     }
 
     public func isScreenLockEnabled(tx: DBReadTransaction) -> Bool {
-        return self.keyValueStore.getBool(
-            ScreenLock.OWSScreenLock_Key_IsScreenLockEnabled,
-            defaultValue: false,
-            transaction: tx,
-        )
+        return self.keyValueStore.fetchValue(
+            Bool.self,
+            forKey: ScreenLock.OWSScreenLock_Key_IsScreenLockEnabled,
+            tx: tx,
+        ) ?? false
     }
 
     public func setIsScreenLockEnabled(_ value: Bool) {
@@ -72,10 +72,10 @@ public class ScreenLock: NSObject {
     }
 
     public func setIsScreenLockEnabled(_ value: Bool, tx: DBWriteTransaction) {
-        self.keyValueStore.setBool(
+        self.keyValueStore.writeValue(
             value,
-            key: ScreenLock.OWSScreenLock_Key_IsScreenLockEnabled,
-            transaction: tx,
+            forKey: ScreenLock.OWSScreenLock_Key_IsScreenLockEnabled,
+            tx: tx,
         )
     }
 
@@ -88,11 +88,11 @@ public class ScreenLock: NSObject {
     }
 
     public func screenLockTimeout(tx: DBReadTransaction) -> TimeInterval {
-        return self.keyValueStore.getDouble(
-            ScreenLock.OWSScreenLock_Key_ScreenLockTimeoutSeconds,
-            defaultValue: ScreenLock.screenLockTimeoutDefault,
-            transaction: tx,
-        )
+        return self.keyValueStore.fetchValue(
+            TimeInterval.self,
+            forKey: ScreenLock.OWSScreenLock_Key_ScreenLockTimeoutSeconds,
+            tx: tx,
+        ) ?? ScreenLock.screenLockTimeoutDefault
     }
 
     public func setScreenLockTimeout(_ value: TimeInterval) {
@@ -106,10 +106,10 @@ public class ScreenLock: NSObject {
     }
 
     public func setScreenLockTimeout(_ value: TimeInterval, tx: DBWriteTransaction) {
-        self.keyValueStore.setDouble(
+        self.keyValueStore.writeValue(
             value,
-            key: ScreenLock.OWSScreenLock_Key_ScreenLockTimeoutSeconds,
-            transaction: tx,
+            forKey: ScreenLock.OWSScreenLock_Key_ScreenLockTimeoutSeconds,
+            tx: tx,
         )
     }
 

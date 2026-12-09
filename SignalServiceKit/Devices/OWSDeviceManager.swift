@@ -25,24 +25,22 @@ extension OWSDeviceManager {
 
 class OWSDeviceManagerImpl: OWSDeviceManager {
     private enum Constants {
-        static let keyValueStoreCollectionName = "kTSStorageManager_OWSDeviceCollection"
         static let lastReceivedSyncMessageKey = "kLastReceivedSyncMessage"
     }
 
-    private let keyValueStore: KeyValueStore
+    private let keyValueStore: NewKeyValueStore
 
     init() {
-        self.keyValueStore = KeyValueStore(
-            collection: Constants.keyValueStoreCollectionName,
-        )
+        self.keyValueStore = NewKeyValueStore(collection: "kTSStorageManager_OWSDeviceCollection")
     }
 
     // MARK: Has received sync message
 
     func hasReceivedSyncMessage(inLastSeconds lastSeconds: UInt, transaction tx: DBReadTransaction) -> Bool {
-        let lastReceivedSyncMessageAt = keyValueStore.getDate(
-            Constants.lastReceivedSyncMessageKey,
-            transaction: tx,
+        let lastReceivedSyncMessageAt = keyValueStore.fetchValue(
+            Date.self,
+            forKey: Constants.lastReceivedSyncMessageKey,
+            tx: tx,
         )
 
         guard let lastReceivedSyncMessageAt else {
@@ -58,10 +56,10 @@ class OWSDeviceManagerImpl: OWSDeviceManager {
         lastReceivedAt: Date,
         transaction: DBWriteTransaction,
     ) {
-        keyValueStore.setDate(
+        keyValueStore.writeValue(
             lastReceivedAt,
-            key: Constants.lastReceivedSyncMessageKey,
-            transaction: transaction,
+            forKey: Constants.lastReceivedSyncMessageKey,
+            tx: transaction,
         )
     }
 }

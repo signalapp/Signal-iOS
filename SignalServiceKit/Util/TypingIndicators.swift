@@ -7,8 +7,6 @@ import Foundation
 public import LibSignalClient
 
 public protocol TypingIndicators: AnyObject {
-    var keyValueStore: KeyValueStore { get }
-
     func warmCaches()
 
     func didStartTypingOutgoingInput(inThread thread: TSThread)
@@ -46,15 +44,15 @@ public class TypingIndicatorsImpl: NSObject, TypingIndicators {
 
     private let _areTypingIndicatorsEnabled = AtomicBool(false, lock: .sharedGlobal)
 
-    public let keyValueStore = KeyValueStore(collection: "TypingIndicators")
+    private let keyValueStore = NewKeyValueStore(collection: "TypingIndicators")
 
     public func warmCaches() {
         let enabled = SSKEnvironment.shared.databaseStorageRef.read { transaction in
-            self.keyValueStore.getBool(
-                self.kDatabaseKey_TypingIndicatorsEnabled,
-                defaultValue: true,
-                transaction: transaction,
-            )
+            self.keyValueStore.fetchValue(
+                Bool.self,
+                forKey: self.kDatabaseKey_TypingIndicatorsEnabled,
+                tx: transaction,
+            ) ?? true
         }
 
         _areTypingIndicatorsEnabled.set(enabled)
@@ -69,10 +67,10 @@ public class TypingIndicatorsImpl: NSObject, TypingIndicators {
         _areTypingIndicatorsEnabled.set(value)
 
         db.write { tx in
-            self.keyValueStore.setBool(
+            self.keyValueStore.writeValue(
                 value,
-                key: self.kDatabaseKey_TypingIndicatorsEnabled,
-                transaction: tx,
+                forKey: self.kDatabaseKey_TypingIndicatorsEnabled,
+                tx: tx,
             )
 
             syncManager.sendConfigurationSyncMessage(tx: tx)
@@ -87,10 +85,10 @@ public class TypingIndicatorsImpl: NSObject, TypingIndicators {
         Logger.info("\(_areTypingIndicatorsEnabled.get()) -> \(value)")
         _areTypingIndicatorsEnabled.set(value)
 
-        keyValueStore.setBool(
+        keyValueStore.writeValue(
             value,
-            key: kDatabaseKey_TypingIndicatorsEnabled,
-            transaction: transaction,
+            forKey: kDatabaseKey_TypingIndicatorsEnabled,
+            tx: transaction,
         )
 
         NotificationCenter.default.postOnMainThread(name: TypingIndicatorsImpl.typingIndicatorStateDidChange, object: nil)

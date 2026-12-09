@@ -112,7 +112,7 @@ struct RemoteConfigTests {
 
 struct RemoteConfigStoreTests {
     let db = InMemoryDB()
-    let keyValueStore = KeyValueStore(collection: "")
+    let keyValueStore = NewKeyValueStore(collection: "")
     let store: RemoteConfigStore
 
     init() {
@@ -126,7 +126,7 @@ struct RemoteConfigStoreTests {
                 "ios.abc": true,
                 "ios.123": false,
             ]
-            self.keyValueStore.setObject(isEnabledFlags as [NSString: NSNumber] as NSDictionary, key: "remoteConfigKey", transaction: tx)
+            self.keyValueStore.writeValueAsJSON(isEnabledFlags, forKey: "remoteConfigKey", tx: tx)
         }
         let valueFlags = self.db.read { tx in
             return self.store.loadValueFlags(tx: tx)
@@ -149,9 +149,9 @@ struct RemoteConfigStoreTests {
                 "ios.mno": Date(timeIntervalSince1970: 0),
                 "ios.pqr": Date(timeIntervalSince1970: 1),
             ]
-            self.keyValueStore.setObject(isEnabledFlags as [NSString: NSNumber] as NSDictionary, key: "remoteConfigKey", transaction: tx)
-            self.keyValueStore.setObject(valueFlags as [NSString: NSString] as NSDictionary, key: "remoteConfigValueFlags", transaction: tx)
-            self.keyValueStore.setObject(timeGatedFlags as [NSString: NSDate] as NSDictionary, key: "remoteConfigTimeGatedFlags", transaction: tx)
+            self.keyValueStore.writeValueAsJSON(isEnabledFlags, forKey: "remoteConfigKey", tx: tx)
+            self.keyValueStore.writeValueAsJSON(valueFlags, forKey: "remoteConfigValueFlags", tx: tx)
+            self.keyValueStore.writeValueAsJSON(timeGatedFlags, forKey: "remoteConfigTimeGatedFlags", tx: tx)
         }
         let valueFlags = self.db.read { tx in
             return self.store.loadValueFlags(tx: tx)

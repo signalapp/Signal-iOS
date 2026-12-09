@@ -43,7 +43,7 @@ extension EmojiWithSkinTones {
 }
 
 extension Emoji {
-    private static let keyValueStore = KeyValueStore(collection: "Emoji+PreferredSkinTonePermutation")
+    private static let keyValueStore = NewKeyValueStore(collection: "Emoji+PreferredSkinTonePermutation")
 
     public static func allSendableEmojiByCategoryWithPreferredSkinTones(transaction: DBReadTransaction) -> [Category: [EmojiWithSkinTones]] {
         return Category.allCases.reduce(into: [Category: [EmojiWithSkinTones]]()) { result, category in
@@ -52,20 +52,16 @@ extension Emoji {
     }
 
     func withPreferredSkinTones(transaction: DBReadTransaction) -> EmojiWithSkinTones {
-        let rawSkinTones = Self.keyValueStore.getStringArray(rawValue, transaction: transaction)
+        let rawSkinTones = try? Self.keyValueStore.fetchJSONAsValue([String].self, forKey: rawValue, tx: transaction)
         return EmojiWithSkinTones(baseEmoji: self, skinTones: rawSkinTones?.compactMap { SkinTone(rawValue: $0) })
     }
 
     public func setPreferredSkinTones(_ preferredSkinTonePermutation: [SkinTone]?, transaction: DBWriteTransaction) {
-        if let preferredSkinTonePermutation {
-            Self.keyValueStore.setStringArray(
-                preferredSkinTonePermutation.map { $0.rawValue },
-                key: rawValue,
-                transaction: transaction,
-            )
-        } else {
-            Self.keyValueStore.removeValue(forKey: rawValue, transaction: transaction)
-        }
+        Self.keyValueStore.writeValueAsJSON(
+            preferredSkinTonePermutation?.map { $0.rawValue },
+            forKey: rawValue,
+            tx: transaction,
+        )
     }
 
     public init?(_ string: String) {

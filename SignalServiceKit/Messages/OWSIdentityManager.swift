@@ -221,15 +221,15 @@ public class OWSIdentityManagerImpl: OWSIdentityManager {
     private let messageSenderJobQueue: MessageSenderJobQueue
     private let networkManager: NetworkManager
     private let notificationPresenter: any NotificationPresenter
-    private let ownIdentityKeyValueStore: KeyValueStore
+    private let ownIdentityKeyValueStore: NewKeyValueStore
     private let pniProtocolStore: SignalProtocolStore
     private let profileManager: ProfileManager
-    private let queuedVerificationStateSyncMessagesKeyValueStore: KeyValueStore
+    private let queuedVerificationStateSyncMessagesKeyValueStore: NewKeyValueStore
     private let recipientStore: RecipientStore
     private let recipientFetcher: RecipientFetcher
     private let recipientIdFinder: RecipientIdFinder
     private let sessionStore: SessionStore
-    private let shareMyPhoneNumberStore: KeyValueStore
+    private let shareMyPhoneNumberStore: NewKeyValueStore
     private let storageServiceManager: StorageServiceManager
     private let tsAccountManager: TSAccountManager
 
@@ -253,21 +253,15 @@ public class OWSIdentityManagerImpl: OWSIdentityManager {
         self.messageSenderJobQueue = messageSenderJobQueue
         self.networkManager = networkManager
         self.notificationPresenter = notificationPresenter
-        self.ownIdentityKeyValueStore = KeyValueStore(
-            collection: "TSStorageManagerIdentityKeyStoreCollection",
-        )
+        self.ownIdentityKeyValueStore = NewKeyValueStore(collection: "TSStorageManagerIdentityKeyStoreCollection")
         self.pniProtocolStore = pniProtocolStore
         self.profileManager = profileManager
-        self.queuedVerificationStateSyncMessagesKeyValueStore = KeyValueStore(
-            collection: "OWSIdentityManager_QueuedVerificationStateSyncMessages",
-        )
+        self.queuedVerificationStateSyncMessagesKeyValueStore = NewKeyValueStore(collection: "OWSIdentityManager_QueuedVerificationStateSyncMessages")
         self.recipientStore = recipientStore
         self.recipientFetcher = recipientFetcher
         self.recipientIdFinder = recipientIdFinder
         self.sessionStore = sessionStore
-        self.shareMyPhoneNumberStore = KeyValueStore(
-            collection: "OWSIdentityManager.shareMyPhoneNumberStore",
-        )
+        self.shareMyPhoneNumberStore = NewKeyValueStore(collection: "OWSIdentityManager.shareMyPhoneNumberStore")
         self.storageServiceManager = storageServiceManager
         self.tsAccountManager = tsAccountManager
 
@@ -336,13 +330,22 @@ public class OWSIdentityManagerImpl: OWSIdentityManager {
     }
 
     public func identityKeyPair(for identity: OWSIdentity, tx: DBReadTransaction) -> IdentityKeyPair? {
-        return ownIdentityKeyValueStore.getObject(identity.persistenceKey, ofClass: ECKeyPair.self, transaction: tx)?.identityKeyPair
+        let identityKeyPairData = ownIdentityKeyValueStore.fetchValue(Data.self, forKey: identity.persistenceKey, tx: tx)
+        guard let identityKeyPairData else {
+            return nil
+        }
+        do {
+            return try IdentityKeyPair(bytes: identityKeyPairData)
+        } catch {
+            owsFailDebug("couldn't decode identity key: \(error)")
+            return nil
+        }
     }
 
     public func setIdentityKeyPair(_ keyPair: IdentityKeyPair?, for identity: OWSIdentity, tx: DBWriteTransaction) {
         // Under no circumstances may we *clear* our *ACI* identity key.
         owsPrecondition(keyPair != nil || identity != .aci)
-        ownIdentityKeyValueStore.setObject(keyPair?.asECKeyPair, key: identity.persistenceKey, transaction: tx)
+        ownIdentityKeyValueStore.writeValue(keyPair?.serialize(), forKey: identity.persistenceKey, tx: tx)
     }
 
     // MARK: - Remote Identity Keys
@@ -666,12 +669,12 @@ public class OWSIdentityManagerImpl: OWSIdentityManager {
     // MARK: - Sync Messages
 
     private func enqueueSyncMessage(for recipientUniqueId: RecipientUniqueId, tx: DBWriteTransaction) {
-        queuedVerificationStateSyncMessagesKeyValueStore.setBool(true, key: recipientUniqueId, transaction: tx)
+        queuedVerificationStateSyncMessagesKeyValueStore.writeValue(true, forKey: recipientUniqueId, tx: tx)
         DispatchQueue.main.async { self.tryToSyncQueuedVerificationStates() }
     }
 
     private func clearSyncMessage(for key: String, tx: DBWriteTransaction) {
-        queuedVerificationStateSyncMessagesKeyValueStore.removeValue(forKey: key, transaction: tx)
+        queuedVerificationStateSyncMessagesKeyValueStore.removeValue(forKey: key, tx: tx)
     }
 
     public func tryToSyncQueuedVerificationStates() {
@@ -686,14 +689,14 @@ public class OWSIdentityManagerImpl: OWSIdentityManager {
             return
         }
         let thread = TSContactThread.getOrCreateThread(contactAddress: registeredState.localIdentifiers.aciAddress)
-        let allKeys = db.read { tx in queuedVerificationStateSyncMessagesKeyValueStore.allKeys(transaction: tx) }
+        let allKeys = db.read { tx in queuedVerificationStateSyncMessagesKeyValueStore.fetchKeys(tx: tx) }
         // We expect very few keys in practice, and each key triggers multiple
         // database write transactions. If we do end up with thousands of keys,
         // using a separate transaction avoids long blocks.
         for key in allKeys {
             let syncMessage = db.write { tx -> OutgoingVerificationStateSyncMessage? in
                 guard let syncMessage = buildVerificationStateSyncMessage(for: key, localThread: thread, tx: tx) else {
-                    queuedVerificationStateSyncMessagesKeyValueStore.removeValue(forKey: key, transaction: tx)
+                    queuedVerificationStateSyncMessagesKeyValueStore.removeValue(forKey: key, tx: tx)
                     return nil
                 }
                 return syncMessage
@@ -710,7 +713,7 @@ public class OWSIdentityManagerImpl: OWSIdentityManager {
         localThread: TSContactThread,
         tx: DBReadTransaction,
     ) -> OutgoingVerificationStateSyncMessage? {
-        let shouldSendSyncMessage = queuedVerificationStateSyncMessagesKeyValueStore.getBool(key, transaction: tx)
+        let shouldSendSyncMessage = queuedVerificationStateSyncMessagesKeyValueStore.fetchValue(Bool.self, forKey: key, tx: tx)
         guard shouldSendSyncMessage == true else {
             return nil
         }
@@ -1009,21 +1012,21 @@ public class OWSIdentityManagerImpl: OWSIdentityManager {
             return false
         }
         let aciString = recipient.serviceIdUppercaseString
-        return shareMyPhoneNumberStore.getBool(aciString, defaultValue: false, transaction: tx)
+        return shareMyPhoneNumberStore.fetchValue(Bool.self, forKey: aciString, tx: tx) ?? false
     }
 
     public func setShouldSharePhoneNumber(with recipient: Aci, tx: DBWriteTransaction) {
         let aciString = recipient.serviceIdUppercaseString
-        shareMyPhoneNumberStore.setBool(true, key: aciString, transaction: tx)
+        shareMyPhoneNumberStore.writeValue(true, forKey: aciString, tx: tx)
     }
 
     public func clearShouldSharePhoneNumber(with recipient: Aci, tx: DBWriteTransaction) {
         let aciString = recipient.serviceIdUppercaseString
-        shareMyPhoneNumberStore.removeValue(forKey: aciString, transaction: tx)
+        shareMyPhoneNumberStore.removeValue(forKey: aciString, tx: tx)
     }
 
     public func clearShouldSharePhoneNumberForEveryone(tx: DBWriteTransaction) {
-        shareMyPhoneNumberStore.removeAll(transaction: tx)
+        shareMyPhoneNumberStore.removeAll(tx: tx)
     }
 
     // MARK: - Batch Identity Lookup

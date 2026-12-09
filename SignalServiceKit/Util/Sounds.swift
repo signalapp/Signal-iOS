@@ -290,7 +290,7 @@ public class Sounds {
 
     /// Stores per-thread notification sound ids, keyed by thread unique id. The
     /// global notification sound lives in `NotificationPreferencesManager`.
-    private static let keyValueStore = KeyValueStore(collection: "kOWSSoundsStorageNotificationCollection")
+    private static let keyValueStore = NewKeyValueStore(collection: "kOWSSoundsStorageNotificationCollection")
 
     private init() { }
 
@@ -427,7 +427,7 @@ public class Sounds {
 
     public static func notificationSoundWithSneakyTransaction(forThreadUniqueId threadUniqueId: String) -> Sound {
         DependenciesBridge.shared.db.read { tx in
-            let soundId = keyValueStore.getUInt64(threadUniqueId, transaction: tx)
+            let soundId = keyValueStore.fetchValue(UInt64.self, forKey: threadUniqueId, tx: tx)
             guard let soundId else {
                 return DependenciesBridge.shared.notificationPreferencesManager.globalNotificationSound(tx: tx)
             }
@@ -437,12 +437,12 @@ public class Sounds {
 
     public static func setNotificationSound(_ sound: Sound, forThread thread: TSThread) {
         SSKEnvironment.shared.databaseStorageRef.write { transaction in
-            keyValueStore.setUInt64(sound.id, key: thread.uniqueId, transaction: transaction)
+            keyValueStore.writeValue(sound.id, forKey: thread.uniqueId, tx: transaction)
         }
     }
 
     static func resetThreadNotificationSounds(tx: DBWriteTransaction) {
-        keyValueStore.removeAll(transaction: tx)
+        keyValueStore.removeAll(tx: tx)
     }
 
     // MARK: - Util
@@ -491,8 +491,8 @@ public class Sounds {
         guard !allCustomSounds.isEmpty else { return }
 
         let allInUseSoundIds = SSKEnvironment.shared.databaseStorageRef.read { transaction in
-            var soundIds = Set(keyValueStore.allKeys(transaction: transaction).compactMap {
-                return keyValueStore.getUInt64($0, transaction: transaction)
+            var soundIds = Set(keyValueStore.fetchKeys(tx: transaction).compactMap {
+                return keyValueStore.fetchValue(UInt64.self, forKey: $0, tx: transaction)
             })
             soundIds.insert(
                 DependenciesBridge.shared.notificationPreferencesManager

@@ -9,7 +9,7 @@ class ZkParamsMigrator {
     private let appReadiness: AppReadiness
     private let authCredentialStore: AuthCredentialStore
     private let db: any DB
-    private let migrationStore: KeyValueStore
+    private let migrationStore: NewKeyValueStore
     private let profileManager: ProfileManager
     private let tsAccountManager: TSAccountManager
     private let versionedProfiles: VersionedProfiles
@@ -26,7 +26,7 @@ class ZkParamsMigrator {
         self.authCredentialStore = authCredentialStore
         self.db = db
         // This collection name is weird for historical reasons.
-        self.migrationStore = KeyValueStore(collection: "GroupsV2Impl.serviceStore")
+        self.migrationStore = NewKeyValueStore(collection: "GroupsV2Impl.serviceStore")
         self.profileManager = profileManager
         self.tsAccountManager = tsAccountManager
         self.versionedProfiles = versionedProfiles
@@ -39,12 +39,12 @@ class ZkParamsMigrator {
         // This _does not_ conform to the public version number of the zkgroup
         // library. Instead it's a counter we should bump when we need to migrate
         // local data because of a ZkGroup update.
-        static let zkGroupMigrationCounter: Int = 5
+        static let zkGroupMigrationCounter: Int64 = 5
     }
 
     func migrateIfNeeded() {
-        let oldMigrationCounter = db.read { tx -> Int in
-            migrationStore.getInt(Constants.lastZkGroupVersionCounterKey, defaultValue: 0, transaction: tx)
+        let oldMigrationCounter = db.read { tx -> Int64 in
+            migrationStore.fetchValue(Int64.self, forKey: Constants.lastZkGroupVersionCounterKey, tx: tx) ?? 0
         }
 
         guard oldMigrationCounter < Constants.zkGroupMigrationCounter else {
@@ -54,18 +54,18 @@ class ZkParamsMigrator {
 
         db.write { tx in
             performMigration(oldMigrationCounter: oldMigrationCounter, tx: tx)
-            migrationStore.setInt(Constants.zkGroupMigrationCounter, key: Constants.lastZkGroupVersionCounterKey, transaction: tx)
+            migrationStore.writeValue(Constants.zkGroupMigrationCounter, forKey: Constants.lastZkGroupVersionCounterKey, tx: tx)
         }
     }
 
-    private func performMigration(oldMigrationCounter: Int, tx: DBWriteTransaction) {
+    private func performMigration(oldMigrationCounter: Int64, tx: DBWriteTransaction) {
         switch oldMigrationCounter {
         case 0, 1, 2, 3, 4:
             Logger.info("Resetting zkgroup-related state.")
             authCredentialStore.removeAllGroupAuthCredentials(tx: tx)
             versionedProfiles.clearProfileKeyCredentials(tx: tx)
             reuploadLocalProfile()
-            migrationStore.removeValue(forKey: Constants.lastServerPublicParamsKey, transaction: tx)
+            migrationStore.removeValue(forKey: Constants.lastServerPublicParamsKey, tx: tx)
             fallthrough
         case 5:
             // <Insert the v5 -> v6 migration logic here.> It might be a no-op. It

@@ -67,8 +67,8 @@ public class StickerManager {
 
     // MARK: - Properties
 
-    private let store = KeyValueStore(collection: "recentStickers")
-    private let emojiMapStore = KeyValueStore(collection: "emojiMap")
+    private let store = NewKeyValueStore(collection: "recentStickers")
+    private let emojiMapStore = NewKeyValueStore(collection: "emojiMap")
 
     public enum InstallMode: Int {
         case doNotInstall
@@ -1191,7 +1191,7 @@ public class StickerManager {
     public func removeAllRecentStickers(
         transaction: DBWriteTransaction,
     ) {
-        store.removeValue(forKey: Self.kRecentStickersKey, transaction: transaction)
+        store.removeValue(forKey: Self.kRecentStickersKey, tx: transaction)
         transaction.addSyncCompletion {
             NotificationCenter.default.postOnMainThread(name: Self.recentStickersDidChange, object: nil)
         }
@@ -2141,7 +2141,7 @@ public class StickerManager {
 // These methods are used to maintain a "string set":
 // A set (no duplicates) of strings stored as a list.
 // As a bonus, the set is stored in order of descending recency.
-private extension KeyValueStore {
+private extension NewKeyValueStore {
     func prependToOrderedUniqueArray(
         key: String,
         value: String,
@@ -2150,28 +2150,28 @@ private extension KeyValueStore {
     ) {
         // Prepend value to ensure descending order of recency.
         var orderedArray = [value]
-        if let storedValue = getStringArray(key, transaction: tx) {
+        if let storedValue = try? fetchJSONAsValue([String].self, forKey: key, tx: tx) {
             orderedArray += storedValue.filter { $0 != value }
         }
         if let maxCount {
             orderedArray = Array(orderedArray.prefix(maxCount))
         }
-        setStringArray(orderedArray, key: key, transaction: tx)
+        writeValueAsJSON(orderedArray, forKey: key, tx: tx)
     }
 
     func removeFromOrderedUniqueArray(key: String, value: String, tx: DBWriteTransaction) {
         var orderedArray = [String]()
-        if let storedValue = getStringArray(key, transaction: tx) {
+        if let storedValue = try? fetchJSONAsValue([String].self, forKey: key, tx: tx) {
             guard storedValue.contains(value) else {
                 // No work to do.
                 return
             }
             orderedArray += storedValue.filter { $0 != value }
         }
-        setStringArray(orderedArray, key: key, transaction: tx)
+        writeValueAsJSON(orderedArray, forKey: key, tx: tx)
     }
 
     func orderedUniqueArray(forKey key: String, tx: DBReadTransaction) -> [String] {
-        return getStringArray(key, transaction: tx) ?? []
+        return (try? fetchJSONAsValue([String].self, forKey: key, tx: tx)) ?? []
     }
 }

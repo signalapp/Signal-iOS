@@ -65,7 +65,7 @@ public class OWSContactsManager: NSObject, ContactsManagerProtocol, ThreadRemove
 
     private let intersectionQueue = DispatchQueue(label: "org.signal.contacts.intersection")
 
-    private let keyValueStore = KeyValueStore(collection: "OWSContactsManagerCollection")
+    private let keyValueStore = NewKeyValueStore(collection: "OWSContactsManagerCollection")
     private let serviceIdsExplicitlyAllowingAvatarDownloadsStore = NewKeyValueStore(collection: "OWSContactsManager.skipContactAvatarBlurByUuidStore")
     private let groupIdsExplicitlyAllowingAvatarDownloadsStore = NewKeyValueStore(collection: "OWSContactsManager.skipGroupAvatarBlurByGroupIdStore")
 
@@ -959,11 +959,11 @@ extension OWSContactsManager: ContactManager {
     }
 
     private func fetchPriorIntersectionPhoneNumbers(tx: DBReadTransaction) -> Set<String>? {
-        return keyValueStore.getSet(Constants.lastKnownContactPhoneNumbers, ofClass: NSString.self, transaction: tx) as Set<String>?
+        return (try? keyValueStore.fetchJSONAsValue([String].self, forKey: Constants.lastKnownContactPhoneNumbers, tx: tx)).map(Set.init(_:))
     }
 
     private func setPriorIntersectionPhoneNumbers(_ phoneNumbers: Set<String>, tx: DBWriteTransaction) {
-        keyValueStore.setObject(phoneNumbers as Set<NSString> as NSSet, key: Constants.lastKnownContactPhoneNumbers, transaction: tx)
+        keyValueStore.writeValueAsJSON(phoneNumbers.sorted(), forKey: Constants.lastKnownContactPhoneNumbers, tx: tx)
     }
 
     private enum IntersectionMode {
@@ -979,7 +979,7 @@ extension OWSContactsManager: ContactManager {
         if isUserRequested {
             return .fullIntersection
         }
-        let nextFullIntersectionDate = keyValueStore.getDate(Constants.nextFullIntersectionDate, transaction: tx)
+        let nextFullIntersectionDate = keyValueStore.fetchValue(Date.self, forKey: Constants.nextFullIntersectionDate, tx: tx)
         guard let nextFullIntersectionDate, nextFullIntersectionDate.isAfterNow else {
             return .fullIntersection
         }
@@ -1085,11 +1085,11 @@ extension OWSContactsManager: ContactManager {
         intersectedRecipients: some Sequence<SignalRecipient>,
         tx: DBWriteTransaction,
     ) {
-        let didIntersectAtLeastOnce = keyValueStore.getBool(Constants.didIntersectAddressBook, defaultValue: false, transaction: tx)
+        let didIntersectAtLeastOnce = keyValueStore.fetchValue(Bool.self, forKey: Constants.didIntersectAddressBook, tx: tx) ?? false
         guard didIntersectAtLeastOnce else {
             // This is the first address book intersection. Don't post notifications,
             // but mark the flag so that we post notifications next time.
-            keyValueStore.setBool(true, key: Constants.didIntersectAddressBook, transaction: tx)
+            keyValueStore.writeValue(true, forKey: Constants.didIntersectAddressBook, tx: tx)
             return
         }
         guard notificationPreferencesManager.shouldNotifyOfNewAccounts(tx: tx) else {
@@ -1142,7 +1142,7 @@ extension OWSContactsManager: ContactManager {
         case .fullIntersection:
             setPriorIntersectionPhoneNumbers(phoneNumbers, tx: tx)
             let nextFullIntersectionDate = Date(timeIntervalSinceNow: RemoteConfig.current.cdsSyncInterval)
-            keyValueStore.setDate(nextFullIntersectionDate, key: Constants.nextFullIntersectionDate, transaction: tx)
+            keyValueStore.writeValue(nextFullIntersectionDate, forKey: Constants.nextFullIntersectionDate, tx: tx)
 
         case .deltaIntersection:
             // If a user has a "flaky" address book (perhaps it's a network-linked

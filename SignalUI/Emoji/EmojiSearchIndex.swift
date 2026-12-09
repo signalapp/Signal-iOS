@@ -6,7 +6,8 @@
 public import SignalServiceKit
 
 public enum EmojiSearchIndex {
-    private static let emojiSearchIndexKVS = KeyValueStore(collection: "EmojiSearchIndexKeyValueStore")
+    private static let emojiSearchIndexKVS = NewKeyValueStore(collection: "EmojiSearchIndexKeyValueStore")
+    private static let emojiSearchIndexMetadataStore = NewKeyValueStore(collection: "EmojiSearchIndexMetadata")
     private static let emojiSearchIndexVersionKey = "emojiSearchIndexVersionKey"
     private static let emojiSearchIndexAvailableLocalizationsKey = "emojiSearchIndexAvailableLocalizationsKey"
 
@@ -22,7 +23,7 @@ public enum EmojiSearchIndex {
         let manifest = try JSONDecoder().decode(Manifest.self, from: response.responseBodyData ?? Data())
 
         await databaseStorage.awaitableWrite { tx in
-            let localVersion = self.emojiSearchIndexKVS.getInt(emojiSearchIndexVersionKey, transaction: tx)
+            let localVersion = self.emojiSearchIndexMetadataStore.fetchValue(Int64.self, forKey: emojiSearchIndexVersionKey, tx: tx).flatMap(Int.init(exactly:))
             if manifest.version != localVersion {
                 Logger.info("invalidating search index (old version: \(localVersion as Optional), new version: \(manifest.version))")
                 self.resetSearchIndex(
@@ -65,11 +66,11 @@ public enum EmojiSearchIndex {
     }
 
     public static func emojiSearchIndex(forLocalization localization: String, tx: DBReadTransaction) -> [String: [String]]? {
-        return self.emojiSearchIndexKVS.getObject(
-            localization,
-            ofClasses: [NSDictionary.self, NSArray.self, NSString.self],
-            transaction: tx,
-        ) as? [String: [String]]
+        return try? emojiSearchIndexKVS.fetchJSONAsValue(
+            [String: [String]].self,
+            forKey: localization,
+            tx: tx,
+        )
     }
 
     private static func resetSearchIndex(
@@ -77,13 +78,14 @@ public enum EmojiSearchIndex {
         newLocalizations: [String],
         tx: DBWriteTransaction,
     ) {
-        emojiSearchIndexKVS.removeAll(transaction: tx)
-        emojiSearchIndexKVS.setStringArray(newLocalizations, key: self.emojiSearchIndexAvailableLocalizationsKey, transaction: tx)
-        emojiSearchIndexKVS.setInt(newVersion, key: self.emojiSearchIndexVersionKey, transaction: tx)
+        emojiSearchIndexKVS.removeAll(tx: tx)
+        emojiSearchIndexMetadataStore.removeAll(tx: tx)
+        emojiSearchIndexMetadataStore.writeValueAsJSON(newLocalizations, forKey: self.emojiSearchIndexAvailableLocalizationsKey, tx: tx)
+        emojiSearchIndexMetadataStore.writeValue(Int64(newVersion), forKey: self.emojiSearchIndexVersionKey, tx: tx)
     }
 
     public static func availableLocalizations(tx: DBReadTransaction) -> [String]? {
-        return self.emojiSearchIndexKVS.getStringArray(self.emojiSearchIndexAvailableLocalizationsKey, transaction: tx)
+        return try? emojiSearchIndexMetadataStore.fetchJSONAsValue([String].self, forKey: self.emojiSearchIndexAvailableLocalizationsKey, tx: tx)
     }
 
     public static func fetchEmojiSearchIndex(forLocalization localization: String, version: Int) async throws {
@@ -105,7 +107,7 @@ public enum EmojiSearchIndex {
         }
 
         await databaseStorage.awaitableWrite { tx in
-            self.emojiSearchIndexKVS.setObject(searchIndex as [NSString: [NSString]] as NSDictionary, key: localization, transaction: tx)
+            self.emojiSearchIndexKVS.writeValueAsJSON(searchIndex, forKey: localization, tx: tx)
         }
     }
 

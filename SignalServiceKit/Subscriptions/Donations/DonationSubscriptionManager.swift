@@ -70,11 +70,10 @@ public class DonationSubscriptionManager {
     /// - Note
     /// This collection name is reused by other subscription-related stores. For
     /// example, see ``DonationReceiptCredentialResultStore``.
-    private let subscriptionKVS = KeyValueStore(collection: "SubscriptionKeyValueStore")
+    private let subscriptionKVS = NewKeyValueStore(collection: "SubscriptionKeyValueStore")
 
     fileprivate static let subscriberIDKey = "subscriberID"
     fileprivate static let subscriberCurrencyCodeKey = "subscriberCurrencyCode"
-    fileprivate static let lastSubscriptionExpirationKey = "subscriptionExpiration"
     fileprivate static let lastSubscriptionHeartbeatKey = "subscriptionHeartbeat"
     fileprivate static let userManuallyCancelledSubscriptionKey = "userManuallyCancelledSubscriptionKey"
     fileprivate static let displayBadgesOnProfileKey = "displayBadgesOnProfileKey"
@@ -441,11 +440,11 @@ public class DonationSubscriptionManager {
             }
 
             func getLastRedemptionNecessaryCheck(tx: DBReadTransaction) -> Date? {
-                return donationSubscriptionManager.subscriptionKVS.getDate(DonationSubscriptionManager.lastSubscriptionHeartbeatKey, transaction: tx)
+                return donationSubscriptionManager.subscriptionKVS.fetchValue(Date.self, forKey: DonationSubscriptionManager.lastSubscriptionHeartbeatKey, tx: tx)
             }
 
             func setLastRedemptionNecessaryCheck(_ now: Date, tx: DBWriteTransaction) {
-                donationSubscriptionManager.subscriptionKVS.setDate(now, key: DonationSubscriptionManager.lastSubscriptionHeartbeatKey, transaction: tx)
+                donationSubscriptionManager.subscriptionKVS.writeValue(now, forKey: DonationSubscriptionManager.lastSubscriptionHeartbeatKey, tx: tx)
             }
         }
 
@@ -546,11 +545,11 @@ public class DonationSubscriptionManager {
 
     public func getSubscriberID(tx: DBReadTransaction) -> Data? {
         guard
-            let subscriberID = subscriptionKVS.getObject(
-                Self.subscriberIDKey,
-                ofClass: NSData.self,
-                transaction: tx,
-            ) as Data?
+            let subscriberID = subscriptionKVS.fetchValue(
+                Data.self,
+                forKey: Self.subscriberIDKey,
+                tx: tx,
+            )
         else {
             return nil
         }
@@ -558,18 +557,19 @@ public class DonationSubscriptionManager {
     }
 
     public func setSubscriberID(_ subscriberID: Data?, tx: DBWriteTransaction) {
-        subscriptionKVS.setObject(
-            subscriberID as NSData?,
-            key: Self.subscriberIDKey,
-            transaction: tx,
+        subscriptionKVS.writeValue(
+            subscriberID,
+            forKey: Self.subscriberIDKey,
+            tx: tx,
         )
     }
 
     public func getSubscriberCurrencyCode(tx: DBReadTransaction) -> String? {
         guard
-            let subscriberCurrencyCode = subscriptionKVS.getString(
-                Self.subscriberCurrencyCodeKey,
-                transaction: tx,
+            let subscriberCurrencyCode = subscriptionKVS.fetchValue(
+                String.self,
+                forKey: Self.subscriberCurrencyCodeKey,
+                tx: tx,
             )
         else {
             return nil
@@ -581,20 +581,20 @@ public class DonationSubscriptionManager {
         _ currencyCode: Currency.Code?,
         tx: DBWriteTransaction,
     ) {
-        subscriptionKVS.setString(
+        subscriptionKVS.writeValue(
             currencyCode,
-            key: Self.subscriberCurrencyCodeKey,
-            transaction: tx,
+            forKey: Self.subscriberCurrencyCodeKey,
+            tx: tx,
         )
     }
 
     public func userManuallyCancelledSubscription(tx: DBReadTransaction) -> Bool {
-        return subscriptionKVS.getBool(Self.userManuallyCancelledSubscriptionKey, transaction: tx) ?? false
+        return subscriptionKVS.fetchValue(Bool.self, forKey: Self.userManuallyCancelledSubscriptionKey, tx: tx) ?? false
     }
 
     public func setUserManuallyCancelledSubscription(_ value: Bool, updateStorageService: Bool = false, tx: DBWriteTransaction) {
         guard value != userManuallyCancelledSubscription(tx: tx) else { return }
-        subscriptionKVS.setBool(value, key: Self.userManuallyCancelledSubscriptionKey, transaction: tx)
+        subscriptionKVS.writeValue(value, forKey: Self.userManuallyCancelledSubscriptionKey, tx: tx)
         if updateStorageService {
             storageServiceManager.recordPendingLocalAccountUpdates()
         }
@@ -603,12 +603,12 @@ public class DonationSubscriptionManager {
     // MARK: -
 
     public func displayBadgesOnProfile(tx: DBReadTransaction) -> Bool {
-        return subscriptionKVS.getBool(Self.displayBadgesOnProfileKey, transaction: tx) ?? false
+        return subscriptionKVS.fetchValue(Bool.self, forKey: Self.displayBadgesOnProfileKey, tx: tx) ?? false
     }
 
     public func setDisplayBadgesOnProfile(_ value: Bool, updateStorageService: Bool = false, tx: DBWriteTransaction) {
         guard value != displayBadgesOnProfile(tx: tx) else { return }
-        subscriptionKVS.setBool(value, key: Self.displayBadgesOnProfileKey, transaction: tx)
+        subscriptionKVS.writeValue(value, forKey: Self.displayBadgesOnProfileKey, tx: tx)
         if updateStorageService {
             storageServiceManager.recordPendingLocalAccountUpdates()
         }
@@ -617,41 +617,35 @@ public class DonationSubscriptionManager {
     // MARK: -
 
     private func setKnownUserSubscriptionBadgeIDs(badgeIDs: [String], tx: DBWriteTransaction) {
-        subscriptionKVS.setStringArray(badgeIDs, key: Self.knownUserSubscriptionBadgeIDsKey, transaction: tx)
+        subscriptionKVS.writeValueAsJSON(badgeIDs, forKey: Self.knownUserSubscriptionBadgeIDsKey, tx: tx)
     }
 
     private func knownUserSubscriptionBadgeIDs(tx: DBReadTransaction) -> [String] {
-        return subscriptionKVS.getStringArray(Self.knownUserSubscriptionBadgeIDsKey, transaction: tx) ?? []
+        return (try? subscriptionKVS.fetchJSONAsValue([String].self, forKey: Self.knownUserSubscriptionBadgeIDsKey, tx: tx)) ?? []
     }
 
     private func setKnownUserBoostBadgeIDs(badgeIDs: [String], tx: DBWriteTransaction) {
-        subscriptionKVS.setStringArray(badgeIDs, key: Self.knownUserBoostBadgeIDsKey, transaction: tx)
+        subscriptionKVS.writeValueAsJSON(badgeIDs, forKey: Self.knownUserBoostBadgeIDsKey, tx: tx)
     }
 
     private func knownUserBoostBadgeIDs(tx: DBReadTransaction) -> [String] {
-        return subscriptionKVS.getStringArray(Self.knownUserBoostBadgeIDsKey, transaction: tx) ?? []
+        return (try? subscriptionKVS.fetchJSONAsValue([String].self, forKey: Self.knownUserBoostBadgeIDsKey, tx: tx)) ?? []
     }
 
     private func setKnownUserGiftBadgeIDs(badgeIDs: [String], tx: DBWriteTransaction) {
-        subscriptionKVS.setStringArray(badgeIDs, key: Self.knownUserGiftBadgeIDsKey, transaction: tx)
+        subscriptionKVS.writeValueAsJSON(badgeIDs, forKey: Self.knownUserGiftBadgeIDsKey, tx: tx)
     }
 
     private func knownUserGiftBadgeIDs(tx: DBReadTransaction) -> [String] {
-        return subscriptionKVS.getStringArray(Self.knownUserGiftBadgeIDsKey, transaction: tx) ?? []
+        return (try? subscriptionKVS.fetchJSONAsValue([String].self, forKey: Self.knownUserGiftBadgeIDsKey, tx: tx)) ?? []
     }
 
     private func setMostRecentlyExpiredBadgeID(badgeID: String?, tx: DBWriteTransaction) {
-        guard let badgeID else {
-            subscriptionKVS.removeValue(forKey: Self.mostRecentlyExpiredBadgeIDKey, transaction: tx)
-            return
-        }
-
-        subscriptionKVS.setString(badgeID, key: Self.mostRecentlyExpiredBadgeIDKey, transaction: tx)
-
+        subscriptionKVS.writeValue(badgeID, forKey: Self.mostRecentlyExpiredBadgeIDKey, tx: tx)
     }
 
     public func mostRecentlyExpiredBadgeID(tx: DBReadTransaction) -> String? {
-        subscriptionKVS.getString(Self.mostRecentlyExpiredBadgeIDKey, transaction: tx)
+        return subscriptionKVS.fetchValue(String.self, forKey: Self.mostRecentlyExpiredBadgeIDKey, tx: tx)
     }
 
     public func clearMostRecentlyExpiredBadgeIDWithSneakyTransaction() {
@@ -661,18 +655,14 @@ public class DonationSubscriptionManager {
     }
 
     private func setMostRecentlyExpiredGiftBadgeID(badgeID: String?, tx: DBWriteTransaction) {
-        if let badgeID {
-            subscriptionKVS.setString(badgeID, key: Self.mostRecentlyExpiredGiftBadgeIDKey, transaction: tx)
-        } else {
-            subscriptionKVS.removeValue(forKey: Self.mostRecentlyExpiredGiftBadgeIDKey, transaction: tx)
-        }
+        subscriptionKVS.writeValue(badgeID, forKey: Self.mostRecentlyExpiredGiftBadgeIDKey, tx: tx)
         tx.addSyncCompletion {
             NotificationCenter.default.postOnMainThread(name: .hasExpiredGiftBadgeDidChangeNotification, object: nil)
         }
     }
 
     public func mostRecentlyExpiredGiftBadgeID(tx: DBReadTransaction) -> String? {
-        subscriptionKVS.getString(Self.mostRecentlyExpiredGiftBadgeIDKey, transaction: tx)
+        return subscriptionKVS.fetchValue(String.self, forKey: Self.mostRecentlyExpiredGiftBadgeIDKey, tx: tx)
     }
 
     public func clearMostRecentlyExpiredGiftBadgeIDWithSneakyTransaction() {
@@ -682,22 +672,22 @@ public class DonationSubscriptionManager {
     }
 
     public func setShowExpirySheetOnHomeScreenKey(show: Bool, tx: DBWriteTransaction) {
-        subscriptionKVS.setBool(show, key: Self.showExpirySheetOnHomeScreenKey, transaction: tx)
+        subscriptionKVS.writeValue(show, forKey: Self.showExpirySheetOnHomeScreenKey, tx: tx)
     }
 
     public func showExpirySheetOnHomeScreenKey(tx: DBReadTransaction) -> Bool {
-        return subscriptionKVS.getBool(Self.showExpirySheetOnHomeScreenKey, transaction: tx) ?? false
+        return subscriptionKVS.fetchValue(Bool.self, forKey: Self.showExpirySheetOnHomeScreenKey, tx: tx) ?? false
     }
 
     public func setMostRecentSubscriptionPaymentMethod(
         paymentMethod: DonationPaymentMethod?,
         tx: DBWriteTransaction,
     ) {
-        subscriptionKVS.setString(paymentMethod?.rawValue, key: Self.mostRecentSubscriptionPaymentMethodKey, transaction: tx)
+        subscriptionKVS.writeValue(paymentMethod?.rawValue, forKey: Self.mostRecentSubscriptionPaymentMethodKey, tx: tx)
     }
 
     public func getMostRecentSubscriptionPaymentMethod(tx: DBReadTransaction) -> DonationPaymentMethod? {
-        guard let paymentMethodString = subscriptionKVS.getString(Self.mostRecentSubscriptionPaymentMethodKey, transaction: tx) else {
+        guard let paymentMethodString = subscriptionKVS.fetchValue(String.self, forKey: Self.mostRecentSubscriptionPaymentMethodKey, tx: tx) else {
             return nil
         }
 

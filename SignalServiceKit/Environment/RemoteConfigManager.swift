@@ -1005,12 +1005,12 @@ public protocol RemoteConfigProvider {
 class RemoteConfigProviderImpl: RemoteConfigProvider {
     private let tsAccountManager: any TSAccountManager
 
-    fileprivate let keyValueStore: KeyValueStore
+    fileprivate let keyValueStore: NewKeyValueStore
 
     init(tsAccountManager: any TSAccountManager) {
         self.tsAccountManager = tsAccountManager
 
-        self.keyValueStore = KeyValueStore(collection: "RemoteConfigManager")
+        self.keyValueStore = NewKeyValueStore(collection: "RemoteConfigManager")
     }
 
     private let _cachedConfig = AtomicValue<RemoteConfig?>(nil, lock: .init())
@@ -1100,7 +1100,7 @@ public class RemoteConfigManagerImpl: RemoteConfigManager {
     private let appReadiness: AppReadiness
     private let dateProvider: DateProvider
     private let db: any DB
-    private let keyValueStore: KeyValueStore
+    private let keyValueStore: NewKeyValueStore
     private let net: Net
     private let networkManager: NetworkManager
     private let remoteConfigProvider: RemoteConfigProviderImpl
@@ -1353,9 +1353,9 @@ public class RemoteConfigManagerImpl: RemoteConfigManager {
 // MARK: -
 
 struct RemoteConfigStore {
-    private let keyValueStore: KeyValueStore
+    private let keyValueStore: NewKeyValueStore
 
-    init(keyValueStore: KeyValueStore) {
+    init(keyValueStore: NewKeyValueStore) {
         self.keyValueStore = keyValueStore
     }
 
@@ -1380,14 +1380,14 @@ struct RemoteConfigStore {
 
 // MARK: -
 
-private extension KeyValueStore {
+private extension NewKeyValueStore {
 
     func removeRemoteConfigIsEnabledFlags(tx: DBWriteTransaction) {
-        removeValue(forKey: Self.remoteConfigIsEnabledFlagsKey, transaction: tx)
+        removeValue(forKey: Self.remoteConfigIsEnabledFlagsKey, tx: tx)
     }
 
     func removeRemoteConfigTimeGatedFlags(tx: DBWriteTransaction) {
-        removeValue(forKey: Self.remoteConfigTimeGatedFlagsKey, transaction: tx)
+        removeValue(forKey: Self.remoteConfigTimeGatedFlagsKey, tx: tx)
     }
 
     // MARK: - Remote Config Enabled Flags
@@ -1395,13 +1395,11 @@ private extension KeyValueStore {
     private static var remoteConfigIsEnabledFlagsKey: String { "remoteConfigKey" }
 
     func getRemoteConfigIsEnabledFlags(transaction: DBReadTransaction) -> [String: Bool]? {
-        let decodedValue = getDictionary(
-            Self.remoteConfigIsEnabledFlagsKey,
-            keyClass: NSString.self,
-            objectClass: NSNumber.self,
-            transaction: transaction,
-        ) as [String: NSNumber]?
-        return decodedValue?.mapValues { $0.boolValue }
+        return try? fetchJSONAsValue(
+            [String: Bool].self,
+            forKey: Self.remoteConfigIsEnabledFlagsKey,
+            tx: transaction,
+        )
     }
 
     // MARK: - Remote Config Value Flags
@@ -1409,19 +1407,18 @@ private extension KeyValueStore {
     private static var remoteConfigValueFlagsKey: String { "remoteConfigValueFlags" }
 
     func getRemoteConfigValueFlags(transaction: DBReadTransaction) -> [String: String]? {
-        return getDictionary(
-            Self.remoteConfigValueFlagsKey,
-            keyClass: NSString.self,
-            objectClass: NSString.self,
-            transaction: transaction,
-        ) as [String: String]?
+        return try? fetchJSONAsValue(
+            [String: String].self,
+            forKey: Self.remoteConfigValueFlagsKey,
+            tx: transaction,
+        )
     }
 
     func setRemoteConfigValueFlags(_ newValue: [String: String], transaction: DBWriteTransaction) {
-        return setObject(
-            newValue as [NSString: NSString] as NSDictionary,
-            key: Self.remoteConfigValueFlagsKey,
-            transaction: transaction,
+        writeValueAsJSON(
+            newValue,
+            forKey: Self.remoteConfigValueFlagsKey,
+            tx: transaction,
         )
     }
 
@@ -1430,12 +1427,11 @@ private extension KeyValueStore {
     private static var remoteConfigTimeGatedFlagsKey: String { "remoteConfigTimeGatedFlags" }
 
     func getRemoteConfigTimeGatedFlags(transaction: DBReadTransaction) -> [String: Date]? {
-        return getDictionary(
-            Self.remoteConfigTimeGatedFlagsKey,
-            keyClass: NSString.self,
-            objectClass: NSDate.self,
-            transaction: transaction,
-        ) as [String: Date]?
+        return try? fetchJSONAsValue(
+            [String: Date].self,
+            forKey: Self.remoteConfigTimeGatedFlagsKey,
+            tx: transaction,
+        )
     }
 
     // MARK: - Last Fetched
@@ -1443,11 +1439,11 @@ private extension KeyValueStore {
     var lastFetchedKey: String { "lastFetchedKey" }
 
     func getLastFetched(transaction: DBReadTransaction) -> Date? {
-        return getDate(lastFetchedKey, transaction: transaction)
+        return fetchValue(Date.self, forKey: lastFetchedKey, tx: transaction)
     }
 
     func setLastFetched(_ newValue: Date, transaction: DBWriteTransaction) {
-        return setDate(newValue, key: lastFetchedKey, transaction: transaction)
+        return writeValue(newValue, forKey: lastFetchedKey, tx: transaction)
     }
 
     // MARK: - Clock Skew
@@ -1455,11 +1451,11 @@ private extension KeyValueStore {
     var clockSkewKey: String { "clockSkewKey" }
 
     func getLastKnownClockSkew(transaction: DBReadTransaction) -> TimeInterval {
-        return getDouble(clockSkewKey, defaultValue: 0, transaction: transaction)
+        return fetchValue(Double.self, forKey: clockSkewKey, tx: transaction) ?? 0
     }
 
     func setClockSkew(_ newValue: TimeInterval, transaction: DBWriteTransaction) {
-        return setDouble(newValue, key: clockSkewKey, transaction: transaction)
+        return writeValue(newValue, forKey: clockSkewKey, tx: transaction)
     }
 
     // MARK: - ETag
@@ -1467,10 +1463,10 @@ private extension KeyValueStore {
     private var eTagKey: String { "eTag" }
 
     func getETag(tx: DBReadTransaction) -> String? {
-        return getString(eTagKey, transaction: tx)
+        return fetchValue(String.self, forKey: eTagKey, tx: tx)
     }
 
     func setETag(_ newValue: String?, tx: DBWriteTransaction) {
-        setString(newValue, key: eTagKey, transaction: tx)
+        writeValue(newValue, forKey: eTagKey, tx: tx)
     }
 }

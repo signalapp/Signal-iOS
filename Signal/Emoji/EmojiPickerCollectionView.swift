@@ -22,12 +22,12 @@ protocol EmojiPickerCollectionViewDelegate: AnyObject {
 class EmojiPickerCollectionView: UICollectionView {
     let layout: UICollectionViewFlowLayout
 
-    private static let keyValueStore = KeyValueStore(collection: "EmojiPickerCollectionView")
+    private static let keyValueStore = NewKeyValueStore(collection: "EmojiPickerCollectionView")
     private static let recentEmojiKey = "recentEmoji"
 
     /// Reads the stored recent emoji and removes duplicates using `removingNonNormalizedDuplicates`.
     static func getRecentEmoji(tx: DBReadTransaction) -> [EmojiWithSkinTones] {
-        let recentEmojiStrings = keyValueStore.getStringArray(EmojiPickerCollectionView.recentEmojiKey, transaction: tx) ?? []
+        let recentEmojiStrings = (try? keyValueStore.fetchJSONAsValue([String].self, forKey: recentEmojiKey, tx: tx)) ?? []
 
         return recentEmojiStrings
             .compactMap(EmojiWithSkinTones.init(rawValue:))
@@ -266,10 +266,10 @@ class EmojiPickerCollectionView: UICollectionView {
         // Truncate the recent emoji list to a maximum of 50 stored
         newRecentEmoji = Array(newRecentEmoji[0..<min(50, newRecentEmoji.count)])
 
-        EmojiPickerCollectionView.keyValueStore.setStringArray(
+        Self.keyValueStore.writeValueAsJSON(
             newRecentEmoji.map { $0.rawValue },
-            key: EmojiPickerCollectionView.recentEmojiKey,
-            transaction: transaction,
+            forKey: Self.recentEmojiKey,
+            tx: transaction,
         )
     }
 

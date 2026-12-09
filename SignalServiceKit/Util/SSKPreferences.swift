@@ -9,9 +9,9 @@ import GRDB
 @objc
 public class SSKPreferences: NSObject {
 
-    public static let store = KeyValueStore(collection: "SSKPreferences")
+    public static let store = NewKeyValueStore(collection: "SSKPreferences")
 
-    private var store: KeyValueStore {
+    private var store: NewKeyValueStore {
         return SSKPreferences.store
     }
 
@@ -21,11 +21,11 @@ public class SSKPreferences: NSObject {
 
     // The following two methods are just to make sure we can store and forward in storage service updates
     public static func areLegacyLinkPreviewsEnabled(transaction: DBReadTransaction) -> Bool {
-        return store.getBool(areLegacyLinkPreviewsEnabledKey, defaultValue: true, transaction: transaction)
+        return store.fetchValue(Bool.self, forKey: areLegacyLinkPreviewsEnabledKey, tx: transaction) ?? true
     }
 
     public static func setAreLegacyLinkPreviewsEnabled(_ newValue: Bool, transaction: DBWriteTransaction) {
-        store.setBool(newValue, key: areLegacyLinkPreviewsEnabledKey, transaction: transaction)
+        store.writeValue(newValue, forKey: areLegacyLinkPreviewsEnabledKey, tx: transaction)
     }
 
     // MARK: -
@@ -34,12 +34,12 @@ public class SSKPreferences: NSObject {
 
     @objc
     public static func areIntentDonationsEnabled(transaction: DBReadTransaction) -> Bool {
-        return store.getBool(areIntentDonationsEnabledKey, defaultValue: true, transaction: transaction)
+        return store.fetchValue(Bool.self, forKey: areIntentDonationsEnabledKey, tx: transaction) ?? true
     }
 
     @objc
     public static func setAreIntentDonationsEnabled(_ newValue: Bool, transaction: DBWriteTransaction) {
-        store.setBool(newValue, key: areIntentDonationsEnabledKey, transaction: transaction)
+        store.writeValue(newValue, forKey: areIntentDonationsEnabledKey, tx: transaction)
     }
 
     // MARK: -
@@ -63,14 +63,14 @@ public class SSKPreferences: NSObject {
         if let value = hasSavedThreadCache {
             return value
         }
-        let value = store.getBool(hasSavedThreadKey, defaultValue: false, transaction: transaction)
+        let value = store.fetchValue(Bool.self, forKey: hasSavedThreadKey, tx: transaction) ?? false
         hasSavedThreadCache = value
         return value
     }
 
     @objc
     public func setHasSavedThread(_ newValue: Bool, transaction: DBWriteTransaction) {
-        store.setBool(newValue, key: hasSavedThreadKey, transaction: transaction)
+        store.writeValue(newValue, forKey: hasSavedThreadKey, tx: transaction)
         hasSavedThreadCache = newValue
     }
 
@@ -95,7 +95,7 @@ public class SSKPreferences: NSObject {
     @objc
     public static func preferContactAvatars(transaction: DBReadTransaction) -> Bool {
         if let value = preferContactAvatarsCached { return value }
-        let value = store.getBool(preferContactAvatarsKey, defaultValue: false, transaction: transaction)
+        let value = store.fetchValue(Bool.self, forKey: preferContactAvatarsKey, tx: transaction) ?? false
         preferContactAvatarsCached = value
         return value
     }
@@ -107,8 +107,8 @@ public class SSKPreferences: NSObject {
         transaction: DBWriteTransaction,
     ) {
 
-        let oldValue = store.getBool(preferContactAvatarsKey, transaction: transaction)
-        store.setBool(value, key: preferContactAvatarsKey, transaction: transaction)
+        let oldValue = store.fetchValue(Bool.self, forKey: preferContactAvatarsKey, tx: transaction)
+        store.writeValue(value, forKey: preferContactAvatarsKey, tx: transaction)
         preferContactAvatarsCached = value
 
         if oldValue != value {
@@ -174,11 +174,11 @@ public class SSKPreferences: NSObject {
 
     @objc
     public static func shouldKeepMutedChatsArchived(transaction: DBReadTransaction) -> Bool {
-        return store.getBool(shouldKeepMutedChatsArchivedKey, defaultValue: false, transaction: transaction)
+        return store.fetchValue(Bool.self, forKey: shouldKeepMutedChatsArchivedKey, tx: transaction) ?? false
     }
 
     @objc
     public static func setShouldKeepMutedChatsArchived(_ newValue: Bool, transaction: DBWriteTransaction) {
-        store.setBool(newValue, key: shouldKeepMutedChatsArchivedKey, transaction: transaction)
+        store.writeValue(newValue, forKey: shouldKeepMutedChatsArchivedKey, tx: transaction)
     }
 }

@@ -388,6 +388,7 @@ public class GRDBSchemaMigrator {
         case migrateSomeKeyValueStores4
         case addLastReceivedIdentityKeyToRecipientIdentity
         case removeSubscriptionConfigResponseBody
+        case migrateSomeKeyValueStores5
 
         // NOTE: Every time we add a migration id, consider
         // incrementing grdbSchemaVersionLatest.
@@ -6250,6 +6251,163 @@ public class GRDBSchemaMigrator {
                 sql: "DELETE FROM keyvalue WHERE collection = ? AND key = ?",
                 arguments: ["SubscriptionConfiguration", "lastFetchedResponseBody"],
             )
+            return .success(())
+        }
+
+        migrator.registerMigration(.migrateSomeKeyValueStores5) { tx in
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "EmojiPickerCollectionView")
+                try migrator.migrateStringArray("recentEmoji", tx: tx)
+            }
+            let emojiSearchIndexCollection = "EmojiSearchIndexKeyValueStore"
+            do {
+                let migrator = KeyValueStoreMigrator(collection: emojiSearchIndexCollection)
+                let versionKey = "emojiSearchIndexVersionKey"
+                try migrator.migrateInt64(versionKey, tx: tx)
+                let availableLocalizationsKey = "emojiSearchIndexAvailableLocalizationsKey"
+                try migrator.migrateStringArray(availableLocalizationsKey, tx: tx)
+                let renamer = KeyValueStoreRenamer(
+                    oldCollection: emojiSearchIndexCollection,
+                    newCollection: "EmojiSearchIndexMetadata",
+                )
+                try renamer.renameKey(versionKey, toKey: versionKey, tx: tx)
+                try renamer.renameKey(availableLocalizationsKey, toKey: availableLocalizationsKey, tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: emojiSearchIndexCollection)
+                try migrator.fetchKeys(tx: tx).forEach {
+                    try migrator.migrateObject(
+                        $0,
+                        ofClasses: [NSDictionary.self, NSArray.self, NSString.self],
+                        toNewValue: { value in
+                            guard let value = value as? [String: [String]] else {
+                                return nil
+                            }
+                            return failIfThrows {
+                                return try JSONEncoder().encode(value)
+                            }
+                        },
+                        tx: tx,
+                    )
+                }
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "Emoji+PreferredSkinTonePermutation")
+                try migrator.fetchKeys(tx: tx).forEach { try migrator.migrateStringArray($0, tx: tx) }
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "OWSContactsManagerCollection")
+                try migrator.migrateBool("didIntersectAddressBook", tx: tx)
+                try migrator.migrateDate("OWSContactsManagerKeyNextFullIntersectionDate2", tx: tx)
+                try migrator.migrateStringSet("OWSContactsManagerKeyLastKnownContactPhoneNumbers", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "RemoteConfigManager")
+                try migrator.migrateDate("lastFetchedKey", tx: tx)
+                try migrator.migrateDouble("clockSkewKey", tx: tx)
+                try migrator.migrateString("eTag", tx: tx)
+                try migrator.migrateDictionary(
+                    "remoteConfigKey",
+                    keyClass: NSString.self,
+                    objectClass: NSNumber.self,
+                    toNewValue: { ($0 as [String: NSNumber]).mapValues(\.boolValue) },
+                    tx: tx,
+                )
+                try migrator.migrateDictionary(
+                    "remoteConfigValueFlags",
+                    keyClass: NSString.self,
+                    objectClass: NSString.self,
+                    toNewValue: { $0 as [String: String] },
+                    tx: tx,
+                )
+                try migrator.migrateDictionary(
+                    "remoteConfigTimeGatedFlags",
+                    keyClass: NSString.self,
+                    objectClass: NSDate.self,
+                    toNewValue: { $0 as [String: Date] },
+                    tx: tx,
+                )
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "SSKPreferences")
+                try migrator.migrateBool("areLegacyLinkPreviewsEnabled", tx: tx)
+                try migrator.migrateBool("areLinkPreviewsEnabled", tx: tx)
+                try migrator.migrateBool("areSharingSuggestionsEnabled", tx: tx)
+                try migrator.migrateBool("hasSavedThread", tx: tx)
+                try migrator.migrateBool("preferContactAvatarsKey", tx: tx)
+                try migrator.migrateBool("shouldKeepMutedChatsArchived", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "EmojiSetKVS")
+                try migrator.migrateStringArray("EmojiSetKey", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "recentStickers")
+                try migrator.migrateStringArray("recentStickers", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "emojiMap")
+                try migrator.fetchKeys(tx: tx).forEach { try migrator.migrateStringArray($0, tx: tx) }
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "OWSScreenLock_Collection")
+                try migrator.migrateBool("OWSScreenLock_Key_IsScreenLockEnabled", tx: tx)
+                try migrator.migrateDouble("OWSScreenLock_Key_ScreenLockTimeoutSeconds", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "kOWSSoundsStorageNotificationCollection")
+                try migrator.fetchKeys(tx: tx).forEach { try migrator.migrateUInt64($0, tx: tx) }
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "TypingIndicators")
+                try migrator.migrateBool("kDatabaseKey_TypingIndicatorsEnabled", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "DraftVoiceMessage")
+                try migrator.fetchKeys(tx: tx).forEach { try migrator.migrateString($0, tx: tx) }
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "GroupsV2Impl.serviceStore")
+                try migrator.migrateInt64("lastZKgroupVersionCounterKey", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "kTSStorageManager_OWSDeviceCollection")
+                try migrator.migrateDate("kLastReceivedSyncMessage", tx: tx)
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "TSStorageManagerIdentityKeyStoreCollection")
+                try migrator.fetchKeys(tx: tx).forEach {
+                    try migrator.migrateKey(
+                        $0,
+                        withValueOfType: ECKeyPair.self,
+                        toNewValue: { $0.identityKeyPair.serialize() },
+                        tx: tx,
+                    )
+                }
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "OWSIdentityManager_QueuedVerificationStateSyncMessages")
+                try migrator.fetchKeys(tx: tx).forEach { try migrator.migrateBool($0, tx: tx) }
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "OWSIdentityManager.shareMyPhoneNumberStore")
+                try migrator.fetchKeys(tx: tx).forEach { try migrator.migrateBool($0, tx: tx) }
+            }
+            do {
+                let migrator = KeyValueStoreMigrator(collection: "SubscriptionKeyValueStore")
+                try migrator.migrateBool("displayBadgesOnProfileKey", tx: tx)
+                try migrator.migrateBool("showExpirySheetOnHomeScreenKey", tx: tx)
+                try migrator.migrateBool("userManuallyCancelledSubscriptionKey", tx: tx)
+                try migrator.migrateDate("subscriptionHeartbeat", tx: tx)
+                try migrator.migrateKey("subscriberID", withValueOfType: NSData.self, toNewValue: { $0 as Data }, tx: tx)
+                try migrator.migrateString("mostRecentSubscriptionPaymentMethod", tx: tx)
+                try migrator.migrateString("mostRecentlyExpiredBadgeIDKey", tx: tx)
+                try migrator.migrateString("mostRecentlyExpiredGiftBadgeIDKey", tx: tx)
+                try migrator.migrateString("subscriberCurrencyCode", tx: tx)
+                try migrator.migrateStringArray("knownUserBoostBadgeIDsKey", tx: tx)
+                try migrator.migrateStringArray("knownUserGiftBageIDsKey", tx: tx)
+                try migrator.migrateStringArray("knownUserSubscriptionBadgeIDsKey", tx: tx)
+            }
             return .success(())
         }
 
