@@ -2051,13 +2051,13 @@ Skúste to znova o %1$d hodín.</string>
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>You can’t add more than %1$d two-factor authentication method. Try removing the existing one first.</string>
+			<string>Nemôžete pridať viac ako %1$d metódu dvojfaktorovej autentifikácie. Skúste najprv jednu odstrániť.</string>
 			<key>few</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>Nemôžete pridať viac ako %1$d metódy dvojfaktorovej autentifikácie. Skúste najprv jednu odstrániť.</string>
 			<key>many</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>Nemôžete pridať viac ako %1$d metódy dvojfaktorovej autentifikácie. Skúste najprv jednu odstrániť.</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>Nemôžete pridať viac ako %1$d metód dvojfaktorovej autentifikácie. Skúste najprv jednu odstrániť.</string>
 		</dict>
 	</dict>
 	<key>SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_TOTP_MESSAGE</key>
@@ -2071,13 +2071,13 @@ Skúste to znova o %1$d hodín.</string>
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>You can’t add more than %1$d authenticator app. Try removing the existing one first.</string>
+			<string>Nemôžete pridať viac ako %1$d aplikáciu na autentifikáciu. Skúste najprv jednu odstrániť.</string>
 			<key>few</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>Nemôžete pridať viac ako %1$d aplikácie na autentifikáciu. Skúste najprv jednu odstrániť.</string>
 			<key>many</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>Nemôžete pridať viac ako %1$d aplikácie na autentifikáciu. Skúste najprv jednu odstrániť.</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>Nemôžete pridať viac ako %1$d aplikácií na autentifikáciu. Skúste najprv jednu odstrániť.</string>
 		</dict>
 	</dict>
 	<key>STICKER_FAVORITE_MAX_TOAST_%d</key>

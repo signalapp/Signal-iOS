@@ -1639,9 +1639,9 @@ Probeer het over %1$d uur opnieuw.</string>
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>You can’t add more than %1$d two-factor authentication method. Try removing the existing one first.</string>
+			<string>Je kunt niet meer dan %1$d authenticatiemethode toevoegen. Verwijder eerst de bestaande en probeer het opnieuw.</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>Je kunt niet meer dan %1$d authenticatiemethodes toevoegen. Verwijder er eerst een en probeer het opnieuw.</string>
 		</dict>
 	</dict>
 	<key>SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_TOTP_MESSAGE</key>
@@ -1655,9 +1655,9 @@ Probeer het over %1$d uur opnieuw.</string>
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>You can’t add more than %1$d authenticator app. Try removing the existing one first.</string>
+			<string>Je kunt niet meer dan %1$d authenticatie-app toevoegen. Verwijder eerst de bestaande en probeer het opnieuw.</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>Je kunt niet meer dan %1$d authenticatie-apps toevoegen. Verwijder er eerst een en probeer het opnieuw.</string>
 		</dict>
 	</dict>
 	<key>STICKER_FAVORITE_MAX_TOAST_%d</key>

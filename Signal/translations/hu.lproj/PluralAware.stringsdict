@@ -1639,9 +1639,9 @@ Próbáld meg %1$d óra múlva.</string>
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>You can’t add more than %1$d two-factor authentication method. Try removing the existing one first.</string>
+			<string>Maximálisan %1$d kétfaktoros hitelesítési módszert adhatsz hozzá. Először próbálj egyet eltávolítani.</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>Maximálisan %1$d kétfaktoros hitelesítési módszert adhatsz hozzá. Először próbálj egyet eltávolítani.</string>
 		</dict>
 	</dict>
 	<key>SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_TOTP_MESSAGE</key>
@@ -1655,9 +1655,9 @@ Próbáld meg %1$d óra múlva.</string>
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>You can’t add more than %1$d authenticator app. Try removing the existing one first.</string>
+			<string>Legfeljebb %1$d hitelesítő alkalmazást adhatsz hozzá. Először próbálj egyet eltávolítani.</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>Legfeljebb %1$d hitelesítő alkalmazást adhatsz hozzá. Először próbálj egyet eltávolítani.</string>
 		</dict>
 	</dict>
 	<key>STICKER_FAVORITE_MAX_TOAST_%d</key>

@@ -1639,9 +1639,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>You can’t add more than %1$d two-factor authentication method. Try removing the existing one first.</string>
+			<string>%1$d टू-फ़ैक्टर ऑथेंटिकेशन से ज़्यादा तरीके जोड़ना संभव नहीं है। पहले एक को हटाकर देखें।</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>%1$d टू-फ़ैक्टर ऑथेंटिकेशन से ज़्यादा तरीकों को जोड़ना संभव नहीं है। पहले एक को हटाकर देखें।</string>
 		</dict>
 	</dict>
 	<key>SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_TOTP_MESSAGE</key>
@@ -1655,9 +1655,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>You can’t add more than %1$d authenticator app. Try removing the existing one first.</string>
+			<string>%1$d ऑथेंटिकेटर ऐप से ज़्यादा को नहीं जोड़ा जा सकता। पहले एक को हटाकर देखें।</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>%1$d ऑथेंटिकेटर ऐप से ज़्यादा नहीं जोड़े जा सकते। पहले एक को हटाकर देखें।</string>
 		</dict>
 	</dict>
 	<key>STICKER_FAVORITE_MAX_TOAST_%d</key>

@@ -1433,7 +1433,7 @@ Cuba semula dalam masa %1$d jam.</string>
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>Anda tidak boleh menambah lebih daripada %1$d kaedah pengesahan dua faktor. Cuba alih keluar satu dahulu.</string>
 		</dict>
 	</dict>
 	<key>SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_TOTP_MESSAGE</key>
@@ -1447,7 +1447,7 @@ Cuba semula dalam masa %1$d jam.</string>
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>Anda tidak boleh menambah lebih daripada %1$d aplikasi pengesah. Cuba alih keluar satu dahulu.</string>
 		</dict>
 	</dict>
 	<key>STICKER_FAVORITE_MAX_TOAST_%d</key>

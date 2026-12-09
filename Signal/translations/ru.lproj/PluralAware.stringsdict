@@ -2051,13 +2051,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>You can’t add more than %1$d two-factor authentication method. Try removing the existing one first.</string>
+			<string>Вы не можете добавить более %1$d способа двухфакторной аутентификации. Попробуйте сначала удалить один.</string>
 			<key>few</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>Вы не можете добавить более %1$d способов двухфакторной аутентификации. Попробуйте сначала удалить один.</string>
 			<key>many</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>Вы не можете добавить более %1$d способов двухфакторной аутентификации. Попробуйте сначала удалить один.</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>Вы не можете добавить более %1$d способа двухфакторной аутентификации. Попробуйте сначала удалить один.</string>
 		</dict>
 	</dict>
 	<key>SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_TOTP_MESSAGE</key>
@@ -2071,13 +2071,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>You can’t add more than %1$d authenticator app. Try removing the existing one first.</string>
+			<string>Вы не можете добавить более %1$d приложения для аутентификации. Попробуйте сначала удалить одно.</string>
 			<key>few</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>Вы не можете добавить более %1$d приложений для аутентификации. Попробуйте сначала удалить одно.</string>
 			<key>many</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>Вы не можете добавить более %1$d приложений для аутентификации. Попробуйте сначала удалить одно.</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>Вы не можете добавить более %1$d приложения для аутентификации. Попробуйте сначала удалить одно.</string>
 		</dict>
 	</dict>
 	<key>STICKER_FAVORITE_MAX_TOAST_%d</key>

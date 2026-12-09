@@ -1433,7 +1433,7 @@ Hãy thử lại sau %1$d giờ.</string>
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>Bạn không thể thêm quá %1$d phương thức xác thực hai yếu tố. Hãy thử xóa bớt một phương thức trước.</string>
 		</dict>
 	</dict>
 	<key>SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_TOTP_MESSAGE</key>
@@ -1447,7 +1447,7 @@ Hãy thử lại sau %1$d giờ.</string>
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>Bạn không thể thêm quá %1$d ứng dụng xác thực. Hãy thử xóa bớt một ứng dụng trước.</string>
 		</dict>
 	</dict>
 	<key>STICKER_FAVORITE_MAX_TOAST_%d</key>
