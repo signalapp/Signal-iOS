@@ -278,6 +278,7 @@ class WADeviceTransferIncomingConnection: DeviceTransfer.IncomingConnection {
             $0.isStopped = true
             return $0.task.take()
         }
+        discoveredPeerTask.take()?.cancel()
         await tearDownListener(task: task)
     }
 

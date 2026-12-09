@@ -194,12 +194,11 @@ enum DeviceTransfer {
                                 pairedPeerSink.yield(newPeer)
                             }
                         }
-                    } else {
-                        // The 'newly paired peer' is determined by recording the first list of peered devices
-                        // and checking this against any future list to find the first new device.
-                        logger.debug("Setting first known peers \(peerDictionary)")
-                        knownPeerList = peerDictionary
                     }
+                    // The 'newly paired peer' is determined by recording the previous list of peered devices
+                    // and checking this against any future list to find a new device.
+                    logger.debug("Setting known peers \(peerDictionary)")
+                    knownPeerList = peerDictionary
                     updatedPeerListSink.yield(Array(peerDictionary.values))
                 }
             }

@@ -42,6 +42,10 @@ class DeviceTransferStatusViewController: HostingController<TransferWrapperView>
         }
 
         coordinator.onTransferStart = { [weak self] in
+            // Pairing is over once the transfer starts. Stop reacting to peer
+            // updates so a later update doesn't interfere with the transfer.
+            // (e.g. - trigger any UI refresh logic)
+            self?.pairedPeerListenTask.take()?.cancel()
             if let vc = self?.presentedViewController {
                 vc.dismiss(animated: true)
             }
@@ -58,6 +62,7 @@ class DeviceTransferStatusViewController: HostingController<TransferWrapperView>
         }
 
         coordinator.onSuccess = { [weak self] in
+            self?.pairedPeerListenTask.take()?.cancel()
             let sheet = TransferCompleteSheetViewController(
                 hero: .image(UIImage(named: "transfer_complete")!),
                 title: OWSLocalizedString(
