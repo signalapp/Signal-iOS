@@ -12,7 +12,9 @@ public class SSKEnvironment: NSObject {
     public static var hasShared: Bool { _shared != nil }
 
     @objc
-    public static var shared: SSKEnvironment { _shared! }
+    public static var shared: SSKEnvironment {
+        _shared.owsFailUnwrap("SSKEnvironment has not yet been set up!")
+    }
 
     public static func setShared(_ env: SSKEnvironment?, isRunningTests: Bool) {
         owsPrecondition((_shared == nil && env != nil) || isRunningTests)

@@ -283,6 +283,18 @@ class MessageDecryptionTest: SSKBaseTest {
         return promise
     }
 
+    /// The resend request's job keeps running after the fake sender sees it,
+    /// and must finish before tearDown clears the environment.
+    private func waitForMessageSenderJobQueue() {
+        let messageSenderJobQueue = SSKEnvironment.shared.messageSenderJobQueueRef
+        let doneExpectation = expectation(description: "message sender job queue done")
+        Task {
+            try? await messageSenderJobQueue.waitUntilDone()
+            doneExpectation.fulfill()
+        }
+        wait(for: [doneExpectation], timeout: 5)
+    }
+
     private func checkRemoteRatchetKey(expected: PublicKey) {
         guard
             let session = try! remoteClient.sessionStore.loadSession(
@@ -334,6 +346,7 @@ class MessageDecryptionTest: SSKBaseTest {
         }
 
         checkRemoteRatchetKey(expected: try sealedSenderResendRequestRatchetKey.expect(timeout: 2))
+        waitForMessageSenderJobQueue()
     }
 
     func testMissingOneTimePreKey() throws {
@@ -374,5 +387,6 @@ class MessageDecryptionTest: SSKBaseTest {
         }
 
         checkRemoteRatchetKey(expected: try sealedSenderResendRequestRatchetKey.expect(timeout: 2))
+        waitForMessageSenderJobQueue()
     }
 }

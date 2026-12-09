@@ -27,11 +27,7 @@ public class DependenciesBridge {
 
     /// Only available after calling `setupSingleton(...)`.
     public static var shared: DependenciesBridge {
-        guard let _shared else {
-            owsFail("DependenciesBridge has not yet been set up!")
-        }
-
-        return _shared
+        _shared.owsFailUnwrap("DependenciesBridge has not yet been set up!")
     }
 
     private static var _shared: DependenciesBridge?

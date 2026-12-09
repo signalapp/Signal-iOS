@@ -53,6 +53,14 @@ done
 
 XCODEBUILD_RESULT_CODE=$?
 
+if [[ $XCODEBUILD_RESULT_CODE -ne 0 ]]; then
+  # Crash reports for the simulator's processes land on the host.
+  cp -R "$HOME/Library/Logs/DiagnosticReports" "$LOG_DIR/" 2>/dev/null
+
+  xcrun simctl spawn "$LATEST_IOS_SIM_ID" log show --last 60m --style compact \
+    > "$LOG_DIR/simulator.log" 2>&1
+fi
+
 xcrun \
   xcresulttool \
   get \

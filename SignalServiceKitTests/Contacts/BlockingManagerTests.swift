@@ -198,7 +198,7 @@ class BlockingManagerTests: SSKBaseTest {
     }
 
     @MainActor
-    func testSendSyncMessage() async {
+    func testSendSyncMessage() async throws {
         // Setup
         // ensure local client has necessary "registered" state
         let identityManager = DependenciesBridge.shared.identityManager
@@ -225,5 +225,8 @@ class BlockingManagerTests: SSKBaseTest {
         // Verify
         XCTAssertEqual(fakeMessageSender.sentMessages.count, 1)
         XCTAssert(fakeMessageSender.sentMessages.first! is OutgoingBlockedSyncMessage)
+
+        // Let the send job finish before tearDown clears the environment.
+        try await SSKEnvironment.shared.messageSenderJobQueueRef.waitUntilDone()
     }
 }
