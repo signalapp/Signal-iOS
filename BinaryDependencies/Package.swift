@@ -27,8 +27,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "LibSignalFfi",
-            url: "https://build-artifacts.signal.org/libraries/libsignal-client-ios-build-v0.109.0.xcframework.zip",
-            checksum: "350d68d77d86c3e7775ef8925f477ba1222dae8ee19f413b2bc46f509bbccc69",
+            url: "https://build-artifacts.signal.org/libraries/libsignal-client-ios-build-v0.109.2.xcframework.zip",
+            checksum: "34a81f556659636b61dc214fb1186f6b2cd0494b41429676189765a03159e0ba",
         ),
         ringRTCFfi,
     ],
