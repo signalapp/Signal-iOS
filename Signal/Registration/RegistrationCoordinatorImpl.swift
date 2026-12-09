@@ -142,6 +142,10 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
 
     public func registerWithoutNumber() {
         logger.info("")
+        if case .manualRestore = persistedState.restoreMode {
+            setSignalLoginState(.logIn(aci: nil, aep: nil, lastAttemptError: nil))
+            return
+        }
         setSignalLoginState(.splash(initialSelection: .purchaseLogin))
     }
 
@@ -1868,12 +1872,15 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                     owsFailDebug("can't device transfer in this flow")
                     fallthrough
                 case .some(.remoteBackup), .some(.localBackup):
-                    // If the restore method is anything but declined, we need to ensure the
-                    // AEP is present. (Otherwise, if the user has selected the normal
+                    // If the user chooses "Manual Restore" and then "Register Without Number",
+                    // that flow ALWAYS requires an AEP, so we don't need to enforce anything
+                    // special here. If the user chooses "Manual Restore" and then enters an
+                    // E164, and if they want to restore a backup, we must ensure they've
+                    // provided an AEP. (Otherwise, if the user has selected the normal
                     // registration path (restoreMethod == .declined), the AEP isn't
                     // necessarily required. If present, the AEP _can_ be used, otherwise PIN
-                    // or SMS based registration will happen.
-                    shouldUseManualRestorePathway = inMemoryState.accountEntropyPool == nil
+                    // or SMS based registration will happen.)
+                    shouldUseManualRestorePathway = persistedState.e164 != nil && inMemoryState.accountEntropyPool == nil
                 }
                 if shouldUseManualRestorePathway {
                     return .manualRestore
@@ -2076,11 +2083,6 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             return .chooseRestoreMethod(chooseRestoreMethodState(restorePath: .manualRestore(
                 cancelAction: { [self] in resetRestoreMode() },
             )))
-        }
-
-        // We need a phone number to proceed; ask the user if unavailable.
-        if persistedState.e164 == nil {
-            return .phoneNumberEntry(phoneNumberEntryState())
         }
 
         return .enterRecoveryKey(
@@ -3742,9 +3744,19 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 aci: aci,
                 canEditAci: !isReregisteringSignalLogin(),
                 aep: aep,
-                backAction: isReregisteringSignalLogin() ? .exitRegistration : .updateStateAndGoToNextStep({ [self] in
-                    setSignalLoginState(.splash(initialSelection: .existingLogin))
-                }),
+                backAction: { [persistedState] () -> RegistrationSignalLoginState.BackAction in
+                    if isReregisteringSignalLogin() {
+                        return .exitRegistration
+                    }
+                    if case .manualRestore = persistedState.restoreMode {
+                        return .updateStateAndGoToNextStep({ [self] in
+                            setSignalLoginState(nil)
+                        })
+                    }
+                    return .updateStateAndGoToNextStep({ [self] in
+                        setSignalLoginState(.splash(initialSelection: .existingLogin))
+                    })
+                }(),
                 lastAttemptError: lastError,
                 submitLogin: { [self] newAci, newAep in
                     setSignalLoginState(.reRegister(InMemorySignalLoginState.ReRegisterState(aci: newAci, aep: newAep)))
@@ -3805,6 +3817,9 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             let accountState: AccountState
             let skipDeviceTransfer = { () -> Bool in
                 if isReregisteringSignalLogin() {
+                    return true
+                }
+                if case .manualRestore = persistedState.restoreMode {
                     return true
                 }
                 guard BuildFlags.phoneNumberlessRegistrationCanRestoreOrTransfer else {
@@ -3914,7 +3929,9 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 $0.accountIdentity = accountIdentity
                 $0.accountState = accountState
                 $0.liveAccountEntropyPool = aep
-                if let restoreMethod {
+                if case .manualRestore = $0.restoreMode {
+                    // Manual Restore sets restoreMethod before registering.
+                } else if let restoreMethod {
                     setRestoreMethod(.backupRestore(restoreMethod), onPersistedState: &$0, inMemoryState: &inMemoryState)
                 }
                 $0.e164WithKnownReglockEnabled = reglock ? E164(accountIdentity.localIdentifiers.phoneNumber) : nil
