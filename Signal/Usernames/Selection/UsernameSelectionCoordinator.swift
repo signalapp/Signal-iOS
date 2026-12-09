@@ -74,18 +74,42 @@ class UsernameSelectionCoordinator {
 
     private func presentUsernameSelection(fromViewController: UIViewController) {
         let vc = UsernameSelectionViewController(
-            existingUsername: currentUsername,
-            isAttemptingRecovery: isAttemptingRecovery,
-            context: .init(
-                networkManager: context.networkManager,
-                databaseStorage: context.databaseStorage,
-                localUsernameManager: context.localUsernameManager,
-                storageServiceManager: context.storageServiceManager,
+            state: UsernameSelectionViewControllerState(
+                reserveUsername: { usernameCandidates in
+                    try await self.context.localUsernameManager.reserveUsername(usernameCandidates: usernameCandidates)
+                },
+                confirmUsername: { reservedUsername in
+                    let result = await Result(catching: {
+                        try await self.context.localUsernameManager.confirmUsername(reservedUsername: reservedUsername)
+                    })
+                    let newState = self.context.databaseStorage.read { tx in
+                        return self.context.localUsernameManager.usernameState(tx: tx)
+                    }
+                    self.usernameChangeDelegate?.usernameStateDidChange(newState: newState)
+                    try result.get()
+                },
+                updateUsername: { newUsername in
+                    let result = await Result(catching: {
+                        _ = try await self.context.localUsernameManager.updateVisibleCaseOfExistingUsername(newUsername: newUsername)
+                    })
+                    let newState = self.context.databaseStorage.read { tx in
+                        return self.context.localUsernameManager.usernameState(tx: tx)
+                    }
+                    self.usernameChangeDelegate?.usernameStateDidChange(newState: newState)
+                    try result.get()
+                },
+                skip: nil,
+                isAttemptingRecovery: isAttemptingRecovery,
+                existingUsername: currentUsername?.components(),
+                mode: .settings,
             ),
+            goToNextStep: { reservedUsername in
+                guard let reservedUsername else { return }
+                fromViewController.presentedViewController?.dismiss(animated: true) {
+                    self.usernameSelectionDelegate?.usernameSelectionDidDismissAfterConfirmation(username: reservedUsername.value)
+                }
+            },
         )
-
-        vc.usernameChangeDelegate = usernameChangeDelegate
-        vc.usernameSelectionDelegate = usernameSelectionDelegate
 
         fromViewController.presentFormSheet(
             OWSNavigationController(rootViewController: vc),

@@ -12,10 +12,15 @@ extension UsernameSelectionViewController {
 
         // MARK: Init
 
-        private let iconSize: CGFloat
+        enum ImageType {
+            case symbol(size: CGFloat)
+            case image
+        }
 
-        init(withIconSize iconSize: CGFloat) {
-            self.iconSize = iconSize
+        private let headerImageType: ImageType
+
+        init(imageType: ImageType) {
+            self.headerImageType = imageType
 
             super.init(frame: .zero)
 
@@ -49,17 +54,24 @@ extension UsernameSelectionViewController {
         /// Displays an icon over a circular, square-aspect-ratio, colored
         /// background.
         private lazy var iconView: UIView = {
-            let backgroundView = UIView()
-            backgroundView.layer.masksToBounds = true
-            backgroundView.layer.cornerRadius = iconSize / 2
+            switch headerImageType {
+            case .image:
+                let imageView = UIImageView(image: .registrationUsernames)
+                imageView.contentMode = .scaleAspectFit
+                imageView.isAccessibilityElement = false
+                return imageView
+            case .symbol(size: let iconSize):
+                let backgroundView = UIView()
+                backgroundView.layer.masksToBounds = true
+                backgroundView.layer.cornerRadius = iconSize / 2
 
-            backgroundView.autoPinToSquareAspectRatio()
-            backgroundView.autoSetDimension(.height, toSize: iconSize)
+                backgroundView.autoPinToSquareAspectRatio()
+                backgroundView.autoSetDimension(.height, toSize: iconSize)
 
-            backgroundView.addSubview(iconImageView)
-            iconImageView.autoPinEdgesToSuperviewEdges(with: UIEdgeInsets(margin: iconSize / 4))
-
-            return backgroundView
+                backgroundView.addSubview(iconImageView)
+                iconImageView.autoPinEdgesToSuperviewEdges(with: UIEdgeInsets(margin: iconSize / 4))
+                return backgroundView
+            }
         }()
 
         /// Displays the user-entered username along with the discriminator.
@@ -79,9 +91,13 @@ extension UsernameSelectionViewController {
         }
 
         func setColorsForCurrentTheme() {
-            iconImageView.tintColor = Theme.isDarkThemeEnabled ? .ows_gray02 : .ows_gray90
-
-            iconView.backgroundColor = Theme.isDarkThemeEnabled ? .ows_gray80 : .white
+            switch headerImageType {
+            case .symbol:
+                iconImageView.tintColor = Theme.isDarkThemeEnabled ? .ows_gray02 : .ows_gray90
+                iconView.backgroundColor = Theme.isDarkThemeEnabled ? .ows_gray80 : .white
+            case .image:
+                break
+            }
 
             usernameDisplayLabel.textColor = Theme.secondaryTextAndIconColor
         }

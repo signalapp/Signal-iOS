@@ -15,7 +15,10 @@ extension UsernameSelectionViewController {
     class UsernameTextFieldWrapper: UIView {
         let textField: UsernameTextField
 
-        init(username: UsernameComponents?) {
+        private let fillColor: () -> UIColor
+
+        init(username: UsernameComponents?, fillColor: @escaping () -> UIColor) {
+            self.fillColor = fillColor
             textField = UsernameTextField(forUsername: username)
 
             super.init(frame: .zero)
@@ -24,11 +27,16 @@ extension UsernameSelectionViewController {
             textField.autoPinEdgesToSuperviewMargins()
 
             layoutMargins = UIEdgeInsets(hMargin: 16, vMargin: 14)
-            layer.cornerRadius = 10
+            layer.cornerCurve = .continuous
         }
 
         required init?(coder: NSCoder) {
             owsFail("Not implemented!")
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            layer.cornerRadius = bounds.height / 2
         }
 
         func updateFontsForCurrentPreferredContentSize() {
@@ -36,7 +44,7 @@ extension UsernameSelectionViewController {
         }
 
         func setColorsForCurrentTheme() {
-            backgroundColor = Theme.isDarkThemeEnabled ? .ows_gray80 : .white
+            backgroundColor = fillColor()
 
             textField.setColorsForCurrentTheme()
         }

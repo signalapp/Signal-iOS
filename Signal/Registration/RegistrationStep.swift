@@ -113,6 +113,8 @@ public enum RegistrationStep: CustomStringConvertible {
 
     case deviceTransfer(DeviceTransferCoordinator)
 
+    case setupUsername(UsernameSelectionViewControllerState)
+
     /// If the account has not set whether its phone number should be
     /// discoverable, this step happens after registration is complete.
     /// (Typically skipped during re-registration as a result.)
@@ -157,6 +159,7 @@ public enum RegistrationStep: CustomStringConvertible {
         case .enterRecoveryKey: return "enterRecoveryKey"
         case .chooseRestoreMethod(let state): return "chooseRestoreMethod(\(state.restorePath.logSafeString))"
         case .confirmRestoreFromBackup: return "confirmRestoreFromBackup"
+        case .setupUsername: return "setupUsername"
         case .phoneNumberDiscoverability: return "phoneNumberDiscoverability"
         case .setupProfile: return "setupProfile"
         case .showError(let error): return "showError(\(error.shortDescription))"

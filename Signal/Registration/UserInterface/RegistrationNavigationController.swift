@@ -460,6 +460,17 @@ public class RegistrationNavigationController: OWSNavigationController {
                 },
                 update: nil,
             )
+        case .setupUsername(let state):
+            return Controller(
+                type: UsernameSelectionViewController.self,
+                make: { presenter in
+                    return UsernameSelectionViewController(
+                        state: state,
+                        goToNextStep: { [unowned presenter] _ in presenter.pushNextStepController() },
+                    )
+                },
+                update: nil,
+            )
         case .reglockTimeout(let state):
             return Controller(
                 type: RegistrationReglockTimeoutViewController.self,

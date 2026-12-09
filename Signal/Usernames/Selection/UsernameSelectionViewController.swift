@@ -15,7 +15,7 @@ protocol UsernameSelectionDelegate: AnyObject {
 }
 
 /// Provides UX allowing a user to select or delete a username for their
-/// account.
+/// account via settings or while registering.
 ///
 /// Usernames consist of a user-chosen "nickname" and a programmatically-
 /// generated numeric "discriminator", which are then concatenated.
@@ -144,32 +144,19 @@ class UsernameSelectionViewController: OWSViewController, OWSNavigationChildCont
         }
     }
 
-    /// A pre-existing username this controller was seeded with.
-    private let existingUsername: UsernameComponents?
-
-    /// If the user is attempting to recover a corrupted username.
-    private var isAttemptingRecovery: Bool
-
-    /// Injected dependencies.
-    private let context: Context
-
-    // MARK: Public members
-
-    weak var usernameChangeDelegate: UsernameChangeDelegate?
-    weak var usernameSelectionDelegate: (any UsernameSelectionDelegate)?
-
     // MARK: Init
 
-    init(
-        existingUsername: LibSignalClient.Username?,
-        isAttemptingRecovery: Bool,
-        context: Context,
-    ) {
-        self.existingUsername = existingUsername?.components()
-        self.isAttemptingRecovery = isAttemptingRecovery
-        self.context = context
+    private let state: UsernameSelectionViewControllerState
+    private let goToNextStep: (LibSignalClient.Username?) -> Void
 
+    init(
+        state: UsernameSelectionViewControllerState,
+        goToNextStep: @escaping @MainActor (LibSignalClient.Username?) -> Void,
+    ) {
+        self.state = state
+        self.goToNextStep = goToNextStep
         super.init()
+        navigationItem.hidesBackButton = state.skip != nil
     }
 
     // MARK: Getters
@@ -187,24 +174,68 @@ class UsernameSelectionViewController: OWSViewController, OWSNavigationChildCont
     // MARK: Views
 
     /// Navbar button for finishing this view.
-    private lazy var doneBarButtonItem: UIBarButtonItem = .doneButton { [weak self] in
-        self?.didTapDone()
-    }
+    private lazy var doneBarButtonItem: UIBarButtonItem = {
+        let action: () -> Void = { [weak self] in self?.didTapDone() }
+        switch state.mode {
+        case .registration:
+            let item = UIBarButtonItem.nextButton(action: action)
+            item.isEnabled = false
+            return item
+        case .settings:
+            return UIBarButtonItem.doneButton(action: action)
+        }
+    }()
+
+    private lazy var skipBarButtonItem = UIBarButtonItem(
+        title: CommonStrings.skipButton,
+        image: nil,
+        primaryAction: UIAction { [weak self] _ in self?.didTapSkip() },
+        menu: nil,
+    )
+
+    /// The registration title and description, shown above the header.
+    private lazy var registrationIntroView: UIView = {
+        let titleLabel = UILabel.titleLabelForRegistration(text: OWSLocalizedString(
+            "REGISTRATION_USERNAME_TITLE",
+            comment: "Title text for the registration screen where the user can add an optional username.",
+        ))
+        titleLabel.font = UIFont.dynamicTypeTitle2Clamped.semibold()
+
+        let bodyLabel = UILabel.explanationLabelForRegistration(text: OWSLocalizedString(
+            "REGISTRATION_USERNAME_BODY",
+            comment: "Description for the registration screen where the user can add an optional username.",
+        ))
+
+        let stackView = UIStackView(arrangedSubviews: [titleLabel, bodyLabel])
+        stackView.translatesAutoresizingMaskIntoConstraints = false
+        stackView.axis = .vertical
+        stackView.spacing = 8
+        stackView.isLayoutMarginsRelativeArrangement = true
+        stackView.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 8, leading: 30, bottom: 0, trailing: 30)
+        return stackView
+    }()
 
     private lazy var wrapperScrollView = UIScrollView()
 
     private lazy var headerView: HeaderView = {
-        let view = HeaderView(withIconSize: Constants.headerViewIconSize)
-
+        let imageType: HeaderView.ImageType = switch state.mode {
+        case .registration: .image
+        case .settings: .symbol(size: Constants.headerViewIconSize)
+        }
+        let view = HeaderView(imageType: imageType)
         view.translatesAutoresizingMaskIntoConstraints = false
-
         return view
     }()
 
     /// Manages editing of the nickname and presents additional visual state
     /// such as the current discriminator.
     private lazy var usernameTextFieldWrapper: UsernameTextFieldWrapper = {
-        let wrapper = UsernameTextFieldWrapper(username: existingUsername)
+        let wrapper = UsernameTextFieldWrapper(username: state.existingUsername) { [state] in
+            switch state.mode {
+            case .registration: .Signal.secondaryBackground
+            case .settings: (Theme.isDarkThemeEnabled ? .ows_gray80 : .white)
+            }
+        }
         wrapper.translatesAutoresizingMaskIntoConstraints = false
         wrapper.textField.discriminatorView.delegate = self
         wrapper.textField.delegate = self
@@ -242,7 +273,12 @@ class UsernameSelectionViewController: OWSViewController, OWSNavigationChildCont
 
     // MARK: View lifecycle
 
-    var navbarBackgroundColorOverride: UIColor? { OWSTableViewController2.tableBackgroundColor }
+    var navbarBackgroundColorOverride: UIColor? {
+        switch state.mode {
+        case .registration: .Signal.background
+        case .settings: OWSTableViewController2.tableBackgroundColor
+        }
+    }
 
     override func themeDidChange() {
         super.themeDidChange()
@@ -262,14 +298,22 @@ class UsernameSelectionViewController: OWSViewController, OWSNavigationChildCont
 
     /// Only allow gesture-based dismissal when there have been no edits.
     override var isModalInPresentation: Bool {
-        get { hasUnsavedEdits }
+        get {
+            switch state.mode {
+            case .registration: return false
+            case .settings: return hasUnsavedEdits
+            }
+        }
         set {}
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        view.backgroundColor = .Signal.groupedBackground
+        view.backgroundColor = switch state.mode {
+        case .registration: .Signal.background
+        case .settings: .Signal.groupedBackground
+        }
 
         setupNavBar()
         setupViewConstraints()
@@ -281,22 +325,31 @@ class UsernameSelectionViewController: OWSViewController, OWSNavigationChildCont
     }
 
     private func setupNavBar() {
-        title = OWSLocalizedString(
-            "USERNAME_SELECTION_TITLE",
-            comment: "The title for the username selection view.",
-        )
+        switch state.mode {
+        case .registration:
+            navigationItem.leftBarButtonItem = skipBarButtonItem
+            navigationItem.rightBarButtonItem = doneBarButtonItem
+        case .settings:
+            title = OWSLocalizedString(
+                "USERNAME_SELECTION_TITLE",
+                comment: "The title for the username selection view.",
+            )
 
-        navigationItem.leftBarButtonItem = .cancelButton(
-            dismissingFrom: self,
-            hasUnsavedChanges: { [weak self] in self?.hasUnsavedEdits },
-        )
+            navigationItem.leftBarButtonItem = .cancelButton(
+                dismissingFrom: self,
+                hasUnsavedChanges: { [weak self] in self?.hasUnsavedEdits },
+            )
 
-        navigationItem.rightBarButtonItem = doneBarButtonItem
+            navigationItem.rightBarButtonItem = doneBarButtonItem
+        }
     }
 
     private func setupViewConstraints() {
         view.addSubview(wrapperScrollView)
 
+        if case .registration = state.mode {
+            wrapperScrollView.addSubview(registrationIntroView)
+        }
         wrapperScrollView.addSubview(headerView)
         wrapperScrollView.addSubview(usernameTextFieldWrapper)
         wrapperScrollView.addSubview(usernameErrorTextView)
@@ -330,9 +383,16 @@ class UsernameSelectionViewController: OWSViewController, OWSNavigationChildCont
         constrainHorizontal(usernameTextFieldWrapper)
         constrainHorizontal(usernameFooterTextView)
 
-        headerView.topAnchor.constraint(
-            equalTo: contentLayoutGuide.topAnchor,
-        ).isActive = true
+        switch state.mode {
+        case .registration:
+            constrainHorizontal(registrationIntroView)
+            registrationIntroView.topAnchor.constraint(equalTo: contentLayoutGuide.topAnchor).isActive = true
+            headerView.topAnchor.constraint(equalTo: registrationIntroView.bottomAnchor).isActive = true
+        case .settings:
+            headerView.topAnchor.constraint(
+                equalTo: contentLayoutGuide.topAnchor,
+            ).isActive = true
+        }
 
         headerView.autoPinEdge(.bottom, to: .top, of: usernameTextFieldWrapper)
 
@@ -409,7 +469,7 @@ private extension UsernameSelectionViewController {
         let usernameDisplayText: String? = {
             switch self.currentUsernameState {
             case .noChangesToExisting:
-                if let existingUsername = self.existingUsername {
+                if let existingUsername = self.state.existingUsername {
                     return existingUsername.originalValue.value
                 }
                 return OWSLocalizedString(
@@ -446,7 +506,7 @@ private extension UsernameSelectionViewController {
     private func updateUsernameTextFieldContent() {
         switch self.currentUsernameState {
         case .noChangesToExisting:
-            self.usernameTextFieldWrapper.textField.configure(forConfirmedUsername: self.existingUsername)
+            self.usernameTextFieldWrapper.textField.configure(forConfirmedUsername: state.existingUsername)
         case let .caseOnlyChange(username):
             self.usernameTextFieldWrapper.textField.configure(forConfirmedUsername: username.components())
         case .pending:
@@ -561,11 +621,20 @@ private extension UsernameSelectionViewController {
     /// Update the contents of the footer text view for the current internal
     /// controller state.
     private func updateFooterTextViewContent() {
-        let content = NSAttributedString.make(
-            fromFormat: OWSLocalizedString(
+        let footerText = switch state.mode {
+        case .registration:
+            OWSLocalizedString(
+                "REGISTRATION_USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT",
+                comment: "Footer text below a text field in the registration UI that how usernames work. Embeds a {{ \"learn more\" link. }}.",
+            )
+        case .settings:
+            OWSLocalizedString(
                 "USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT",
-                comment: "Footer text below a text field in which users type their desired username, which explains how usernames work. Embeds a {{ \"learn more\" link. }}.",
-            ),
+                comment: "Footer text below a text field that explains how usernames work. Embeds a {{ \"learn more\" link. }}.",
+            )
+        }
+        let content = NSAttributedString.make(
+            fromFormat: footerText,
             attributedFormatArgs: [
                 .string(
                     CommonStrings.learnMore,
@@ -592,10 +661,7 @@ private extension UsernameSelectionViewController {
     /// username.
     private func didTapDone() {
         AssertIsOnMainThread()
-
-        let usernameState = self.currentUsernameState
-
-        switch usernameState {
+        switch self.currentUsernameState {
         case let .caseOnlyChange(username):
             changeUsernameCaseBehindModalActivityIndicator(newUsername: username)
         case let .reservationSuccessful(username):
@@ -613,8 +679,17 @@ private extension UsernameSelectionViewController {
             .customDiscriminatorTooShort,
             .emptyDiscriminator,
             .customDiscriminatorIs00:
-            owsFail("Unexpected username state: \(usernameState). Should be impossible from the UI!")
+            owsFail("Unexpected username state: \(self.currentUsernameState). Should be impossible from the UI!")
         }
+    }
+
+    private func didTapSkip() {
+        guard case .registration = state.mode else {
+            owsFailDebug("Skip only exists during registration.")
+            return
+        }
+        state.skip?()
+        goToNextStep(nil)
     }
 
     private func changeUsernameCaseBehindModalActivityIndicator(
@@ -626,21 +701,11 @@ private extension UsernameSelectionViewController {
             canCancel: false,
             asyncBlock: { modal in
                 UsernameLogger.shared.info("Changing username case.")
-
-                let result = await Result(catching: {
-                    _ = try await self.context.localUsernameManager.updateVisibleCaseOfExistingUsername(newUsername: newUsername)
-                })
-                let newState = self.context.databaseStorage.read { tx in
-                    return self.context.localUsernameManager.usernameState(tx: tx)
-                }
-                self.usernameChangeDelegate?.usernameStateDidChange(newState: newState)
                 do {
-                    try result.get()
-
+                    try await self.state.updateUsername(newUsername)
                     UsernameLogger.shared.info("Changed username case!")
-
                     modal.dismiss {
-                        self.dismiss(animated: true)
+                        self.goToNextStep(newUsername)
                     }
                 } catch {
                     self.dismiss(
@@ -653,7 +718,7 @@ private extension UsernameSelectionViewController {
     }
 
     private func confirmNewUsername(reservedUsername: LibSignalClient.Username) {
-        if existingUsername == nil, !isAttemptingRecovery {
+        if state.existingUsername == nil, !state.isAttemptingRecovery {
             self.confirmReservationBehindModalActivityIndicator(
                 reservedUsername: reservedUsername,
             )
@@ -673,8 +738,7 @@ private extension UsernameSelectionViewController {
         }
     }
 
-    /// Confirm the given reservation, with an activity indicator blocking the
-    /// UI.
+    /// Confirm the given reservation, with an activity indicator blocking the UI.
     private func confirmReservationBehindModalActivityIndicator(
         reservedUsername: LibSignalClient.Username,
     ) {
@@ -684,26 +748,11 @@ private extension UsernameSelectionViewController {
             canCancel: false,
             asyncBlock: { modal in
                 UsernameLogger.shared.info("Confirming username.")
-
-                let result = await Result(catching: {
-                    try await self.context.localUsernameManager.confirmUsername(reservedUsername: reservedUsername)
-                })
-
-                let newState = self.context.databaseStorage.read { tx in
-                    return self.context.localUsernameManager.usernameState(tx: tx)
-                }
-
-                self.usernameChangeDelegate?.usernameStateDidChange(newState: newState)
-
                 do {
-                    try result.get()
-
+                    try await self.state.confirmUsername(reservedUsername)
                     UsernameLogger.shared.info("Confirmed username!")
-
                     modal.dismiss {
-                        self.dismiss(animated: true) {
-                            self.usernameSelectionDelegate?.usernameSelectionDidDismissAfterConfirmation(username: reservedUsername.value)
-                        }
+                        self.goToNextStep(reservedUsername)
                     }
                 } catch SignalError.usernameNotAvailable, SignalError.usernameReservationNotFound {
                     UsernameLogger.shared.error("Failed to confirm the username, server rejected.")
@@ -760,7 +809,7 @@ private extension UsernameSelectionViewController {
         let hasEnteredNewCustomDiscriminator: Bool = {
             if
                 let desiredDiscriminator,
-                desiredDiscriminator != existingUsername?.discriminator
+                desiredDiscriminator != state.existingUsername?.discriminator
             {
                 return true
             }
@@ -770,12 +819,12 @@ private extension UsernameSelectionViewController {
 
         if
             !hasEnteredNewCustomDiscriminator,
-            existingUsername?.nickname == nicknameFromTextField
+            state.existingUsername?.nickname == nicknameFromTextField
         {
             currentUsernameState = .noChangesToExisting
         } else if
             !hasEnteredNewCustomDiscriminator,
-            let existingUsername,
+            let existingUsername = state.existingUsername,
             let nicknameFromTextField,
             let caseAdjustedUsername = existingUsername.adjustingCase(nicknameFromTextField)
         {
@@ -884,7 +933,7 @@ private extension UsernameSelectionViewController {
             logger.info("Attempting to reserve username.")
 
             let result = await Result(catching: {
-                return try await self.context.localUsernameManager.reserveUsername(usernameCandidates: usernameCandidates)
+                return try await state.reserveUsername(usernameCandidates)
             })
 
             // If the reservation we just attempted is not current, we should
@@ -982,3 +1031,47 @@ extension UsernameSelectionViewController: UITextViewDelegate {
         )
     }
 }
+
+// MARK: -
+
+#if DEBUG
+
+@available(iOS 17, *)
+#Preview {
+    let state = UsernameSelectionViewControllerState(
+        reserveUsername: { candidates in
+            try await Task.sleep(nanoseconds: 500_000_000)
+            return candidates[0]
+        },
+        confirmUsername: { _ in },
+        updateUsername: { _ in },
+        skip: {},
+        isAttemptingRecovery: false,
+        existingUsername: nil,
+        mode: .settings,
+    )
+    return UINavigationController(
+        rootViewController: UsernameSelectionViewController(state: state, goToNextStep: { _ in }),
+    )
+}
+
+@available(iOS 17, *)
+#Preview {
+    let state = UsernameSelectionViewControllerState(
+        reserveUsername: { candidates in
+            try await Task.sleep(nanoseconds: 500_000_000)
+            return candidates[0]
+        },
+        confirmUsername: { _ in },
+        updateUsername: { _ in },
+        skip: {},
+        isAttemptingRecovery: false,
+        existingUsername: nil,
+        mode: .registration,
+    )
+    return UINavigationController(
+        rootViewController: UsernameSelectionViewController(state: state, goToNextStep: { _ in }),
+    )
+}
+
+#endif

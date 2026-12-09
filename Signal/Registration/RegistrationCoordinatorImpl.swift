@@ -4070,6 +4070,27 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
             )
         }
 
+        if shouldOfferOptionalUsernameSetup(authedAccount: authedAccount) {
+            return .setupUsername(UsernameSelectionViewControllerState(
+                reserveUsername: { usernames in
+                    try await self.deps.localUsernameManager.reserveUsername(usernameCandidates: usernames)
+                },
+                confirmUsername: { username in
+                    try await self.deps.localUsernameManager.confirmUsername(reservedUsername: username)
+                    self.inMemoryState.usernameReclamationState = .reclamationAttempted
+                },
+                updateUsername: { _ in
+                    owsFailDebug("Updating usernames from registration not currently supported")
+                },
+                skip: {
+                    self.inMemoryState.usernameReclamationState = .reclamationAttempted
+                },
+                isAttemptingRecovery: false,
+                existingUsername: nil,
+                mode: .registration,
+            ))
+        }
+
         if
             !inMemoryState.hasProfileName,
             persistedState.restoreMethod?.backupType == nil
@@ -5280,6 +5301,18 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         case .changingNumber:
             return nil
         }
+    }
+
+    private func shouldOfferOptionalUsernameSetup(authedAccount: AuthedAccount.Explicit) -> Bool {
+        guard
+            !authedAccount.localIdentifiers.hasPhoneNumber,
+            !(persistedState.restoreMethod?.isBackup == true),
+            let localUsernameState = shouldAttemptToReclaimUsername(),
+            localUsernameState.isExplicitlyUnset
+        else {
+            return false
+        }
+        return true
     }
 
     private func shouldRestoreFromStorageServiceBeforeUpdatingSVR() -> Bool {
