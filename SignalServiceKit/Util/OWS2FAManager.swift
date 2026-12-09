@@ -15,7 +15,7 @@ public class OWS2FAManager {
     private var svr: SecureValueRecovery { DependenciesBridge.shared.svr }
     private var tsAccountManager: TSAccountManager { DependenciesBridge.shared.tsAccountManager }
 
-    private let keyValueStore = NewKeyValueStore(collection: "2FA")
+    private let keyValueStore = KeyValueStore(collection: "2FA")
 
     private enum StoreKeys {
         static let isRegistrationLockEnabled = "IsRegistrationLockEnabled"

@@ -87,7 +87,7 @@ public class RegistrationCoordinatorLoaderImpl: RegistrationCoordinatorLoader {
         }
     }
 
-    private let kvStore: NewKeyValueStore = NewKeyValueStore(collection: Constants.collectionName)
+    private let kvStore: KeyValueStore = KeyValueStore(collection: Constants.collectionName)
 
     private let deps: RegistrationCoordinatorDependencies
 

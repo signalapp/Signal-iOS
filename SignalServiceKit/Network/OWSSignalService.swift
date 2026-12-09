@@ -11,7 +11,7 @@ extension Notification.Name {
 }
 
 public class OWSSignalService: OWSSignalServiceProtocol {
-    private let keyValueStore = NewKeyValueStore(collection: "kTSStorageManager_OWSSignalService")
+    private let keyValueStore = KeyValueStore(collection: "kTSStorageManager_OWSSignalService")
     private let libsignalNet: Net?
 
     @Atomic public private(set) var isCensorshipCircumventionActive: Bool = false {

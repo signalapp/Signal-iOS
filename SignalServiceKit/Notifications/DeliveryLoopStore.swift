@@ -6,7 +6,7 @@
 import Foundation
 
 public struct DeliveryLoopStore {
-    private let keyValueStore: NewKeyValueStore
+    private let keyValueStore: KeyValueStore
 
     public enum Collection {
         case entireOperation
@@ -23,7 +23,7 @@ public struct DeliveryLoopStore {
     }
 
     public init(collection: Collection) {
-        self.keyValueStore = NewKeyValueStore(collection: collection.keyValueStoreCollection)
+        self.keyValueStore = KeyValueStore(collection: collection.keyValueStoreCollection)
     }
 
     private enum Constants {

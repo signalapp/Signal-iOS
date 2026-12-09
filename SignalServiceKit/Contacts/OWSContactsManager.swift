@@ -65,9 +65,9 @@ public class OWSContactsManager: NSObject, ContactsManagerProtocol, ThreadRemove
 
     private let intersectionQueue = DispatchQueue(label: "org.signal.contacts.intersection")
 
-    private let keyValueStore = NewKeyValueStore(collection: "OWSContactsManagerCollection")
-    private let serviceIdsExplicitlyAllowingAvatarDownloadsStore = NewKeyValueStore(collection: "OWSContactsManager.skipContactAvatarBlurByUuidStore")
-    private let groupIdsExplicitlyAllowingAvatarDownloadsStore = NewKeyValueStore(collection: "OWSContactsManager.skipGroupAvatarBlurByGroupIdStore")
+    private let keyValueStore = KeyValueStore(collection: "OWSContactsManagerCollection")
+    private let serviceIdsExplicitlyAllowingAvatarDownloadsStore = KeyValueStore(collection: "OWSContactsManager.skipContactAvatarBlurByUuidStore")
+    private let groupIdsExplicitlyAllowingAvatarDownloadsStore = KeyValueStore(collection: "OWSContactsManager.skipGroupAvatarBlurByGroupIdStore")
 
     private let avatarAddressesBeingDownloaded = AtomicSet<SignalServiceAddress>(lock: .init())
     private let avatarGroupIdsBeingDownloaded = AtomicSet<Data>(lock: .init())

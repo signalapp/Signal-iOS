@@ -51,7 +51,7 @@ class IdentityKeyMismatchManagerImpl: IdentityKeyMismatchManager {
 
     private let db: any DB
     private let identityKeyChecker: IdentityKeyChecker
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
     private let messageProcessor: Shims.MessageProcessor
     private let registrationStateChangeManager: RegistrationStateChangeManager
     private let serviceProvider: any ServiceProvider
@@ -67,7 +67,7 @@ class IdentityKeyMismatchManagerImpl: IdentityKeyMismatchManager {
     ) {
         self.db = db
         self.identityKeyChecker = identityKeyChecker
-        self.kvStore = NewKeyValueStore(collection: "LinkedDevicePniKeyManagerImpl")
+        self.kvStore = KeyValueStore(collection: "LinkedDevicePniKeyManagerImpl")
         self.messageProcessor = messageProcessor
         self.registrationStateChangeManager = registrationStateChangeManager
         self.serviceProvider = serviceProvider

@@ -6435,7 +6435,7 @@ public class GRDBSchemaMigrator {
             }
             // Declare the key value store here, since it's normally only
             // available in SignalMessaging.Preferences.
-            let preferencesKeyValueStore = NewKeyValueStore(collection: "SignalPreferences")
+            let preferencesKeyValueStore = KeyValueStore(collection: "SignalPreferences")
             let screenSecurityKey = "Screen Security Key"
             guard
                 preferencesKeyValueStore.fetchValue(
@@ -6595,7 +6595,7 @@ public class GRDBSchemaMigrator {
             }
             // Declare the key value store here, since it's normally only
             // available in SignalMessaging.Preferences.
-            let preferencesKeyValueStore = NewKeyValueStore(collection: Self.migrationSideEffectsCollectionName)
+            let preferencesKeyValueStore = KeyValueStore(collection: Self.migrationSideEffectsCollectionName)
             let key = Self.avatarRepairAttemptCount
             preferencesKeyValueStore.writeValue(0 as Int64, forKey: key, tx: transaction)
             return .success(())
@@ -6641,7 +6641,7 @@ public class GRDBSchemaMigrator {
         }
 
         migrator.registerMigration(.dataMigration_ensureLocalDeviceId) { tx in
-            let store = NewKeyValueStore(collection: "TSStorageUserAccountCollection")
+            let store = KeyValueStore(collection: "TSStorageUserAccountCollection")
             let localAci = try store.fetchValueOrThrow(String.self, forKey: "TSStorageRegisteredUUIDKey", tx: tx)
             if localAci != nil {
                 let localDeviceId = try store.fetchValueOrThrow(Int64.self, forKey: "TSAccountManager_DeviceId", tx: tx)
@@ -6681,7 +6681,7 @@ public class GRDBSchemaMigrator {
             ]
 
             for collection in keyValueCollections {
-                NewKeyValueStore(collection: collection).removeAll(tx: tx)
+                KeyValueStore(collection: collection).removeAll(tx: tx)
             }
             return .success(())
         }
@@ -9148,7 +9148,7 @@ public class GRDBSchemaMigrator {
 
     static func migrateNotificationPreferences(tx: DBWriteTransaction) throws {
         // Move preferences related to notifications to a central store in
-        // NotificationPreferencesManager using NewKeyValueStore.
+        // NotificationPreferencesManager using KeyValueStore.
         let newCollection = "NotificationPreferences"
 
         // Move to new collection
@@ -9167,7 +9167,7 @@ public class GRDBSchemaMigrator {
         )
         try soundsRenamer.renameKey("kOWSSoundsStorageGlobalNotificationKey", toKey: "GlobalNotificationSound", tx: tx)
 
-        // Migrate to NewKeyValueStore
+        // Migrate to KeyValueStore
         let migrator = KeyValueStoreMigrator(collection: newCollection)
         try migrator.migrateUInt("PreviewType", tx: tx)
         try migrator.migrateBool("PlaySoundInForeground", tx: tx)

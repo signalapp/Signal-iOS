@@ -112,7 +112,7 @@ struct RemoteConfigTests {
 
 struct RemoteConfigStoreTests {
     let db = InMemoryDB()
-    let keyValueStore = NewKeyValueStore(collection: "")
+    let keyValueStore = KeyValueStore(collection: "")
     let store: RemoteConfigStore
 
     init() {

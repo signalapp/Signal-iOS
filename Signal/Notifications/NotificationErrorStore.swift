@@ -7,10 +7,10 @@ import Foundation
 import SignalServiceKit
 
 struct NotificationErrorStore {
-    private let keyValueStore: NewKeyValueStore
+    private let keyValueStore: KeyValueStore
 
     init() {
-        self.keyValueStore = NewKeyValueStore(collection: "FailedNSELaunches")
+        self.keyValueStore = KeyValueStore(collection: "FailedNSELaunches")
     }
 
     private enum Constants {

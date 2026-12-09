@@ -27,7 +27,7 @@ final class BackupTestFlightEntitlementManagerImpl: BackupTestFlightEntitlementM
     private let dateProvider: DateProvider
     private let db: DB
     private let logger: PrefixedLogger
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
     private let serialTaskQueue: ConcurrentTaskQueue
     private let tsAccountManager: TSAccountManager
 
@@ -53,7 +53,7 @@ final class BackupTestFlightEntitlementManagerImpl: BackupTestFlightEntitlementM
         self.backupSubscriptionManager = backupSubscriptionManager
         self.dateProvider = dateProvider
         self.db = db
-        self.kvStore = NewKeyValueStore(collection: "BackupTestFlightEntitlementManager")
+        self.kvStore = KeyValueStore(collection: "BackupTestFlightEntitlementManager")
         self.serialTaskQueue = ConcurrentTaskQueue(concurrentLimit: 1)
         self.tsAccountManager = tsAccountManager
     }
@@ -253,7 +253,7 @@ private struct AppAttestManager {
 
     private let attestationService: DCAppAttestService
     private let db: DB
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
     private let logger: PrefixedLogger
     private let networkManager: NetworkManager
 
@@ -265,7 +265,7 @@ private struct AppAttestManager {
     ) {
         self.attestationService = attestationService
         self.db = db
-        self.kvStore = NewKeyValueStore(collection: "AppAttestationManager")
+        self.kvStore = KeyValueStore(collection: "AppAttestationManager")
         self.logger = logger
         self.networkManager = networkManager
     }

@@ -23,7 +23,7 @@ struct DoubleTapToEditOnboardingController {
     }
 
     func beginEditing(animated: Bool) {
-        let store = NewKeyValueStore(collection: "DoubleTapToEdit")
+        let store = KeyValueStore(collection: "DoubleTapToEdit")
         let db = DependenciesBridge.shared.db
         let hasSeenOnboarding = db.read { store.fetchValue(Bool.self, forKey: Keys.hasSeenOnboarding, tx: $0) ?? false }
 

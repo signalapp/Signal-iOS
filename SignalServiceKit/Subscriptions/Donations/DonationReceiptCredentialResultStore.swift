@@ -23,18 +23,18 @@ public struct DonationReceiptCredentialResultStore {
         static let recurringSubscriptionRenewalKey = "recurringSubscriptionRenewal"
     }
 
-    private let errorKVStore: NewKeyValueStore
-    private let successKVStore: NewKeyValueStore
+    private let errorKVStore: KeyValueStore
+    private let successKVStore: KeyValueStore
 
-    private let errorPresentationKVStore: NewKeyValueStore
-    private let successPresentationKVStore: NewKeyValueStore
+    private let errorPresentationKVStore: KeyValueStore
+    private let successPresentationKVStore: KeyValueStore
 
     init() {
-        errorKVStore = NewKeyValueStore(collection: StoreConstants.errorCollection)
-        successKVStore = NewKeyValueStore(collection: StoreConstants.successCollection)
+        errorKVStore = KeyValueStore(collection: StoreConstants.errorCollection)
+        successKVStore = KeyValueStore(collection: StoreConstants.successCollection)
 
-        errorPresentationKVStore = NewKeyValueStore(collection: "SubRecCredReqErrorPresStore")
-        successPresentationKVStore = NewKeyValueStore(collection: "SubRecCredReqSuccessPresStore")
+        errorPresentationKVStore = KeyValueStore(collection: "SubRecCredReqErrorPresStore")
+        successPresentationKVStore = KeyValueStore(collection: "SubRecCredReqSuccessPresStore")
     }
 
     private func key(mode: Mode) -> String {

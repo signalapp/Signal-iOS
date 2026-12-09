@@ -187,10 +187,10 @@ enum AttachmentSaving {
             case shouldShowSaveMediaActionSheet
         }
 
-        private let kvStore: NewKeyValueStore
+        private let kvStore: KeyValueStore
 
         init() {
-            self.kvStore = NewKeyValueStore(collection: "AttachmentSaving")
+            self.kvStore = KeyValueStore(collection: "AttachmentSaving")
         }
 
         func shouldShowSaveMediaActionSheet(tx: DBReadTransaction) -> Bool {

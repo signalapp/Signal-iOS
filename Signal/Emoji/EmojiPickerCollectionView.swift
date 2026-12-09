@@ -22,7 +22,7 @@ protocol EmojiPickerCollectionViewDelegate: AnyObject {
 class EmojiPickerCollectionView: UICollectionView {
     let layout: UICollectionViewFlowLayout
 
-    private static let keyValueStore = NewKeyValueStore(collection: "EmojiPickerCollectionView")
+    private static let keyValueStore = KeyValueStore(collection: "EmojiPickerCollectionView")
     private static let recentEmojiKey = "recentEmoji"
 
     /// Reads the stored recent emoji and removes duplicates using `removingNonNormalizedDuplicates`.

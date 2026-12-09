@@ -1005,12 +1005,12 @@ public protocol RemoteConfigProvider {
 class RemoteConfigProviderImpl: RemoteConfigProvider {
     private let tsAccountManager: any TSAccountManager
 
-    fileprivate let keyValueStore: NewKeyValueStore
+    fileprivate let keyValueStore: KeyValueStore
 
     init(tsAccountManager: any TSAccountManager) {
         self.tsAccountManager = tsAccountManager
 
-        self.keyValueStore = NewKeyValueStore(collection: "RemoteConfigManager")
+        self.keyValueStore = KeyValueStore(collection: "RemoteConfigManager")
     }
 
     private let _cachedConfig = AtomicValue<RemoteConfig?>(nil, lock: .init())
@@ -1100,7 +1100,7 @@ public class RemoteConfigManagerImpl: RemoteConfigManager {
     private let appReadiness: AppReadiness
     private let dateProvider: DateProvider
     private let db: any DB
-    private let keyValueStore: NewKeyValueStore
+    private let keyValueStore: KeyValueStore
     private let net: Net
     private let networkManager: NetworkManager
     private let remoteConfigProvider: RemoteConfigProviderImpl
@@ -1353,9 +1353,9 @@ public class RemoteConfigManagerImpl: RemoteConfigManager {
 // MARK: -
 
 struct RemoteConfigStore {
-    private let keyValueStore: NewKeyValueStore
+    private let keyValueStore: KeyValueStore
 
-    init(keyValueStore: NewKeyValueStore) {
+    init(keyValueStore: KeyValueStore) {
         self.keyValueStore = keyValueStore
     }
 
@@ -1380,7 +1380,7 @@ struct RemoteConfigStore {
 
 // MARK: -
 
-private extension NewKeyValueStore {
+private extension KeyValueStore {
 
     func removeRemoteConfigIsEnabledFlags(tx: DBWriteTransaction) {
         removeValue(forKey: Self.remoteConfigIsEnabledFlagsKey, tx: tx)

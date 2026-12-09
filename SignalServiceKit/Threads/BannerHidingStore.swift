@@ -6,7 +6,7 @@
 import Foundation
 
 public struct BannerHidingStore: ThreadRemoverObserver {
-    private let keyValueStore: NewKeyValueStore
+    private let keyValueStore: KeyValueStore
     private let keyPrefix: String
 
     private enum Constants {
@@ -18,17 +18,17 @@ public struct BannerHidingStore: ThreadRemoverObserver {
     }
 
     public static let joinRequestHiddenStore = BannerHidingStore(
-        keyValueStore: NewKeyValueStore(collection: Constants.joinRequestCollection),
+        keyValueStore: KeyValueStore(collection: Constants.joinRequestCollection),
         keyPrefix: Constants.hiddenStatePrefix,
     )
 
     public static let joinRequestMembersStore = BannerHidingStore(
-        keyValueStore: NewKeyValueStore(collection: Constants.joinRequestCollection),
+        keyValueStore: KeyValueStore(collection: Constants.joinRequestCollection),
         keyPrefix: Constants.requestingMembersStatePrefix,
     )
 
     public static let nameCollisionHiddenStore = BannerHidingStore(
-        keyValueStore: NewKeyValueStore(collection: Constants.nameCollisionCollection),
+        keyValueStore: KeyValueStore(collection: Constants.nameCollisionCollection),
         keyPrefix: Constants.hiddenStatePrefix,
     )
 

@@ -14,10 +14,10 @@ public struct BackupAttachmentUploadEraStore {
         static let currentUploadEra = "currentUploadEra"
     }
 
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
 
     public init() {
-        self.kvStore = NewKeyValueStore(collection: "BackupUploadEraStore")
+        self.kvStore = KeyValueStore(collection: "BackupUploadEraStore")
     }
 
     /// The current upload era for Backup Attachments. Attachments not matching

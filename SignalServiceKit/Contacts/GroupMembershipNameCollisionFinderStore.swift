@@ -6,7 +6,7 @@
 import Foundation
 
 public struct GroupMembershipNameCollisionFinderStore: ThreadRemoverObserver {
-    private let keyValueStore = NewKeyValueStore(collection: "GroupThreadCollisionFinder")
+    private let keyValueStore = KeyValueStore(collection: "GroupThreadCollisionFinder")
 
     public init() {
     }

@@ -221,15 +221,15 @@ public class OWSIdentityManagerImpl: OWSIdentityManager {
     private let messageSenderJobQueue: MessageSenderJobQueue
     private let networkManager: NetworkManager
     private let notificationPresenter: any NotificationPresenter
-    private let ownIdentityKeyValueStore: NewKeyValueStore
+    private let ownIdentityKeyValueStore: KeyValueStore
     private let pniProtocolStore: SignalProtocolStore
     private let profileManager: ProfileManager
-    private let queuedVerificationStateSyncMessagesKeyValueStore: NewKeyValueStore
+    private let queuedVerificationStateSyncMessagesKeyValueStore: KeyValueStore
     private let recipientStore: RecipientStore
     private let recipientFetcher: RecipientFetcher
     private let recipientIdFinder: RecipientIdFinder
     private let sessionStore: SessionStore
-    private let shareMyPhoneNumberStore: NewKeyValueStore
+    private let shareMyPhoneNumberStore: KeyValueStore
     private let storageServiceManager: StorageServiceManager
     private let tsAccountManager: TSAccountManager
 
@@ -253,15 +253,15 @@ public class OWSIdentityManagerImpl: OWSIdentityManager {
         self.messageSenderJobQueue = messageSenderJobQueue
         self.networkManager = networkManager
         self.notificationPresenter = notificationPresenter
-        self.ownIdentityKeyValueStore = NewKeyValueStore(collection: "TSStorageManagerIdentityKeyStoreCollection")
+        self.ownIdentityKeyValueStore = KeyValueStore(collection: "TSStorageManagerIdentityKeyStoreCollection")
         self.pniProtocolStore = pniProtocolStore
         self.profileManager = profileManager
-        self.queuedVerificationStateSyncMessagesKeyValueStore = NewKeyValueStore(collection: "OWSIdentityManager_QueuedVerificationStateSyncMessages")
+        self.queuedVerificationStateSyncMessagesKeyValueStore = KeyValueStore(collection: "OWSIdentityManager_QueuedVerificationStateSyncMessages")
         self.recipientStore = recipientStore
         self.recipientFetcher = recipientFetcher
         self.recipientIdFinder = recipientIdFinder
         self.sessionStore = sessionStore
-        self.shareMyPhoneNumberStore = NewKeyValueStore(collection: "OWSIdentityManager.shareMyPhoneNumberStore")
+        self.shareMyPhoneNumberStore = KeyValueStore(collection: "OWSIdentityManager.shareMyPhoneNumberStore")
         self.storageServiceManager = storageServiceManager
         self.tsAccountManager = tsAccountManager
 

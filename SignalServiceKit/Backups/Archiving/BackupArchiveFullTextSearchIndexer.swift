@@ -26,7 +26,7 @@ class BackupArchiveFullTextSearchIndexerImpl: BackupArchiveFullTextSearchIndexer
     private let dateProvider: DateProviderMonotonic
     private let db: any DB
     private let interactionStore: InteractionStore
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
     private let logger: PrefixedLogger
     private let searchableNameIndexer: SearchableNameIndexer
     private let taskQueue: SerialTaskQueue
@@ -42,7 +42,7 @@ class BackupArchiveFullTextSearchIndexerImpl: BackupArchiveFullTextSearchIndexer
         self.dateProvider = dateProvider
         self.db = db
         self.interactionStore = interactionStore
-        self.kvStore = NewKeyValueStore(collection: "BackupFullTextSearchIndexerImpl")
+        self.kvStore = KeyValueStore(collection: "BackupFullTextSearchIndexerImpl")
         self.logger = PrefixedLogger(prefix: "[Backups]")
         self.searchableNameIndexer = searchableNameIndexer
         self.taskQueue = SerialTaskQueue()

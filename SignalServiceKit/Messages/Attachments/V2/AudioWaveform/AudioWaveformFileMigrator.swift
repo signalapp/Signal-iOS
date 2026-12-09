@@ -110,7 +110,7 @@ public struct AudioWaveformFileMigrator {
             static let lastMigratedAttachmentId = "lastMigratedAttachmentId"
         }
 
-        private let kvStore = NewKeyValueStore(collection: "AudioWaveformFileMigrator")
+        private let kvStore = KeyValueStore(collection: "AudioWaveformFileMigrator")
 
         /// The exclusive upper bound on the Attachment row IDs left to
         /// migrate: `Attachment.IDType.max` if we haven't migrated anything

@@ -9,7 +9,7 @@ class ZkParamsMigrator {
     private let appReadiness: AppReadiness
     private let authCredentialStore: AuthCredentialStore
     private let db: any DB
-    private let migrationStore: NewKeyValueStore
+    private let migrationStore: KeyValueStore
     private let profileManager: ProfileManager
     private let tsAccountManager: TSAccountManager
     private let versionedProfiles: VersionedProfiles
@@ -26,7 +26,7 @@ class ZkParamsMigrator {
         self.authCredentialStore = authCredentialStore
         self.db = db
         // This collection name is weird for historical reasons.
-        self.migrationStore = NewKeyValueStore(collection: "GroupsV2Impl.serviceStore")
+        self.migrationStore = KeyValueStore(collection: "GroupsV2Impl.serviceStore")
         self.profileManager = profileManager
         self.tsAccountManager = tsAccountManager
         self.versionedProfiles = versionedProfiles

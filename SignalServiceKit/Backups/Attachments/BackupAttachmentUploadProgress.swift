@@ -145,7 +145,7 @@ public class BackupAttachmentUploadProgressImpl: BackupAttachmentUploadProgress 
     private let attachmentStore: AttachmentStore
     private let backupSettingsStore: BackupSettingsStore
     private let db: DB
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
 
     init(
         attachmentStore: AttachmentStore,
@@ -155,7 +155,7 @@ public class BackupAttachmentUploadProgressImpl: BackupAttachmentUploadProgress 
         self.attachmentStore = attachmentStore
         self.backupSettingsStore = backupSettingsStore
         self.db = db
-        self.kvStore = NewKeyValueStore(collection: "BackupAttachmentUploadProgress")
+        self.kvStore = KeyValueStore(collection: "BackupAttachmentUploadProgress")
     }
 
     // MARK: -

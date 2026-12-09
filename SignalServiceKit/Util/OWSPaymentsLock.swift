@@ -25,7 +25,7 @@ public class OWSPaymentsLock {
 
     // MARK: - KV Store
 
-    private let keyValueStore = NewKeyValueStore(collection: "OWSPaymentsLock")
+    private let keyValueStore = KeyValueStore(collection: "OWSPaymentsLock")
 
     // MARK: - Properties
 

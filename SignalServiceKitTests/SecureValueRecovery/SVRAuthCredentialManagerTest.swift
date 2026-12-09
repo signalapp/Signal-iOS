@@ -80,10 +80,10 @@ struct SVRAuthCredentialDistributedTest {
     func testTwoSignalOneCloud() {
         let db = InMemoryDB()
         // Each device has its own "local" store.
-        let localStore1 = NewKeyValueStore(collection: "Local.1")
-        let localStore2 = NewKeyValueStore(collection: "Local.2")
+        let localStore1 = KeyValueStore(collection: "Local.1")
+        let localStore2 = KeyValueStore(collection: "Local.2")
         // But they share a single "cloud" store.
-        let cloudStore = NewKeyValueStore(collection: "Cloud")
+        let cloudStore = KeyValueStore(collection: "Cloud")
 
         let manager1 = SVRAuthCredentialManager(
             credentialStores: [localStore1, cloudStore].map(SVRAuthCredentialLocalStore.init(kvStore:)),
@@ -105,7 +105,7 @@ struct SVRAuthCredentialDistributedTest {
         )
         let cloudOnly = SVRAuthCredentialManager(
             credentialStores: [SVRAuthCredentialLocalStore(kvStore: cloudStore)],
-            usernameStore: NewKeyValueStore(collection: ""),
+            usernameStore: KeyValueStore(collection: ""),
         )
 
         func getUsernames(_ manager: SVRAuthCredentialManager) -> Set<String> {

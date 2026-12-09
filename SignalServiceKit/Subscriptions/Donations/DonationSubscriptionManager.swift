@@ -70,7 +70,7 @@ public class DonationSubscriptionManager {
     /// - Note
     /// This collection name is reused by other subscription-related stores. For
     /// example, see ``DonationReceiptCredentialResultStore``.
-    private let subscriptionKVS = NewKeyValueStore(collection: "SubscriptionKeyValueStore")
+    private let subscriptionKVS = KeyValueStore(collection: "SubscriptionKeyValueStore")
 
     fileprivate static let subscriberIDKey = "subscriberID"
     fileprivate static let subscriberCurrencyCodeKey = "subscriberCurrencyCode"

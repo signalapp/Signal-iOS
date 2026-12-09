@@ -27,7 +27,7 @@ class AvatarHistoryManager {
     }
 
     private let db: any DB
-    private let keyValueStore: NewKeyValueStore
+    private let keyValueStore: KeyValueStore
     private let imageHistoryDirectory: URL
 
     init(
@@ -35,7 +35,7 @@ class AvatarHistoryManager {
         db: any DB,
     ) {
         self.db = db
-        self.keyValueStore = NewKeyValueStore(collection: "AvatarHistory")
+        self.keyValueStore = KeyValueStore(collection: "AvatarHistory")
         self.imageHistoryDirectory = URL(
             fileURLWithPath: "AvatarHistory",
             isDirectory: true,

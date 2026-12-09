@@ -115,7 +115,7 @@ extension BackupNonce.MetadataHeader {
 
 public class BackupNonceMetadataStore {
 
-    private let kvStore = NewKeyValueStore(collection: "BackupNonceMetadataStore")
+    private let kvStore = KeyValueStore(collection: "BackupNonceMetadataStore")
 
     public init() {}
 

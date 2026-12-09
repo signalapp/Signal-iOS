@@ -110,8 +110,8 @@ public protocol OWSUDManager {
 
 public class OWSUDManagerImpl: OWSUDManager {
 
-    private let keyValueStore = NewKeyValueStore(collection: "kUDCollection")
-    private let aciAccessStore = NewKeyValueStore(collection: "kUnidentifiedAccessUUIDCollection")
+    private let keyValueStore = KeyValueStore(collection: "kUDCollection")
+    private let aciAccessStore = KeyValueStore(collection: "kUnidentifiedAccessUUIDCollection")
 
     // MARK: Local Configuration State
 

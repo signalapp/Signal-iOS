@@ -42,11 +42,11 @@ public struct BackupSubscriptionIssueStore {
         }
     }
 
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
     private let logger: PrefixedLogger
 
     public init() {
-        self.kvStore = NewKeyValueStore(collection: "BackupSubscriptionIssueStore")
+        self.kvStore = KeyValueStore(collection: "BackupSubscriptionIssueStore")
         self.logger = PrefixedLogger(prefix: "[Backups][Sub]")
     }
 

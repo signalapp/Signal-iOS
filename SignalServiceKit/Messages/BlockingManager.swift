@@ -600,7 +600,7 @@ public class BlockingManager {
         static let initialChangeToken: UInt64 = 1
     }
 
-    private let keyValueStore = NewKeyValueStore(collection: "kOWSBlockingManager_BlockedPhoneNumbersCollection")
+    private let keyValueStore = KeyValueStore(collection: "kOWSBlockingManager_BlockedPhoneNumbersCollection")
 
     enum PersistenceKey: String {
         case changeTokenKey = "kOWSBlockingManager_ChangeTokenKey"

@@ -591,7 +591,7 @@ extension GetStartedBannerViewController: UICollectionViewDelegate {
 extension GetStartedBannerViewController {
 
     private static let activeCardsDidChange = NSNotification.Name("ActiveBannerCardsDidChange")
-    private static let keyValueStore = NewKeyValueStore(collection: "GetStartedBannerViewController")
+    private static let keyValueStore = KeyValueStore(collection: "GetStartedBannerViewController")
     private static let completePrefix = "ActiveCard."
 
     static func enableAllCards(writeTx: DBWriteTransaction) {

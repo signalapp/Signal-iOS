@@ -21,7 +21,7 @@ class CLVBackupExportProgressView: BackupExportProgressView.Delegate {
             static let earliestBackupDateToConsider = "earliestBackupDateToConsider"
         }
 
-        private let kvStore = NewKeyValueStore(collection: "CLVBackupProgressView")
+        private let kvStore = KeyValueStore(collection: "CLVBackupProgressView")
 
         func isHidden(tx: DBReadTransaction) -> Bool {
             return kvStore.fetchValue(Bool.self, forKey: Keys.isHidden, tx: tx) ?? false

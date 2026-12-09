@@ -15,7 +15,7 @@ class BackupBGProcessingTaskRunner: BGProcessingTaskRunner {
     private let dateProvider: DateProvider
     private let db: DB
     private let exportJobRunner: () -> BackupExportJobRunner
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
     private let tsAccountManager: () -> TSAccountManager
 
     init(
@@ -31,7 +31,7 @@ class BackupBGProcessingTaskRunner: BGProcessingTaskRunner {
         self.dateProvider = dateProvider
         self.db = db
         self.exportJobRunner = exportJobRunner
-        self.kvStore = NewKeyValueStore(collection: "BackupBGProcessingTaskRunner")
+        self.kvStore = KeyValueStore(collection: "BackupBGProcessingTaskRunner")
         self.tsAccountManager = tsAccountManager
     }
 

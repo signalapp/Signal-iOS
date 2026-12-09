@@ -12,10 +12,10 @@ public struct LocalFileBackupExportJobStore {
         static let inProgressBackupSizeBytes = "inProgressBackupSizeBytes"
     }
 
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
 
     public init() {
-        self.kvStore = NewKeyValueStore(collection: "LocalFileBackupExportJobStore")
+        self.kvStore = KeyValueStore(collection: "LocalFileBackupExportJobStore")
     }
 
     // MARK: -

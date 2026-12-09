@@ -39,8 +39,8 @@ public class VoiceMessageInterruptedDraftStore {
 
     // MARK: -
 
-    private static let keyValueStore = NewKeyValueStore(collection: "DraftVoiceMessage")
-    private static let waveformKeyValueStore = NewKeyValueStore(collection: "DraftVoiceMessageWaveform")
+    private static let keyValueStore = KeyValueStore(collection: "DraftVoiceMessage")
+    private static let waveformKeyValueStore = KeyValueStore(collection: "DraftVoiceMessageWaveform")
 
     /// A draft's waveform, serialized as one byte per sample; see
     /// ``AudioWaveform/waveformData``.

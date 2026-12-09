@@ -8,12 +8,12 @@ import Testing
 
 @testable import SignalServiceKit
 
-struct NewKeyValueStoreTest {
+struct KeyValueStoreTest {
     private let db = InMemoryDB()
 
     @Test
     func testWriteAndFetch() {
-        let store = NewKeyValueStore(collection: "")
+        let store = KeyValueStore(collection: "")
         db.write { tx in
             store.writeValue(1, forKey: "A", tx: tx)
             store.writeValue("ABC", forKey: "B", tx: tx)
@@ -52,8 +52,8 @@ struct NewKeyValueStoreTest {
 
     @Test
     func testMigrate() throws {
-        let oldStore = NewKeyValueStore(collection: "")
-        let newStore = NewKeyValueStore(collection: "")
+        let oldStore = KeyValueStore(collection: "")
+        let newStore = KeyValueStore(collection: "")
         let migrator = KeyValueStoreMigrator(collection: "")
         try db.write { tx in
             oldStore.setObject(true as NSNumber, key: "A", transaction: tx)
@@ -108,8 +108,8 @@ struct NewKeyValueStoreTest {
 
     @Test
     func testMigrateGarbage() throws {
-        let oldStore = NewKeyValueStore(collection: "")
-        let newStore = NewKeyValueStore(collection: "")
+        let oldStore = KeyValueStore(collection: "")
+        let newStore = KeyValueStore(collection: "")
         let migrator = KeyValueStoreMigrator(collection: "")
         try db.write { tx in
             oldStore.writeValue(Data(count: 16), forKey: "A", tx: tx)
@@ -120,7 +120,7 @@ struct NewKeyValueStoreTest {
     }
 }
 
-private extension NewKeyValueStore {
+private extension KeyValueStore {
     func setObject<T: NSObject & NSSecureCoding>(
         _ value: T,
         key: String,

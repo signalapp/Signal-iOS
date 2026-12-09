@@ -79,13 +79,13 @@ public struct BackupSettingsStore {
         static let interactiveBackupErrorCount = "interactiveBackupErrorCount"
     }
 
-    private let kvStore: NewKeyValueStore
-    private let errorStateStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
+    private let errorStateStore: KeyValueStore
     private let refreshBackupStore: CronStore
 
     public init() {
-        kvStore = NewKeyValueStore(collection: "BackupSettingsStore")
-        errorStateStore = NewKeyValueStore(collection: "BackupSettingsErrorStateStore")
+        kvStore = KeyValueStore(collection: "BackupSettingsStore")
+        errorStateStore = KeyValueStore(collection: "BackupSettingsErrorStateStore")
         refreshBackupStore = CronStore(uniqueKey: .refreshBackup)
     }
 

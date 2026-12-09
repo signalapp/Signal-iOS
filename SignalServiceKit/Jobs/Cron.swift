@@ -18,7 +18,7 @@ public struct CronContext {
     }
 }
 
-private let dateStore = NewKeyValueStore(collection: "Cron")
+private let dateStore = KeyValueStore(collection: "Cron")
 
 struct CronStore {
     private let uniqueKey: Cron.UniqueKey
@@ -52,7 +52,7 @@ struct CronStore {
 public class Cron {
     private let appVersion: AppVersionNumber4
     private let db: any DB
-    private let metadataStore: NewKeyValueStore
+    private let metadataStore: KeyValueStore
     private let jobs: AtomicValue<[(CronContext) async -> Void]>
 
     public static let jitterFactor: Double = 20
@@ -100,7 +100,7 @@ public class Cron {
     ) {
         self.appVersion = appVersion
         self.db = db
-        self.metadataStore = NewKeyValueStore(collection: "CronM")
+        self.metadataStore = KeyValueStore(collection: "CronM")
         self.jobs = AtomicValue([], lock: .init())
     }
 

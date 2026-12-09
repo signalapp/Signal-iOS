@@ -28,10 +28,10 @@ class OWSDeviceManagerImpl: OWSDeviceManager {
         static let lastReceivedSyncMessageKey = "kLastReceivedSyncMessage"
     }
 
-    private let keyValueStore: NewKeyValueStore
+    private let keyValueStore: KeyValueStore
 
     init() {
-        self.keyValueStore = NewKeyValueStore(collection: "kTSStorageManager_OWSDeviceCollection")
+        self.keyValueStore = KeyValueStore(collection: "kTSStorageManager_OWSDeviceCollection")
     }
 
     // MARK: Has received sync message

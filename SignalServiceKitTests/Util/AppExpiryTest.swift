@@ -10,7 +10,7 @@ final class AppExpiryTest: XCTestCase {
     private var appVersion: AppVersionNumber4!
     private var buildDate: Date!
     private var db: (any DB)!
-    private var keyValueStore: NewKeyValueStore!
+    private var keyValueStore: KeyValueStore!
 
     private var appExpiry: AppExpiry!
 
@@ -26,7 +26,7 @@ final class AppExpiryTest: XCTestCase {
         appVersion = try! AppVersionNumber4(AppVersionNumber("1.2.3.4"))
         buildDate = Date()
         db = InMemoryDB()
-        keyValueStore = NewKeyValueStore(collection: AppExpiry.keyValueCollection)
+        keyValueStore = KeyValueStore(collection: AppExpiry.keyValueCollection)
 
         appExpiry = AppExpiry(appVersion: appVersion, buildDate: buildDate)
     }

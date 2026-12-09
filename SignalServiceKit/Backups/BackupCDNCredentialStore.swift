@@ -8,10 +8,10 @@ public struct BackupCDNCredentialStore {
         static let cdnMetadataLifetime: TimeInterval = BackupCDNReadCredential.lifetime
     }
 
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
 
     public init() {
-        self.kvStore = NewKeyValueStore(collection: "BackupCDNCredentialStore")
+        self.kvStore = KeyValueStore(collection: "BackupCDNCredentialStore")
     }
 
     // MARK: -

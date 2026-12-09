@@ -43,7 +43,7 @@ class CallQualitySurveyManager {
         static let lastPromptDate = "lastPromptDate"
     }
 
-    private let kvStore = NewKeyValueStore(collection: "CallQualitySurveyStore")
+    private let kvStore = KeyValueStore(collection: "CallQualitySurveyStore")
     private let logger = PrefixedLogger(prefix: "[CallQualitySurvey]")
 
     struct Deps {

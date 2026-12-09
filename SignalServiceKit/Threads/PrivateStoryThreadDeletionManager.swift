@@ -45,7 +45,7 @@ final class PrivateStoryThreadDeletionManagerImpl: PrivateStoryThreadDeletionMan
     private let logger = PrefixedLogger(prefix: "PvtStoryThreadDelMgr")
 
     private let dateProvider: DateProvider
-    private let deletedAtTimestampStore: NewKeyValueStore
+    private let deletedAtTimestampStore: KeyValueStore
     private let remoteConfigProvider: any RemoteConfigProvider
     private let storageServiceManager: any StorageServiceManager
     private let threadDeletionManager: any ThreadDeletionManager
@@ -61,7 +61,7 @@ final class PrivateStoryThreadDeletionManagerImpl: PrivateStoryThreadDeletionMan
         tsAccountManager: any TSAccountManager,
     ) {
         self.dateProvider = dateProvider
-        self.deletedAtTimestampStore = NewKeyValueStore(collection: "TSPrivateStoryThread+DeletedAtTimestamp")
+        self.deletedAtTimestampStore = KeyValueStore(collection: "TSPrivateStoryThread+DeletedAtTimestamp")
         self.remoteConfigProvider = remoteConfigProvider
         self.storageServiceManager = storageServiceManager
         self.threadDeletionManager = threadDeletionManager

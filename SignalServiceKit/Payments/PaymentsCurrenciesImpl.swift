@@ -38,7 +38,7 @@ public class PaymentsCurrenciesImpl: PaymentsCurrenciesSwift, PaymentsCurrencies
 
     static let defaultCurrencyCode = PaymentsConstants.currencyCodeGBP
 
-    private static let keyValueStore = NewKeyValueStore(collection: "PaymentsCurrencies")
+    private static let keyValueStore = KeyValueStore(collection: "PaymentsCurrencies")
 
     private static let currentCurrencyCodeKey = "currentCurrencyCodeKey"
 

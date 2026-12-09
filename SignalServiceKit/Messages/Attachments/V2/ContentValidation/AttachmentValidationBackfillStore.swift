@@ -8,7 +8,7 @@ import GRDB
 
 public class AttachmentValidationBackfillStore {
 
-    private let kvStore = NewKeyValueStore(collection: "AttachmentValidationBackfillStore")
+    private let kvStore = KeyValueStore(collection: "AttachmentValidationBackfillStore")
 
     public init() {}
 

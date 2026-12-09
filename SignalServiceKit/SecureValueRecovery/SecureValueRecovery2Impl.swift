@@ -492,7 +492,7 @@ public class SecureValueRecovery2Impl: SecureValueRecovery {
     // MARK: Durable deletes
 
     // Partially deprecated
-    private let potentialEnclavesStore = NewKeyValueStore(collection: "SVR.Potential")
+    private let potentialEnclavesStore = KeyValueStore(collection: "SVR.Potential")
 
     private func getEnclavesToPotentiallyDeleteFrom(_ tx: DBReadTransaction) -> Set<String> {
         let modernEnclaves = localStorage.backupAttemptStore.fetchKeys(tx: tx)

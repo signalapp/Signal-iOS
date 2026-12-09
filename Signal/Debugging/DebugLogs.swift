@@ -89,7 +89,7 @@ struct DebugLogDumper {
                     }
                 }
                 if DebugFlags.internalLogging {
-                    NewKeyValueStore.logCollectionStatistics(tx: tx)
+                    KeyValueStore.logCollectionStatistics(tx: tx)
                 }
             }
         }

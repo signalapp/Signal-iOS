@@ -66,9 +66,9 @@ public class SystemStoryManager: SystemStoryManagerProtocol {
     private let messageProcessor: any Shims.MessageProcessor
     private let storyMessageFactory: OnboardingStoryManagerStoryMessageFactory.Type
 
-    private let kvStore = NewKeyValueStore(collection: "OnboardingStory")
-    private let overlayKvStore = NewKeyValueStore(collection: "StoryViewerOnboardingOverlay")
-    private let groupStoryEducationStore = NewKeyValueStore(collection: "GroupStoryEducation")
+    private let kvStore = KeyValueStore(collection: "OnboardingStory")
+    private let overlayKvStore = KeyValueStore(collection: "StoryViewerOnboardingOverlay")
+    private let groupStoryEducationStore = KeyValueStore(collection: "GroupStoryEducation")
 
     private let taskQueue = SerialTaskQueue()
 

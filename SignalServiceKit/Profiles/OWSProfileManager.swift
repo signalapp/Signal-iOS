@@ -16,8 +16,8 @@ public class OWSProfileManager: ProfileManagerProtocol {
     public static let maxAvatarDiameterPixels: UInt = 1024
     public static let notificationKeyUserProfileWriter = "kNSNotificationKey_UserProfileWriter"
 
-    private let metadataStore = NewKeyValueStore(collection: "kOWSProfileManager_Metadata")
-    private let settingsStore = NewKeyValueStore(collection: "kOWSProfileManager_SettingsStore")
+    private let metadataStore = KeyValueStore(collection: "kOWSProfileManager_Metadata")
+    private let settingsStore = KeyValueStore(collection: "kOWSProfileManager_SettingsStore")
 
     private let pendingUpdateRequests = AtomicValue<[OWSProfileManager.ProfileUpdateRequest]>([], lock: .init())
 
@@ -664,7 +664,7 @@ extension OWSProfileManager: ProfileManager {
         }
     }
 
-    private static let storageServiceStore = NewKeyValueStore(collection: "OWSProfileManager.storageServiceStore")
+    private static let storageServiceStore = KeyValueStore(collection: "OWSProfileManager.storageServiceStore")
     private static let hasUpdatedStorageServiceKey = "hasUpdatedStorageServiceKey"
 
     // MARK: - Other User's Profiles
@@ -974,7 +974,7 @@ extension OWSProfileManager: ProfileManager {
     private static let maxAvatarRepairAttempts: Int64 = 5
 
     private func avatarRepairAttemptCount(tx: DBReadTransaction) -> Int64 {
-        let store = NewKeyValueStore(collection: GRDBSchemaMigrator.migrationSideEffectsCollectionName)
+        let store = KeyValueStore(collection: GRDBSchemaMigrator.migrationSideEffectsCollectionName)
         return store.fetchValue(
             Int64.self,
             forKey: GRDBSchemaMigrator.avatarRepairAttemptCount,
@@ -990,12 +990,12 @@ extension OWSProfileManager: ProfileManager {
     }
 
     private func incrementAvatarRepairAttempts(tx: DBWriteTransaction) {
-        let store = NewKeyValueStore(collection: GRDBSchemaMigrator.migrationSideEffectsCollectionName)
+        let store = KeyValueStore(collection: GRDBSchemaMigrator.migrationSideEffectsCollectionName)
         store.writeValue(avatarRepairAttemptCount(tx: tx) + 1, forKey: GRDBSchemaMigrator.avatarRepairAttemptCount, tx: tx)
     }
 
     private func clearAvatarRepairNeeded(tx: DBWriteTransaction) {
-        let store = NewKeyValueStore(collection: GRDBSchemaMigrator.migrationSideEffectsCollectionName)
+        let store = KeyValueStore(collection: GRDBSchemaMigrator.migrationSideEffectsCollectionName)
         store.removeValue(forKey: GRDBSchemaMigrator.avatarRepairAttemptCount, tx: tx)
     }
 

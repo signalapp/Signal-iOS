@@ -27,12 +27,12 @@ public struct LocalFileBackupStore {
         static let interactiveLocalFileBackupErrorCount = "interactiveLocalFileBackupErrorCount"
     }
 
-    private let kvStore: NewKeyValueStore
-    private let errorStateStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
+    private let errorStateStore: KeyValueStore
 
     public init() {
-        self.kvStore = NewKeyValueStore(collection: "LocalFileBackups")
-        self.errorStateStore = NewKeyValueStore(collection: "LocalFileBackupsErrors")
+        self.kvStore = KeyValueStore(collection: "LocalFileBackups")
+        self.errorStateStore = KeyValueStore(collection: "LocalFileBackupsErrors")
     }
 
     func importRecords(batchSize: Int, tx: DBReadTransaction) -> [BackupLocalFileAttachmentImportRecord] {

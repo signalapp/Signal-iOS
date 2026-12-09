@@ -31,7 +31,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         logger: PrefixedLogger,
     ) {
         self._unsafeToModify_mode = mode
-        self.kvStore = NewKeyValueStore(collection: "RegistrationCoordinator")
+        self.kvStore = KeyValueStore(collection: "RegistrationCoordinator")
         self.loader = loader
         self.baseLogger = logger
         self.logger = logger
@@ -933,7 +933,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
 
     private let loader: RegistrationCoordinatorLoaderDelegate
     private let deps: RegistrationCoordinatorDependencies
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
 
     public private(set) var logger: PrefixedLogger
     private let baseLogger: PrefixedLogger

@@ -16,7 +16,7 @@ public class RemoteAnnouncementFetcher: RemoteReleaseNotesFetcher<RemoteAnnounce
     private let threadStore: ThreadStore
     private let interactionStore: InteractionStore
     private let dateProvider: DateProvider
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
     private let lastFetchedReleaseNotesKey = "lastFetchedReleaseNotes"
     private let releaseNoteStore: ReleaseNoteStore
 
@@ -42,7 +42,7 @@ public class RemoteAnnouncementFetcher: RemoteReleaseNotesFetcher<RemoteAnnounce
         self.interactionStore = interactionStore
         self.dateProvider = dateProvider
         self.releaseNoteStore = releaseNoteStore
-        self.kvStore = NewKeyValueStore(collection: "RemoteReleaseNotes")
+        self.kvStore = KeyValueStore(collection: "RemoteReleaseNotes")
 
         super.init(db: db, remoteReleaseNotesService: remoteReleaseNotesService)
     }

@@ -16,7 +16,7 @@ public class PinnedMessageManager {
     private let disappearingMessagesConfigurationStore: DisappearingMessagesConfigurationStore
     private let accountManager: TSAccountManager
     private let interactionStore: InteractionStore
-    private let keyValueStore: NewKeyValueStore
+    private let keyValueStore: KeyValueStore
     private let db: DB
     private let threadStore: ThreadStore
     private let dateProvider: DateProvider
@@ -40,7 +40,7 @@ public class PinnedMessageManager {
         self.accountManager = accountManager
         self.db = db
         self.threadStore = threadStore
-        self.keyValueStore = NewKeyValueStore(collection: "PinnedMessage")
+        self.keyValueStore = KeyValueStore(collection: "PinnedMessage")
         self.dateProvider = dateProvider
         self.expirationJob = expirationJob
     }

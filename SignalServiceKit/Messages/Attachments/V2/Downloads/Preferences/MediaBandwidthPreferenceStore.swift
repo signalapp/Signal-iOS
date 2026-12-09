@@ -42,10 +42,10 @@ public enum MediaBandwidthPreferences {
 
 public struct MediaBandwidthPreferenceStore {
 
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
 
     public init() {
-        self.kvStore = NewKeyValueStore(collection: "MediaBandwidthPreferences")
+        self.kvStore = KeyValueStore(collection: "MediaBandwidthPreferences")
     }
 
     public func preference(

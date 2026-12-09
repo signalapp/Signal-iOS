@@ -828,7 +828,7 @@ class SendPaymentViewController: OWSViewController, SendPaymentMemoViewDelegate,
 
     // MARK: -
 
-    private static let keyValueStore = NewKeyValueStore(collection: "SendPaymentView")
+    private static let keyValueStore = KeyValueStore(collection: "SendPaymentView")
     private static let wasLastPaymentInFiatKey = "wasLastPaymentInFiat"
 
     private static var wasLastPaymentInFiat: Bool {

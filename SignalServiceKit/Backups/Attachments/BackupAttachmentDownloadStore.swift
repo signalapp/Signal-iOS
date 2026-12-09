@@ -8,10 +8,10 @@ import GRDB
 
 public class BackupAttachmentDownloadStore {
 
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
 
     public init() {
-        self.kvStore = NewKeyValueStore(collection: "BackupAttachmentDownloadStoreImpl")
+        self.kvStore = KeyValueStore(collection: "BackupAttachmentDownloadStoreImpl")
     }
 
     /// "Enqueue" an attachment from a backup for download (using its reference).

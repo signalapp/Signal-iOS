@@ -527,7 +527,7 @@ public struct KeyTransparencyStore {
     }
 
     private let cronStore: CronStore
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
     private let selfCheckCronInterval: TimeInterval
 
     public init() {
@@ -542,7 +542,7 @@ public struct KeyTransparencyStore {
 
     init(selfCheckCronInterval: TimeInterval) {
         self.cronStore = CronStore(uniqueKey: .keyTransparencySelfCheck)
-        self.kvStore = NewKeyValueStore(collection: "KeyTransparency")
+        self.kvStore = KeyValueStore(collection: "KeyTransparency")
         self.selfCheckCronInterval = selfCheckCronInterval
     }
 

@@ -32,7 +32,7 @@ final class BackupDisablingManager {
     private let backupSettingsStore: BackupSettingsStore
     private let clvBackupExportProgressViewStore: CLVBackupExportProgressView.Store
     private let db: DB
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
     private let logger: PrefixedLogger
     private let taskQueue: ConcurrentTaskQueue
     private let tsAccountManager: TSAccountManager
@@ -66,7 +66,7 @@ final class BackupDisablingManager {
         self.backupSettingsStore = backupSettingsStore
         self.clvBackupExportProgressViewStore = clvBackupExportProgressViewStore
         self.db = db
-        self.kvStore = NewKeyValueStore(collection: "BackupDisablingManager")
+        self.kvStore = KeyValueStore(collection: "BackupDisablingManager")
         self.logger = PrefixedLogger(prefix: "[Backups]")
         self.taskQueue = ConcurrentTaskQueue(concurrentLimit: 1)
         self.tsAccountManager = tsAccountManager

@@ -325,7 +325,7 @@ public extension Notification.Name {
 }
 
 extension StoryManager {
-    private static let keyValueStore = NewKeyValueStore(collection: "StoryManager")
+    private static let keyValueStore = KeyValueStore(collection: "StoryManager")
     private static let areStoriesEnabledKey = "areStoriesEnabled"
 
     private static var areStoriesEnabledCache = AtomicBool(true, lock: .sharedGlobal)

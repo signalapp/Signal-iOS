@@ -14,7 +14,7 @@ public class KyberPreKeyStoreImpl {
     }
 
     private let identity: OWSIdentity
-    private let metadataStore: NewKeyValueStore
+    private let metadataStore: KeyValueStore
     private let dateProvider: DateProvider
     private let preKeyStore: PreKeyStore
 
@@ -25,7 +25,7 @@ public class KyberPreKeyStoreImpl {
     ) {
         self.identity = identity
         self.dateProvider = dateProvider
-        self.metadataStore = NewKeyValueStore(collection: {
+        self.metadataStore = KeyValueStore(collection: {
             switch identity {
             case .aci: "SSKKyberPreKeyStoreACIMetadataStore"
             case .pni: "SSKKyberPreKeyStorePNIMetadataStore"

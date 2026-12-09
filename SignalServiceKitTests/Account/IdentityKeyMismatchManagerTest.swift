@@ -13,11 +13,11 @@ final class IdentityKeyMismatchManagerTest: XCTestCase {
         private static let hasSuspectedIssueKey = "hasSuspectedIssue"
 
         private let db: any DB
-        private let kvStore: NewKeyValueStore
+        private let kvStore: KeyValueStore
 
         init(db: any DB) {
             self.db = db
-            self.kvStore = NewKeyValueStore(collection: "LinkedDevicePniKeyManagerImpl")
+            self.kvStore = KeyValueStore(collection: "LinkedDevicePniKeyManagerImpl")
         }
 
         func hasDecryptionError() -> Bool {

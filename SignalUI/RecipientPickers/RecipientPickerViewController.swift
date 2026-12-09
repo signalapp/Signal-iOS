@@ -836,7 +836,7 @@ extension RecipientPickerViewController {
         })
     }
 
-    private static let keyValueStore = NewKeyValueStore(collection: "RecipientPicker.contactAccess")
+    private static let keyValueStore = KeyValueStore(collection: "RecipientPicker.contactAccess")
     private static let showNotAllowedReminderKey = "shouldShowNotAllowedReminder"
 
     private func shouldShowContactAccessNotAllowedReminderItemWithSneakyTransaction() -> Bool {

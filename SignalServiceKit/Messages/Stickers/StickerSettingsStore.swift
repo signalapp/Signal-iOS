@@ -33,10 +33,10 @@ public class StickerSettingStore {
         static let isLoopingMediaAutoplayEnabled = "isLoopingMediaAutoplayEnabled"
     }
 
-    private let keyValueStore: NewKeyValueStore
+    private let keyValueStore: KeyValueStore
 
     public init() {
-        self.keyValueStore = NewKeyValueStore(collection: "StickerSettingStore")
+        self.keyValueStore = KeyValueStore(collection: "StickerSettingStore")
     }
 
     public func isLoopingMediaAutoplayEnabled(tx: DBReadTransaction) -> Bool {

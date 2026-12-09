@@ -12,11 +12,7 @@ public import GRDB
 /// data values. They are stored in SQLite-native representations. It is not
 /// natively capable of storing "complex" objects encoded via JSONEncoder or
 /// NSKeyedArchiver; callers should convert these to Data themselves.
-///
-/// This type is not backwards compatible with `KeyValueStore` (except for
-/// `Data` values), though `KeyValueStoreMigrator` can migrate values to the
-/// new representation.
-public struct NewKeyValueStore {
+public struct KeyValueStore {
     enum TableMetadata {
         enum Columns {
             static let collection = "collection"
@@ -222,7 +218,7 @@ public struct NewKeyValueStore {
 // MARK: -
 
 // These "implement" the on-disk representation for primitives supported by
-// NewKeyValueStore. They are typically "put the value directly in SQLite",
+// KeyValueStore. They are typically "put the value directly in SQLite",
 // though there are two exceptions for things that (1) can be represented
 // in both SQLite & Swift, (2) have a non-failable path between those
 // representations, and (3) aren't bridged automatically. (A UInt64 can be
@@ -537,11 +533,11 @@ public struct KeyValueStoreDeleter {
 
     public func cleanUpDeprecatedCollections() async {
         struct KeyValueTable: TableRecord {
-            static let databaseTableName: String = NewKeyValueStore.tableName
+            static let databaseTableName: String = KeyValueStore.tableName
         }
         let collections = db.read { tx in
             return failIfThrows {
-                let collection = Column(NewKeyValueStore.collectionColumnName)
+                let collection = Column(KeyValueStore.collectionColumnName)
                 return try KeyValueTable.selectDistinct(collection, as: String.self, tx: tx)
             }
         }
@@ -549,7 +545,7 @@ public struct KeyValueStoreDeleter {
         for obsoleteCollection in obsoleteCollections {
             Logger.info("deleting obsolete key value collection: \(obsoleteCollection)")
             await db.awaitableWrite { tx in
-                NewKeyValueStore(collection: obsoleteCollection).removeAll(tx: tx)
+                KeyValueStore(collection: obsoleteCollection).removeAll(tx: tx)
             }
         }
     }

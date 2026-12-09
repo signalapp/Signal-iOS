@@ -10,7 +10,7 @@ struct BackupMediaErrorNotificationPresenter {
 
     private let dateProvider: DateProvider
     private let db: DB
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
     private let logger: PrefixedLogger
     private let notificationPresenter: NotificationPresenter
 
@@ -21,7 +21,7 @@ struct BackupMediaErrorNotificationPresenter {
     ) {
         self.dateProvider = dateProvider
         self.db = db
-        self.kvStore = NewKeyValueStore(collection: "BackupErrorNotificationPresenter")
+        self.kvStore = KeyValueStore(collection: "BackupErrorNotificationPresenter")
         self.logger = PrefixedLogger(prefix: "[Backups]")
         self.notificationPresenter = notificationPresenter
     }

@@ -14,14 +14,14 @@ public class WallpaperStore {
     }
 
     private let wallpaperImageStore: WallpaperImageStore
-    private let enumStore: NewKeyValueStore
-    private let dimmingStore: NewKeyValueStore
+    private let enumStore: KeyValueStore
+    private let dimmingStore: KeyValueStore
 
     init(
         wallpaperImageStore: WallpaperImageStore,
     ) {
-        self.enumStore = NewKeyValueStore(collection: "Wallpaper+Enum")
-        self.dimmingStore = NewKeyValueStore(collection: "Wallpaper+Dimming")
+        self.enumStore = KeyValueStore(collection: "Wallpaper+Enum")
+        self.dimmingStore = KeyValueStore(collection: "Wallpaper+Dimming")
         self.wallpaperImageStore = wallpaperImageStore
     }
 

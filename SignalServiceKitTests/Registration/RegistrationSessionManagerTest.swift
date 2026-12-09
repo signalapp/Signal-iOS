@@ -14,13 +14,13 @@ public class RegistrationSessionManagerTest: XCTestCase {
     private var date = Date()
 
     private var db: InMemoryDB!
-    private var kvStore: NewKeyValueStore!
+    private var kvStore: KeyValueStore!
     private var networkManager: MockNetworkManager!
 
     override public func setUp() {
         db = InMemoryDB()
 
-        kvStore = NewKeyValueStore(collection: RegistrationSessionManagerImpl.KvStore.collectionName)
+        kvStore = KeyValueStore(collection: RegistrationSessionManagerImpl.KvStore.collectionName)
 
         networkManager = MockNetworkManager()
 

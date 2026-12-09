@@ -20,7 +20,7 @@ class CLVLocalFileBackupExportProgressView: LocalFileBackupExportProgressView.De
             static let isHidden = "isHidden"
         }
 
-        private let kvStore = NewKeyValueStore(collection: "CLVLocalFileBackupExportProgressView")
+        private let kvStore = KeyValueStore(collection: "CLVLocalFileBackupExportProgressView")
 
         func isHidden(tx: DBReadTransaction) -> Bool {
             return kvStore.fetchValue(Bool.self, forKey: Keys.isHidden, tx: tx) ?? false

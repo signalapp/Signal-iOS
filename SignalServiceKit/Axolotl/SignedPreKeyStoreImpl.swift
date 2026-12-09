@@ -10,7 +10,7 @@ private let lastPreKeyRotationDate = "lastKeyRotationDate"
 
 public class SignedPreKeyStoreImpl {
     private let identity: OWSIdentity
-    private let metadataStore: NewKeyValueStore
+    private let metadataStore: KeyValueStore
     private let preKeyStore: PreKeyStore
 
     private enum Constants {
@@ -19,7 +19,7 @@ public class SignedPreKeyStoreImpl {
 
     init(for identity: OWSIdentity, preKeyStore: PreKeyStore) {
         self.identity = identity
-        self.metadataStore = NewKeyValueStore(
+        self.metadataStore = KeyValueStore(
             collection: {
                 switch identity {
                 case .aci: "TSStorageManagerSignedPreKeyMetadataCollection"

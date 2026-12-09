@@ -4,10 +4,10 @@
 //
 
 public struct BackupListMediaStore {
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
 
     public init() {
-        self.kvStore = NewKeyValueStore(collection: "ListBackupMediaManager")
+        self.kvStore = KeyValueStore(collection: "ListBackupMediaManager")
     }
 
     // MARK: -

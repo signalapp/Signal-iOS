@@ -50,7 +50,7 @@ class OWSMessageDecrypter {
             return
         }
 
-        let store = NewKeyValueStore(collection: "OWSMessageDecrypter+NullMessage")
+        let store = KeyValueStore(collection: "OWSMessageDecrypter+NullMessage")
 
         let lastNullMessageDate = store.fetchValue(Date.self, forKey: senderId, tx: transaction)
         let timeSinceNullMessage = abs(lastNullMessageDate?.timeIntervalSinceNow ?? .infinity)
@@ -103,7 +103,7 @@ class OWSMessageDecrypter {
     }
 
     private func trySendReactiveProfileKey(to sourceAci: Aci, tx transaction: DBWriteTransaction) {
-        let store = NewKeyValueStore(collection: "OWSMessageDecrypter+ReactiveProfileKey")
+        let store = KeyValueStore(collection: "OWSMessageDecrypter+ReactiveProfileKey")
 
         let lastProfileKeyMessageDate = store.fetchValue(Date.self, forKey: sourceAci.serviceIdUppercaseString, tx: transaction)
         let timeSinceProfileKeyMessage = abs(lastProfileKeyMessageDate?.timeIntervalSinceNow ?? .infinity)

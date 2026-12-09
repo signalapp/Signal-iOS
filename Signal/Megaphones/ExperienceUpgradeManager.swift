@@ -21,7 +21,7 @@ class ExperienceUpgradeManager {
     private let experienceUpgradeStore: ExperienceUpgradeStore
     private let inactiveLinkedDeviceFinder: InactiveLinkedDeviceFinder
     private let inactivePrimaryDeviceStore: InactivePrimaryDeviceStore
-    private let keyValueStore: NewKeyValueStore
+    private let keyValueStore: KeyValueStore
     private let localUsernameManager: LocalUsernameManager
     private let networkManager: NetworkManager
     private let ows2FAManager: OWS2FAManager
@@ -64,7 +64,7 @@ class ExperienceUpgradeManager {
         self.experienceUpgradeStore = experienceUpgradeStore
         self.inactiveLinkedDeviceFinder = inactiveLinkedDeviceFinder
         self.inactivePrimaryDeviceStore = inactivePrimaryDeviceStore
-        self.keyValueStore = NewKeyValueStore(collection: "ExperienceUpgradeManager")
+        self.keyValueStore = KeyValueStore(collection: "ExperienceUpgradeManager")
         self.localUsernameManager = localUsernameManager
         self.networkManager = networkManager
         self.ows2FAManager = ows2FAManager

@@ -20,10 +20,10 @@ public class LastVisibleInteractionStore {
 
     public typealias LastVisibleInteraction = TSThread.LastVisibleInteraction
 
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
 
     public init() {
-        self.kvStore = NewKeyValueStore(collection: "lastVisibleInteractionStore")
+        self.kvStore = KeyValueStore(collection: "lastVisibleInteractionStore")
     }
 
     public func hasLastVisibleInteraction(for thread: TSThread, tx: DBReadTransaction) -> Bool {

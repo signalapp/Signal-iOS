@@ -19,10 +19,10 @@ struct UsernameEducationManagerImpl: UsernameEducationManager {
         static let shouldShowUsernameLinkTooltipKey: String = "shouldShowTooltip"
     }
 
-    private let keyValueStore: NewKeyValueStore
+    private let keyValueStore: KeyValueStore
 
     init() {
-        keyValueStore = NewKeyValueStore(collection: "UsernameEducation")
+        keyValueStore = KeyValueStore(collection: "UsernameEducation")
     }
 
     func shouldShowUsernameEducation(tx: DBReadTransaction) -> Bool {

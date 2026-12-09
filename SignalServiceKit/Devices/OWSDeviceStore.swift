@@ -19,10 +19,10 @@ public struct OWSDeviceStore {
         static let mostRecentlyLinkedDeviceDetails: String = "mostRecentlyLinkedDeviceDetails"
     }
 
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
 
     init() {
-        kvStore = NewKeyValueStore(collection: "DeviceStore")
+        kvStore = KeyValueStore(collection: "DeviceStore")
     }
 
     // MARK: -

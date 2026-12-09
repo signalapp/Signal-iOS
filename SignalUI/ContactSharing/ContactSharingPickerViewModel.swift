@@ -31,7 +31,7 @@ final class ContactSharingPickerViewModel {
     private let contactsAuthorizationStatusProvider: ContactsAuthorizationStatusProvider
     private let db: any DB
     private let displayNamesForRecipientsProvider: DisplayNamesForRecipientsProvider
-    private let keyValueStore = NewKeyValueStore(collection: "ContactSharingPicker")
+    private let keyValueStore = KeyValueStore(collection: "ContactSharingPicker")
     private let nicknameRecordStore: any NicknameRecordStore
     private let phoneNumberUtil: PhoneNumberUtil
     private let phoneNumberVisibilityFetcher: any PhoneNumberVisibilityFetcher

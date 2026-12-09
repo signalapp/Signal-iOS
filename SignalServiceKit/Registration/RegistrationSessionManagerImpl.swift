@@ -10,7 +10,7 @@ public class RegistrationSessionManagerImpl: RegistrationSessionManager {
 
     private let dateProvider: DateProvider
     private let db: any DB
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
     private let networkManager: any NetworkManagerProtocol
 
     public init(
@@ -20,7 +20,7 @@ public class RegistrationSessionManagerImpl: RegistrationSessionManager {
     ) {
         self.dateProvider = dateProvider
         self.db = db
-        self.kvStore = NewKeyValueStore(collection: KvStore.collectionName)
+        self.kvStore = KeyValueStore(collection: KvStore.collectionName)
         self.networkManager = networkManager
     }
 

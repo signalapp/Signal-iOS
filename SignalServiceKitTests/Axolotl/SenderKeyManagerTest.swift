@@ -74,7 +74,7 @@ struct SenderKeyManagerTest {
         let otherAci = Aci.randomForTesting()
         let otherAddress = ProtocolAddress(otherAci, deviceId: .primary)
         let distributionId = UUID()
-        let oldStore = NewKeyValueStore(collection: "SenderKeyStore_KeyMetadata")
+        let oldStore = KeyValueStore(collection: "SenderKeyStore_KeyMetadata")
         let senderKey = KeyMetadata(
             record: try MockSenderKeyStore.randomReceivingKey(
                 aci: otherAci,

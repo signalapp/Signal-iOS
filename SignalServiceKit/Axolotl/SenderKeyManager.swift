@@ -7,7 +7,7 @@ import Foundation
 import LibSignalClient
 
 class SenderKeyManager {
-    fileprivate let sendingDistributionIdStore = NewKeyValueStore(collection: "SenderKeyStore_SendingDistributionId")
+    fileprivate let sendingDistributionIdStore = KeyValueStore(collection: "SenderKeyStore_SendingDistributionId")
 
     fileprivate let oldSenderKeyStore: OldSenderKeyStore
     fileprivate let recipientFetcher: RecipientFetcher

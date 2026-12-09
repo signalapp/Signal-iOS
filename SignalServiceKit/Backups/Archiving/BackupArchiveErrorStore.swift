@@ -9,11 +9,11 @@
 /// internal-only UI. Take care if expanding this beyond internal.
 public struct BackupArchiveErrorStore {
 
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
     private static let hasPendingErrorsKey = "hasPendingErrors"
 
     public init() {
-        kvStore = NewKeyValueStore(collection: "BackupArchiveErrorStore")
+        kvStore = KeyValueStore(collection: "BackupArchiveErrorStore")
     }
 
     public func setHasError(_ value: Bool, tx: DBWriteTransaction) {

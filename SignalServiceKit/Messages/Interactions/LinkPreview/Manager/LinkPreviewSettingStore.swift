@@ -10,9 +10,9 @@ public class LinkPreviewSettingStore {
         static let areLinkPreviewsEnabledKey = "areLinkPreviewsEnabled"
     }
 
-    private let keyValueStore: NewKeyValueStore
+    private let keyValueStore: KeyValueStore
 
-    init(keyValueStore: NewKeyValueStore) {
+    init(keyValueStore: KeyValueStore) {
         self.keyValueStore = keyValueStore
     }
 
@@ -26,7 +26,7 @@ public class LinkPreviewSettingStore {
 
 #if TESTABLE_BUILD
     static func mock() -> LinkPreviewSettingStore {
-        return LinkPreviewSettingStore(keyValueStore: NewKeyValueStore(collection: "blorp"))
+        return LinkPreviewSettingStore(keyValueStore: KeyValueStore(collection: "blorp"))
     }
 #endif
 }

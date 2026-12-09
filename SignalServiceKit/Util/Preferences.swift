@@ -31,7 +31,7 @@ public class Preferences {
         static let isFailDebugEnabled = "IsFailDebugEnabled"
     }
 
-    private let keyValueStore = NewKeyValueStore(collection: "SignalPreferences")
+    private let keyValueStore = KeyValueStore(collection: "SignalPreferences")
 
     public init(appContext: any AppContext) {
         if appContext.hasUI {

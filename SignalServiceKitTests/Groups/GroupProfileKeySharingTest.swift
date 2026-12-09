@@ -64,7 +64,7 @@ final class GroupProfileKeySharingTest: SSKBaseTest {
         }
 
         read { tx in
-            let keyValueStore = NewKeyValueStore(collection: "GroupsV2ProfileKeyUpdater")
+            let keyValueStore = KeyValueStore(collection: "GroupsV2ProfileKeyUpdater")
             let scheduledKeys = Set(keyValueStore.fetchKeys(tx: tx))
             XCTAssertTrue(scheduledKeys.contains(sharedGroup.groupId.hexadecimalString))
             XCTAssertFalse(scheduledKeys.contains(unsharedGroup.groupId.hexadecimalString))

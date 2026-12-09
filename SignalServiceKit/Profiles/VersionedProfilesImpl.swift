@@ -30,7 +30,7 @@ public struct VersionedProfileRequest {
 public class VersionedProfilesImpl: VersionedProfiles {
 
     private enum CredentialStore {
-        private static let expiringCredentialStore = NewKeyValueStore(collection: "VersionedProfilesImpl.expiringCredentialStore")
+        private static let expiringCredentialStore = KeyValueStore(collection: "VersionedProfilesImpl.expiringCredentialStore")
 
         private static func storeKey(for aci: Aci) -> String {
             return aci.serviceIdUppercaseString

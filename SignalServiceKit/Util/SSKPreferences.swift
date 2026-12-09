@@ -9,9 +9,9 @@ import GRDB
 @objc
 public class SSKPreferences: NSObject {
 
-    public static let store = NewKeyValueStore(collection: "SSKPreferences")
+    public static let store = KeyValueStore(collection: "SSKPreferences")
 
-    private var store: NewKeyValueStore {
+    private var store: KeyValueStore {
         return SSKPreferences.store
     }
 

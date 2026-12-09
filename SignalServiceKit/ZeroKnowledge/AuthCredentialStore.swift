@@ -7,16 +7,16 @@ import Foundation
 import LibSignalClient
 
 public class AuthCredentialStore {
-    private let callLinkAuthCredentialStore: NewKeyValueStore
-    private let groupAuthCredentialStore: NewKeyValueStore
-    private let backupMessagesAuthCredentialStore: NewKeyValueStore
-    private let backupMediaAuthCredentialStore: NewKeyValueStore
+    private let callLinkAuthCredentialStore: KeyValueStore
+    private let groupAuthCredentialStore: KeyValueStore
+    private let backupMessagesAuthCredentialStore: KeyValueStore
+    private let backupMediaAuthCredentialStore: KeyValueStore
 
     public init() {
-        self.callLinkAuthCredentialStore = NewKeyValueStore(collection: "CallLinkAuthCredentialV2")
-        self.groupAuthCredentialStore = NewKeyValueStore(collection: "GroupsV2Impl.authCredentialStoreStore")
-        self.backupMessagesAuthCredentialStore = NewKeyValueStore(collection: "BackupAuthCredential")
-        self.backupMediaAuthCredentialStore = NewKeyValueStore(collection: "MediaAuthCredential")
+        self.callLinkAuthCredentialStore = KeyValueStore(collection: "CallLinkAuthCredentialV2")
+        self.groupAuthCredentialStore = KeyValueStore(collection: "GroupsV2Impl.authCredentialStoreStore")
+        self.backupMessagesAuthCredentialStore = KeyValueStore(collection: "BackupAuthCredential")
+        self.backupMediaAuthCredentialStore = KeyValueStore(collection: "MediaAuthCredential")
     }
 
     private static func callLinkAuthCredentialKey(for redemptionTime: UInt64) -> String {
@@ -100,7 +100,7 @@ public class AuthCredentialStore {
         redemptionTime: UInt64,
         tx: DBReadTransaction,
     ) -> BackupAuthCredential? {
-        let store: NewKeyValueStore = switch credentialType {
+        let store: KeyValueStore = switch credentialType {
         case .media: backupMediaAuthCredentialStore
         case .messages: backupMessagesAuthCredentialStore
         }
@@ -125,7 +125,7 @@ public class AuthCredentialStore {
         redemptionTime: UInt64,
         tx: DBWriteTransaction,
     ) {
-        let store: NewKeyValueStore = switch credentialType {
+        let store: KeyValueStore = switch credentialType {
         case .media: backupMediaAuthCredentialStore
         case .messages: backupMessagesAuthCredentialStore
         }
@@ -138,7 +138,7 @@ public class AuthCredentialStore {
     }
 
     func removeAllBackupAuthCredentials(ofType credentialType: BackupAuthCredentialType, tx: DBWriteTransaction) {
-        let store: NewKeyValueStore = switch credentialType {
+        let store: KeyValueStore = switch credentialType {
         case .media: backupMediaAuthCredentialStore
         case .messages: backupMessagesAuthCredentialStore
         }

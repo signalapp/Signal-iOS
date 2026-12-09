@@ -77,7 +77,7 @@ class BackupArchiveInlinedOversizeTextArchiver {
     private let attachmentManager: AttachmentManager
     private let attachmentStore: AttachmentStore
     private let db: DB
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
     private let logger: PrefixedLogger
     private let orphanedAttachmentStore: OrphanedAttachmentStore
 
@@ -99,7 +99,7 @@ class BackupArchiveInlinedOversizeTextArchiver {
         self.attachmentStore = attachmentStore
         self.db = db
         self.logger = PrefixedLogger(prefix: "[Backups]")
-        self.kvStore = NewKeyValueStore(collection: "BackupOversizeTextCacheStore")
+        self.kvStore = KeyValueStore(collection: "BackupOversizeTextCacheStore")
         self.orphanedAttachmentStore = orphanedAttachmentStore
     }
 

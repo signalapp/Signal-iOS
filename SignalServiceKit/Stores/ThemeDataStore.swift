@@ -16,7 +16,7 @@ public struct ThemeDataStore {
         static var legacyThemeEnabled = "ThemeKeyThemeEnabled"
     }
 
-    private let keyValueStore = NewKeyValueStore(collection: "ThemeCollection")
+    private let keyValueStore = KeyValueStore(collection: "ThemeCollection")
     public init() { }
 
     public func getCurrentMode(tx: DBReadTransaction) -> Appearance {

@@ -793,10 +793,10 @@ private struct PendingMutations {
 
 class StorageServiceOperation {
 
-    private static let migrationStore = NewKeyValueStore(collection: "StorageServiceMigration")
+    private static let migrationStore = KeyValueStore(collection: "StorageServiceMigration")
     private static let versionKey = "Version"
 
-    fileprivate static let keyValueStore = NewKeyValueStore(collection: "kOWSStorageServiceOperation_IdentifierMap")
+    fileprivate static let keyValueStore = KeyValueStore(collection: "kOWSStorageServiceOperation_IdentifierMap")
 
     // MARK: -
 

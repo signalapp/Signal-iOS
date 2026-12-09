@@ -45,16 +45,16 @@ import GRDB
 /// we can run our non-blocking migration again, such that by the time we
 /// get to (2), the phone number no longer requires a migration.
 public struct AuthorMergeHelper {
-    private let metadataStore: NewKeyValueStore
-    public let nextRowIdStore: NewKeyValueStore
-    private let phoneNumberMissingAciStore: NewKeyValueStore
-    private let phoneNumberJustLearnedAciStore: NewKeyValueStore
+    private let metadataStore: KeyValueStore
+    public let nextRowIdStore: KeyValueStore
+    private let phoneNumberMissingAciStore: KeyValueStore
+    private let phoneNumberJustLearnedAciStore: KeyValueStore
 
     public init() {
-        self.metadataStore = NewKeyValueStore(collection: "AuthorMergeMetadata")
-        self.nextRowIdStore = NewKeyValueStore(collection: "AuthorMergeNextRowId")
-        self.phoneNumberMissingAciStore = NewKeyValueStore(collection: "AuthorMergeMissingAci")
-        self.phoneNumberJustLearnedAciStore = NewKeyValueStore(collection: "AuthorMergeJustLearnedAci")
+        self.metadataStore = KeyValueStore(collection: "AuthorMergeMetadata")
+        self.nextRowIdStore = KeyValueStore(collection: "AuthorMergeNextRowId")
+        self.phoneNumberMissingAciStore = KeyValueStore(collection: "AuthorMergeMissingAci")
+        self.phoneNumberJustLearnedAciStore = KeyValueStore(collection: "AuthorMergeJustLearnedAci")
     }
 
     /// If true, then we need to run a slow migration for `phoneNumber`.

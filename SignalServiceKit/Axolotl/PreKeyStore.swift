@@ -35,7 +35,7 @@ struct PreKeyStore {
     }
 
     func allocatePreKeyIds(
-        in metadataStore: NewKeyValueStore,
+        in metadataStore: KeyValueStore,
         lastPreKeyIdKey: String,
         count: Int,
         tx: DBWriteTransaction,

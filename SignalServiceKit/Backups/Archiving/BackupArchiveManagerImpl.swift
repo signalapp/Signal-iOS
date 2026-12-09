@@ -56,7 +56,7 @@ public class BackupArchiveManagerImpl: BackupArchiveManager {
     private let hiddenStickerPackArchiver: BackupArchiveHiddenStickerPackArchiver
     private let installedStickerPackArchiver: BackupArchiveInstalledStickerPackArchiver
     private let jsonLinesStreamProvider: BackupArchiveJsonLinesStreamProvider
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
     private let libsignalNet: LibSignalClient.Net
     private let localStorage: AccountKeyStore
     private let localRecipientArchiver: BackupArchiveLocalRecipientArchiver
@@ -144,7 +144,7 @@ public class BackupArchiveManagerImpl: BackupArchiveManager {
         self.hiddenStickerPackArchiver = hiddenStickerPackArchiver
         self.installedStickerPackArchiver = installedStickerPackArchiver
         self.jsonLinesStreamProvider = jsonLinesStreamProvider
-        self.kvStore = NewKeyValueStore(collection: "MessageBackupManager")
+        self.kvStore = KeyValueStore(collection: "MessageBackupManager")
         self.libsignalNet = libsignalNet
         self.localStorage = localStorage
         self.localRecipientArchiver = localRecipientArchiver

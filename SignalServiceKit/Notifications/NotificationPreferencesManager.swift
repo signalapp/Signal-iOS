@@ -71,7 +71,7 @@ public struct NotificationPreferencesManager {
         static let showUnreadReminders = "ShowUnreadReminders"
     }
 
-    private let kvStore = NewKeyValueStore(collection: "NotificationPreferences")
+    private let kvStore = KeyValueStore(collection: "NotificationPreferences")
     private let storageServiceManager: any StorageServiceManager
 
     public init(storageServiceManager: any StorageServiceManager) {

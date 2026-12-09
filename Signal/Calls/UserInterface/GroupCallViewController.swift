@@ -218,7 +218,7 @@ final class GroupCallViewController: CallViewController {
 
     private var membersAtJoin: Set<SignalServiceAddress>?
 
-    private static let keyValueStore = NewKeyValueStore(collection: "GroupCallViewController")
+    private static let keyValueStore = KeyValueStore(collection: "GroupCallViewController")
     private static let didUserSwipeToSpeakerViewKey = "didUserSwipeToSpeakerView"
     private static let didUserSwipeToScreenShareKey = "didUserSwipeToScreenShare"
 

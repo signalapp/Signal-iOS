@@ -72,7 +72,7 @@ final class BackupSubscriptionRedemptionContext: Codable {
         static let context = "context"
     }
 
-    private static let kvStore = NewKeyValueStore(collection: "BackupSubscriptionRedemptionContext")
+    private static let kvStore = KeyValueStore(collection: "BackupSubscriptionRedemptionContext")
 
     static func fetch(tx: DBReadTransaction) -> BackupSubscriptionRedemptionContext? {
         guard let jsonData = kvStore.fetchValue(Data.self, forKey: StoreKeys.context, tx: tx) else {

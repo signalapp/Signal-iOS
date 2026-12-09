@@ -16,10 +16,10 @@ public class SafetyTipsManager {
         static let smsCodeRequestedTimestampMs: String = "smsCodeRequestedTimestampMsKey"
     }
 
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
 
     public init() {
-        self.kvStore = NewKeyValueStore(collection: "SafetyTips")
+        self.kvStore = KeyValueStore(collection: "SafetyTips")
     }
 
     public func setLastVerificationCodeRequestedTimestampMs(

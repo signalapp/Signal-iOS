@@ -9,7 +9,7 @@ import SignalServiceKit
 
 final class FullTextSearchOptimizer {
     private let db: any DB
-    private let keyValueStore: NewKeyValueStore
+    private let keyValueStore: KeyValueStore
     private let preconditions: Preconditions
 
     private enum Constants {
@@ -25,7 +25,7 @@ final class FullTextSearchOptimizer {
 
     init(appContext: AppContext, db: any DB) {
         self.db = db
-        self.keyValueStore = NewKeyValueStore(collection: "FullTextSearchOptimizer")
+        self.keyValueStore = KeyValueStore(collection: "FullTextSearchOptimizer")
         self.preconditions = Preconditions([AppActivePrecondition(appContext: appContext)])
     }
 

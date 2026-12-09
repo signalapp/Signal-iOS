@@ -15,7 +15,7 @@ class ZkParamsMigratorTest: XCTestCase {
     }
 
     private var authCredentialStore: AuthCredentialStore!
-    private var migrationStore: NewKeyValueStore!
+    private var migrationStore: KeyValueStore!
     private var mockDb: InMemoryDB!
     private var versionedProfilesRef: MockVersionedProfiles!
     private var zkParamsMigrator: ZkParamsMigrator!
@@ -24,7 +24,7 @@ class ZkParamsMigratorTest: XCTestCase {
         super.setUp()
 
         authCredentialStore = AuthCredentialStore()
-        migrationStore = NewKeyValueStore(collection: "GroupsV2Impl.serviceStore")
+        migrationStore = KeyValueStore(collection: "GroupsV2Impl.serviceStore")
         mockDb = InMemoryDB()
         versionedProfilesRef = MockVersionedProfiles()
         zkParamsMigrator = ZkParamsMigrator(
@@ -36,7 +36,7 @@ class ZkParamsMigratorTest: XCTestCase {
             versionedProfiles: versionedProfilesRef,
         )
 
-        let groupAuthCredentialStore = NewKeyValueStore(collection: "GroupsV2Impl.authCredentialStoreStore")
+        let groupAuthCredentialStore = KeyValueStore(collection: "GroupsV2Impl.authCredentialStoreStore")
         mockDb.write { tx in
             groupAuthCredentialStore.writeValue(Data(), forKey: "0", tx: tx)
         }

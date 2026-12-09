@@ -44,7 +44,7 @@ public class TypingIndicatorsImpl: NSObject, TypingIndicators {
 
     private let _areTypingIndicatorsEnabled = AtomicBool(false, lock: .sharedGlobal)
 
-    private let keyValueStore = NewKeyValueStore(collection: "TypingIndicators")
+    private let keyValueStore = KeyValueStore(collection: "TypingIndicators")
 
     public func warmCaches() {
         let enabled = SSKEnvironment.shared.databaseStorageRef.read { transaction in

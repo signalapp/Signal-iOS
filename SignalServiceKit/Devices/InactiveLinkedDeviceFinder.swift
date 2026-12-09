@@ -50,7 +50,7 @@ class InactiveLinkedDeviceFinderImpl: InactiveLinkedDeviceFinder {
     private let dateProvider: DateProvider
     private let db: any DB
     private let deviceStore: OWSDeviceStore
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
     private let remoteConfigProvider: any RemoteConfigProvider
     private let tsAccountManager: TSAccountManager
 
@@ -72,7 +72,7 @@ class InactiveLinkedDeviceFinderImpl: InactiveLinkedDeviceFinder {
         self.dateProvider = dateProvider
         self.db = db
         self.deviceStore = deviceStore
-        self.kvStore = NewKeyValueStore(collection: "InactiveLinkedDeviceFinderImpl")
+        self.kvStore = KeyValueStore(collection: "InactiveLinkedDeviceFinderImpl")
         self.remoteConfigProvider = remoteConfigProvider
         self.tsAccountManager = tsAccountManager
     }

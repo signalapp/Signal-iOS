@@ -6,9 +6,9 @@
 import Foundation
 
 public class ThreadReplyInfoStore {
-    private let keyValueStore: NewKeyValueStore
+    private let keyValueStore: KeyValueStore
     init() {
-        self.keyValueStore = NewKeyValueStore(collection: "TSThreadReplyInfo")
+        self.keyValueStore = KeyValueStore(collection: "TSThreadReplyInfo")
     }
 
     public func fetch(for threadUniqueId: String, tx: DBReadTransaction) -> ThreadReplyInfo? {

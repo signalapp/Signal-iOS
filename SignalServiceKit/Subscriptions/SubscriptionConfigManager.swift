@@ -93,7 +93,7 @@ public class SubscriptionConfigManager {
 
     private let dateProvider: DateProvider
     private let db: DB
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
     private let serviceProvider: any ServiceProvider
     private let taskQueue: ConcurrentTaskQueue = ConcurrentTaskQueue(concurrentLimit: 1)
 
@@ -104,7 +104,7 @@ public class SubscriptionConfigManager {
     ) {
         self.dateProvider = dateProvider
         self.db = db
-        self.kvStore = NewKeyValueStore(collection: "SubscriptionConfiguration")
+        self.kvStore = KeyValueStore(collection: "SubscriptionConfiguration")
         self.serviceProvider = serviceProvider
     }
 

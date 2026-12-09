@@ -167,9 +167,9 @@ public class EarlyMessageManager {
     private static let maxEarlyEnvelopeSize: Int = 1024
     private static let maxQueuedPerMessage: Int = 128
 
-    private let pendingEnvelopeStore = NewKeyValueStore(collection: "EarlyEnvelopesStore")
-    private let pendingReceiptStore = NewKeyValueStore(collection: "EarlyReceiptsStore")
-    private let metadataStore = NewKeyValueStore(collection: "EarlyMessageManager.metadata")
+    private let pendingEnvelopeStore = KeyValueStore(collection: "EarlyEnvelopesStore")
+    private let pendingReceiptStore = KeyValueStore(collection: "EarlyReceiptsStore")
+    private let metadataStore = KeyValueStore(collection: "EarlyMessageManager.metadata")
 
     public init(appReadiness: AppReadiness) {
 

@@ -46,8 +46,8 @@ public class PaymentsHelperImpl: PaymentsHelperSwift, PaymentsHelper {
     // MARK: - PaymentsState
 
     // NOTE: This k-v store is shared by PaymentsHelperImpl and PaymentsImpl.
-    fileprivate static let keyValueStore = NewKeyValueStore(collection: "Payments")
-    public var keyValueStore: NewKeyValueStore { Self.keyValueStore }
+    fileprivate static let keyValueStore = KeyValueStore(collection: "Payments")
+    public var keyValueStore: KeyValueStore { Self.keyValueStore }
 
     private static let arePaymentsEnabledKey = "isPaymentEnabled"
     private static let paymentsEntropyKey = "paymentsEntropy"

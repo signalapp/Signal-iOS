@@ -12,7 +12,7 @@ public final class AppExpiry {
 
     public static let appExpiredStatusCode: UInt = 499
 
-    private let keyValueStore: NewKeyValueStore
+    private let keyValueStore: KeyValueStore
 
     private let appVersion: AppVersionNumber4
     private let buildDate: Date
@@ -63,7 +63,7 @@ public final class AppExpiry {
         appVersion: AppVersionNumber4,
         buildDate: Date,
     ) {
-        self.keyValueStore = NewKeyValueStore(collection: Self.keyValueCollection)
+        self.keyValueStore = KeyValueStore(collection: Self.keyValueCollection)
         self.appVersion = appVersion
         self.buildDate = buildDate
 

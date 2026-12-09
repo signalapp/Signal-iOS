@@ -6,8 +6,8 @@
 public import SignalServiceKit
 
 public enum EmojiSearchIndex {
-    private static let emojiSearchIndexKVS = NewKeyValueStore(collection: "EmojiSearchIndexKeyValueStore")
-    private static let emojiSearchIndexMetadataStore = NewKeyValueStore(collection: "EmojiSearchIndexMetadata")
+    private static let emojiSearchIndexKVS = KeyValueStore(collection: "EmojiSearchIndexKeyValueStore")
+    private static let emojiSearchIndexMetadataStore = KeyValueStore(collection: "EmojiSearchIndexMetadata")
     private static let emojiSearchIndexVersionKey = "emojiSearchIndexVersionKey"
     private static let emojiSearchIndexAvailableLocalizationsKey = "emojiSearchIndexAvailableLocalizationsKey"
 

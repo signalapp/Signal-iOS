@@ -24,7 +24,7 @@ struct OldSenderKeyStore {
 
     // MARK: - Storage
 
-    private let keyMetadataStore = NewKeyValueStore(collection: "SenderKeyStore_KeyMetadata")
+    private let keyMetadataStore = KeyValueStore(collection: "SenderKeyStore_KeyMetadata")
 
     func loadSenderKey(
         forSenderAci senderAci: Aci,

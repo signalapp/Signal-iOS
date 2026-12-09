@@ -13,7 +13,7 @@ public struct CallServiceSettingsStore {
         static let highDataPreferenceKey = "HighBandwidthPreferenceKey"
     }
 
-    private let keyValueStore = NewKeyValueStore(collection: "CallService")
+    private let keyValueStore = KeyValueStore(collection: "CallService")
 
     public init() {}
 

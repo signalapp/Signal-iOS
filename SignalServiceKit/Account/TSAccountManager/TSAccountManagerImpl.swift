@@ -12,7 +12,7 @@ public class TSAccountManagerImpl: TSAccountManager {
     private let dateProvider: DateProvider
     private let db: any DB
 
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
 
     private let accountStateLock = UnfairLock()
     private var cachedAccountState: AccountState?
@@ -27,7 +27,7 @@ public class TSAccountManagerImpl: TSAccountManager {
         self.dateProvider = dateProvider
         self.db = db
 
-        let kvStore = NewKeyValueStore(
+        let kvStore = KeyValueStore(
             collection: "TSStorageUserAccountCollection",
         )
         self.kvStore = kvStore
@@ -440,7 +440,7 @@ extension TSAccountManagerImpl {
         }
 
         init(
-            kvStore: NewKeyValueStore,
+            kvStore: KeyValueStore,
             tx: DBReadTransaction,
         ) {
             // WARNING: AccountState is loaded before data migrations have run (as well as after).
@@ -517,7 +517,7 @@ extension TSAccountManagerImpl {
         }
 
         private static func loadLocalIdentifiers(
-            kvStore: NewKeyValueStore,
+            kvStore: KeyValueStore,
             tx: DBReadTransaction,
         ) -> (aci: Aci?, phoneNumber: String?, pni: Pni?, authCredentialSalt: AuthCredentialSalt?) {
             let localNumber = kvStore.fetchValue(String.self, forKey: Keys.localPhoneNumber, tx: tx)
@@ -535,7 +535,7 @@ extension TSAccountManagerImpl {
             authCredentialSalt: AuthCredentialSalt?,
             isPrimaryDevice: Bool?,
             isTransferInProgress: Bool,
-            kvStore: NewKeyValueStore,
+            kvStore: KeyValueStore,
             tx: DBReadTransaction,
         ) -> TSRegistrationState {
             // Go in semi-reverse order; with higher priority stuff going first.

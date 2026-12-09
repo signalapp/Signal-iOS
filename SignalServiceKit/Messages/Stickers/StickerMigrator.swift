@@ -12,7 +12,7 @@ public struct StickerMigrator {
     private let stickerManager: () -> StickerManager
     private let db: DB
     private let logger = PrefixedLogger(prefix: "StickerMigrator")
-    private let kvStore = NewKeyValueStore(collection: "StickerMigrator")
+    private let kvStore = KeyValueStore(collection: "StickerMigrator")
 
     private enum StoreKeys {
         static let lastSeenRowId: String = "lastSeenRowId"

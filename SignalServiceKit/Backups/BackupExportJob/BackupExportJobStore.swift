@@ -9,10 +9,10 @@ public struct BackupExportJobStore {
         static let resumptionPoint = "resumptionPoint"
     }
 
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
 
     public init() {
-        self.kvStore = NewKeyValueStore(collection: "BackupExportJobStore")
+        self.kvStore = KeyValueStore(collection: "BackupExportJobStore")
     }
 
     // MARK: -

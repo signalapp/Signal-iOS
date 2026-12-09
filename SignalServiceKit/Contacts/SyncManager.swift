@@ -55,7 +55,7 @@ public protocol SyncManager {
 // MARK: -
 
 public class SyncManagerImpl: SyncManager {
-    private static let keyValueStore = NewKeyValueStore(collection: "kTSStorageManagerOWSSyncManagerCollection")
+    private static let keyValueStore = KeyValueStore(collection: "kTSStorageManagerOWSSyncManagerCollection")
 
     private let contactSyncQueue = ConcurrentTaskQueue(concurrentLimit: 1)
 

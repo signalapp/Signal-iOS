@@ -43,7 +43,7 @@ extension EmojiWithSkinTones {
 }
 
 extension Emoji {
-    private static let keyValueStore = NewKeyValueStore(collection: "Emoji+PreferredSkinTonePermutation")
+    private static let keyValueStore = KeyValueStore(collection: "Emoji+PreferredSkinTonePermutation")
 
     public static func allSendableEmojiByCategoryWithPreferredSkinTones(transaction: DBReadTransaction) -> [Category: [EmojiWithSkinTones]] {
         return Category.allCases.reduce(into: [Category: [EmojiWithSkinTones]]()) { result, category in

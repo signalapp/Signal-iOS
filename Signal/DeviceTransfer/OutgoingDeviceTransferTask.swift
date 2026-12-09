@@ -255,7 +255,7 @@ class OutgoingDeviceTransferTask {
                     // file. The receiver requires a non-empty file. We can't send garbage
                     // (because that would corrupt the database), so mutate the database, force
                     // it to be written to the WAL file, and then send that result to our peer.
-                    let store = NewKeyValueStore(collection: "DeviceTransferWAL")
+                    let store = KeyValueStore(collection: "DeviceTransferWAL")
                     store.writeValue(Randomness.generateRandomBytes(32), forKey: "MustBeNonEmpty", tx: tx)
                     store.removeValue(forKey: "MustBeNonEmpty", tx: tx)
                     sqlite3_db_cacheflush(tx.database.sqliteConnection!)

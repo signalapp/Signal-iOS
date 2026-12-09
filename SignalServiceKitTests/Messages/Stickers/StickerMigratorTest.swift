@@ -16,7 +16,7 @@ final class StickerMigratorTest {
 
     private let db = InMemoryDB()
     private let migrator: StickerMigrator
-    private let mockKVStore = NewKeyValueStore(collection: "StickerMigrator")
+    private let mockKVStore = KeyValueStore(collection: "StickerMigrator")
     private let stickerManager: StickerManager
     private let tempDirPath: String
 

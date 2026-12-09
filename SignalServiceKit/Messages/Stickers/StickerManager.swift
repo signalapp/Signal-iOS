@@ -67,8 +67,8 @@ public class StickerManager {
 
     // MARK: - Properties
 
-    private let store = NewKeyValueStore(collection: "recentStickers")
-    private let emojiMapStore = NewKeyValueStore(collection: "emojiMap")
+    private let store = KeyValueStore(collection: "recentStickers")
+    private let emojiMapStore = KeyValueStore(collection: "emojiMap")
 
     public enum InstallMode: Int {
         case doNotInstall
@@ -2141,7 +2141,7 @@ public class StickerManager {
 // These methods are used to maintain a "string set":
 // A set (no duplicates) of strings stored as a list.
 // As a bonus, the set is stored in order of descending recency.
-private extension NewKeyValueStore {
+private extension KeyValueStore {
     func prependToOrderedUniqueArray(
         key: String,
         value: String,

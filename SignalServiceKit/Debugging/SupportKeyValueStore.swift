@@ -10,10 +10,10 @@ public class SupportKeyValueStore {
         static let lastChallengeDateKey: String = "lastChallengeDateKey"
     }
 
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
 
     public init() {
-        self.kvStore = NewKeyValueStore(collection: "ComposeSupportEmailOperation")
+        self.kvStore = KeyValueStore(collection: "ComposeSupportEmailOperation")
     }
 
     public func setLastChallengeDate(

@@ -754,7 +754,7 @@ public class AvatarBuilder {
         ),
     )
 
-    private static let contactCacheKeys = NewKeyValueStore(collection: "AvatarBuilder.contactCacheKeys")
+    private static let contactCacheKeys = KeyValueStore(collection: "AvatarBuilder.contactCacheKeys")
 
     private func avatarImage(forAvatarContent avatarContent: AvatarContent, transaction: DBReadTransaction?) -> UIImage? {
         let cacheKey = avatarContent.cacheKey

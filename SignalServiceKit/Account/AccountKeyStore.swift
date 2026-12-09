@@ -16,18 +16,18 @@ public class AccountKeyStore {
         static let mediaRootBackupKeyLength: UInt = 32 /* bytes */
     }
 
-    private let aepKvStore: NewKeyValueStore
-    private let mrbkKvStore: NewKeyValueStore
-    private let syncStore: NewKeyValueStore
+    private let aepKvStore: KeyValueStore
+    private let mrbkKvStore: KeyValueStore
+    private let syncStore: KeyValueStore
 
     private let backupSettingsStore: BackupSettingsStore
 
     public init(
         backupSettingsStore: BackupSettingsStore,
     ) {
-        self.mrbkKvStore = NewKeyValueStore(collection: "MediaRootBackupKey")
-        self.aepKvStore = NewKeyValueStore(collection: "AccountEntropyPool")
-        self.syncStore = NewKeyValueStore(collection: "AccountKey.Sync")
+        self.mrbkKvStore = KeyValueStore(collection: "MediaRootBackupKey")
+        self.aepKvStore = KeyValueStore(collection: "AccountEntropyPool")
+        self.syncStore = KeyValueStore(collection: "AccountKey.Sync")
         self.backupSettingsStore = backupSettingsStore
     }
 

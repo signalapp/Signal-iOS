@@ -124,10 +124,10 @@ public struct PendingIDEALDonationStore {
         static let unclaimedRecurringDonationKey = "UnclaimedRecurringDonationKey"
     }
 
-    private let keyStore: NewKeyValueStore
+    private let keyStore: KeyValueStore
 
     init() {
-        keyStore = NewKeyValueStore(collection: "PendingExternalDonationStore")
+        keyStore = KeyValueStore(collection: "PendingExternalDonationStore")
     }
 
     // MARK: - One-time

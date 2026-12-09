@@ -955,10 +955,10 @@ final class BackupSubscriptionManagerImpl: BackupSubscriptionManager {
             static let lastRedemptionNecessaryCheck = "lastRedemptionNecessaryCheck"
         }
 
-        private let kvStore: NewKeyValueStore
+        private let kvStore: KeyValueStore
 
         init() {
-            self.kvStore = NewKeyValueStore(collection: "BackupSubscriptionManager")
+            self.kvStore = KeyValueStore(collection: "BackupSubscriptionManager")
         }
 
         // MARK: -

@@ -10,10 +10,10 @@ public struct LocalFileBackupAttachmentMetadataStore {
         static let lastEnumeratedAttachmentId = "lastEnumeratedAttachmentId"
     }
 
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
 
     public init() {
-        self.kvStore = NewKeyValueStore(collection: "BackupLocalFileAttachmentMetadata")
+        self.kvStore = KeyValueStore(collection: "BackupLocalFileAttachmentMetadata")
     }
 
     // MARK: -

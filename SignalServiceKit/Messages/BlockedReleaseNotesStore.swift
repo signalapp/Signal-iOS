@@ -7,7 +7,7 @@ import Foundation
 import GRDB
 
 struct BlockedReleaseNotesStore {
-    private let kvStore: NewKeyValueStore = NewKeyValueStore(collection: "BlockedReleaseNotes")
+    private let kvStore: KeyValueStore = KeyValueStore(collection: "BlockedReleaseNotes")
     private let isBlockedKey = "isBlocked"
 
     func isBlocked(tx: DBReadTransaction) -> Bool {

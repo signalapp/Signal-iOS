@@ -104,7 +104,7 @@ class BackupListMediaManagerImpl: BackupListMediaManager {
     private let backupSettingsStore: BackupSettingsStore
     private let dateProvider: DateProvider
     private let db: any DB
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
     private let localFileBackupAttachmentMetadataStore: LocalFileBackupAttachmentMetadataStore
     private let logger: PrefixedLogger
     private let notificationPresenter: NotificationPresenter
@@ -152,7 +152,7 @@ class BackupListMediaManagerImpl: BackupListMediaManager {
         self.backupSettingsStore = backupSettingsStore
         self.dateProvider = dateProvider
         self.db = db
-        self.kvStore = NewKeyValueStore(collection: "ListBackupMediaManager")
+        self.kvStore = KeyValueStore(collection: "ListBackupMediaManager")
         self.localFileBackupAttachmentMetadataStore = localFileBackupAttachmentMetadataStore
         self.logger = PrefixedLogger(prefix: "[Backups]")
         self.notificationPresenter = notificationPresenter

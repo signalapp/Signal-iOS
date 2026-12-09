@@ -15,7 +15,7 @@ class LocalFileBackupBGProcessingTaskRunner: BGProcessingTaskRunner {
     private let dateProvider: DateProvider
     private let db: DB
     private let exportJobRunner: () -> LocalFileBackupExportJobRunner
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
     private let tsAccountManager: () -> TSAccountManager
 
     init(
@@ -31,7 +31,7 @@ class LocalFileBackupBGProcessingTaskRunner: BGProcessingTaskRunner {
         self.dateProvider = dateProvider
         self.db = db
         self.exportJobRunner = exportJobRunner
-        self.kvStore = NewKeyValueStore(collection: "LocalFileBackupBGProcessingTaskRunner")
+        self.kvStore = KeyValueStore(collection: "LocalFileBackupBGProcessingTaskRunner")
         self.tsAccountManager = tsAccountManager
     }
 

@@ -17,7 +17,7 @@ public class RegistrationIdMismatchManagerImpl: RegistrationIdMismatchManager {
     }
 
     private let db: DB
-    private let kvStore = NewKeyValueStore(collection: "RegistrationIdMismatchManagerImpl")
+    private let kvStore = KeyValueStore(collection: "RegistrationIdMismatchManagerImpl")
     private let tsAccountManager: TSAccountManager
     private let udManager: OWSUDManager
     public init(db: DB, tsAccountManager: TSAccountManager, udManager: OWSUDManager) {

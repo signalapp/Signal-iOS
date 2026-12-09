@@ -70,7 +70,7 @@ class ScreenshotBlockingManager {
     private let dateProvider: DateProvider
     private let db: any DB
     private let disabledTemporarilyInterval: TimeInterval
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
     private let remoteConfigProvider: any RemoteConfigProvider
     private let windowManager: WindowManager
 
@@ -88,7 +88,7 @@ class ScreenshotBlockingManager {
         self.dateProvider = dateProvider
         self.db = db
         self.disabledTemporarilyInterval = disabledTemporarilyInterval
-        self.kvStore = NewKeyValueStore(collection: "ScreenshotBlockingManager")
+        self.kvStore = KeyValueStore(collection: "ScreenshotBlockingManager")
         self.remoteConfigProvider = remoteConfigProvider
         self.windowManager = windowManager
     }

@@ -27,9 +27,9 @@ struct SVRAuthCredentialCloudStore: SVRAuthCredentialStore {
 }
 
 struct SVRAuthCredentialLocalStore: SVRAuthCredentialStore {
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
 
-    init(kvStore: NewKeyValueStore) {
+    init(kvStore: KeyValueStore) {
         self.kvStore = kvStore
     }
 

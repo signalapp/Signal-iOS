@@ -17,7 +17,7 @@ public class AdminDeleteManager {
 
     private let recipientStore: RecipientStore
     private let tsAccountManager: TSAccountManager
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
     private let storageServiceManager: StorageServiceManager
 
     private static let kvStoreAdminDeleteEducationReadKey = "adminDeleteEducationRead"
@@ -31,7 +31,7 @@ public class AdminDeleteManager {
     ) {
         self.recipientStore = recipientStore
         self.tsAccountManager = tsAccountManager
-        self.kvStore = NewKeyValueStore(collection: "AdminDeleteManager")
+        self.kvStore = KeyValueStore(collection: "AdminDeleteManager")
         self.storageServiceManager = storageServiceManager
     }
 

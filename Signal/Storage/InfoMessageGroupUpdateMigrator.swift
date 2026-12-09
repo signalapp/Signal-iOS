@@ -15,7 +15,7 @@ struct InfoMessageGroupUpdateMigrator {
     }
 
     private let db: DB
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
     private let logger: PrefixedLogger
     private let modelReadCaches: () -> ModelReadCaches
     private let tsAccountManager: () -> TSAccountManager
@@ -26,7 +26,7 @@ struct InfoMessageGroupUpdateMigrator {
         tsAccountManager: @escaping () -> TSAccountManager,
     ) {
         self.db = db
-        self.kvStore = NewKeyValueStore(collection: "GroupUpdateInfoMessageMigrator")
+        self.kvStore = KeyValueStore(collection: "GroupUpdateInfoMessageMigrator")
         self.logger = PrefixedLogger(prefix: "GroupUpdateInfoMessageMigrator")
         self.modelReadCaches = modelReadCaches
         self.tsAccountManager = tsAccountManager

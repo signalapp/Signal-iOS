@@ -11,7 +11,7 @@ public class AccountAttributesUpdaterImpl: AccountAttributesUpdater {
     private let cronStore: CronStore
     private let dateProvider: DateProvider
     private let db: any DB
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
     private let networkManager: NetworkManager
     private let profileManager: ProfileManager
     private let syncManager: SyncManager
@@ -42,7 +42,7 @@ public class AccountAttributesUpdaterImpl: AccountAttributesUpdater {
         self.cronStore = CronStore(uniqueKey: .updateAttributes)
         self.dateProvider = dateProvider
         self.db = db
-        self.kvStore = NewKeyValueStore(collection: "AccountAttributesUpdater")
+        self.kvStore = KeyValueStore(collection: "AccountAttributesUpdater")
         self.networkManager = networkManager
         self.profileManager = profileManager
         self.syncManager = syncManager

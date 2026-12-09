@@ -10,7 +10,7 @@ struct ChatListFilterStore {
         static let inboxFilterKey = "inboxFilter"
     }
 
-    private let store = NewKeyValueStore(collection: "ChatListFilterStore")
+    private let store = KeyValueStore(collection: "ChatListFilterStore")
 
     func inboxFilter(transaction: DBReadTransaction) -> InboxFilter? {
         let rawValue = store.fetchValue(Int64.self, forKey: Constants.inboxFilterKey, tx: transaction) ?? 0

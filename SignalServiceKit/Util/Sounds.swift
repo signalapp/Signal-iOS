@@ -290,7 +290,7 @@ public class Sounds {
 
     /// Stores per-thread notification sound ids, keyed by thread unique id. The
     /// global notification sound lives in `NotificationPreferencesManager`.
-    private static let keyValueStore = NewKeyValueStore(collection: "kOWSSoundsStorageNotificationCollection")
+    private static let keyValueStore = KeyValueStore(collection: "kOWSSoundsStorageNotificationCollection")
 
     private init() { }
 

@@ -11,7 +11,7 @@ struct KeyValueStoreRenamerTest {
     @Test
     func testRenamer() throws {
         let db = InMemoryDB()
-        let oldCollection = NewKeyValueStore(collection: "A")
+        let oldCollection = KeyValueStore(collection: "A")
         db.write { tx in
             oldCollection.writeValue("World", forKey: "Hello", tx: tx)
         }
@@ -19,7 +19,7 @@ struct KeyValueStoreRenamerTest {
             let renamer = KeyValueStoreRenamer(oldCollection: "A", newCollection: "B")
             try renamer.renameKey("Hello", toKey: "Hi", tx: tx)
         }
-        let newCollection = NewKeyValueStore(collection: "B")
+        let newCollection = KeyValueStore(collection: "B")
         let newValue = db.read { tx in newCollection.fetchValue(String.self, forKey: "Hi", tx: tx) }
         #expect(newValue == "World")
     }

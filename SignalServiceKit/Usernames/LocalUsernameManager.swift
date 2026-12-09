@@ -159,10 +159,10 @@ class LocalUsernameManagerImpl: LocalUsernameManager {
             static let usernameLinkKey = "link"
         }
 
-        private let kvStore: NewKeyValueStore
+        private let kvStore: KeyValueStore
 
         init() {
-            kvStore = NewKeyValueStore(collection: "LocalUsernameCorruption")
+            kvStore = KeyValueStore(collection: "LocalUsernameCorruption")
         }
 
         func isUsernameCorrupted(tx: DBReadTransaction) -> Bool {
@@ -190,10 +190,10 @@ class LocalUsernameManagerImpl: LocalUsernameManager {
             static let usernameLinkQRCodeColorKey = "linkColor"
         }
 
-        private let kvStore: NewKeyValueStore
+        private let kvStore: KeyValueStore
 
         init() {
-            self.kvStore = NewKeyValueStore(collection: "LocalUsername")
+            self.kvStore = KeyValueStore(collection: "LocalUsername")
         }
 
         func username(tx: DBReadTransaction) -> String? {

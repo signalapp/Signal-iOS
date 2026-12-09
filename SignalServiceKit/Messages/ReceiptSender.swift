@@ -50,9 +50,9 @@ class MessageReceiptSet: NSObject, Codable {
 public class ReceiptSender: NSObject {
     private let recipientStore: RecipientStore
 
-    private let deliveryReceiptStore: NewKeyValueStore
-    private let readReceiptStore: NewKeyValueStore
-    private let viewedReceiptStore: NewKeyValueStore
+    private let deliveryReceiptStore: KeyValueStore
+    private let readReceiptStore: KeyValueStore
+    private let viewedReceiptStore: KeyValueStore
 
     private var observers = [NSObjectProtocol]()
     private let pendingTasks = PendingTasks()
@@ -60,9 +60,9 @@ public class ReceiptSender: NSObject {
 
     public init(appReadiness: AppReadiness, recipientStore: RecipientStore) {
         self.recipientStore = recipientStore
-        self.deliveryReceiptStore = NewKeyValueStore(collection: "kOutgoingDeliveryReceiptManagerCollection")
-        self.readReceiptStore = NewKeyValueStore(collection: "kOutgoingReadReceiptManagerCollection")
-        self.viewedReceiptStore = NewKeyValueStore(collection: "kOutgoingViewedReceiptManagerCollection")
+        self.deliveryReceiptStore = KeyValueStore(collection: "kOutgoingDeliveryReceiptManagerCollection")
+        self.readReceiptStore = KeyValueStore(collection: "kOutgoingReadReceiptManagerCollection")
+        self.viewedReceiptStore = KeyValueStore(collection: "kOutgoingViewedReceiptManagerCollection")
 
         self.sendingState = AtomicValue(SendingState(), lock: .init())
 
@@ -432,7 +432,7 @@ public class ReceiptSender: NSObject {
         }
     }
 
-    private func keyValueStore(for receiptType: ReceiptType) -> NewKeyValueStore {
+    private func keyValueStore(for receiptType: ReceiptType) -> KeyValueStore {
         switch receiptType {
         case .delivery: return deliveryReceiptStore
         case .read: return readReceiptStore

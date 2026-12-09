@@ -278,7 +278,7 @@ extension SpamChallengeResolver {
 
 extension SpamChallengeResolver {
     private static let outstandingChallengesKey = "OutstandingChallengesArray"
-    private static let keyValueStore = NewKeyValueStore(collection: "SpamChallengeResolver")
+    private static let keyValueStore = KeyValueStore(collection: "SpamChallengeResolver")
     private var outstandingChallengesKey: String { Self.outstandingChallengesKey }
 
     private func loadChallengesFromDatabase() {

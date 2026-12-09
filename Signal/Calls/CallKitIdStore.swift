@@ -10,10 +10,10 @@ import SignalServiceKit
 import SignalUI
 
 class CallKitIdStore {
-    private static let phoneNumberStore = NewKeyValueStore(collection: "TSStorageManagerCallKitIdToPhoneNumberCollection")
-    private static let serviceIdStore = NewKeyValueStore(collection: "TSStorageManagerCallKitIdToUUIDCollection")
-    private static let groupIdStore = NewKeyValueStore(collection: "TSStorageManagerCallKitIdToGroupId")
-    private static let callLinkStore = NewKeyValueStore(collection: "CallKitIdToCallLink")
+    private static let phoneNumberStore = KeyValueStore(collection: "TSStorageManagerCallKitIdToPhoneNumberCollection")
+    private static let serviceIdStore = KeyValueStore(collection: "TSStorageManagerCallKitIdToUUIDCollection")
+    private static let groupIdStore = KeyValueStore(collection: "TSStorageManagerCallKitIdToGroupId")
+    private static let callLinkStore = KeyValueStore(collection: "CallKitIdToCallLink")
 
     static func setGroupId(_ groupId: GroupIdentifier, forCallKitId callKitId: String) {
         SSKEnvironment.shared.databaseStorageRef.write { tx in

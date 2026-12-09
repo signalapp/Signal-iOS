@@ -8,10 +8,10 @@ public class InactivePrimaryDeviceStore: NSObject {
         static let hasInactivePrimaryDeviceAlert: String = "hasInactivePrimaryDevice"
     }
 
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
 
     override public init() {
-        self.kvStore = NewKeyValueStore(collection: "InactivePrimaryDeviceStore")
+        self.kvStore = KeyValueStore(collection: "InactivePrimaryDeviceStore")
     }
 
     public func setValueForInactivePrimaryDeviceAlert(

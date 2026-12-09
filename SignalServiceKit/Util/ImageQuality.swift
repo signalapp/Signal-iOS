@@ -17,7 +17,7 @@ public enum ImageQuality {
     /// Always translates to ImageQualityLevel.three.
     case high
 
-    private static let keyValueStore = NewKeyValueStore(collection: "ImageQualityLevel")
+    private static let keyValueStore = KeyValueStore(collection: "ImageQualityLevel")
     private static let userSelectedHighQualityKey = "defaultQuality"
     private static let userSelectedHighQualityValue = 3 as Int64
 

@@ -11,18 +11,18 @@ import Foundation
 /// The keys in this store are thread unique ids _OR_ "defaultKey". The
 /// values are either `PaletteChatColor.rawValue` or `CustomChatColor.Key`.
 public class ChatColorSettingStore {
-    private let settingStore: NewKeyValueStore
+    private let settingStore: KeyValueStore
     /// The keys in this store are `CustomChatColor.Key`. The values are
     /// `CustomChatColor`s.
-    private let customColorsStore: NewKeyValueStore
+    private let customColorsStore: KeyValueStore
 
     private let wallpaperStore: WallpaperStore
 
     public init(
         wallpaperStore: WallpaperStore,
     ) {
-        self.settingStore = NewKeyValueStore(collection: "chatColorSettingStore")
-        self.customColorsStore = NewKeyValueStore(collection: "customColorsStore.3")
+        self.settingStore = KeyValueStore(collection: "chatColorSettingStore")
+        self.customColorsStore = KeyValueStore(collection: "customColorsStore.3")
         self.wallpaperStore = wallpaperStore
     }
 

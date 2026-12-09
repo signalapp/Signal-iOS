@@ -29,10 +29,10 @@ public final class LowDiskSpaceManager {
     }
 
     private static let logger: PrefixedLogger = PrefixedLogger(prefix: "[DiskSpace]")
-    private let kvStore: NewKeyValueStore
+    private let kvStore: KeyValueStore
 
     public init() {
-        self.kvStore = NewKeyValueStore(collection: "LowDiskSpaceWarningManager")
+        self.kvStore = KeyValueStore(collection: "LowDiskSpaceWarningManager")
     }
 
     /// - Returns
