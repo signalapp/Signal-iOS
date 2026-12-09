@@ -18,7 +18,7 @@ class CVQuotedMessageView: ManualStackViewWithLayer {
     static var originalMessageAndGroupNotFoundText: String {
         OWSLocalizedString(
             "QUOTED_REPLY_ORIGINAL_MESSAGE_AND_GROUP_NOT_FOUND",
-            comment: "Footer label below a quoted message in a private reply (a 1:1 reply to a message from a group), and toast shown when tapping it, when neither the original message nor its group is on this device.",
+            comment: "Footer label below a quoted message in a direct reply (a 1:1 reply to a message from a group), and toast shown when tapping it, when neither the original message nor its group is on this device.",
         )
     }
 
@@ -107,7 +107,7 @@ class CVQuotedMessageView: ManualStackViewWithLayer {
                 authorName = String.nonPluralLocalizedStringWithFormat(
                     OWSLocalizedString(
                         "QUOTED_REPLY_AUTHOR_AND_GROUP_FORMAT",
-                        comment: "Header of a quoted message in a private reply, a 1:1 reply to a message from a group. Embeds {{ %1$@ the quoted message's author name, or 'You' }} and {{ %2$@ the name of the group the quoted message is from }}.",
+                        comment: "Header of a quoted message in a direct reply, a 1:1 reply to a message from a group. Embeds {{ %1$@ the quoted message's author name, or 'You' }} and {{ %2$@ the name of the group the quoted message is from }}.",
                     ),
                     authorName,
                     groupName,

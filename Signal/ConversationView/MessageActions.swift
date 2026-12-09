@@ -52,7 +52,7 @@ enum MessageActionBuilder {
         }
 
         let title = OWSLocalizedString(
-            "CONTEXT_MENU_REPLY_PRIVATELY",
+            "CONTEXT_MENU_REPLY_DIRECTLY",
             comment: "Message menu action that opens a 1:1 chat with the author to reply to their group message.",
         )
         return MessageAction(

@@ -2768,7 +2768,7 @@
 "CONTEXT_MENU_REPLY" = "Reply";
 
 /* Message menu action that opens a 1:1 chat with the author to reply to their group message. */
-"CONTEXT_MENU_REPLY_PRIVATELY" = "Reply Privately";
+"CONTEXT_MENU_REPLY_DIRECTLY" = "Reply Directly";
 
 /* Context menu button title */
 "CONTEXT_MENU_SAVE_MEDIA" = "Save";
@@ -3489,6 +3489,9 @@
 
 /* Message informing the user to tap on the pair device button */
 "DEVICE_TRANSFER_TUTORIAL_TAP_PAIR_NEW_DEVICE_MESSAGE" = "Tap “Pair With New Device” below";
+
+/* Toast shown in a group chat when the author of a message does not support receiving direct replies. */
+"DIRECT_REPLY_RECIPIENT_UNSUPPORTED" = "This person is on a version of Signal that does not support direct replies";
 
 /* Label for a toast that confirms that local backups are disabled. */
 "DISABLE_LOCAL_FILE_BACKUPS_TOAST_CONFIRM" = "On-device backups are disabled. Turn backups on in Settings";
@@ -8008,9 +8011,6 @@
 /* Button that lets user mark another user's identity as verified. */
 "PRIVACY_VERIFY_BUTTON" = "Mark as Verified";
 
-/* Toast shown in a group chat when the author of a message does not support receiving private replies. */
-"PRIVATE_REPLY_RECIPIENT_UNSUPPORTED" = "This person is on a version of Signal that does not support private replies";
-
 /* Button to add a new viewer on the 'private story settings' view */
 "PRIVATE_STORY_SETTINGS_ADD_VIEWER_BUTTON" = "Add Viewers";
 
@@ -8185,7 +8185,7 @@
 /* Accessibility label stating the author of the message to which you are replying. Embeds: {{ the author of the message to which you are replying }} {{ original message }}. */
 "QUOTED_REPLY_ACCESSIBILITY_LABEL_FORMAT" = "Replying to %@. %@";
 
-/* Header of a quoted message in a private reply, a 1:1 reply to a message from a group. Embeds {{ %1$@ the quoted message's author name, or 'You' }} and {{ %2$@ the name of the group the quoted message is from }}. */
+/* Header of a quoted message in a direct reply, a 1:1 reply to a message from a group. Embeds {{ %1$@ the quoted message's author name, or 'You' }} and {{ %2$@ the name of the group the quoted message is from }}. */
 "QUOTED_REPLY_AUTHOR_AND_GROUP_FORMAT" = "%1$@ · %2$@";
 
 /* Indicates the author of a quoted message. Embeds {{the author's name or phone number}}. */
@@ -8194,7 +8194,7 @@
 /* Footer label that appears below quoted messages when the quoted content was not derived locally. When the local user doesn't have a copy of the message being quoted, e.g. if it had since been deleted, we instead show the content specified by the sender. */
 "QUOTED_REPLY_CONTENT_FROM_REMOTE_SOURCE" = "Original message not found.";
 
-/* Footer label below a quoted message in a private reply (a 1:1 reply to a message from a group), and toast shown when tapping it, when neither the original message nor its group is on this device. */
+/* Footer label below a quoted message in a direct reply (a 1:1 reply to a message from a group), and toast shown when tapping it, when neither the original message nor its group is on this device. */
 "QUOTED_REPLY_ORIGINAL_MESSAGE_AND_GROUP_NOT_FOUND" = "Original message and group not found.";
 
 /* Toast alert text shown when tapping on a quoted message which we cannot scroll to because the local copy of the message was since deleted. */
@@ -11593,7 +11593,7 @@
 /* Message shown in conversation view that offers to block an unknown user. */
 "UNKNOWN_CONTACT_BLOCK_OFFER" = "User not in your contacts. Would you like to block this user?";
 
-/* Title shown for a group when its name isn't known. Visible for blocked groups whose name isn't known, and in the header of a private reply quoting a message from a group that isn't on this device. */
+/* Title shown for a group when its name isn't known. Visible for blocked groups whose name isn't known, and in the header of a direct reply quoting a message from a group that isn't on this device. */
 "UNKNOWN_GROUP" = "Unknown Group";
 
 /* Info message recorded in conversation history when local user receives an unknown message from a linked device and needs to upgrade. */

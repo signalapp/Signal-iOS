@@ -216,8 +216,8 @@ extension ConversationViewController: MessageActionsDelegate {
             }
         case .unsupported:
             presentToastCVC(OWSLocalizedString(
-                "PRIVATE_REPLY_RECIPIENT_UNSUPPORTED",
-                comment: "Toast shown in a group chat when the author of a message does not support receiving private replies.",
+                "DIRECT_REPLY_RECIPIENT_UNSUPPORTED",
+                comment: "Toast shown in a group chat when the author of a message does not support receiving direct replies.",
             ))
         case .ready(let replyInfo, let author, let hasUnsavedEdit):
             let saveAndOpen = {

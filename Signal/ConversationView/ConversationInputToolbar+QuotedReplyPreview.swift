@@ -204,7 +204,7 @@ private class QuotedMessageSnippetView: UIView {
             label.text = String.nonPluralLocalizedStringWithFormat(
                 OWSLocalizedString(
                     "QUOTED_REPLY_AUTHOR_AND_GROUP_FORMAT",
-                    comment: "Header of a quoted message in a private reply, a 1:1 reply to a message from a group. Embeds {{ %1$@ the quoted message's author name, or 'You' }} and {{ %2$@ the name of the group the quoted message is from }}.",
+                    comment: "Header of a quoted message in a direct reply, a 1:1 reply to a message from a group. Embeds {{ %1$@ the quoted message's author name, or 'You' }} and {{ %2$@ the name of the group the quoted message is from }}.",
                 ),
                 authorName,
                 groupName ?? CommonStrings.unknownGroup,

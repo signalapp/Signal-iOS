@@ -292,7 +292,7 @@ public enum CommonStrings {
     public static var unknownGroup: String {
         OWSLocalizedString(
             "UNKNOWN_GROUP",
-            comment: "Title shown for a group when its name isn't known. Visible for blocked groups whose name isn't known, and in the header of a private reply quoting a message from a group that isn't on this device.",
+            comment: "Title shown for a group when its name isn't known. Visible for blocked groups whose name isn't known, and in the header of a direct reply quoting a message from a group that isn't on this device.",
         )
     }
 
