@@ -1612,14 +1612,14 @@
 /* Alert title when calling and permissions for microphone are missing */
 "CALL_AUDIO_PERMISSION_TITLE" = "Microphone Access Required";
 
-/* label for button shown when an incoming call rings */
-"CALL_CONTROLS_INCOMING_ANSWER" = "answer";
+/* Text for the big green \"Answer\" button on the incoming call screen. */
+"CALL_CONTROLS_INCOMING_ANSWER" = "Answer";
 
-/* Label for button shown when an incoming call rings. This particular label has room for two lines; you may insert a manual linebreak with '\n' as long as both lines are 15 characters or shorter (8 fullwidth characters or shorter), as in the English translation. */
-"CALL_CONTROLS_INCOMING_ANSWER_WITHOUT_VIDEO" = "answer\nwithout video";
+/* Text for the smaller \"Answer\" button on the incoming video call screen. */
+"CALL_CONTROLS_INCOMING_ANSWER_WITHOUT_VIDEO" = "Answer Without Video";
 
-/* label for button shown when an incoming call rings */
-"CALL_CONTROLS_INCOMING_DECLINE" = "decline";
+/* Text for the big red \"Decline\" button on the incoming call screen. */
+"CALL_CONTROLS_INCOMING_DECLINE" = "Decline";
 
 /* Title used to represent details about a call. */
 "CALL_DETAILS" = "Call Details";

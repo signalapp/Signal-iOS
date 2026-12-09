@@ -53,7 +53,7 @@ final class GroupCallViewController: CallViewController {
         groupCall: groupCall,
         callService: callService,
     )
-    private var incomingCallControls: IncomingCallControls?
+    private var incomingCallControlsView: IncomingCallControlsView?
     private lazy var callHeader = CallHeader(groupCall: groupCall, delegate: self)
     private lazy var notificationView = GroupCallNotificationView(groupCall: groupCall)
 
@@ -1067,7 +1067,9 @@ final class GroupCallViewController: CallViewController {
             groupThreadCall.groupCallRingState.isIncomingRing
         {
             dismissCallDrawerSheet(animated: false)
-            createIncomingCallControlsIfNeeded().isHidden = false
+
+            ensureIncomingCallControlsVisible()
+
             // These views aren't visible at this point, but we need them to be configured anyway.
             updateMemberViewFrames(viewSize: viewSize)
             updateScrollViewFrames(viewSize: viewSize)
@@ -1077,12 +1079,12 @@ final class GroupCallViewController: CallViewController {
             self.hasShownCallControls = true
         }
 
-        if let incomingCallControls, !incomingCallControls.isHidden {
+        if let incomingCallControlsView, !incomingCallControlsView.isHidden {
             // We were showing the incoming call controls, but now we don't want to.
             // To make sure all views transition properly, pretend we were showing the regular controls all along.
             presentCallDrawerSheet()
 
-            incomingCallControls.isHidden = true
+            incomingCallControlsView.isHidden = true
         }
 
         callControlDisplayStateDidChange(
@@ -1325,20 +1327,25 @@ final class GroupCallViewController: CallViewController {
 
     // MARK: - Ringing/Incoming Call Controls
 
-    private func createIncomingCallControlsIfNeeded() -> IncomingCallControls {
-        if let incomingCallControls {
-            return incomingCallControls
+    private func ensureIncomingCallControlsVisible() {
+        if let incomingCallControlsView {
+            incomingCallControlsView.isHidden = false
+            return
         }
-        let incomingCallControls = IncomingCallControls(
+
+        let callControlsView = IncomingCallControlsView(
             isVideoCall: true,
             didDeclineCall: { [unowned self] in self.dismissCall() },
             didAcceptCall: { [unowned self] hasVideo in self.acceptRingingIncomingCall(hasVideo: hasVideo) },
         )
-        self.view.addSubview(incomingCallControls)
-        incomingCallControls.autoPinWidthToSuperview()
-        incomingCallControls.autoPinEdge(toSuperviewEdge: .bottom)
-        self.incomingCallControls = incomingCallControls
-        return incomingCallControls
+        callControlsView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(callControlsView)
+        NSLayoutConstraint.activate([
+            callControlsView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            callControlsView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+            callControlsView.bottomAnchor.constraint(equalTo: view.layoutMarginsGuide.bottomAnchor, constant: -30),
+        ])
+        self.incomingCallControlsView = callControlsView
     }
 
     private func acceptRingingIncomingCall(hasVideo: Bool) {
