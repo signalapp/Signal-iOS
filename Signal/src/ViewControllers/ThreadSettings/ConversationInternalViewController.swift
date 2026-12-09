@@ -142,6 +142,31 @@ public class ConversationInternalViewController: OWSTableViewController2 {
         contents.add(infoSection)
 
         if let contactThread = thread as? TSContactThread {
+            let capabilitiesSection = OWSTableSection(title: "Capabilities")
+            let db = DependenciesBridge.shared.db
+            db.read { tx in
+                let recipientStore = RecipientStore()
+                let recipientCapabilityStore = RecipientCapabilityStore()
+                let recipient = recipientStore.fetchRecipient(
+                    address: contactThread.contactAddress,
+                    tx: tx,
+                )
+                for capability in RecipientCapability.allCases where capability.isStoredPerRecipient {
+                    let isEnabled = recipient.flatMap {
+                        recipientCapabilityStore.isEnabled(
+                            capability: capability,
+                            recipientRowId: $0.id,
+                            tx: tx,
+                        )
+                    }
+                    capabilitiesSection.add(.copyableItem(
+                        label: capability.rawValue,
+                        value: isEnabled.map { $0 ? "Yes" : "No" } ?? "Unknown",
+                    ))
+                }
+            }
+            contents.add(capabilitiesSection)
+
             let address = contactThread.contactAddress
             let actionSection = OWSTableSection()
             let section = actionSection

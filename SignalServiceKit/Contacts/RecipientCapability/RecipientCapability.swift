@@ -20,7 +20,7 @@ public enum RecipientCapability: String, CaseIterable {
     case replyPrivately
 
     /// Whether or not to persist this in the RecipientCapability table.
-    var isStoredPerRecipient: Bool {
+    public var isStoredPerRecipient: Bool {
         switch self {
         case .adminRemoveAndDelete, .replyPrivately: true
         case .dummy: false

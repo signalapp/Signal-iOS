@@ -155,6 +155,31 @@ class InternalSettingsViewController: OWSTableViewController2 {
         }
         contents.add(regSection)
 
+        let capabilitiesSection = OWSTableSection(title: "Capabilities")
+        let db = DependenciesBridge.shared.db
+        db.read { tx in
+            let recipientStore = RecipientStore()
+            let recipientCapabilityStore = RecipientCapabilityStore()
+            let localRecipient = recipientStore.fetchRecipient(
+                serviceId: localIdentifiers.aci,
+                transaction: tx,
+            )
+            for capability in RecipientCapability.allCases where capability.isStoredPerRecipient {
+                let isEnabled = localRecipient.flatMap {
+                    recipientCapabilityStore.isEnabled(
+                        capability: capability,
+                        recipientRowId: $0.id,
+                        tx: tx,
+                    )
+                }
+                capabilitiesSection.add(.copyableItem(
+                    label: capability.rawValue,
+                    value: isEnabled.map { $0 ? "Yes" : "No" } ?? "Unknown",
+                ))
+            }
+        }
+        contents.add(capabilitiesSection)
+
         let buildSection = OWSTableSection(title: "Build")
         buildSection.add(.copyableItem(label: "Environment", value: TSConstants.isUsingProductionService ? "Production" : "Staging"))
         buildSection.add(.copyableItem(label: "Variant", value: BuildFlags.buildVariantString))
