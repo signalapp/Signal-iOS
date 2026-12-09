@@ -360,19 +360,23 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
     }
 
     private func exportStateFromRegistrationMessage(_ message: RegistrationProvisioningMessage, tx: DBWriteTransaction) {
-        inMemoryState.accountEntropyPool = message.accountEntropyPool
-        inMemoryState.pinFromUser = message.pin
-        inMemoryState.pinFromDisk = message.pin
-        inMemoryState.askForPinDuringReregistration = false
-
         switch message.accountType {
         case .phoneNumberfull(let phoneNumberState):
+            inMemoryState.accountEntropyPool = message.accountEntropyPool
+            inMemoryState.pinFromUser = message.pin
+            inMemoryState.pinFromDisk = message.pin
+            inMemoryState.askForPinDuringReregistration = false
             updatePersistedState(tx) {
                 $0.e164 = phoneNumberState.phoneNumber
             }
             updateMasterKeyAndLocalState(masterKey: message.accountEntropyPool.getMasterKey(), tx: tx)
         case .phoneNumberless:
-            owsFail("#less not supported")
+            updatePersistedState(tx) {
+                setSignalLoginState(.reRegister(InMemorySignalLoginState.ReRegisterState(
+                    aci: message.aci,
+                    aep: message.accountEntropyPool,
+                )), alsoUpdating: &$0)
+            }
         }
     }
 
@@ -3819,7 +3823,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 if isReregisteringSignalLogin() {
                     return true
                 }
-                if case .manualRestore = persistedState.restoreMode {
+                if persistedState.restoreMode != nil {
                     return true
                 }
                 guard BuildFlags.phoneNumberlessRegistrationCanRestoreOrTransfer else {
@@ -3929,8 +3933,8 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 $0.accountIdentity = accountIdentity
                 $0.accountState = accountState
                 $0.liveAccountEntropyPool = aep
-                if case .manualRestore = $0.restoreMode {
-                    // Manual Restore sets restoreMethod before registering.
+                if $0.restoreMode != nil {
+                    // Quick/Manual Restore sets restoreMethod before registering.
                 } else if let restoreMethod {
                     setRestoreMethod(.backupRestore(restoreMethod), onPersistedState: &$0, inMemoryState: &inMemoryState)
                 }

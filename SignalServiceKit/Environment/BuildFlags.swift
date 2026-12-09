@@ -81,7 +81,7 @@ public enum BuildFlags {
     public static let phoneNumberlessCanLinkNewDevices = true
     public static let phoneNumberlessCanBeLinkedDevice = true
     public static let phoneNumberlessCanSendQuickRestoreMessage = true
-    public static let phoneNumberlessCanReceiveQuickRestoreMessage = build <= .dev
+    public static let phoneNumberlessCanReceiveQuickRestoreMessage = phoneNumberlessRegistrationCanUseExistingLogin
 
     /// If enabled, the "Register Without Number" button is shown, and users can
     /// enter the credentials for an existing Signal Login.
