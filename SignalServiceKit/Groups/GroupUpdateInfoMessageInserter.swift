@@ -273,8 +273,8 @@ class GroupUpdateInfoMessageInserterImpl: GroupUpdateInfoMessageInserter {
                 )
             }
         } else {
-            // Notify when the local user is added or invited to a group.
-            for groupJoinMessage in insertedMessages.compactMap({ item, message -> TSInfoMessage? in
+            // Notify when the local user is added, invited, or removed.
+            for membershipMessage in insertedMessages.compactMap({ item, message -> TSInfoMessage? in
                 switch item {
                 case
                     .localUserWasInvitedByLocalUser,
@@ -285,14 +285,17 @@ class GroupUpdateInfoMessageInserterImpl: GroupUpdateInfoMessageInserter {
                     .localUserAddedByUnknownUser,
                     .localUserInvitedAfterMigration,
                     .localUserJoined,
-                    .localUserJoinedViaInviteLink:
+                    .localUserJoinedViaInviteLink,
+                    .localUserRemoved,
+                    .localUserRemovedByUnknownUser,
+                    .localUserRemovedWithDataDeletion:
                     return message
                 default:
                     return nil
                 }
             }) {
                 notificationPresenter.notifyUser(
-                    forTSMessage: groupJoinMessage,
+                    forTSMessage: membershipMessage,
                     thread: groupThread,
                     wantsSound: true,
                     transaction: tx,
