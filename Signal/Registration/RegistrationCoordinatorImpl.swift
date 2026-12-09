@@ -3726,7 +3726,13 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 aep: aep,
                 hideBackButton: true,
                 confirmLogin: { [self] in
-                    exportSignalLoginState(accountIdentity: accountIdentity, accountState: accountState, aep: aep, restoreMethod: nil, reglock: false)
+                    exportSignalLoginState(
+                        accountIdentity: accountIdentity,
+                        accountState: accountState,
+                        aep: aep,
+                        restoreMethod: nil,
+                        reglock: false,
+                    )
                 },
                 passwordManager: { [self] in self.deps.passwordManager },
             )))
@@ -3804,12 +3810,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 guard BuildFlags.phoneNumberlessRegistrationCanRestoreOrTransfer else {
                     return true
                 }
-                switch state.restoreMethod {
-                case .none, .some(.deviceTransfer):
-                    return false
-                case .some(.backupRestore):
-                    return true
-                }
+                return state.restoreMethod != nil
             }()
             do {
                 let masterKey = state.aep.getMasterKey()
@@ -3832,7 +3833,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                         case .deviceTransfer:
                             setSignalLoginState(nil)
                             updateRestoreMethod(restoreMethod)
-                        case .backupRestore:
+                        case .backupRestore(let restoreMethod):
                             setSignalLoginState(state.asReRegisterState(restoreMethod: restoreMethod))
                         }
                     },
@@ -3904,7 +3905,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
         accountIdentity: AccountIdentity,
         accountState: AccountState,
         aep: SignalServiceKit.AccountEntropyPool,
-        restoreMethod: RegistrationTransferOrRestoreMethod?,
+        restoreMethod: RegistrationRestoreMethod?,
         reglock: Bool,
     ) {
         deps.db.write { tx in
@@ -3914,7 +3915,7 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 $0.accountState = accountState
                 $0.liveAccountEntropyPool = aep
                 if let restoreMethod {
-                    setRestoreMethod(restoreMethod, onPersistedState: &$0, inMemoryState: &inMemoryState)
+                    setRestoreMethod(.backupRestore(restoreMethod), onPersistedState: &$0, inMemoryState: &inMemoryState)
                 }
                 $0.e164WithKnownReglockEnabled = reglock ? E164(accountIdentity.localIdentifiers.phoneNumber) : nil
             }
@@ -5440,7 +5441,7 @@ private enum InMemorySignalLoginState {
     struct CompleteMfaState {
         let aci: Aci
         let aep: SignalServiceKit.AccountEntropyPool
-        let restoreMethod: RegistrationTransferOrRestoreMethod?
+        let restoreMethod: RegistrationRestoreMethod?
         let reglock: Bool
         let error: Registration.MfaError
         var method: MfaMethod?
@@ -5486,7 +5487,7 @@ private enum InMemorySignalLoginState {
     struct ReRegisterState {
         let aci: Aci
         let aep: SignalServiceKit.AccountEntropyPool
-        var restoreMethod: RegistrationTransferOrRestoreMethod?
+        var restoreMethod: RegistrationRestoreMethod?
         var reglock: Bool = false
         var mfa: Registration.Mfa?
 
@@ -5501,7 +5502,7 @@ private enum InMemorySignalLoginState {
             ))
         }
 
-        func asReRegisterState(restoreMethod: RegistrationTransferOrRestoreMethod) -> InMemorySignalLoginState {
+        func asReRegisterState(restoreMethod: RegistrationRestoreMethod) -> InMemorySignalLoginState {
             return _asReRegisterState {
                 $0.restoreMethod = restoreMethod
             }
