@@ -119,8 +119,8 @@ struct MediaGalleryItem:
     static func ==(lhs: MediaGalleryItem, rhs: MediaGalleryItem) -> Bool {
         let lhsHasStreamInfo = lhs.referencedAttachment.attachment.streamInfo != nil
         let rhsHasStreamInfo = rhs.referencedAttachment.attachment.streamInfo != nil
-        return lhs.referencedAttachment.attachment.id == rhs.referencedAttachment.attachment.id
-            && lhs.referencedAttachment.reference.hasSameOwner(as: rhs.referencedAttachment.reference)
+
+        return lhs.attachmentReferenceId == rhs.attachmentReferenceId
             && lhs.referencedAttachment.attachment.localRelativeFilePathThumbnail == rhs.referencedAttachment.attachment.localRelativeFilePathThumbnail
             && lhsHasStreamInfo == rhsHasStreamInfo
     }
@@ -128,9 +128,7 @@ struct MediaGalleryItem:
     // MARK: Hashable
 
     func hash(into hasher: inout Hasher) {
-        hasher.combine(referencedAttachment.attachment.id)
-        let attachmentReference = referencedAttachment.reference
-        hasher.combine(attachmentReference.owner.id)
+        hasher.combine(attachmentReferenceId)
     }
 
     // MARK: Sorting
