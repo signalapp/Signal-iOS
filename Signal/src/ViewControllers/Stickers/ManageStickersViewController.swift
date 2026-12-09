@@ -15,19 +15,19 @@ private class StickerPackActionButton: UIView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    init(actionIconName: String, actionIconTint: UIColor, block: @escaping () -> Void) {
+    init(actionIconName: String, actionIconTint: UIColor, showsBackground: Bool = true, block: @escaping () -> Void) {
         self.block = block
 
         super.init(frame: .zero)
 
-        configure(actionIconName: actionIconName, actionIconTint: actionIconTint)
+        configure(actionIconName: actionIconName, actionIconTint: actionIconTint, showsBackground: showsBackground)
     }
 
-    private func configure(actionIconName: String, actionIconTint: UIColor) {
+    private func configure(actionIconName: String, actionIconTint: UIColor, showsBackground: Bool) {
         let actionIconSize: CGFloat = 20
         let actionCircleSize: CGFloat = 32
         let actionCircleView = CircleView(diameter: actionCircleSize)
-        actionCircleView.backgroundColor = .Signal.secondaryFill
+        actionCircleView.backgroundColor = showsBackground ? .Signal.secondaryFill : .clear
         let actionIcon = UIImage(named: actionIconName)?.withRenderingMode(.alwaysTemplate)
         let actionIconView = UIImageView(image: actionIcon)
         actionIconView.tintColor = actionIconTint
@@ -143,6 +143,10 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
     private var pendingModalVC: ModalActivityIndicatorViewController?
 
     private var isShowingAllPacks = false
+
+    private var isShowingHiddenPacks = false
+
+    private weak var hiddenPacksSection: OWSTableSection?
 
     private var needsStateUpdate = false {
         didSet {
@@ -330,6 +334,7 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
     private var defaultStickerPackSources = [StickerPackDataSource]()
     // Includes known and installed sticker pack sources
     private var nonDefaultStickerPackSources = [StickerPackDataSource]()
+    private var hiddenStickerPackSources = [StickerPackDataSource]()
     // Sticker packs shown in selection mode (accounts for the search filter)
     private var selectableStickerPackSources = [StickerPackDataSource]()
 
@@ -353,15 +358,17 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
         updateMapWithOldSources(&oldInstalledSources, installedStickerPackSources)
         updateMapWithOldSources(&oldTransientSources, defaultStickerPackSources)
         updateMapWithOldSources(&oldTransientSources, nonDefaultStickerPackSources)
+        updateMapWithOldSources(&oldTransientSources, hiddenStickerPackSources)
 
         var installedStickerPacks = [StickerPackRecord]()
         var defaultStickerPacks = [StickerPackRecord]()
         var nonDefaultStickerPacks = [DatedStickerPackInfo]()
+        var hiddenStickerPacks = [StickerPackRecord]()
         db.read { transaction in
             let allPacks = stickerManager.allVisibleStickerPacks(transaction: transaction)
             let allPackIds = allPacks.map { $0.info.packId }
-            let hiddenPacks = stickerManager.allHiddenStickerPacks(transaction: transaction)
-            let hiddenPackIds = hiddenPacks.map { $0.info.packId }
+            hiddenStickerPacks = stickerManager.allHiddenStickerPacks(transaction: transaction)
+            let hiddenPackIds = hiddenStickerPacks.map { $0.info.packId }
 
             // Only show packs with installed covers.
             let packsWithCovers = allPacks.filter {
@@ -430,9 +437,48 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
         }.map {
             transientSource($0.info)
         }
+        self.hiddenStickerPackSources = hiddenStickerPacks.sorted {
+            $0.dateCreated > $1.dateCreated
+        }.map {
+            transientSource($0.info)
+        }
 
         needsStateUpdate = false
         buildTable(shouldReload: true, animated: animated)
+    }
+
+    private struct PackLoadState {
+        // Sticker packs whose manifest is available.
+        var loadedStickerPackSources = [StickerPackDataSource]()
+        // Sticker packs whose manifest is downloading.
+        var loadingStickerPackSources = [StickerPackDataSource]()
+        // Sticker packs whose manifest download failed permanently.
+        var failedStickerPackSources = [StickerPackDataSource]()
+    }
+
+    private func getLoadState(stickerPackSources: [StickerPackDataSource]) -> PackLoadState {
+        var loadState = PackLoadState()
+
+        for source in stickerPackSources {
+            guard source.getStickerPack() == nil else {
+                // Already loaded.
+                loadState.loadedStickerPackSources.append(source)
+                continue
+            }
+            guard let info = source.info else {
+                owsFailDebug("Known source missing info.")
+                continue
+            }
+            // Hide sticker packs whose download failed permanently.
+            let isFailed = stickerManager.isStickerPackMissing(stickerPackInfo: info)
+            if isFailed {
+                loadState.failedStickerPackSources.append(source)
+            } else {
+                loadState.loadingStickerPackSources.append(source)
+            }
+        }
+
+        return loadState
     }
 
     private func buildTable(shouldReload: Bool = true, animated: Bool) {
@@ -440,6 +486,7 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
         let hasResults: Bool
         let searchText = self.searchText
         selectedPacks = []
+        hiddenPacksSection = nil
 
         switch currentFilterMode {
         case .installed:
@@ -493,7 +540,10 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
             let filteredNonDefaultStickerPackSources = nonDefaultStickerPackSources.filter {
                 searchText.isEmpty || $0.title?.filterForDisplay.localizedStandardContains(searchText) == true
             }
-            hasResults = !filteredDefaultStickerPackSources.isEmpty || !filteredNonDefaultStickerPackSources.isEmpty
+            let filteredHiddenStickerPackSources = hiddenStickerPackSources.filter {
+                searchText.isEmpty || $0.title?.filterForDisplay.localizedStandardContains(searchText) == true
+            }
+            hasResults = !filteredDefaultStickerPackSources.isEmpty || !filteredNonDefaultStickerPackSources.isEmpty || !filteredHiddenStickerPackSources.isEmpty
             let maxPacksToPreview = 5
             var packsToRender = filteredDefaultStickerPackSources
             let hasMorePacks = !isShowingAllPacks && packsToRender.count > maxPacksToPreview && !filteredNonDefaultStickerPackSources.isEmpty
@@ -574,32 +624,8 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
                 contents.add(section)
             }
 
-            // Sticker packs whose manifest is available.
-            var loadedKnownStickerPackSources = [StickerPackDataSource]()
-            // Sticker packs whose manifest is downloading.
-            var loadingKnownStickerPackSources = [StickerPackDataSource]()
-            // Sticker packs whose manifest download failed permanently.
-            var failedKnownStickerPackSources = [StickerPackDataSource]()
-            for source in filteredNonDefaultStickerPackSources {
-                guard source.getStickerPack() == nil else {
-                    // Already loaded.
-                    loadedKnownStickerPackSources.append(source)
-                    continue
-                }
-                guard let info = source.info else {
-                    owsFailDebug("Known source missing info.")
-                    continue
-                }
-                // Hide sticker packs whose download failed permanently.
-                let isFailed = stickerManager.isStickerPackMissing(stickerPackInfo: info)
-                if isFailed {
-                    failedKnownStickerPackSources.append(source)
-                } else {
-                    loadingKnownStickerPackSources.append(source)
-                }
-            }
-
             if (!filteredNonDefaultStickerPackSources.isEmpty) {
+                let knownStickerPackLoadState = getLoadState(stickerPackSources: filteredNonDefaultStickerPackSources)
                 let knownSection = OWSTableSection()
                 knownSection.customHeaderView = {
                     let titleLabel = UILabel.headlineLabel(
@@ -631,23 +657,88 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
                     return introStack
                 }()
 
-                for dataSource in loadedKnownStickerPackSources {
+                for dataSource in knownStickerPackLoadState.loadedStickerPackSources {
                     knownSection.add(itemForAvailablePack(dataSource, false))
                 }
-                if !loadingKnownStickerPackSources.isEmpty {
-                    let text = OWSLocalizedString(
-                        "STICKERS_MANAGE_VIEW_LOADING_KNOWN_PACKS",
-                        comment: "Label indicating that one or more known sticker packs is loading.",
-                    )
-                    knownSection.add(buildEmptySectionItem(labelText: text))
-                } else if !failedKnownStickerPackSources.isEmpty {
-                    let text = OWSLocalizedString(
-                        "STICKERS_MANAGE_VIEW_FAILED_KNOWN_PACKS",
-                        comment: "Label indicating that one or more known sticker packs failed to load.",
-                    )
-                    knownSection.add(buildEmptySectionItem(labelText: text))
+                if let loadStateItem = buildLoadingStateItem(loadState: knownStickerPackLoadState) {
+                    knownSection.add(loadStateItem)
                 }
                 contents.add(knownSection)
+            }
+
+            if !filteredHiddenStickerPackSources.isEmpty {
+                let hiddenLoadState = getLoadState(stickerPackSources: filteredHiddenStickerPackSources)
+                let hiddenSection = OWSTableSection()
+                hiddenSection.shouldDisableCellSelection = true
+                hiddenSection.customHeaderView = {
+                    let title = OWSLocalizedString(
+                        "STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_TITLE",
+                        comment: "Title for the 'hidden sticker packs' section of the 'manage stickers' view.",
+                    )
+                    let titleLabel = UILabel.headlineLabel(text: title, semibold: true)
+                    titleLabel.translatesAutoresizingMaskIntoConstraints = false
+
+                    let chevronButton = StickerPackActionButton(
+                        actionIconName: isShowingHiddenPacks ? "chevron-up" : "chevron-down",
+                        actionIconTint: .Signal.label,
+                        showsBackground: false,
+                    ) { [weak self] in
+                        self?.didTapHiddenPacksSectionHeader()
+                    }
+                    chevronButton.translatesAutoresizingMaskIntoConstraints = false
+
+                    let container = UIView()
+                    container.directionalLayoutMargins = OWSTableViewController2.headerTextInsets
+                    container.addSubview(titleLabel)
+                    container.addSubview(chevronButton)
+
+                    container.isAccessibilityElement = true
+                    container.accessibilityLabel = title
+                    container.accessibilityTraits = [.header, .button]
+                    container.accessibilityHint = isShowingHiddenPacks
+                        ? OWSLocalizedString(
+                            "STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_HIDE",
+                            comment: "Voiceover label for the chevron to hide the hidden packs.",
+                        )
+                        : OWSLocalizedString(
+                            "STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_SHOW",
+                            comment: "Voiceover label for the chevron to show the hidden packs.",
+                        )
+
+                    container.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(didTapHiddenPacksSectionHeader)))
+
+                    NSLayoutConstraint.activate([
+                        titleLabel.topAnchor.constraint(equalTo: container.layoutMarginsGuide.topAnchor),
+                        titleLabel.leadingAnchor.constraint(equalTo: container.layoutMarginsGuide.leadingAnchor),
+                        titleLabel.bottomAnchor.constraint(equalTo: container.layoutMarginsGuide.bottomAnchor),
+                        titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: chevronButton.leadingAnchor, constant: 0),
+                        chevronButton.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: 4),
+                        chevronButton.centerYAnchor.constraint(equalTo: titleLabel.centerYAnchor),
+                    ])
+
+                    return container
+                }()
+
+                if isShowingHiddenPacks {
+                    for dataSource in hiddenLoadState.loadedStickerPackSources {
+                        hiddenSection.add(OWSTableItem(
+                            customCellBlock: { [weak self] in
+                                guard let self else {
+                                    return UITableViewCell()
+                                }
+                                let cell = self.buildTableCell(dataSource: dataSource, actionIconName: nil, actionIconTint: nil) {}
+                                cell.contentView.alpha = 0.5
+                                return cell
+                            },
+                            contextMenuActionProvider: contextMenuActionProvider(pack: dataSource, showHideAction: false, isHiddenPack: true),
+                        ))
+                    }
+                    if let loadStateItem = buildLoadingStateItem(loadState: hiddenLoadState) {
+                        hiddenSection.add(loadStateItem)
+                    }
+                }
+                contents.add(hiddenSection)
+                hiddenPacksSection = hiddenSection
             }
         }
 
@@ -664,6 +755,23 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
 
         setContents(contents, shouldReload: shouldReload)
         needsTableUpdate = false
+    }
+
+    private func buildLoadingStateItem(loadState: PackLoadState) -> OWSTableItem? {
+        if !loadState.loadingStickerPackSources.isEmpty {
+            let text = OWSLocalizedString(
+                "STICKERS_MANAGE_VIEW_LOADING_KNOWN_PACKS",
+                comment: "Label indicating that one or more known sticker packs is loading.",
+            )
+            return buildEmptySectionItem(labelText: text)
+        } else if !loadState.failedStickerPackSources.isEmpty {
+            let text = OWSLocalizedString(
+                "STICKERS_MANAGE_VIEW_FAILED_KNOWN_PACKS",
+                comment: "Label indicating that one or more known sticker packs failed to load.",
+            )
+            return buildEmptySectionItem(labelText: text)
+        }
+        return nil
     }
 
     private func getInstalledSection(stickerPackSources: [StickerPackDataSource], forSelection: Bool) -> OWSTableSection {
@@ -958,9 +1066,29 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
         false
     }
 
+    @objc
+    private func didTapHiddenPacksSectionHeader() {
+        isShowingHiddenPacks = !isShowingHiddenPacks
+
+        if needsStateUpdate || needsTableUpdate {
+            return
+        }
+
+        buildTable(shouldReload: false, animated: true)
+        guard
+            let hiddenPacksSection,
+            let sectionIndex = contents.sections.firstIndex(where: { $0 === hiddenPacksSection })
+        else {
+            owsFailDebug("Missing hidden packs section")
+            tableView.reloadData()
+            return
+        }
+        tableView.reloadSections(IndexSet(integer: sectionIndex), with: .automatic)
+    }
+
     // MARK: Context menu
 
-    func contextMenuActionProvider(pack: StickerPackDataSource, indexPath: IndexPath? = nil, showHideAction: Bool) -> UIContextMenuActionProvider {
+    func contextMenuActionProvider(pack: StickerPackDataSource, indexPath: IndexPath? = nil, showHideAction: Bool, isHiddenPack: Bool = false) -> UIContextMenuActionProvider {
         return { [weak self] _ in
             guard
                 let self,
@@ -969,31 +1097,37 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
                 return nil
             }
 
-            let hideAction: [UIAction] = if showHideAction, BuildFlags.stickerPackHide {
-                [self.hideAction(pack: pack)]
+            if isHiddenPack {
+                return UIMenu(
+                    children: [self.unhideAction(pack: pack)],
+                )
             } else {
-                []
-            }
+                let hideAction: [UIAction] = if showHideAction, BuildFlags.stickerPackHide {
+                    [self.hideAction(pack: pack)]
+                } else {
+                    []
+                }
 
-            let selectionAction: [UIAction] = if let path = indexPath {
-                [self.selectAction(pack: pack, indexPath: path)]
-            } else {
-                []
-            }
+                let selectionAction: [UIAction] = if let path = indexPath {
+                    [self.selectAction(pack: pack, indexPath: path)]
+                } else {
+                    []
+                }
 
-            let additionalAction = if (stickerPack.isInstalled == true) {
-                [self.removeAction(pack: pack)]
-            } else {
-                [self.addAction(pack: pack)]
-            }
+                let additionalAction = if (stickerPack.isInstalled == true) {
+                    [self.removeAction(pack: pack)]
+                } else {
+                    [self.addAction(pack: pack)]
+                }
 
-            return UIMenu(
-                children:
-                selectionAction + [
-                    self.sendAction(pack: pack),
-                    self.copyAction(pack: pack),
-                ] + additionalAction + hideAction,
-            )
+                return UIMenu(
+                    children:
+                    selectionAction + [
+                        self.sendAction(pack: pack),
+                        self.copyAction(pack: pack),
+                    ] + additionalAction + hideAction,
+                )
+            }
         }
     }
 
@@ -1072,6 +1206,21 @@ class ManageStickersViewController: OWSTableViewController2, SendMessageDelegate
         ) { [weak self] _ in
             guard let self, let packInfo = pack.info else { return }
             self.didTapHide(packInfo: packInfo, isInstalled: pack.getStickerPack()?.isInstalled ?? false)
+        }
+    }
+
+    private func unhideAction(pack: StickerPackDataSource) -> UIAction {
+        UIAction(
+            title: OWSLocalizedString(
+                "STICKERS_MANAGE_VIEW_CONTEXT_MENU_UNHIDE",
+                comment: "The title for a context menu item to unhide a hidden sticker pack.",
+            ),
+            image: UIImage(named: "visible"),
+        ) { [db, stickerManager] _ in
+            guard let packInfo = pack.info else { return }
+            db.write { transaction in
+                stickerManager.unhideStickerPack(packInfo: packInfo, transaction: transaction)
+            }
         }
     }
 
