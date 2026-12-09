@@ -3826,9 +3826,6 @@ public class RegistrationCoordinatorImpl: RegistrationCoordinator {
                 if persistedState.restoreMode != nil {
                     return true
                 }
-                guard BuildFlags.phoneNumberlessRegistrationCanRestoreOrTransfer else {
-                    return true
-                }
                 return state.restoreMethod != nil
             }()
             do {
