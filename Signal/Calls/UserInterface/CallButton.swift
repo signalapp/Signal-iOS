@@ -199,7 +199,7 @@ final class CallButton: UIButton {
             )
 
             // Dropdown is only allowed for buttons with an icon.
-            if showDropdownArrow, config.attributedTitle == nil {
+            if showDropdownArrow {
                 // UIButton can't show two images. Workaround is to show
                 // dropdown icon as button title, loading the icon into NSAttributedString.
                 let dropdownImage = UIImage(resource: .dropdownTriangle12)
@@ -213,7 +213,7 @@ final class CallButton: UIButton {
                 // Sum of inset adjustment must be 14: 12 dp icon + 2 dp spacing.
                 config.contentInsets.leading -= 3
                 config.contentInsets.trailing -= 11
-            } else if !showDropdownArrow {
+            } else {
                 config.attributedTitle = nil
             }
 
