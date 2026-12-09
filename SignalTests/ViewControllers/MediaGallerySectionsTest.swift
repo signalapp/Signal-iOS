@@ -48,33 +48,60 @@ private extension MediaGallerySections {
 
 // MARK: -
 
-private struct FakeItem: MediaGallerySectionItem, Equatable {
-    private static var _nextRowID = Int64(0)
-    private static func allocateItemID() -> AttachmentReferenceId {
-        defer { _nextRowID += 1 }
-        return .init(ownerId: .messageBodyAttachment(messageRowId: _nextRowID), orderInMessage: nil)
+private var nextFakeMessageRowId = Int64(0)
+
+/// The ID of the fake item whose message has the given row ID.
+private func fakeItemId(messageRowId: Int64) -> AttachmentReferenceId {
+    return AttachmentReferenceId(
+        ownerId: .messageBodyAttachment(messageRowId: messageRowId),
+        orderInMessage: 0,
+    )
+}
+
+/// Generates an item with the given timestamp in compressed notation:
+/// `makeFakeItem(2022_04_28)`. Each item gets the next sequential message row
+/// ID.
+private func makeFakeItem(_ compressedDate: UInt32) -> MediaGalleryItem {
+    let messageRowId = nextFakeMessageRowId
+    nextFakeMessageRowId += 1
+
+    let threadRowId: Int64 = 1
+    let receivedAtTimestamp = Date(compressedDate: compressedDate).ows_millisecondsSince1970
+
+    let message = TSIncomingMessageBuilder.withDefaultValues(
+        thread: TSThread(uniqueId: UUID().uuidString),
+        receivedAtTimestamp: receivedAtTimestamp,
+    ).build()
+
+    let attachment = Attachment.mock(mimeType: MimeType.imageJpeg.rawValue)
+    let referenceParams = AttachmentReference.ConstructionParams.mockMessageBodyAttachmentReference(
+        attachmentRecord: Attachment.Record(attachment: attachment),
+        messageRowId: messageRowId,
+        threadRowId: threadRowId,
+        receivedAtTimestamp: receivedAtTimestamp,
+    )
+    guard case .message(let messageSource) = referenceParams.owner else {
+        fatalError("Unexpected owner")
     }
+    let reference = try! AttachmentReference(
+        record: AttachmentReference.MessageAttachmentReferenceRecord(
+            attachmentRowId: attachment.id,
+            sourceFilename: referenceParams.sourceFilename,
+            sourceUnencryptedByteCount: referenceParams.sourceUnencryptedByteCount,
+            sourceMediaSizePixels: referenceParams.sourceMediaSizePixels,
+            messageSource: messageSource,
+        ),
+    )
 
-    var itemId: AttachmentReferenceId
-    var attachmentId: AttachmentReferenceId
-    var timestamp: Date
-
-    var galleryDate: GalleryDate { GalleryDate(date: timestamp) }
-
-    /// Generates an item with the given timestamp in compressed notation: `FakeItem(2022_04_28)`
-    ///
-    /// The item's unique ID will be randomly generated.
-    init(_ compressedDate: UInt32) {
-        self.itemId = FakeItem.allocateItemID()
-        self.attachmentId = .init(ownerId: .messageBodyAttachment(messageRowId: .random(in: 0...Int64.max)), orderInMessage: nil)
-        self.timestamp = Date(compressedDate: compressedDate)
-    }
-
-    init(_ compressedDate: UInt32, attachmentId: AttachmentReferenceId?, itemId: AttachmentReferenceId) {
-        self.itemId = itemId
-        self.attachmentId = attachmentId ?? .init(ownerId: .messageBodyAttachment(messageRowId: .random(in: 0...Int64.max)), orderInMessage: nil)
-        self.timestamp = Date(compressedDate: compressedDate)
-    }
+    return MediaGalleryItem(
+        message: message,
+        sender: nil,
+        referencedAttachment: ReferencedAttachment(reference: reference, attachment: attachment),
+        albumIndex: 0,
+        numItemsInAlbum: 1,
+        threadRowId: threadRowId,
+        captionForDisplay: nil,
+    )
 }
 
 /// Takes the place of the database for MediaGallerySection tests.
@@ -91,29 +118,28 @@ private final class FakeGalleryStore: MediaGallerySectionLoader {
         let sortedItems = ascending ? items : items.reversed()
         return sortedItems[offset...].map {
             DatedAttachmentReferenceId(
-                id: $0.itemId,
-                receivedAtTimestamp: $0.timestamp.ows_millisecondsSince1970,
+                id: $0.attachmentReferenceId,
+                receivedAtTimestamp: $0.receivedAtTimestamp,
             )
         }
     }
 
-    typealias Item = FakeItem
     typealias EnumerationCompletion = MediaGalleryAttachmentFinder.EnumerationCompletion
 
-    var allItems: [Item]
-    var itemsBySection: OrderedDictionary<GalleryDate, [Item]>
+    var allItems: [MediaGalleryItem]
+    var itemsBySection: OrderedDictionary<GalleryDate, [MediaGalleryItem]>
     var mostRecentRequest: Range<Int> = 0..<0
 
     /// Sorts and groups the given items for traversal as a flat array (`allItems`)
     /// as well as by section (`itemsBySection`).
-    init(_ items: [Item]) {
-        self.allItems = items.sorted { $0.timestamp < $1.timestamp }
+    init(_ items: [MediaGalleryItem]) {
+        self.allItems = items.sorted { $0.receivedAtDate < $1.receivedAtDate }
         let itemsBySection = Dictionary(grouping: allItems) { $0.galleryDate }
         self.itemsBySection = OrderedDictionary(keyValueMap: itemsBySection, orderedKeys: itemsBySection.keys.sorted())
     }
 
-    func set(items: [Item]) {
-        self.allItems = items.sorted { $0.timestamp < $1.timestamp }
+    func set(items: [MediaGalleryItem]) {
+        self.allItems = items.sorted { $0.receivedAtDate < $1.receivedAtDate }
         let itemsBySection = Dictionary(grouping: allItems) { $0.galleryDate }
         self.itemsBySection = OrderedDictionary(keyValueMap: itemsBySection, orderedKeys: itemsBySection.keys.sorted())
     }
@@ -130,8 +156,8 @@ private final class FakeGalleryStore: MediaGallerySectionLoader {
     ///
     /// Items with IDs matching `deletedAttachmentIds` are skipped and do not count against `count`.
     /// Returns `finished` if `count` items were visited and `reachedEnd` if there were not enough items to visit.
-    private static func enumerate<Items>(_ items: Items, count: Int, visit: (Item) -> Void) -> EnumerationCompletion
-        where Items: Collection, Items.Element == Item
+    private static func enumerate<Items>(_ items: Items, count: Int, visit: (MediaGalleryItem) -> Void) -> EnumerationCompletion
+        where Items: Collection, Items.Element == MediaGalleryItem
     {
         items.prefix(count).forEach(visit)
         if items.count < count {
@@ -147,9 +173,9 @@ private final class FakeGalleryStore: MediaGallerySectionLoader {
         block: (DatedAttachmentReferenceId) -> Void,
     ) -> EnumerationCompletion {
         // It would be more efficient to binary search here, but this is for testing.
-        let itemsInRange = allItems.reversed().drop { $0.timestamp >= date }
+        let itemsInRange = allItems.reversed().drop { $0.receivedAtDate >= date }
         return Self.enumerate(itemsInRange, count: count) {
-            block(.init(id: $0.itemId, receivedAtTimestamp: $0.timestamp.ows_millisecondsSince1970))
+            block(.init(id: $0.attachmentReferenceId, receivedAtTimestamp: $0.receivedAtTimestamp))
         }
     }
 
@@ -160,9 +186,9 @@ private final class FakeGalleryStore: MediaGallerySectionLoader {
         block: (DatedAttachmentReferenceId) -> Void,
     ) -> EnumerationCompletion {
         // It would be more efficient to binary search here, but this is for testing.
-        let itemsInRange = allItems.drop { $0.timestamp < date }
+        let itemsInRange = allItems.drop { $0.receivedAtDate < date }
         return Self.enumerate(itemsInRange, count: count) {
-            block(.init(id: $0.itemId, receivedAtTimestamp: $0.timestamp.ows_millisecondsSince1970))
+            block(.init(id: $0.attachmentReferenceId, receivedAtTimestamp: $0.receivedAtTimestamp))
         }
     }
 
@@ -170,15 +196,15 @@ private final class FakeGalleryStore: MediaGallerySectionLoader {
         in interval: DateInterval,
         range: Range<Int>,
         transaction: DBReadTransaction,
-        block: (_ offset: Int, _ attachmentId: AttachmentReferenceId, _ buildItem: () -> Item) -> Void,
+        block: (_ offset: Int, _ attachmentId: AttachmentReferenceId, _ buildItem: () -> MediaGalleryItem) -> Void,
     ) {
         // It would be more efficient to binary search here, but this is for testing.
         // DateInterval is usually a *closed* range, but we're using it as a half-open one here.
-        let itemsInInterval = allItems.drop { $0.timestamp < interval.start }.prefix { $0.timestamp < interval.end }
+        let itemsInInterval = allItems.drop { $0.receivedAtDate < interval.start }.prefix { $0.receivedAtDate < interval.end }
         let itemsInRange = itemsInInterval.dropFirst(range.startIndex).prefix(range.count)
         mostRecentRequest = itemsInRange.indices
         for (offset, item) in zip(range, itemsInRange) {
-            block(offset, item.attachmentId, { item })
+            block(offset, item.attachmentReferenceId, { item })
         }
     }
 }
@@ -197,23 +223,23 @@ private let standardFakeStore: FakeGalleryStore = FakeGalleryStore([
     2021_09_09, // rowid 7
     2021_09_30, // rowid 8
     2021_09_30, // rowid 9
-].map { FakeItem($0) })
+].map { makeFakeItem($0) })
 
 // Before we test the actual MediaGallerySections, make sure our fake store is behaving as expected.
 class MediaGallerySectionsFakeStoreTest: SignalBaseTest {
     func testFakeItem() {
-        let item1 = FakeItem(1970_01_01)
+        let item1 = makeFakeItem(1970_01_01)
         XCTAssertEqual(
-            Calendar.current.dateComponents([.year, .month, .day], from: item1.timestamp),
+            Calendar.current.dateComponents([.year, .month, .day], from: item1.receivedAtDate),
             DateComponents(year: 1970, month: 1, day: 1),
         )
 
-        let item2 = FakeItem(2021_04_28)
+        let item2 = makeFakeItem(2021_04_28)
         XCTAssertEqual(
-            Calendar.current.dateComponents([.year, .month, .day], from: item2.timestamp),
+            Calendar.current.dateComponents([.year, .month, .day], from: item2.receivedAtDate),
             DateComponents(year: 2021, month: 4, day: 28),
         )
-        XCTAssertNotEqual(item1.attachmentId, item2.attachmentId)
+        XCTAssertNotEqual(item1.attachmentReferenceId, item2.attachmentReferenceId)
     }
 
     func testNumberOfItemsInSection() {
@@ -274,7 +300,7 @@ class MediaGallerySectionsFakeStoreTest: SignalBaseTest {
                     results.append(item.date)
                 },
             )
-            XCTAssertEqual(results, store.allItems.prefix(4).map { $0.timestamp })
+            XCTAssertEqual(results, store.allItems.prefix(4).map { $0.receivedAtDate })
 
             results.removeAll()
             XCTAssertEqual(
@@ -287,7 +313,7 @@ class MediaGallerySectionsFakeStoreTest: SignalBaseTest {
                     results.append(item.date)
                 },
             )
-            XCTAssertEqual(results, store.allItems.map { $0.timestamp })
+            XCTAssertEqual(results, store.allItems.map { $0.receivedAtDate })
 
             results.removeAll()
             XCTAssertEqual(
@@ -300,7 +326,7 @@ class MediaGallerySectionsFakeStoreTest: SignalBaseTest {
                     results.append(item.date)
                 },
             )
-            XCTAssertEqual(results, store.allItems.map { $0.timestamp })
+            XCTAssertEqual(results, store.allItems.map { $0.receivedAtDate })
 
             results.removeAll()
             XCTAssertEqual(
@@ -313,7 +339,7 @@ class MediaGallerySectionsFakeStoreTest: SignalBaseTest {
                     results.append(item.date)
                 },
             )
-            XCTAssertEqual(results, store.allItems[3..<6].map { $0.timestamp })
+            XCTAssertEqual(results, store.allItems[3..<6].map { $0.receivedAtDate })
 
             results.removeAll()
             XCTAssertEqual(
@@ -326,7 +352,7 @@ class MediaGallerySectionsFakeStoreTest: SignalBaseTest {
                     results.append(item.date)
                 },
             )
-            XCTAssertEqual(results, store.allItems[3...].map { $0.timestamp })
+            XCTAssertEqual(results, store.allItems[3...].map { $0.receivedAtDate })
 
             results.removeAll()
             XCTAssertEqual(
@@ -371,7 +397,7 @@ class MediaGallerySectionsFakeStoreTest: SignalBaseTest {
                     results.append(item.date)
                 },
             )
-            XCTAssertEqual(results, store.allItems.reversed().prefix(4).map { $0.timestamp })
+            XCTAssertEqual(results, store.allItems.reversed().prefix(4).map { $0.receivedAtDate })
 
             results.removeAll()
             XCTAssertEqual(
@@ -384,7 +410,7 @@ class MediaGallerySectionsFakeStoreTest: SignalBaseTest {
                     results.append(item.date)
                 },
             )
-            XCTAssertEqual(results, store.allItems.reversed().map { $0.timestamp })
+            XCTAssertEqual(results, store.allItems.reversed().map { $0.receivedAtDate })
 
             results.removeAll()
             XCTAssertEqual(
@@ -397,7 +423,7 @@ class MediaGallerySectionsFakeStoreTest: SignalBaseTest {
                     results.append(item.date)
                 },
             )
-            XCTAssertEqual(results, store.allItems.reversed().map { $0.timestamp })
+            XCTAssertEqual(results, store.allItems.reversed().map { $0.receivedAtDate })
 
             results.removeAll()
             XCTAssertEqual(
@@ -411,7 +437,7 @@ class MediaGallerySectionsFakeStoreTest: SignalBaseTest {
                     results.append(item.date)
                 },
             )
-            XCTAssertEqual(results, store.allItems[1..<3].reversed().map { $0.timestamp })
+            XCTAssertEqual(results, store.allItems[1..<3].reversed().map { $0.receivedAtDate })
 
             results.removeAll()
             XCTAssertEqual(
@@ -424,7 +450,7 @@ class MediaGallerySectionsFakeStoreTest: SignalBaseTest {
                     results.append(item.date)
                 },
             )
-            XCTAssertEqual(results, store.allItems[..<3].reversed().map { $0.timestamp })
+            XCTAssertEqual(results, store.allItems[..<3].reversed().map { $0.receivedAtDate })
 
             results.removeAll()
             XCTAssertEqual(
@@ -446,9 +472,9 @@ class MediaGallerySectionsFakeStoreTest: SignalBaseTest {
 
         SSKEnvironment.shared.databaseStorageRef.read { transaction in
             var results: [AttachmentReferenceId] = []
-            let saveToResults = { (offset: Int, attachmentId: AttachmentReferenceId, buildItem: () -> FakeItem) in
+            let saveToResults = { (offset: Int, attachmentId: AttachmentReferenceId, buildItem: () -> MediaGalleryItem) in
                 results.append(attachmentId)
-                XCTAssertEqual(attachmentId, buildItem().attachmentId)
+                XCTAssertEqual(attachmentId, buildItem().attachmentReferenceId)
             }
 
             store.enumerateItems(
@@ -457,7 +483,7 @@ class MediaGallerySectionsFakeStoreTest: SignalBaseTest {
                 transaction: transaction,
                 block: saveToResults,
             )
-            XCTAssertEqual(store.allItems[1..<3].map { $0.attachmentId }, results)
+            XCTAssertEqual(store.allItems[1..<3].map { $0.attachmentReferenceId }, results)
 
             results.removeAll()
             store.enumerateItems(
@@ -466,7 +492,7 @@ class MediaGallerySectionsFakeStoreTest: SignalBaseTest {
                 transaction: transaction,
                 block: saveToResults,
             )
-            XCTAssertEqual(store.allItems[7..<9].map { $0.attachmentId }, results)
+            XCTAssertEqual(store.allItems[7..<9].map { $0.attachmentReferenceId }, results)
 
             results.removeAll()
             store.enumerateItems(
@@ -475,7 +501,7 @@ class MediaGallerySectionsFakeStoreTest: SignalBaseTest {
                 transaction: transaction,
                 block: saveToResults,
             )
-            XCTAssertEqual(store.allItems[5...].map { $0.attachmentId }, results)
+            XCTAssertEqual(store.allItems[5...].map { $0.attachmentReferenceId }, results)
 
             results.removeAll()
             store.enumerateItems(
@@ -759,11 +785,11 @@ class MediaGallerySectionsTest: SignalBaseTest {
         XCTAssertFalse(wrapper.sections.hasFetchedOldest)
         XCTAssertEqual(2, wrapper.sections.itemsBySection.count)
         XCTAssertEqual(
-            [3, 4].map { AttachmentReferenceId(ownerId: .messageBodyAttachment(messageRowId: $0), orderInMessage: nil) },
+            [3, 4].map { fakeItemId(messageRowId: $0) },
             wrapper.sections.itemsBySection[0].value.map { $0.itemId },
         )
         XCTAssertEqual(
-            [5, 6, 7, 8, 9].map { AttachmentReferenceId(ownerId: .messageBodyAttachment(messageRowId: $0), orderInMessage: nil) },
+            [5, 6, 7, 8, 9].map { fakeItemId(messageRowId: $0) },
             wrapper.sections.itemsBySection[1].value.map { $0.itemId },
         )
 
@@ -1189,13 +1215,13 @@ class MediaGallerySectionsTest: SignalBaseTest {
         XCTAssertEqual(1, wrapper.sections.itemsBySection.count)
         XCTAssertEqual([nil, nil, nil], wrapper.sections.itemsBySection[0].value.map { $0.item })
 
-        let fakeItem = FakeItem(2021_01_05)
+        let fakeItem = makeFakeItem(2021_01_05)
         let itemId = wrapper.sections.stateForTesting.itemsBySection[fakeItem.galleryDate]![1].itemId
         let newItem = wrapper.mutate { sections in sections.getOrReplaceItem(fakeItem, itemId: itemId) }
         XCTAssertEqual(fakeItem, newItem)
         XCTAssertEqual([nil, fakeItem, nil], wrapper.sections.itemsBySection[0].value.map { $0.item })
 
-        let fakeItem2 = FakeItem(2021_01_06)
+        let fakeItem2 = makeFakeItem(2021_01_06)
         let itemId2 = wrapper.sections.stateForTesting.itemsBySection[fakeItem2.galleryDate]![1].itemId
         let newItem2 = wrapper.mutate { sections in sections.getOrReplaceItem(fakeItem2, itemId: itemId2) }
         XCTAssertEqual(fakeItem2, newItem2)
@@ -1277,8 +1303,8 @@ class MediaGallerySectionsTest: SignalBaseTest {
         XCTAssertEqual(MediaGalleryIndexPath(item: 1, section: 2), wrapper.sections.indexPath(for: store.allItems[6]))
 
         // Different uniqueId -> no match, even though the timestamp matches.
-        XCTAssert(store.allItems.contains { $0.timestamp == Date(compressedDate: 2021_09_09) })
-        XCTAssertNil(wrapper.sections.indexPath(for: FakeItem(2021_09_09)))
+        XCTAssert(store.allItems.contains { $0.receivedAtDate == Date(compressedDate: 2021_09_09) })
+        XCTAssertNil(wrapper.sections.indexPath(for: makeFakeItem(2021_09_09)))
     }
 
     func testTrimFromStart() {
@@ -1416,8 +1442,8 @@ class MediaGallerySectionsTest: SignalBaseTest {
             // Keep January unmodified, drop all of April, and drop one value from September.
             [0, 1, 2, 5, 6, 8, 9]
                 .lazy
-                .map({ AttachmentReferenceId(ownerId: .messageBodyAttachment(messageRowId: $0), orderInMessage: nil) })
-                .contains($0.itemId)
+                .map({ fakeItemId(messageRowId: $0) })
+                .contains($0.attachmentReferenceId)
         }
 
         store.set(items: modifiedItems)
@@ -1531,9 +1557,9 @@ class MediaGallerySectionsTest: SignalBaseTest {
         }
         XCTAssertEqual(IndexSet(), indexes, "Expected empty indexes but got \(indexes)")
         XCTAssertEqual(
-            values.map { $0.itemId },
+            values.map { $0.attachmentReferenceId },
             wrapper.sections.itemsBySection[0].value.map { $0.itemId },
-            "Expected \(values.map { $0.itemId }) but got \(wrapper.sections.itemsBySection[0].value.map { $0.itemId })",
+            "Expected \(values.map { $0.attachmentReferenceId }) but got \(wrapper.sections.itemsBySection[0].value.map { $0.itemId })",
         )
     }
 }

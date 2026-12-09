@@ -35,7 +35,6 @@ class MediaGalleryAlbum {
 struct MediaGalleryItem:
     Equatable,
     Hashable,
-    MediaGallerySectionItem,
     MediaGallery.DownloadableItem
 {
     struct Sender {
@@ -65,9 +64,8 @@ struct MediaGalleryItem:
         referencedAttachment: ReferencedAttachment,
         albumIndex: Int,
         numItemsInAlbum: Int,
-        spoilerState: SpoilerRenderState,
         threadRowId: Int64,
-        transaction: DBReadTransaction,
+        captionForDisplay: MediaCaptionView.Content?,
     ) {
         self.message = message
         self.sender = sender
@@ -78,19 +76,7 @@ struct MediaGalleryItem:
         self.numItemsInAlbum = numItemsInAlbum
         self.orderingKey = MediaGalleryItemOrderingKey(messageSortKey: message.sortId, attachmentSortKey: albumIndex)
         self.threadRowId = threadRowId
-        if let captionText = referencedAttachment.reference.legacyMessageCaption?.filterForDisplay {
-            self.captionForDisplay = .attachmentStreamCaption(captionText)
-        } else if let body = message.body {
-            let hydratedMessageBody = MessageBody(
-                text: body,
-                ranges: message.bodyRanges ?? .empty,
-            ).hydrating(
-                mentionHydrator: ContactsMentionHydrator.mentionHydrator(transaction: transaction),
-            )
-            self.captionForDisplay = .messageBody(hydratedMessageBody, .fromInteraction(message))
-        } else {
-            self.captionForDisplay = nil
-        }
+        self.captionForDisplay = captionForDisplay
     }
 
     var isVideo: Bool {
@@ -111,7 +97,9 @@ struct MediaGalleryItem:
         }
     }
 
-    var attachmentId: AttachmentReferenceId { referencedAttachment.reference.referenceId }
+    var attachmentReferenceId: AttachmentReferenceId {
+        referencedAttachment.reference.referenceId
+    }
 
     typealias AsyncThumbnailBlock = @MainActor (UIImage) -> Void
     func thumbnailImage(completion: @escaping AsyncThumbnailBlock) {
@@ -328,19 +316,17 @@ class MediaGallery {
 
     private var mediaGalleryFinder: MediaGalleryAttachmentFinder
     private var sections: Sections!
-    private let spoilerState: SpoilerRenderState
 
     deinit {
         Logger.debug("")
     }
 
     @MainActor
-    init(thread: TSThread, mediaCategory: AllMediaCategory, spoilerState: SpoilerRenderState) {
+    init(thread: TSThread, mediaCategory: AllMediaCategory) {
         self.threadUniqueId = thread.uniqueId
         mediaFilter = AllMediaFilter.defaultMediaType(for: mediaCategory)
         let finder = MediaGalleryAttachmentFinder(threadId: thread.grdbId!.int64Value, filter: mediaFilter)
         self.mediaGalleryFinder = finder
-        self.spoilerState = spoilerState
         self.mediaCategory = mediaCategory
         self.sections = MediaGallerySections(loader: Loader(mediaGallery: self, finder: finder))
         NotificationCenter.default.addObserver(
@@ -521,7 +507,6 @@ class MediaGallery {
 
     private func buildGalleryItem(
         referencedAttachment: ReferencedAttachment,
-        spoilerState: SpoilerRenderState,
         transaction: DBReadTransaction,
     ) -> MediaGalleryItem? {
 
@@ -595,15 +580,29 @@ class MediaGallery {
             albumIndex = 0
         }
 
+        let captionForDisplay: MediaCaptionView.Content?
+        if let captionText = referencedAttachment.reference.legacyMessageCaption?.filterForDisplay {
+            captionForDisplay = .attachmentStreamCaption(captionText)
+        } else if let body = message.body {
+            let hydratedMessageBody = MessageBody(
+                text: body,
+                ranges: message.bodyRanges ?? .empty,
+            ).hydrating(
+                mentionHydrator: ContactsMentionHydrator.mentionHydrator(transaction: transaction),
+            )
+            captionForDisplay = .messageBody(hydratedMessageBody, .fromInteraction(message))
+        } else {
+            captionForDisplay = nil
+        }
+
         return MediaGalleryItem(
             message: message,
             sender: sender,
             referencedAttachment: .init(reference: referencedAttachment.reference, attachment: referencedAttachment.attachment),
             albumIndex: Int(albumIndex),
             numItemsInAlbum: itemsInAlbum.count,
-            spoilerState: spoilerState,
             threadRowId: threadRowId,
-            transaction: transaction,
+            captionForDisplay: captionForDisplay,
         )
     }
 
@@ -728,7 +727,6 @@ class MediaGallery {
             guard
                 let focusedItem = buildGalleryItem(
                     referencedAttachment: referencedAttachment,
-                    spoilerState: spoilerState,
                     transaction: transaction,
                 )
             else {
@@ -1160,7 +1158,6 @@ extension MediaGallery: DatabaseChangeDelegate {
 extension MediaGallery {
     struct Loader: MediaGallerySectionLoader {
         typealias EnumerationCompletion = MediaGalleryAttachmentFinder.EnumerationCompletion
-        typealias Item = MediaGalleryItem
 
         fileprivate weak var mediaGallery: MediaGallery?
         fileprivate let finder: MediaGalleryAttachmentFinder
@@ -1238,7 +1235,6 @@ extension MediaGallery {
                     guard
                         let item: MediaGalleryItem = mediaGallery.buildGalleryItem(
                             referencedAttachment: attachment,
-                            spoilerState: mediaGallery.spoilerState,
                             transaction: transaction,
                         )
                     else {

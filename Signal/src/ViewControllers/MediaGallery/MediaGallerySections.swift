@@ -34,16 +34,8 @@ struct MediaGalleryIndexPath: Comparable {
     }
 }
 
-/// The minimal requirements needed for items loaded and managed by MediaGallerySections.
-protocol MediaGallerySectionItem: Equatable {
-    var attachmentId: AttachmentReferenceId { get }
-    var galleryDate: GalleryDate { get }
-}
-
 /// Represents a source of items ordered by timestamp and partitioned by gallery date.
 protocol MediaGallerySectionLoader {
-    associatedtype Item: MediaGallerySectionItem
-
     /// Should return the row IDs of items in the section represented by `date`.
     ///
     /// In practice this should be the items within the date's `interval`.
@@ -79,7 +71,7 @@ protocol MediaGallerySectionLoader {
         in interval: DateInterval,
         range: Range<Int>,
         transaction: DBReadTransaction,
-        block: (_ offset: Int, _ attachmentId: AttachmentReferenceId, _ buildItem: () -> Item) -> Void,
+        block: (_ offset: Int, _ attachmentId: AttachmentReferenceId, _ buildItem: () -> MediaGalleryItem) -> Void,
     )
 }
 
@@ -91,14 +83,12 @@ protocol MediaGallerySectionLoader {
 ///
 /// This model is designed around the needs of UICollectionView, but it also supports flat views of media.
 struct MediaGallerySections<Loader: MediaGallerySectionLoader, UpdateUserData> {
-    typealias Item = Loader.Item
-
     struct MediaGallerySlot {
         /// This is a stable and unique identifier for an item.
         var itemId: AttachmentReferenceId
         /// This comes from `TSInteraction.receivedAtTimestamp`.
         var receivedAt: Date
-        var item: Item?
+        var item: MediaGalleryItem?
     }
 
     struct State {
@@ -730,7 +720,7 @@ struct MediaGallerySections<Loader: MediaGallerySectionLoader, UpdateUserData> {
 
                 var slot = slots[itemIndex]
                 if let loadedItem = slot.item {
-                    owsPrecondition(loadedItem.attachmentId == resourceId)
+                    owsPrecondition(loadedItem.attachmentReferenceId == resourceId)
                     return
                 }
 
@@ -754,7 +744,7 @@ struct MediaGallerySections<Loader: MediaGallerySectionLoader, UpdateUserData> {
             return newlyLoadedSections
         }
 
-        mutating func getOrReplaceItem(_ newItem: Item, offsetInSection: Int) -> Item? {
+        mutating func getOrReplaceItem(_ newItem: MediaGalleryItem, offsetInSection: Int) -> MediaGalleryItem? {
             // Assume we've set up this section, but may or may not have initialized the item.
             guard var items = itemsBySection[newItem.galleryDate] else {
                 owsFailDebug("section for focused item not found")
@@ -1065,10 +1055,10 @@ struct MediaGallerySections<Loader: MediaGallerySectionLoader, UpdateUserData> {
     /// valid.
     mutating func loadInitialSection(
         for date: GalleryDate,
-        replacement: (item: Item, itemId: AttachmentReferenceId)? = nil,
+        replacement: (item: MediaGalleryItem, itemId: AttachmentReferenceId)? = nil,
         userData: UpdateUserData? = nil,
         transaction: DBReadTransaction,
-    ) -> Item? {
+    ) -> MediaGalleryItem? {
         return snapshotManager.mutate(userData: userData) { state in
             state.loadInitialSection(for: date, transaction: transaction)
             if
@@ -1225,7 +1215,7 @@ struct MediaGallerySections<Loader: MediaGallerySectionLoader, UpdateUserData> {
     /// Returns the item at `path`, which will be `nil` if not yet loaded.
     ///
     /// `path` must be a valid path for the items currently loaded.
-    func loadedItem(at path: MediaGalleryIndexPath) -> Item? {
+    func loadedItem(at path: MediaGalleryIndexPath) -> MediaGalleryItem? {
         owsPrecondition(path.count == 2)
         guard let slot = state.itemsBySection[safe: path.section]?.value[safe: path.item] else {
             owsFailDebug("invalid path \(path)")
@@ -1238,13 +1228,13 @@ struct MediaGallerySections<Loader: MediaGallerySectionLoader, UpdateUserData> {
     /// Searches the appropriate section for this item by its `galleryDate` and `uniqueId`.
     ///
     /// Will return nil if the item is not in `state.itemsBySection` (say, if it was loaded externally).
-    func indexPath(for item: Item) -> MediaGalleryIndexPath? {
+    func indexPath(for item: MediaGalleryItem) -> MediaGalleryIndexPath? {
         // Search backwards because people view recent items.
         // Note: we could use binary search because orderedKeys is sorted.
         guard
             let sectionIndex = state.itemsBySection.orderedKeys.lastIndex(of: item.galleryDate),
             let itemIndex = state.itemsBySection[sectionIndex].value.lastIndex(where: {
-                $0.item?.attachmentId == item.attachmentId
+                $0.item?.attachmentReferenceId == item.attachmentReferenceId
             })
         else {
             return nil
@@ -1363,10 +1353,10 @@ struct MediaGallerySections<Loader: MediaGallerySectionLoader, UpdateUserData> {
     }
 
     mutating func getOrReplaceItem(
-        _ newItem: Item,
+        _ newItem: MediaGalleryItem,
         itemId: AttachmentReferenceId,
         userData: UpdateUserData? = nil,
-    ) -> Item? {
+    ) -> MediaGalleryItem? {
         return snapshotManager.mutate(userData: userData) { state in
             guard let i = state.itemsBySection[newItem.galleryDate]?.firstIndex(where: { $0.itemId == itemId }) else {
                 return nil
