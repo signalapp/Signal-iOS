@@ -1639,9 +1639,9 @@ Försök igen om %1$d timmar.</string>
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>You can’t add more than %1$d two-factor authentication method. Try removing the existing one first.</string>
+			<string>Du kan inte lägga till fler än %1$d tvåfaktorsautentiseringsmetod. Prova att ta bort en först.</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>Du kan inte lägga till fler än %1$d tvåfaktorsautentiseringsmetoder. Prova att ta bort en först.</string>
 		</dict>
 	</dict>
 	<key>SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_TOTP_MESSAGE</key>
@@ -1655,9 +1655,9 @@ Försök igen om %1$d timmar.</string>
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>You can’t add more than %1$d authenticator app. Try removing the existing one first.</string>
+			<string>Du kan inte lägga till fler än %1$d autentiseringsapp. Prova att ta bort en först.</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>Du kan inte lägga till fler än %1$d autentiseringsappar. Prova att ta bort en först.</string>
 		</dict>
 	</dict>
 	<key>STICKER_FAVORITE_MAX_TOAST_%d</key>

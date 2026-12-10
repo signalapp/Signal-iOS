@@ -2463,17 +2463,17 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>zero</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>لا يمكنك إضافة أكثر من %1$d من طرق المصادقة الثنائية. حَاوِل إزالة إحداها أولًا.</string>
 			<key>one</key>
-			<string>You can’t add more than %1$d two-factor authentication method. Try removing the existing one first.</string>
+			<string>لا يمكنك إضافة أكثر من %1$d من طرق المصادقة الثنائية. حَاوِل إزالة إحداها أولًا.</string>
 			<key>two</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>لا يمكنك إضافة أكثر من %1$d من طرق المصادقة الثنائية. حَاوِل إزالة إحداها أولًا.</string>
 			<key>few</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>لا يمكنك إضافة أكثر من %1$d من طرق المصادقة الثنائية. حَاوِل إزالة إحداها أولًا.</string>
 			<key>many</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>لا يمكنك إضافة أكثر من %1$d من طرق المصادقة الثنائية. حَاوِل إزالة إحداها أولًا.</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>لا يمكنك إضافة أكثر من %1$d من طرق المصادقة الثنائية. حَاوِل إزالة إحداها أولًا.</string>
 		</dict>
 	</dict>
 	<key>SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_TOTP_MESSAGE</key>
@@ -2487,17 +2487,17 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>zero</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>لا يمكنك إضافة أكثر من %1$d من تطبيقات المصادقة. احذف أحد التطبيقات أولًا.</string>
 			<key>one</key>
-			<string>You can’t add more than %1$d authenticator app. Try removing the existing one first.</string>
+			<string>لا يمكنك إضافة أكثر من %1$d من تطبيقات المصادقة. احذف أحد التطبيقات أولًا.</string>
 			<key>two</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>لا يمكنك إضافة أكثر من %1$d من تطبيقات المصادقة. احذف أحد التطبيقات أولًا.</string>
 			<key>few</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>لا يمكنك إضافة أكثر من %1$d من تطبيقات المصادقة. احذف أحد التطبيقات أولًا.</string>
 			<key>many</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>لا يمكنك إضافة أكثر من %1$d من تطبيقات المصادقة. احذف أحد التطبيقات أولًا.</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>لا يمكنك إضافة أكثر من %1$d من تطبيقات المصادقة. احذف أحد التطبيقات أولًا.</string>
 		</dict>
 	</dict>
 	<key>STICKER_FAVORITE_MAX_TOAST_%d</key>

@@ -1612,14 +1612,14 @@
 /* Alert title when calling and permissions for microphone are missing */
 "CALL_AUDIO_PERMISSION_TITLE" = "Требуется доступ к микрофону";
 
-/* label for button shown when an incoming call rings */
-"CALL_CONTROLS_INCOMING_ANSWER" = "ответить";
+/* Text for the big green \"Answer\" button on the incoming call screen. */
+"CALL_CONTROLS_INCOMING_ANSWER" = "Answer";
 
-/* Label for button shown when an incoming call rings. This particular label has room for two lines; you may insert a manual linebreak with '\n' as long as both lines are 15 characters or shorter (8 fullwidth characters or shorter), as in the English translation. */
-"CALL_CONTROLS_INCOMING_ANSWER_WITHOUT_VIDEO" = "ответить\nбез видео";
+/* Text for the smaller \"Answer\" button on the incoming video call screen. */
+"CALL_CONTROLS_INCOMING_ANSWER_WITHOUT_VIDEO" = "Answer Without Video";
 
-/* label for button shown when an incoming call rings */
-"CALL_CONTROLS_INCOMING_DECLINE" = "отклонить";
+/* Text for the big red \"Decline\" button on the incoming call screen. */
+"CALL_CONTROLS_INCOMING_DECLINE" = "Decline";
 
 /* Title used to represent details about a call. */
 "CALL_DETAILS" = "Подробности звонка";
@@ -1831,17 +1831,8 @@
 /* notification body for a missed call from the last week. Embeds {{weekday}}, e.g. 'Monday'. */
 "CALL_VIDEO_MISSED_WEEK_NOTIFICATION_BODY_FORMAT" = "📹 Пропущенный видеозвонок в %1$@";
 
-/* label for accepting incoming video calls as audio only */
-"CALL_VIEW_ACCEPT_INCOMING_CALL_AUDIO_ONLY_LABEL" = "Ответить без видео";
-
-/* label for accepting incoming calls */
-"CALL_VIEW_ACCEPT_INCOMING_CALL_LABEL" = "Ответить";
-
 /* Accessibility label for selection the audio source */
 "CALL_VIEW_AUDIO_SOURCE_LABEL" = "Аудио";
-
-/* label for declining incoming calls */
-"CALL_VIEW_DECLINE_INCOMING_CALL_LABEL" = "Отклонить";
 
 /* Accessibility label for hang up call */
 "CALL_VIEW_HANGUP_LABEL" = "Завершить звонок";
@@ -2777,7 +2768,7 @@
 "CONTEXT_MENU_REPLY" = "Ответить";
 
 /* Message menu action that opens a 1:1 chat with the author to reply to their group message. */
-"CONTEXT_MENU_REPLY_PRIVATELY" = "Reply Privately";
+"CONTEXT_MENU_REPLY_DIRECTLY" = "Reply Directly";
 
 /* Context menu button title */
 "CONTEXT_MENU_SAVE_MEDIA" = "Сохранить";
@@ -2987,28 +2978,25 @@
 "CONVERSATION_SETTINGS_PERMISSIONS" = "Разрешения";
 
 /* Button that removes a member from a group and deletes the group's messages from their device. */
-"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_BUTTON" = "Remove and Delete Messages";
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_BUTTON" = "Удалить участника и сообщения";
 
 /* Description in the confirmation alert shown before removing a member from a group and deleting the group's messages from their device. Embeds {{ group name }}. */
-"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_DESCRIPTION_FORMAT" = "This will delete all messages, call logs, stories, and the member list from “%1$@” on their device. The group name and who removed them will remain.";
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_DESCRIPTION_FORMAT" = "Это удалит все сообщения, журналы звонков, истории и список участников группы «%1$@» на устройстве этого участника. Имя группы и информация о том, кто удалил участника, сохранятся.";
 
 /* Title for the confirmation alert shown before removing a member from a group and deleting the group's messages from their device. Embeds {{ member name }}. */
-"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_TITLE_FORMAT" = "Remove “%1$@” and delete group messages from their device?";
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_TITLE_FORMAT" = "Удалить участника «%1$@» и сообщения группы с его устройства?";
 
 /* Shown when a group admin tries to remove a member and delete the group's messages from their device, but the member's devices don't support it. */
-"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE" = "Delete messages is not available for this user.";
-
-/* Button that removes a member from a group without deleting the group's messages from their device, shown when their devices don't support deleting them. */
-"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE_REMOVE_BUTTON" = "Remove Anyway";
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE" = "Deleting messages is not available for this user.";
 
 /* Label for 'remove from group' button in conversation settings view. */
 "CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_BUTTON" = "Удалить из группы";
 
 /* Description in the 'remove from group' confirmation alert. */
-"CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_DESCRIPTION" = "They will be notified that you removed them from the group.";
+"CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_DESCRIPTION" = "Участнику будет отправлено уведомление о том, что вы удалили его из группы.";
 
 /* Button in the 'remove from group' confirmation alert that removes the member without deleting their group messages. */
-"CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_REMOVE_BUTTON" = "Remove";
+"CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_REMOVE_BUTTON" = "Удалить";
 
 /* Format for title for 'remove from group' confirmation alert. Embeds {user to remove from the group}. */
 "CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_TITLE_FORMAT" = "Удалить %1$@ из группы?";
@@ -3501,6 +3489,9 @@
 
 /* Message informing the user to tap on the pair device button */
 "DEVICE_TRANSFER_TUTORIAL_TAP_PAIR_NEW_DEVICE_MESSAGE" = "Нажмите «Установить сопряжение с новым устройством» ниже";
+
+/* Toast shown in a group chat when the author of a message does not support receiving direct replies. */
+"DIRECT_REPLY_RECIPIENT_UNSUPPORTED" = "This person is on a version of Signal that does not support direct replies";
 
 /* Label for a toast that confirms that local backups are disabled. */
 "DISABLE_LOCAL_FILE_BACKUPS_TOAST_CONFIRM" = "Резервное копирование на устройстве выключено. Включите резервное копирование в Настройках";
@@ -4049,22 +4040,22 @@
 "END_GROUP_ACTION_ERROR" = "Это действие недоступно, поскольку группа закрыта.";
 
 /* Button that ends a group and deletes its messages for all members. */
-"END_GROUP_AND_DELETE_MESSAGES_BUTTON" = "End Group and Delete Messages";
+"END_GROUP_AND_DELETE_MESSAGES_BUTTON" = "Закрыть группу и удалить её сообщения";
 
 /* Description in the confirmation before ending a group and deleting its messages for all members. */
-"END_GROUP_AND_DELETE_MESSAGES_DESCRIPTION" = "This will remove the group’s messages, call logs, stories, and member list for all members. The group name and who ended the group will remain.";
+"END_GROUP_AND_DELETE_MESSAGES_DESCRIPTION" = "Это приведёт к удалению сообщений группы, журналов звонков, историй и списка участников — для всех её участников. Имя группы и информация о том, кто её закрыл, сохранятся.";
 
 /* Title of the confirmation before ending a group and deleting its messages for all members. Embeds {{ group name }}. */
-"END_GROUP_AND_DELETE_MESSAGES_TITLE_FORMAT" = "End “%1$@” and delete the group messages for everybody?";
+"END_GROUP_AND_DELETE_MESSAGES_TITLE_FORMAT" = "Закрыть «%1$@» и удалить сообщения группы у всех?";
 
 /* Button that ends a group and deletes its messages for the members whose devices support it. */
-"END_GROUP_AND_DELETE_MESSAGES_UNSUPPORTED_MEMBERS_CONTINUE_BUTTON" = "Delete Messages Anyway";
+"END_GROUP_AND_DELETE_MESSAGES_UNSUPPORTED_MEMBERS_CONTINUE_BUTTON" = "Всё равно удалить сообщения";
 
 /* Description in the sheet listing group members whose devices can't delete the group's messages. */
-"END_GROUP_AND_DELETE_MESSAGES_UNSUPPORTED_MEMBERS_DESCRIPTION" = "Delete messages is not available for some group members. Delete messages for everybody else?";
+"END_GROUP_AND_DELETE_MESSAGES_UNSUPPORTED_MEMBERS_DESCRIPTION" = "Удаление сообщений недоступно для некоторых участников группы. Удалить сообщения у всех остальных?";
 
 /* Title of the sheet listing group members whose devices can't delete the group's messages. */
-"END_GROUP_AND_DELETE_MESSAGES_UNSUPPORTED_MEMBERS_TITLE" = "Some members cannot delete messages";
+"END_GROUP_AND_DELETE_MESSAGES_UNSUPPORTED_MEMBERS_TITLE" = "Некоторые участники не могут удалять сообщения";
 
 /* Label for a banner in group settings indicating that the group has been ended */
 "END_GROUP_BANNER_LABEL" = "Эта группа закрыта.";
@@ -4088,7 +4079,7 @@
 "END_GROUP_LABEL_SPECIFIC" = "Закрыть «%1$@»?";
 
 /* Description in the sheet that offers to end a group, with or without deleting its messages. */
-"END_GROUP_WITH_DELETE_OPTION_DESCRIPTION" = "Members will no longer be able to send messages or start calls in the group. They will be notified that you ended the group.";
+"END_GROUP_WITH_DELETE_OPTION_DESCRIPTION" = "Участники больше не смогут отправлять сообщения или начинать звонки в этой группе. Им будет отправлено уведомление о том, что вы закрыли группу.";
 
 /* Label explaining that an entered 'Recovery Key' is incorrect. */
 "ENTER_ACCOUNT_ENTROPY_POOL_VIEW_INCORRECT_AEP_LABEL" = "Неправильный ключ восстановления";
@@ -4279,9 +4270,6 @@
 /* Accessibility label for finishing new group */
 "FINISH_GROUP_CREATION_LABEL" = "Завершить создание группы";
 
-/* Tooltip notifying users that the flip camera button moved to the picture-in-picture view of themselves in a call */
-"FLIP_CAMERA_BUTTON_MOVED_TO_PIP_TOOLTIP" = "Флип-камера была перемещена сюда. Нажмите на ваше видео, чтобы попробовать её в действии";
-
 /* Indicates that a single message was forwarded. */
 "FORWARD_MESSAGE_MESSAGES_SENT_1" = "Сообщение отправлено";
 
@@ -4431,6 +4419,9 @@
 
 /* Text explaining that someone has sent a ring to the group. Embeds {ring sender name} */
 "GROUP_CALL_INCOMING_RING_FORMAT" = "%1$@ звонит в группу";
+
+/* Title for an AX button label to open the call info sheet. */
+"GROUP_CALL_INFO_AX_LABEL" = "Call info";
 
 /* Text explaining the group call is full */
 "GROUP_CALL_IS_FULL" = "Звонок заполнен";
@@ -4997,10 +4988,10 @@
 "GROUP_REMOTE_USER_REMOVED_FROM_GROUP_BY_REMOTE_USER_FORMAT" = "%1$@ удалил(-а) %2$@.";
 
 /* Message shown to group admins indicating that the local user removed a remote user from the group and deleted the group's messages from that user's device. Embeds {{remote user name}}. */
-"GROUP_REMOTE_USER_REMOVED_WITH_DATA_DELETION_BY_LOCAL_USER_FORMAT" = "You removed %1$@ and erased the group messages on their device.";
+"GROUP_REMOTE_USER_REMOVED_WITH_DATA_DELETION_BY_LOCAL_USER_FORMAT" = "Вы удалили участника %1$@ и сообщения группы на его устройстве.";
 
 /* Message shown to group admins indicating that a remote user removed another remote user from the group and deleted the group's messages from that user's device. Embeds {{ %1$@ user who removed the user, %2$@ user who was removed}}. */
-"GROUP_REMOTE_USER_REMOVED_WITH_DATA_DELETION_BY_REMOTE_USER_FORMAT" = "%1$@ removed %2$@ and erased the group messages on their device.";
+"GROUP_REMOTE_USER_REMOVED_WITH_DATA_DELETION_BY_REMOTE_USER_FORMAT" = "%1$@ удалил(-а) участника %2$@ и сообщения группы на его устройстве.";
 
 /* Message indicating that a remote user's request to join the group was approved by the local user. Embeds {{requesting user name}}. */
 "GROUP_REMOTE_USER_REQUEST_APPROVED_BY_LOCAL_USER_FORMAT" = "Вы приняли запрос на присоединение к группе от %1$@.";
@@ -5081,10 +5072,10 @@
 "GROUP_TERMINATED_MESSAGE_SEND_ERROR" = "Вы не можете отправлять сообщения в группе, поскольку она закрыта.";
 
 /* Message indicating that the group was terminated by the local user, who also deleted the group's messages. */
-"GROUP_TERMINATED_WITH_DATA_DELETION_BY_LOCAL_USER" = "You ended the group and deleted the group messages.";
+"GROUP_TERMINATED_WITH_DATA_DELETION_BY_LOCAL_USER" = "Вы закрыли группу и удалили её сообщения.";
 
 /* Message indicating that the group was terminated by a remote user, who also deleted the group's messages from the local user's device. Embeds {{ user who terminated the group }}. */
-"GROUP_TERMINATED_WITH_DATA_DELETION_BY_OTHER_USER" = "%1$@ ended the group and deleted the group messages.";
+"GROUP_TERMINATED_WITH_DATA_DELETION_BY_OTHER_USER" = "%1$@ закрыл(-а) группу и удалил(-а) её сообщения.";
 
 /* Info message indicating that the group was updated by an unknown user. */
 "GROUP_UPDATED" = "Группа обновлена.";
@@ -6739,6 +6730,9 @@
 /* Lock screen notification text presented after user powers on their device without unlocking. Embeds {{device model}} (either 'iPad' or 'iPhone') */
 "NOTIFICATION_BODY_PHONE_LOCKED_FORMAT" = "Вы могли получить сообщения, пока ваш %1$@ перезапускался.";
 
+/* Shown as the body of an alert when notifications can't be shown due to an error. */
+"NOTIFICATION_LOOP_ERROR_MESSAGE" = "Contact support if you’re not receiving Signal notifications.";
+
 /* Body for notification permission action sheet */
 "NOTIFICATION_PERMISSION_ACTION_SHEET_BODY" = "Чтобы получать уведомления о новых сообщениях:";
 
@@ -7106,16 +7100,16 @@
 "OUTGOING_DEVICE_REGISTRATION_COMPLETE_TITLE" = "Регистрация завершена";
 
 /* Body of prompt notifying connection failure during restore. */
-"OUTGOING_DEVICE_REGISTRATION_FAILED_CONNECTION_BODY" = "Signal couldn’t connect to your other device. Check your connection and try again.";
+"OUTGOING_DEVICE_REGISTRATION_FAILED_CONNECTION_BODY" = "Signal не удалось подключиться к другому вашему устройству. Проверьте ваше подключение к интернету и попробуйте ещё раз.";
 
 /* Title of prompt notifying connection failure during restore. */
-"OUTGOING_DEVICE_REGISTRATION_FAILED_CONNECTION_TITLE" = "Couldn’t Connect";
+"OUTGOING_DEVICE_REGISTRATION_FAILED_CONNECTION_TITLE" = "Не удалось подключиться";
 
 /* Body of prompt notifying restore failed. */
-"OUTGOING_DEVICE_REGISTRATION_FAILED_RESTORE_BODY" = "Your Signal account couldn’t be transferred.";
+"OUTGOING_DEVICE_REGISTRATION_FAILED_RESTORE_BODY" = "Не удалось перенести вашу учётную запись Signal.";
 
 /* Title of prompt notifying transfer failed. */
-"OUTGOING_DEVICE_REGISTRATION_FAILED_TRANSFER_TITLE" = "Couldn’t Transfer";
+"OUTGOING_DEVICE_REGISTRATION_FAILED_TRANSFER_TITLE" = "Не удалось перенести";
 
 /* Body of prompt notifying restore failed for unknown reasons. */
 "OUTGOING_DEVICE_REGISTRATION_UNKNOWN_ERROR_BODY" = "Неизвестная ошибка. Пожалуйста, попробуйте ещё раз.";
@@ -7124,10 +7118,10 @@
 "OUTGOING_DEVICE_REGISTRATION_UNKNOWN_ERROR_TITLE" = "Неизвестная ошибка";
 
 /* Body of prompt notifying that Signal is out of date on the other device. */
-"OUTGOING_DEVICE_REGISTRATION_UPDATE_OTHER_DEVICE" = "Your other device is running an old version of Signal. You need to update Signal on that device before you can transfer.";
+"OUTGOING_DEVICE_REGISTRATION_UPDATE_OTHER_DEVICE" = "На другом вашем устройстве установлена устаревшая версия Signal. Вам нужно обновить Signal на этом устройстве, прежде чем вы сможете его перенести.";
 
 /* Body of prompt notifying that Signal is out of date on this device. */
-"OUTGOING_DEVICE_REGISTRATION_UPDATE_THIS_DEVICE" = "This device is running an old version of Signal. You need to update Signal on this device before you can transfer.";
+"OUTGOING_DEVICE_REGISTRATION_UPDATE_THIS_DEVICE" = "На этом устройстве установлена устаревшая версия Signal. Вам нужно обновить Signal на этом устройстве, прежде чем вы сможете его перенести.";
 
 /* Action button to backup before continuing. */
 "OUTGOING_DEVICE_RESTORE_BACKUP_PROMPT_BACKUP_ACTION" = "Создать резервную копию";
@@ -8017,9 +8011,6 @@
 /* Button that lets user mark another user's identity as verified. */
 "PRIVACY_VERIFY_BUTTON" = "Подтвердить";
 
-/* Toast shown in a group chat when the author of a message does not support receiving private replies. */
-"PRIVATE_REPLY_RECIPIENT_UNSUPPORTED" = "This person is on a version of Signal that does not support private replies";
-
 /* Button to add a new viewer on the 'private story settings' view */
 "PRIVATE_STORY_SETTINGS_ADD_VIEWER_BUTTON" = "Добавить зрителей";
 
@@ -8194,7 +8185,7 @@
 /* Accessibility label stating the author of the message to which you are replying. Embeds: {{ the author of the message to which you are replying }} {{ original message }}. */
 "QUOTED_REPLY_ACCESSIBILITY_LABEL_FORMAT" = "Ответ %1$@. %2$@";
 
-/* Header of a quoted message in a private reply, a 1:1 reply to a message from a group. Embeds {{ %1$@ the quoted message's author name, or 'You' }} and {{ %2$@ the name of the group the quoted message is from }}. */
+/* Header of a quoted message in a direct reply, a 1:1 reply to a message from a group. Embeds {{ %1$@ the quoted message's author name, or 'You' }} and {{ %2$@ the name of the group the quoted message is from }}. */
 "QUOTED_REPLY_AUTHOR_AND_GROUP_FORMAT" = "%1$@ · %2$@";
 
 /* Indicates the author of a quoted message. Embeds {{the author's name or phone number}}. */
@@ -8203,8 +8194,8 @@
 /* Footer label that appears below quoted messages when the quoted content was not derived locally. When the local user doesn't have a copy of the message being quoted, e.g. if it had since been deleted, we instead show the content specified by the sender. */
 "QUOTED_REPLY_CONTENT_FROM_REMOTE_SOURCE" = "Исходное сообщение не найдено.";
 
-/* Footer label below a quoted message in a private reply (a 1:1 reply to a message from a group), and toast shown when tapping it, when neither the original message nor its group is on this device. */
-"QUOTED_REPLY_ORIGINAL_MESSAGE_AND_GROUP_NOT_FOUND" = "Original message and group not found.";
+/* Footer label below a quoted message in a direct reply (a 1:1 reply to a message from a group), and toast shown when tapping it, when neither the original message nor its group is on this device. */
+"QUOTED_REPLY_ORIGINAL_MESSAGE_AND_GROUP_NOT_FOUND" = "Исходное сообщение и группа не найдены.";
 
 /* Toast alert text shown when tapping on a quoted message which we cannot scroll to because the local copy of the message was since deleted. */
 "QUOTED_REPLY_ORIGINAL_MESSAGE_DELETED" = "Исходное сообщение больше не доступно";
@@ -8606,13 +8597,13 @@
 "REGISTRATION_SIGNAL_LOGIN_BODY" = "Введите идентификатор своей учётной записи, а затем ключ восстановления, чтобы восстановить доступ к учётной записи.";
 
 /* Message for prompt asking to confirm saved Signal Login information. */
-"REGISTRATION_SIGNAL_LOGIN_CONFIRM_DETAILS_MESSAGE" = "You will be prompted to sign in with your Signal Login next. Make sure you’ve saved or copied these details. Signal will not be able to help you recover your account.";
+"REGISTRATION_SIGNAL_LOGIN_CONFIRM_DETAILS_MESSAGE" = "На следующем шаге вам будет предложено войти с помощью Signal Login. Убедитесь, что вы сохранили или скопировали эти данные. Signal не сможет помочь вам в восстановлении учётной записи.";
 
 /* Action on Signal Login confirmation prompt asking to display login info again. */
-"REGISTRATION_SIGNAL_LOGIN_CONFIRM_DETAILS_SHOW_AGAIN_ACTION" = "Show login info again";
+"REGISTRATION_SIGNAL_LOGIN_CONFIRM_DETAILS_SHOW_AGAIN_ACTION" = "Показать данные для входа ещё раз";
 
 /* Title of prompt asking to confirm saved Signal Login information. */
-"REGISTRATION_SIGNAL_LOGIN_CONFIRM_DETAILS_TITLE" = "Confirm your login info is saved";
+"REGISTRATION_SIGNAL_LOGIN_CONFIRM_DETAILS_TITLE" = "Убедитесь, что ваши данные для входа сохранены";
 
 /* Label above the partially hidden account ID on the 'Signal Login details' screen. */
 "REGISTRATION_SIGNAL_LOGIN_DETAILS_ACCOUNT_LABEL" = "Учётная запись";
@@ -8633,37 +8624,40 @@
 "REGISTRATION_SIGNAL_LOGIN_DETAILS_SAVE_TO_PASSWORD_MANAGER_BUTTON" = "Сохранить в менеджере паролей";
 
 /* Message for prompt confirming the user wants to save their Signal Login to a password manager. */
-"REGISTRATION_SIGNAL_LOGIN_DETAILS_SAVE_TO_PASSWORD_MANAGER_CONFIRM_MESSAGE" = "Only store your Signal Login in a password manager that you trust is secure. Signal does not make a recommendation on which password manager is right for you.";
+"REGISTRATION_SIGNAL_LOGIN_DETAILS_SAVE_TO_PASSWORD_MANAGER_CONFIRM_MESSAGE" = "Храните ваш Signal Login только в том менеджере паролей, которому доверяете. Signal не даёт рекомендаций по поводу того, какой менеджер паролей подходит именно вам.";
 
 /* Title for prompt confirming the user wants to save their Signal Login to a password manager. */
-"REGISTRATION_SIGNAL_LOGIN_DETAILS_SAVE_TO_PASSWORD_MANAGER_CONFIRM_TITLE" = "Save to Password Manager?";
+"REGISTRATION_SIGNAL_LOGIN_DETAILS_SAVE_TO_PASSWORD_MANAGER_CONFIRM_TITLE" = "Сохранить в менеджере паролей?";
 
 /* Title for error prompt when saved password wasn't found or failed to save. */
-"REGISTRATION_SIGNAL_LOGIN_DETAILS_SAVING_PASSWORD_ERROR_MESSAGE" = "Your login info could not be saved. Make sure you’ve saved it in your password manager, or save it manually.";
+"REGISTRATION_SIGNAL_LOGIN_DETAILS_SAVING_PASSWORD_ERROR_MESSAGE" = "Не удалось сохранить ваши данные для входа. Убедитесь, что вы сохранили их в своём менеджере паролей, или сохраните вручную.";
 
 /* Title for error prompt when saved password wasn't found or failed to save. */
-"REGISTRATION_SIGNAL_LOGIN_DETAILS_SAVING_PASSWORD_ERROR_TITLE" = "Error Saving Signal Login";
+"REGISTRATION_SIGNAL_LOGIN_DETAILS_SAVING_PASSWORD_ERROR_TITLE" = "Ошибка сохранения Signal Login";
 
 /* Title text for the 'Signal Login details' screen shown after purchasing a Signal Login. */
 "REGISTRATION_SIGNAL_LOGIN_DETAILS_TITLE" = "Ваш Signal Login";
 
 /* Message for error prompt when saved password flow is cancelled. */
-"REGISTRATION_SIGNAL_LOGIN_DETAILS_VERIFYING_PASSWORD_CANCEL_MESSAGE" = "Cancelled saving Signal Login information. Make sure you’ve saved it in your password manager, or save it manually.";
+"REGISTRATION_SIGNAL_LOGIN_DETAILS_VERIFYING_PASSWORD_CANCEL_MESSAGE" = "Сохранение информации Signal Login отменено. Убедитесь, что вы сохранили его в своём менеджере паролей, или сохраните вручную.";
 
 /* Title for error prompt when saved password flow is cancelled. */
-"REGISTRATION_SIGNAL_LOGIN_DETAILS_VERIFYING_PASSWORD_CANCEL_TITLE" = "Cancelled Saving Signal Login";
+"REGISTRATION_SIGNAL_LOGIN_DETAILS_VERIFYING_PASSWORD_CANCEL_TITLE" = "Сохранение Signal Login отменено";
 
 /* Message for error prompt when saved password doesn't match the one being saved. */
-"REGISTRATION_SIGNAL_LOGIN_DETAILS_VERIFYING_PASSWORD_ERROR_MESSAGE" = "Your login info could not be confirmed. Make sure you’ve saved it in your password manager, or save it manually.";
+"REGISTRATION_SIGNAL_LOGIN_DETAILS_VERIFYING_PASSWORD_ERROR_MESSAGE" = "Не удалось подтвердить ваши данные для входа. Убедитесь, что вы сохранили их в своём менеджере паролей, или сохраните вручную.";
 
 /* Title for error prompt when saved password doesn't match the one being saved. */
-"REGISTRATION_SIGNAL_LOGIN_DETAILS_VERIFYING_PASSWORD_ERROR_TITLE" = "Error Confirming Signal Login";
+"REGISTRATION_SIGNAL_LOGIN_DETAILS_VERIFYING_PASSWORD_ERROR_TITLE" = "Ошибка подтверждения Signal Login";
 
 /* Button on the Signal Login card on the 'Signal Login details' screen to show the full account ID and recovery key. */
 "REGISTRATION_SIGNAL_LOGIN_DETAILS_VIEW_DETAILS_BUTTON" = "Показать детали";
 
 /* Explanation text for the 'Signal Login' screen. */
 "REGISTRATION_SIGNAL_LOGIN_EXPLANATION" = "Зарегистрируйтесь без указания номера телефона с помощью Signal Login. После разовой покупки вы получите идентификатор учётной записи для начала работы.";
+
+/* Title for error displayed when 'Signal Login' fails. */
+"REGISTRATION_SIGNAL_LOGIN_FAILED_TITLE" = "Incorrect Signal Login";
 
 /* Toast shown after copying the account ID on the 'Signal Login' details sheet. */
 "REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_ACCOUNT_ID_COPIED_TOAST" = "Идентификатор учётной записи скопирован";
@@ -8690,10 +8684,10 @@
 "REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_SAVE_AS_PDF_BUTTON" = "Сохранить как PDF";
 
 /* Message above the recovery key on the 'Save Signal Login' details sheet. */
-"REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_SAVE_LOGIN_MESSAGE" = "Store your Signal Login somewhere safe and secure. Never share your login info with anyone.";
+"REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_SAVE_LOGIN_MESSAGE" = "Сохраните ваш Signal Login в безопасном месте. Никогда и ни с кем не делитесь данными для входа в учётную запись.";
 
 /* Title above the recovery key on the 'Save Signal Login' details sheet. */
-"REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_SAVE_LOGIN_TITLE" = "Save Your Signal Login";
+"REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_SAVE_LOGIN_TITLE" = "Сохраните ваш Signal Login";
 
 /* Title for the sheet showing the accountID and recovery key of a Signal Login. */
 "REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_TITLE" = "Signal Login";
@@ -8701,11 +8695,26 @@
 /* Title for help button for the 'Signal Login' screen. */
 "REGISTRATION_SIGNAL_LOGIN_HELP_BODY" = "Ваш Signal Login включает 32-значный идентификатор учётной записи и 64-значный ключ восстановления.\n\nЕсли вы потеряли Signal Login, Signal не сможет помочь восстановить вашу учётную запись. Если у вас есть старое устройство, вы можете просмотреть свой Signal Login в Настройках > Учётная запись.";
 
+/* Body for info sheet after failed 'Signal Login'. */
+"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_MESSAGE" = "Make sure you’re entering the same account ID and recovery key that you saved with your Signal Login. Your account can not be recovered without your login info.";
+
+/* Title for info sheet after failed 'Signal Login'. */
+"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_TITLE" = "Incorrect Login Info";
+
 /* Title for help button for the 'Signal Login' screen. */
 "REGISTRATION_SIGNAL_LOGIN_NEED_HELP_TITLE" = "Нужна помощь?";
 
 /* Button to initiate a purchase on the 'Signal Login' screen. The replacement is a localized cost (e.g., $2.99). */
 "REGISTRATION_SIGNAL_LOGIN_PAY" = "Заплатить %1$@";
+
+/* An error occurred while attempting to purchase a Signal Login because the product isn't available in this country/storefront. */
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_AVAILABILITY" = "Purchasing a Signal Login isn’t available in your region.";
+
+/* An error occurred while attempting to purchase a Signal Login because purchases aren't allowed in TestFlight builds. */
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_BUILD" = "Install Signal from the App Store to purchase a Signal Login.";
+
+/* An error occurred while attempting to purchase a Signal Login. */
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_ERROR_TITLE" = "Couldn’t Purchase Signal Login";
 
 /* Text for a bullet point describing that an existing Signal Login can be used to log in and restore an account. */
 "REGISTRATION_SIGNAL_LOGIN_SELECTION_EXISTING_BULLET_RESTORE" = "Выполняйте вход и восстанавливайте свою учётную запись";
@@ -8745,6 +8754,15 @@
 
 /* Alert shown when submitting a verification code too many times. Embeds {{ duration }}, such as \"5:00\" */
 "REGISTRATION_SUBMIT_CODE_RATE_LIMIT_ALERT_FORMAT" = "Вы сделали слишком много попыток ввода этого кода. Пожалуйста, попробуйте ещё раз через %1$@";
+
+/* Description for the registration screen where the user can add an optional username. */
+"REGISTRATION_USERNAME_BODY" = "People can message you by username instead of a phone number.";
+
+/* Footer text below a text field in the registration UI that how usernames work. Embeds a {{ \"learn more\" link. }}. */
+"REGISTRATION_USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "Usernames are always paired with a set of numbers. %1$@";
+
+/* Title text for the registration screen where the user can add an optional username. */
+"REGISTRATION_USERNAME_TITLE" = "Add an optional username";
 
 /* During registration and re-registration, users may have to enter a code to verify ownership of their phone number. If they enter an invalid code, they will see this error message. */
 "REGISTRATION_VERIFICATION_ERROR_INVALID_VERIFICATION_CODE" = "Вы ввели неверный код. Пожалуйста, получите код повторно и попробуйте снова.";
@@ -8819,7 +8837,7 @@
 "REMOTE_MUTE_TOAST_YOU_MUTED_YOURSELF" = "Вы отключили себе звук с другого устройства.";
 
 /* Description of how and why Signal iOS uses Touch ID/Face ID/Phone Passcode to remove a two-factor authentication method. */
-"REMOVE_MFA_AUTHENTICATION_REASON" = "Authenticate to remove two-factor authentication method";
+"REMOVE_MFA_AUTHENTICATION_REASON" = "Пройдите аутентификацию, чтобы удалить способ двухфакторной аутентификации";
 
 /* Accessibility label for a button that removes the preview from a drafted message. */
 "REMOVE_PREVIEW" = "Удалить предпросмотр";
@@ -9488,10 +9506,10 @@
 "SETTINGS_AUDIO_DEFAULT_TONE_LABEL_FORMAT" = "%1$@ (по умолчанию)";
 
 /* Setting for enabling & disabling sticker and gif autoplay. */
-"SETTINGS_AUTOPLAY_STICKERS_GIFS" = "Autoplay Stickers and GIFs";
+"SETTINGS_AUTOPLAY_STICKERS_GIFS" = "Автовоспроизведение стикеров и GIFов";
 
 /* Footer for setting for enabling & disabling sticker and gif autoplay. */
-"SETTINGS_AUTOPLAY_STICKERS_GIFS_FOOTER" = "When turned on, stickers and GIFs will play automatically.";
+"SETTINGS_AUTOPLAY_STICKERS_GIFS_FOOTER" = "При включении стикеры и GIFы будут воспроизводиться автоматически.";
 
 /* Label for the 'backups' section of app settings. */
 "SETTINGS_BACKUPS" = "Резервные копии";
@@ -10541,46 +10559,46 @@
 "SETTINGS_SIGNAL_LOGIN_FOOTER" = "Ваш Signal Login используется для восстановления вашей учётной записи. Храните данные для входа в надёжном менеджере паролей, которому доверяете.";
 
 /* Title for toast confirming the Signal Login was saved successfully */
-"SETTINGS_SIGNAL_LOGIN_SAVED_SUCCESSFULLY_TITLE" = "Saved Signal Login";
+"SETTINGS_SIGNAL_LOGIN_SAVED_SUCCESSFULLY_TITLE" = "Signal Login сохранён";
 
 /* Title for the 'Signal Login' section of the account settings. */
 "SETTINGS_SIGNAL_LOGIN_TITLE" = "Signal Login";
 
 /* Error shown in the two-factor authentication table when it fails to load. */
-"SETTINGS_TWO_FACTOR_AUTH_LOADING_ERROR_MESSAGE" = "Couldn’t load your two-factor authentication methods. Check your connection and try again.";
+"SETTINGS_TWO_FACTOR_AUTH_LOADING_ERROR_MESSAGE" = "Не удалось загрузить ваши способы двухфакторной аутентификации. Проверьте ваше подключение к интернету и попробуйте ещё раз.";
 
 /* Label for the 'enable registration lock' switch of the privacy settings. */
 "SETTINGS_TWO_FACTOR_AUTH_SWITCH_LABEL" = "Блокировка регистрации";
 
 /* Title for an error when attempting to add an authenticator app. */
-"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_ADD_TOTP_TITLE" = "Couldn’t Add Authenticator App";
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_ADD_TOTP_TITLE" = "Не удалось добавить приложение для аутентификации";
 
 /* Title for an error when attempting to add an unknown two-factor method. */
-"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_ADD_UNKNOWN_MFA_TITLE" = "Couldn’t Add Two-Factor Authentication";
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_ADD_UNKNOWN_MFA_TITLE" = "Не удалось добавить двухфакторную аутентификацию";
 
 /* Title for an error when attempting to add a passkey. */
-"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_ADD_WEBAUTHN_TITLE" = "Couldn’t Add Passkey";
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_ADD_WEBAUTHN_TITLE" = "Не удалось добавить ключ доступа";
 
 /* Title for an error when attempting to remove an authenticator app. */
-"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_REMOVE_TOTP_TITLE" = "Couldn’t Remove Authenticator App";
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_REMOVE_TOTP_TITLE" = "Не удалось удалить приложение для аутентификации";
 
 /* Title for an error when attempting to remove an unknown two-factor method. */
-"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_REMOVE_UNKNOWN_MFA_TITLE" = "Couldn’t Remove Two-Factor Authentication";
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_REMOVE_UNKNOWN_MFA_TITLE" = "Не удалось удалить двухфакторную аутентификацию";
 
 /* Title for an error when attempting to remove a passkey. */
-"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_REMOVE_WEBAUTHN_TITLE" = "Couldn’t Remove Passkey";
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_REMOVE_WEBAUTHN_TITLE" = "Не удалось удалить ключ доступа";
 
 /* Title for an error when attempting to rename a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_RENAME_MFA_METHOD_TITLE" = "Couldn’t Save Name";
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_RENAME_MFA_METHOD_TITLE" = "Не удалось сохранить имя";
 
 /* Message for an error when attempting a two-factor authentication method operation (add/remove/rename). */
-"SETTINGS_TWO_FACTOR_ERROR_MFA_OPERATION_FAILED_MESSAGE" = "Check your internet connection and try again.";
+"SETTINGS_TWO_FACTOR_ERROR_MFA_OPERATION_FAILED_MESSAGE" = "Проверьте ваше подключение к интернету и попробуйте ещё раз.";
 
 /* Title for an error when the limit of two-factor authentication methods has been reached. */
-"SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_MFA_TITLE" = "Can’t Set Up Two-Factor Authentication";
+"SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_MFA_TITLE" = "Не удалось настроить двухфакторную аутентификацию";
 
 /* Title for an error when the max number of authenticator apps has been reached. */
-"SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_TOTP_TITLE" = "Can’t Set Up Authenticator App";
+"SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_TOTP_TITLE" = "Не удалось настроить приложение для аутентификации";
 
 /* Shows when a two-factor authentication method was added. Embeds {{date}}. */
 "SETTINGS_TWO_FACTOR_METHODS_ADDED_FORMAT" = "«%1$@» был(-а) добавлен(-а)";
@@ -10610,31 +10628,31 @@
 "SETTINGS_TWO_FACTOR_METHODS_REMOVE" = "Удалить";
 
 /* Message for the sheet confirming removal of a authenticator app two-factor method. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_AUTHENTICATOR_APP_MESSAGE" = "You won't be able to use this authenticator app with your Signal Login anymore.";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_AUTHENTICATOR_APP_MESSAGE" = "Вы больше не сможете использовать это приложение для аутентификации с вашим Signal Login.";
 
 /* Toast indicating that the user has removed an authenticator app. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_AUTHENTICATOR_APP_SUCCESS_TOAST" = "Authenticator App Removed";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_AUTHENTICATOR_APP_SUCCESS_TOAST" = "Приложение для аутентификации удалено";
 
 /* Title for the sheet confirming removal of a authenticator app two-factor method. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_AUTHENTICATOR_APP_TITLE" = "Remove Authenticator App?";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_AUTHENTICATOR_APP_TITLE" = "Удалить приложение для аутентификации?";
 
 /* Message for the sheet confirming removal of a passkey two-factor method. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_PASSKEY_MESSAGE" = "You won't be able to use this passkey with your Signal Login anymore.";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_PASSKEY_MESSAGE" = "Вы больше не сможете использовать этот ключ доступа с вашим Signal Login.";
 
 /* Toast indicating that the user has removed a passkey. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_PASSKEY_SUCCESS_TOAST" = "Passkey Removed";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_PASSKEY_SUCCESS_TOAST" = "Ключ доступа удалён";
 
 /* Title for the sheet confirming removal of a passkey two-factor method. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_PASSKEY_TITLE" = "Remove Passkey?";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_PASSKEY_TITLE" = "Удалить ключ доступа?";
 
 /* Message for the sheet confirming removal of an unknown two-factor method. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_MESSAGE" = "You won't be able to use this method with your Signal Login anymore.";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_MESSAGE" = "Вы больше не сможете использовать этот способ с вашим Signal Login.";
 
 /* Toast indicating that the user has removed a unknown two-factor method. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_SUCCESS_TOAST" = "Removed Two-Factor Authentication Method";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_SUCCESS_TOAST" = "Способ двухфакторной аутентификации удалён";
 
 /* Title for the sheet confirming removal of an unknown two-factor method. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_TITLE" = "Remove Two-Factor Authentication Method?";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_TITLE" = "Удалить способ двухфакторной аутентификации?";
 
 /* Menu option to rename a two-factor authentication method. */
 "SETTINGS_TWO_FACTOR_METHODS_RENAME" = "Переименовать";
@@ -10847,7 +10865,7 @@
 "STICKER_KEYBOARD_NO_RECENTS_TOAST" = "Нет свежих стикеров";
 
 /* Placeholder text for search bar for the sticker keyboard. */
-"STICKER_KEYBOARD_SEARCHBAR_PLACEHOLDER" = "Search by name or emoji";
+"STICKER_KEYBOARD_SEARCHBAR_PLACEHOLDER" = "Искать по имени или эмодзи";
 
 /* Section header for favorites in the sticker keyboard */
 "STICKER_KEYBOARD_SECTION_HEADER_LABEL_FAVORITES" = "Избранное";
@@ -10865,16 +10883,16 @@
 "STICKER_PACK_CONFIRM_CLEAR_RECENTS_MESSAGE" = "Очистить список недавно использованных стикеров?";
 
 /* Confirmation message shown when hiding a sticker pack */
-"STICKER_PACK_CONFIRM_HIDE_AVAILABLE_MESSAGE" = "This will hide the sticker pack from your available packs. You can't add it again without a link or sticker message.";
+"STICKER_PACK_CONFIRM_HIDE_AVAILABLE_MESSAGE" = "This will hide the sticker pack from your available packs.";
 
 /* Button to confirm a user wants to hide a sticker pack */
-"STICKER_PACK_CONFIRM_HIDE_BUTTON" = "Hide";
+"STICKER_PACK_CONFIRM_HIDE_BUTTON" = "Скрыть";
 
 /* Confirmation message shown when hiding an installed sticker pack */
-"STICKER_PACK_CONFIRM_HIDE_INSTALLED_MESSAGE" = "This will remove the sticker pack and hide it from your available packs. You can't add it again without a link or sticker message.";
+"STICKER_PACK_CONFIRM_HIDE_INSTALLED_MESSAGE" = "This will remove the sticker pack and hide it from your available packs.";
 
 /* Confirmation title when hiding a sticker pack */
-"STICKER_PACK_CONFIRM_HIDE_TITLE" = "Hide Sticker Pack?";
+"STICKER_PACK_CONFIRM_HIDE_TITLE" = "Скрыть набор стикеров?";
 
 /* Button to confirm a user wants to remove a sticker pack */
 "STICKER_PACK_CONFIRM_REMOVE_BUTTON" = "Удалить";
@@ -10886,10 +10904,10 @@
 "STICKER_PACK_CONFIRM_REMOVE_TITLE" = "Удалить набор стикеров?";
 
 /* Toast for when a pack has been hidden. */
-"STICKER_PACK_HIDE_TOAST" = "Sticker pack hidden";
+"STICKER_PACK_HIDE_TOAST" = "Набор стикеров скрыт";
 
 /* Button in the toast shown after hiding a sticker pack that undoes the hide. */
-"STICKER_PACK_HIDE_TOAST_UNDO" = "Undo";
+"STICKER_PACK_HIDE_TOAST_UNDO" = "Отменить";
 
 /* Label for a button to copy the link of a sticker pack */
 "STICKER_PACK_LINK" = "Скопировать ссылку";
@@ -10967,7 +10985,7 @@
 "STICKERS_MANAGE_VIEW_CONTEXT_MENU_COPY" = "Копировать ссылку";
 
 /* The title for a context menu item to hide a sticker pack. */
-"STICKERS_MANAGE_VIEW_CONTEXT_MENU_HIDE" = "Hide";
+"STICKERS_MANAGE_VIEW_CONTEXT_MENU_HIDE" = "Скрыть";
 
 /* The title for a context menu item that uninstalls a sticker pack. */
 "STICKERS_MANAGE_VIEW_CONTEXT_MENU_REMOVE" = "Удалить";
@@ -10978,6 +10996,9 @@
 /* The title for a context menu item that sends the sticker pack link to someone else. */
 "STICKERS_MANAGE_VIEW_CONTEXT_MENU_SEND" = "Отправить";
 
+/* The title for a context menu item to unhide a hidden sticker pack. */
+"STICKERS_MANAGE_VIEW_CONTEXT_MENU_UNHIDE" = "Unhide";
+
 /* Label indicating that one or more known sticker packs failed to load. */
 "STICKERS_MANAGE_VIEW_FAILED_KNOWN_PACKS" = "Не удалось загрузить некоторые наборы стикеров";
 
@@ -10986,6 +11007,15 @@
 
 /* An option in the sticker management screen allowing the user to select the filter option 'my stickers'; i.e., their installed packs. */
 "STICKERS_MANAGE_VIEW_FILTER_TAB_MY_STICKERS" = "Мои стикеры";
+
+/* Voiceover label for the chevron to hide the hidden packs. */
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_HIDE" = "Hide hidden packs";
+
+/* Voiceover label for the chevron to show the hidden packs. */
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_SHOW" = "Show hidden packs";
+
+/* Title for the 'hidden sticker packs' section of the 'manage stickers' view. */
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_TITLE" = "Hidden Sticker Packs";
 
 /* Label indicating that one or more known sticker packs is loading. */
 "STICKERS_MANAGE_VIEW_LOADING_KNOWN_PACKS" = "Загружаем…";
@@ -11572,7 +11602,7 @@
 /* Message shown in conversation view that offers to block an unknown user. */
 "UNKNOWN_CONTACT_BLOCK_OFFER" = "Пользователя нет в вашем списке контактов. Заблокировать его?";
 
-/* Title shown for a group when its name isn't known. Visible for blocked groups whose name isn't known, and in the header of a private reply quoting a message from a group that isn't on this device. */
+/* Title shown for a group when its name isn't known. Visible for blocked groups whose name isn't known, and in the header of a direct reply quoting a message from a group that isn't on this device. */
 "UNKNOWN_GROUP" = "Неизвестная группа";
 
 /* Info message recorded in conversation history when local user receives an unknown message from a linked device and needs to upgrade. */
@@ -11800,8 +11830,8 @@
 /* A message explaining the side effects of changing your username. */
 "USERNAME_SELECTION_CHANGE_USERNAME_CONFIRMATION_MESSAGE" = "При изменении имени пользователя ваши существующие QR-код и ссылка будут сброшены. Вы уверены?";
 
-/* Footer text below a text field in which users type their desired username, which explains how usernames work. Embeds a {{ \"learn more\" link. }}. */
-"USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "Именам пользователей всегда присвоен набор цифр. %1$@";
+/* Footer text below a text field that explains how usernames work. Embeds a {{ \"learn more\" link. }}. */
+"USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "People can message you by username instead of a phone number. Usernames are always paired with a set of numbers. %1$@";
 
 /* When the user has entered text into a text field for setting their username, a header displays the username text. This string is shown in the header when the text field is empty. */
 "USERNAME_SELECTION_HEADER_TEXT_FOR_PLACEHOLDER" = "Выберите ваше имя пользователя";

@@ -1433,7 +1433,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>ไม่สามารถเพิ่มวิธียืนยันตัวตนแบบสองขั้นตอนเกิน %1$d รายการ โปรดลองลบออกหนึ่งรายการ</string>
 		</dict>
 	</dict>
 	<key>SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_TOTP_MESSAGE</key>
@@ -1447,7 +1447,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>ไม่สามารถเพิ่มแอปยืนยันตัวตนเกิน %1$d แอป โปรดลองลบออกหนึ่งแอป</string>
 		</dict>
 	</dict>
 	<key>STICKER_FAVORITE_MAX_TOAST_%d</key>

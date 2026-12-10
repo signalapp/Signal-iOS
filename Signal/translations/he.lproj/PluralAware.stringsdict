@@ -2051,13 +2051,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>You can’t add more than %1$d two-factor authentication method. Try removing the existing one first.</string>
+			<string>לא ניתן להוסיף יותר מאמצעי אימות דו–שלבי %1$d. יש לנסות להסיר אחד קודם.</string>
 			<key>two</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>לא ניתן להוסיף יותר מ–%1$d אמצעי אימות דו–שלבי. יש לנסות להסיר אחד קודם.</string>
 			<key>many</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>לא ניתן להוסיף יותר מ–%1$d אמצעי אימות דו–שלבי. יש לנסות להסיר אחד קודם.</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>לא ניתן להוסיף יותר מ–%1$d אמצעי אימות דו–שלבי. יש לנסות להסיר אחד קודם.</string>
 		</dict>
 	</dict>
 	<key>SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_TOTP_MESSAGE</key>
@@ -2071,13 +2071,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>You can’t add more than %1$d authenticator app. Try removing the existing one first.</string>
+			<string>לא ניתן להוסיף יותר מאפליקציית אימות %1$d. יש לנסות להסיר אחת קודם.</string>
 			<key>two</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>לא ניתן להוסיף יותר מ–%1$d אפליקציות אימות. יש לנסות להסיר אחת קודם.</string>
 			<key>many</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>לא ניתן להוסיף יותר מ–%1$d אפליקציות אימות. יש לנסות להסיר אחת קודם.</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>לא ניתן להוסיף יותר מ–%1$d אפליקציות אימות. יש לנסות להסיר אחת קודם.</string>
 		</dict>
 	</dict>
 	<key>STICKER_FAVORITE_MAX_TOAST_%d</key>

@@ -2257,15 +2257,15 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>You can’t add more than %1$d two-factor authentication method. Try removing the existing one first.</string>
+			<string>Ní féidir leat níos mó ná %1$d mhodh maidir le fíordheimhniú dhá mhodh a chur leis. Triail an ceann reatha a bhaint ar dtús.</string>
 			<key>two</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>Ní féidir leat níos mó ná %1$d mhodh maidir le fíordheimhniú dhá mhodh a chur leis. Triail ceann a bhaint ar dtús.</string>
 			<key>few</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>Ní féidir leat níos mó ná %1$d mhodh maidir le fíordheimhniú dhá mhodh a chur leis. Triail ceann a bhaint ar dtús.</string>
 			<key>many</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>Ní féidir leat níos mó ná %1$d modh maidir le fíordheimhniú dhá mhodh a chur leis. Triail ceann a bhaint ar dtús.</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>Ní féidir leat níos mó ná %1$d modh maidir le fíordheimhniú dhá mhodh a chur leis. Triail ceann a bhaint ar dtús.</string>
 		</dict>
 	</dict>
 	<key>SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_TOTP_MESSAGE</key>
@@ -2279,15 +2279,15 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>You can’t add more than %1$d authenticator app. Try removing the existing one first.</string>
+			<string>Ní féidir leat níos mó ná %1$d aip fíordheimhnitheora a chur leis. Triail an ceann reatha a bhaint ar dtús.</string>
 			<key>two</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>Ní féidir leat níos mó ná %1$d aip fíordheimhnitheora a chur leis. Triail ceann a bhaint ar dtús.</string>
 			<key>few</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>Ní féidir leat níos mó ná %1$d aip fíordheimhnitheora a chur leis. Triail an ceann reatha a bhaint ar dtús.</string>
 			<key>many</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>Ní féidir leat níos mó ná %1$d n-aip fíordheimhnitheora a chur leis. Triail ceann a bhaint ar dtús.</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>Ní féidir leat níos mó ná %1$d aip fíordheimhnitheora a chur leis. Triail ceann a bhaint ar dtús.</string>
 		</dict>
 	</dict>
 	<key>STICKER_FAVORITE_MAX_TOAST_%d</key>

@@ -1639,9 +1639,9 @@ Torna-ho a provar d&apos;aquí a %1$d hores.</string>
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>You can’t add more than %1$d two-factor authentication method. Try removing the existing one first.</string>
+			<string>No pots afegir més d&apos;%1$d mètode d&apos;autenticació de dos factors. Prova d&apos;eliminar abans el que ja tens.</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d two-factor authentication methods. Try removing one first.</string>
+			<string>No pots afegir més de %1$d mètodes d&apos;autenticació de dos factors. Prova d&apos;eliminar-ne un abans.</string>
 		</dict>
 	</dict>
 	<key>SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_TOTP_MESSAGE</key>
@@ -1655,9 +1655,9 @@ Torna-ho a provar d&apos;aquí a %1$d hores.</string>
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>You can’t add more than %1$d authenticator app. Try removing the existing one first.</string>
+			<string>No pots afegir més de %1$d app d&apos;autenticació. Prova d&apos;eliminar abans la que ja tens.</string>
 			<key>other</key>
-			<string>You can’t add more than %1$d authenticator apps. Try removing one first.</string>
+			<string>No pots afegir més de %1$d apps d&apos;autenticació. Prova d&apos;eliminar-ne una abans.</string>
 		</dict>
 	</dict>
 	<key>STICKER_FAVORITE_MAX_TOAST_%d</key>

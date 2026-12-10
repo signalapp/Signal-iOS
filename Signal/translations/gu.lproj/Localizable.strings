@@ -1612,14 +1612,14 @@
 /* Alert title when calling and permissions for microphone are missing */
 "CALL_AUDIO_PERMISSION_TITLE" = "માઇક્રોફોન ઍક્સેસ આવશ્યક છે";
 
-/* label for button shown when an incoming call rings */
-"CALL_CONTROLS_INCOMING_ANSWER" = "જવાબ આપો";
+/* Text for the big green \"Answer\" button on the incoming call screen. */
+"CALL_CONTROLS_INCOMING_ANSWER" = "Answer";
 
-/* Label for button shown when an incoming call rings. This particular label has room for two lines; you may insert a manual linebreak with '\n' as long as both lines are 15 characters or shorter (8 fullwidth characters or shorter), as in the English translation. */
-"CALL_CONTROLS_INCOMING_ANSWER_WITHOUT_VIDEO" = "વિડિયો વગર\nજવાબ આપો";
+/* Text for the smaller \"Answer\" button on the incoming video call screen. */
+"CALL_CONTROLS_INCOMING_ANSWER_WITHOUT_VIDEO" = "Answer Without Video";
 
-/* label for button shown when an incoming call rings */
-"CALL_CONTROLS_INCOMING_DECLINE" = "અસ્વીકાર કરો";
+/* Text for the big red \"Decline\" button on the incoming call screen. */
+"CALL_CONTROLS_INCOMING_DECLINE" = "Decline";
 
 /* Title used to represent details about a call. */
 "CALL_DETAILS" = "કૉલની વિગતો";
@@ -1831,17 +1831,8 @@
 /* notification body for a missed call from the last week. Embeds {{weekday}}, e.g. 'Monday'. */
 "CALL_VIDEO_MISSED_WEEK_NOTIFICATION_BODY_FORMAT" = "📹 %1$@ના રોજ વિડિયો કૉલ ચૂકી ગયા";
 
-/* label for accepting incoming video calls as audio only */
-"CALL_VIEW_ACCEPT_INCOMING_CALL_AUDIO_ONLY_LABEL" = "વિડિયો વગર જવાબ આપો";
-
-/* label for accepting incoming calls */
-"CALL_VIEW_ACCEPT_INCOMING_CALL_LABEL" = "જવાબ";
-
 /* Accessibility label for selection the audio source */
 "CALL_VIEW_AUDIO_SOURCE_LABEL" = "ઓડિયો";
-
-/* label for declining incoming calls */
-"CALL_VIEW_DECLINE_INCOMING_CALL_LABEL" = "અસ્વીકાર કરો";
 
 /* Accessibility label for hang up call */
 "CALL_VIEW_HANGUP_LABEL" = "કૉલ નો અંત કરો";
@@ -2777,7 +2768,7 @@
 "CONTEXT_MENU_REPLY" = "જવાબ";
 
 /* Message menu action that opens a 1:1 chat with the author to reply to their group message. */
-"CONTEXT_MENU_REPLY_PRIVATELY" = "Reply Privately";
+"CONTEXT_MENU_REPLY_DIRECTLY" = "Reply Directly";
 
 /* Context menu button title */
 "CONTEXT_MENU_SAVE_MEDIA" = "સેવ કરો";
@@ -2987,28 +2978,25 @@
 "CONVERSATION_SETTINGS_PERMISSIONS" = "પરવાનગીઓ";
 
 /* Button that removes a member from a group and deletes the group's messages from their device. */
-"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_BUTTON" = "Remove and Delete Messages";
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_BUTTON" = "દૂર કરો અને મેસેજ ડિલીટ કરો";
 
 /* Description in the confirmation alert shown before removing a member from a group and deleting the group's messages from their device. Embeds {{ group name }}. */
-"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_DESCRIPTION_FORMAT" = "This will delete all messages, call logs, stories, and the member list from “%1$@” on their device. The group name and who removed them will remain.";
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_DESCRIPTION_FORMAT" = "આ તેમના ડિવાઇસ પર \"%1$@\"માંથી બધા મેસેજ, કૉલ લૉગ, સ્ટોરી અને સભ્યના લિસ્ટને ડિલીટ કરશે. ગ્રૂપનું નામ અને કોણે તેમને દૂર કર્યા તે રહેશે.";
 
 /* Title for the confirmation alert shown before removing a member from a group and deleting the group's messages from their device. Embeds {{ member name }}. */
-"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_TITLE_FORMAT" = "Remove “%1$@” and delete group messages from their device?";
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_TITLE_FORMAT" = "\"%1$@\"ને દૂર કરી અને તેમના ડિવાઇસ પરથી ગ્રૂપના મેસેજ ડિલીટ કરવા છે?";
 
 /* Shown when a group admin tries to remove a member and delete the group's messages from their device, but the member's devices don't support it. */
-"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE" = "Delete messages is not available for this user.";
-
-/* Button that removes a member from a group without deleting the group's messages from their device, shown when their devices don't support deleting them. */
-"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE_REMOVE_BUTTON" = "Remove Anyway";
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE" = "Deleting messages is not available for this user.";
 
 /* Label for 'remove from group' button in conversation settings view. */
 "CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_BUTTON" = "ગ્રુપમાંથી દૂર કરો";
 
 /* Description in the 'remove from group' confirmation alert. */
-"CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_DESCRIPTION" = "They will be notified that you removed them from the group.";
+"CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_DESCRIPTION" = "તેમને સૂચિત કરવામાં આવશે કે તમે તેમને ગ્રૂપમાંથી દૂર કર્યા છે.";
 
 /* Button in the 'remove from group' confirmation alert that removes the member without deleting their group messages. */
-"CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_REMOVE_BUTTON" = "Remove";
+"CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_REMOVE_BUTTON" = "દૂર કરો";
 
 /* Format for title for 'remove from group' confirmation alert. Embeds {user to remove from the group}. */
 "CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_TITLE_FORMAT" = "ગ્રુપમાંથી %1$@ને દૂર કરીએ?";
@@ -3501,6 +3489,9 @@
 
 /* Message informing the user to tap on the pair device button */
 "DEVICE_TRANSFER_TUTORIAL_TAP_PAIR_NEW_DEVICE_MESSAGE" = "નીચે \"નવા ડિવાઇસ સાથે પેર કરો\" ટેપ કરો";
+
+/* Toast shown in a group chat when the author of a message does not support receiving direct replies. */
+"DIRECT_REPLY_RECIPIENT_UNSUPPORTED" = "This person is on a version of Signal that does not support direct replies";
 
 /* Label for a toast that confirms that local backups are disabled. */
 "DISABLE_LOCAL_FILE_BACKUPS_TOAST_CONFIRM" = "ઓન-ડિવાઇસ બેકઅપ બંધ છે. સેટિંગ્સમાં બેકઅપ ચાલુ કરો";
@@ -4049,22 +4040,22 @@
 "END_GROUP_ACTION_ERROR" = "આ ક્રિયા ઉપલબ્ધ નથી કારણ કે ગ્રૂપ સમાપ્ત થઈ ગયું છે.";
 
 /* Button that ends a group and deletes its messages for all members. */
-"END_GROUP_AND_DELETE_MESSAGES_BUTTON" = "End Group and Delete Messages";
+"END_GROUP_AND_DELETE_MESSAGES_BUTTON" = "ગ્રૂપ સમાપ્ત કરો અને મેસેજ ડિલીટ કરો";
 
 /* Description in the confirmation before ending a group and deleting its messages for all members. */
-"END_GROUP_AND_DELETE_MESSAGES_DESCRIPTION" = "This will remove the group’s messages, call logs, stories, and member list for all members. The group name and who ended the group will remain.";
+"END_GROUP_AND_DELETE_MESSAGES_DESCRIPTION" = "આ બધા સભ્યો માટે ગ્રૂપના મેસેજ, કૉલ લૉગ, સ્ટોરી અને સભ્યોનું લિસ્ટ દૂર કરશે. ગ્રૂપનું નામ અને ગ્રૂપ કોણે સમાપ્ત કર્યું તે રહેશે.";
 
 /* Title of the confirmation before ending a group and deleting its messages for all members. Embeds {{ group name }}. */
-"END_GROUP_AND_DELETE_MESSAGES_TITLE_FORMAT" = "End “%1$@” and delete the group messages for everybody?";
+"END_GROUP_AND_DELETE_MESSAGES_TITLE_FORMAT" = "\"%1$@\"ને સમાપ્ત કરી અને ગ્રૂપના મેસેજને બધા માટે ડિલીટ કરવા છે?";
 
 /* Button that ends a group and deletes its messages for the members whose devices support it. */
-"END_GROUP_AND_DELETE_MESSAGES_UNSUPPORTED_MEMBERS_CONTINUE_BUTTON" = "Delete Messages Anyway";
+"END_GROUP_AND_DELETE_MESSAGES_UNSUPPORTED_MEMBERS_CONTINUE_BUTTON" = "કોઈ પણ રીતે મેસેજ ડિલીટ કરો";
 
 /* Description in the sheet listing group members whose devices can't delete the group's messages. */
-"END_GROUP_AND_DELETE_MESSAGES_UNSUPPORTED_MEMBERS_DESCRIPTION" = "Delete messages is not available for some group members. Delete messages for everybody else?";
+"END_GROUP_AND_DELETE_MESSAGES_UNSUPPORTED_MEMBERS_DESCRIPTION" = "મેસેજ ડિલીટ કરવાનું કેટલાક ગ્રૂપના સભ્યો માટે ઉપલબ્ધ નથી. બાકીના બધા માટે મેસેજ ડિલીટ કરવા છે?";
 
 /* Title of the sheet listing group members whose devices can't delete the group's messages. */
-"END_GROUP_AND_DELETE_MESSAGES_UNSUPPORTED_MEMBERS_TITLE" = "Some members cannot delete messages";
+"END_GROUP_AND_DELETE_MESSAGES_UNSUPPORTED_MEMBERS_TITLE" = "કેટલાક સભ્યો મેસેજ ડિલીટ કરી શકતા નથી";
 
 /* Label for a banner in group settings indicating that the group has been ended */
 "END_GROUP_BANNER_LABEL" = "આ ગ્રૂપ સમાપ્ત કરવામાં આવ્યું છે.";
@@ -4088,7 +4079,7 @@
 "END_GROUP_LABEL_SPECIFIC" = "“%1$@” સમાપ્ત કરવું છે?";
 
 /* Description in the sheet that offers to end a group, with or without deleting its messages. */
-"END_GROUP_WITH_DELETE_OPTION_DESCRIPTION" = "Members will no longer be able to send messages or start calls in the group. They will be notified that you ended the group.";
+"END_GROUP_WITH_DELETE_OPTION_DESCRIPTION" = "સભ્યો હવે ગ્રૂપમાં મેસેજ મોકલી શકશે નહીં કે કૉલ શરૂ કરી શકશે નહીં. તેમને સૂચિત કરવામાં આવશે કે તમે ગ્રૂપ સમાપ્ત કર્યું.";
 
 /* Label explaining that an entered 'Recovery Key' is incorrect. */
 "ENTER_ACCOUNT_ENTROPY_POOL_VIEW_INCORRECT_AEP_LABEL" = "ખોટી રિકવરી કી";
@@ -4279,9 +4270,6 @@
 /* Accessibility label for finishing new group */
 "FINISH_GROUP_CREATION_LABEL" = "ગ્રુપ બનાવવાનું સમાપ્ત કરો";
 
-/* Tooltip notifying users that the flip camera button moved to the picture-in-picture view of themselves in a call */
-"FLIP_CAMERA_BUTTON_MOVED_TO_PIP_TOOLTIP" = "ફ્લિપ કૅમેરા અહીં ખસેડવામાં આવ્યો છે, તેને અજમાવવા માટે તમારી વીડિયોને ટેપ કરો";
-
 /* Indicates that a single message was forwarded. */
 "FORWARD_MESSAGE_MESSAGES_SENT_1" = "મેસેજ mokalyo";
 
@@ -4431,6 +4419,9 @@
 
 /* Text explaining that someone has sent a ring to the group. Embeds {ring sender name} */
 "GROUP_CALL_INCOMING_RING_FORMAT" = "%1$@ એ ગ્રુપને કૉલ કરે છે";
+
+/* Title for an AX button label to open the call info sheet. */
+"GROUP_CALL_INFO_AX_LABEL" = "Call info";
 
 /* Text explaining the group call is full */
 "GROUP_CALL_IS_FULL" = "કૉલ પૂર્ણ છે";
@@ -4997,10 +4988,10 @@
 "GROUP_REMOTE_USER_REMOVED_FROM_GROUP_BY_REMOTE_USER_FORMAT" = "%1$@ એ %2$@ને દૂર કર્યા.";
 
 /* Message shown to group admins indicating that the local user removed a remote user from the group and deleted the group's messages from that user's device. Embeds {{remote user name}}. */
-"GROUP_REMOTE_USER_REMOVED_WITH_DATA_DELETION_BY_LOCAL_USER_FORMAT" = "You removed %1$@ and erased the group messages on their device.";
+"GROUP_REMOTE_USER_REMOVED_WITH_DATA_DELETION_BY_LOCAL_USER_FORMAT" = "તમે %1$@ને દૂર કર્યા અને તેમના ડિવાઇસ પરથી ગ્રૂપના મેસેજ કાઢી નાખ્યા.";
 
 /* Message shown to group admins indicating that a remote user removed another remote user from the group and deleted the group's messages from that user's device. Embeds {{ %1$@ user who removed the user, %2$@ user who was removed}}. */
-"GROUP_REMOTE_USER_REMOVED_WITH_DATA_DELETION_BY_REMOTE_USER_FORMAT" = "%1$@ removed %2$@ and erased the group messages on their device.";
+"GROUP_REMOTE_USER_REMOVED_WITH_DATA_DELETION_BY_REMOTE_USER_FORMAT" = "%1$@એ %2$@ને દૂર કર્યા અને તેમના ડિવાઇસ પરથી ગ્રૂપના મેસેજ કાઢી નાખ્યા.";
 
 /* Message indicating that a remote user's request to join the group was approved by the local user. Embeds {{requesting user name}}. */
 "GROUP_REMOTE_USER_REQUEST_APPROVED_BY_LOCAL_USER_FORMAT" = "તમે %1$@માંથી ગ્રુપમાં જોડાવાની વિનંતીને મંજૂરી આપી.";
@@ -5081,10 +5072,10 @@
 "GROUP_TERMINATED_MESSAGE_SEND_ERROR" = "તમે મેસેજ મોકલી શકતા નથી કારણ કે ગ્રૂપ સમાપ્ત કરવામાં આવ્યું છે.";
 
 /* Message indicating that the group was terminated by the local user, who also deleted the group's messages. */
-"GROUP_TERMINATED_WITH_DATA_DELETION_BY_LOCAL_USER" = "You ended the group and deleted the group messages.";
+"GROUP_TERMINATED_WITH_DATA_DELETION_BY_LOCAL_USER" = "તમે ગ્રૂપ સમાપ્ત કર્યું અને ગ્રૂપના મેસેજ ડિલીટ કર્યા.";
 
 /* Message indicating that the group was terminated by a remote user, who also deleted the group's messages from the local user's device. Embeds {{ user who terminated the group }}. */
-"GROUP_TERMINATED_WITH_DATA_DELETION_BY_OTHER_USER" = "%1$@ ended the group and deleted the group messages.";
+"GROUP_TERMINATED_WITH_DATA_DELETION_BY_OTHER_USER" = "%1$@એ ગ્રૂપ સમાપ્ત કર્યું અને ગ્રૂપના મેસેજ ડિલીટ કર્યા.";
 
 /* Info message indicating that the group was updated by an unknown user. */
 "GROUP_UPDATED" = "ગ્રુપ અપડેટ કર્યું.";
@@ -6739,6 +6730,9 @@
 /* Lock screen notification text presented after user powers on their device without unlocking. Embeds {{device model}} (either 'iPad' or 'iPhone') */
 "NOTIFICATION_BODY_PHONE_LOCKED_FORMAT" = "જ્યારે તમારું %1$@ ફરી શરૂ થઈ રહ્યું હતું ત્યારે તમને મેસેજ પ્રાપ્ત થઈ શકે છે.";
 
+/* Shown as the body of an alert when notifications can't be shown due to an error. */
+"NOTIFICATION_LOOP_ERROR_MESSAGE" = "Contact support if you’re not receiving Signal notifications.";
+
 /* Body for notification permission action sheet */
 "NOTIFICATION_PERMISSION_ACTION_SHEET_BODY" = "નવા મેસેજ માટે સૂચનાઓ પ્રાપ્ત કરવા માટે:";
 
@@ -7106,16 +7100,16 @@
 "OUTGOING_DEVICE_REGISTRATION_COMPLETE_TITLE" = "રજિસ્ટ્રેશન પૂર્ણ";
 
 /* Body of prompt notifying connection failure during restore. */
-"OUTGOING_DEVICE_REGISTRATION_FAILED_CONNECTION_BODY" = "Signal couldn’t connect to your other device. Check your connection and try again.";
+"OUTGOING_DEVICE_REGISTRATION_FAILED_CONNECTION_BODY" = "Signal તમારા અન્ય ડિવાઇસ સાથે કનેક્ટ ન કરી શક્યું. તમારું કનેક્શન તપાસો અને ફરીથી પ્રયત્ન કરો.";
 
 /* Title of prompt notifying connection failure during restore. */
-"OUTGOING_DEVICE_REGISTRATION_FAILED_CONNECTION_TITLE" = "Couldn’t Connect";
+"OUTGOING_DEVICE_REGISTRATION_FAILED_CONNECTION_TITLE" = "કનેક્ટ ન કરી શક્યા";
 
 /* Body of prompt notifying restore failed. */
-"OUTGOING_DEVICE_REGISTRATION_FAILED_RESTORE_BODY" = "Your Signal account couldn’t be transferred.";
+"OUTGOING_DEVICE_REGISTRATION_FAILED_RESTORE_BODY" = "તમારું Signal એકાઉન્ટ ટ્રાન્સફર ન કરી શકાયું.";
 
 /* Title of prompt notifying transfer failed. */
-"OUTGOING_DEVICE_REGISTRATION_FAILED_TRANSFER_TITLE" = "Couldn’t Transfer";
+"OUTGOING_DEVICE_REGISTRATION_FAILED_TRANSFER_TITLE" = "ટ્રાન્સફર ન કરી શક્યા";
 
 /* Body of prompt notifying restore failed for unknown reasons. */
 "OUTGOING_DEVICE_REGISTRATION_UNKNOWN_ERROR_BODY" = "અજ્ઞાત ભૂલ, કૃપા કરીને ફરી પ્રયાસ કરો.";
@@ -7124,10 +7118,10 @@
 "OUTGOING_DEVICE_REGISTRATION_UNKNOWN_ERROR_TITLE" = "અજ્ઞાત ભૂલ";
 
 /* Body of prompt notifying that Signal is out of date on the other device. */
-"OUTGOING_DEVICE_REGISTRATION_UPDATE_OTHER_DEVICE" = "Your other device is running an old version of Signal. You need to update Signal on that device before you can transfer.";
+"OUTGOING_DEVICE_REGISTRATION_UPDATE_OTHER_DEVICE" = "તમારા અન્ય ડિવાઇસ પર Signalનું જૂનું વર્ઝન ચાલી રહ્યું છે. તમે તેને ટ્રાન્સફર કરી શકો તે પહેલાં તમારે તે ડિવાઇસ પર Signalને અપડેટ કરવાની જરૂર છે.";
 
 /* Body of prompt notifying that Signal is out of date on this device. */
-"OUTGOING_DEVICE_REGISTRATION_UPDATE_THIS_DEVICE" = "This device is running an old version of Signal. You need to update Signal on this device before you can transfer.";
+"OUTGOING_DEVICE_REGISTRATION_UPDATE_THIS_DEVICE" = "આ ડિવાઇસ પર Signalનું જૂનું વર્ઝન ચાલી રહ્યું છે. તમે ટ્રાન્સફર કરી શકો તે પહેલાં તમારે તે ડિવાઇસ પર Signalને અપડેટ કરવાની જરૂર છે.";
 
 /* Action button to backup before continuing. */
 "OUTGOING_DEVICE_RESTORE_BACKUP_PROMPT_BACKUP_ACTION" = "હમણાં બેકઅપ લો";
@@ -8017,9 +8011,6 @@
 /* Button that lets user mark another user's identity as verified. */
 "PRIVACY_VERIFY_BUTTON" = "ચકાસાયેલ તરીકે માર્ક કરો";
 
-/* Toast shown in a group chat when the author of a message does not support receiving private replies. */
-"PRIVATE_REPLY_RECIPIENT_UNSUPPORTED" = "This person is on a version of Signal that does not support private replies";
-
 /* Button to add a new viewer on the 'private story settings' view */
 "PRIVATE_STORY_SETTINGS_ADD_VIEWER_BUTTON" = "દર્શકો ઉમેરો";
 
@@ -8194,7 +8185,7 @@
 /* Accessibility label stating the author of the message to which you are replying. Embeds: {{ the author of the message to which you are replying }} {{ original message }}. */
 "QUOTED_REPLY_ACCESSIBILITY_LABEL_FORMAT" = "%1$@ને જવાબ આપી રહ્યા છો. %2$@";
 
-/* Header of a quoted message in a private reply, a 1:1 reply to a message from a group. Embeds {{ %1$@ the quoted message's author name, or 'You' }} and {{ %2$@ the name of the group the quoted message is from }}. */
+/* Header of a quoted message in a direct reply, a 1:1 reply to a message from a group. Embeds {{ %1$@ the quoted message's author name, or 'You' }} and {{ %2$@ the name of the group the quoted message is from }}. */
 "QUOTED_REPLY_AUTHOR_AND_GROUP_FORMAT" = "%1$@ · %2$@";
 
 /* Indicates the author of a quoted message. Embeds {{the author's name or phone number}}. */
@@ -8203,8 +8194,8 @@
 /* Footer label that appears below quoted messages when the quoted content was not derived locally. When the local user doesn't have a copy of the message being quoted, e.g. if it had since been deleted, we instead show the content specified by the sender. */
 "QUOTED_REPLY_CONTENT_FROM_REMOTE_SOURCE" = "અસલ મેસેજ મળ્યો નથી.";
 
-/* Footer label below a quoted message in a private reply (a 1:1 reply to a message from a group), and toast shown when tapping it, when neither the original message nor its group is on this device. */
-"QUOTED_REPLY_ORIGINAL_MESSAGE_AND_GROUP_NOT_FOUND" = "Original message and group not found.";
+/* Footer label below a quoted message in a direct reply (a 1:1 reply to a message from a group), and toast shown when tapping it, when neither the original message nor its group is on this device. */
+"QUOTED_REPLY_ORIGINAL_MESSAGE_AND_GROUP_NOT_FOUND" = "મૂળ મેસેજ અને ગ્રૂપ મળ્યું નહીં.";
 
 /* Toast alert text shown when tapping on a quoted message which we cannot scroll to because the local copy of the message was since deleted. */
 "QUOTED_REPLY_ORIGINAL_MESSAGE_DELETED" = "મૂળ મેસેજ હવે ઉપલબ્ધ નથી.";
@@ -8606,13 +8597,13 @@
 "REGISTRATION_SIGNAL_LOGIN_BODY" = "તમારા એકાઉન્ટને રિસ્ટોર કરવા માટે તમારા એકાઉન્ટ ID અને પછી તમારી રિકવરી કી દાખલ કરો.";
 
 /* Message for prompt asking to confirm saved Signal Login information. */
-"REGISTRATION_SIGNAL_LOGIN_CONFIRM_DETAILS_MESSAGE" = "You will be prompted to sign in with your Signal Login next. Make sure you’ve saved or copied these details. Signal will not be able to help you recover your account.";
+"REGISTRATION_SIGNAL_LOGIN_CONFIRM_DETAILS_MESSAGE" = "પછી તમારા Signal Login વડે સાઇન ઇન કરવાનું તમને કહેવામાં આવશે. ખાતરી કરો કે તમે આ વિગતો સેવ અથવા કૉપિ કરી છે. Signal તમારા એકાઉન્ટને રિકવર કરવામાં મદદ નહીં કરી શકે.";
 
 /* Action on Signal Login confirmation prompt asking to display login info again. */
-"REGISTRATION_SIGNAL_LOGIN_CONFIRM_DETAILS_SHOW_AGAIN_ACTION" = "Show login info again";
+"REGISTRATION_SIGNAL_LOGIN_CONFIRM_DETAILS_SHOW_AGAIN_ACTION" = "લૉગ ઇન માહિતી ફરી બતાવો";
 
 /* Title of prompt asking to confirm saved Signal Login information. */
-"REGISTRATION_SIGNAL_LOGIN_CONFIRM_DETAILS_TITLE" = "Confirm your login info is saved";
+"REGISTRATION_SIGNAL_LOGIN_CONFIRM_DETAILS_TITLE" = "ખાતરી કરો કે તમારી લૉગ ઇન માહિતી સેવ થઈ ગઈ છે";
 
 /* Label above the partially hidden account ID on the 'Signal Login details' screen. */
 "REGISTRATION_SIGNAL_LOGIN_DETAILS_ACCOUNT_LABEL" = "એકાઉન્ટ";
@@ -8633,37 +8624,40 @@
 "REGISTRATION_SIGNAL_LOGIN_DETAILS_SAVE_TO_PASSWORD_MANAGER_BUTTON" = "પાસવર્ડ મેનેજરમાં સેવ કરો";
 
 /* Message for prompt confirming the user wants to save their Signal Login to a password manager. */
-"REGISTRATION_SIGNAL_LOGIN_DETAILS_SAVE_TO_PASSWORD_MANAGER_CONFIRM_MESSAGE" = "Only store your Signal Login in a password manager that you trust is secure. Signal does not make a recommendation on which password manager is right for you.";
+"REGISTRATION_SIGNAL_LOGIN_DETAILS_SAVE_TO_PASSWORD_MANAGER_CONFIRM_MESSAGE" = "તમારા Signal Loginને ફક્ત એવા પાસવર્ડ મેનેજરમાં સ્ટોર કરો જેના પર તમને વિશ્વાસ હોય કે તે સુરક્ષિત છે. Signal તમારા માટે કયું પાસવર્ડ મેનેજર યોગ્ય છે તેની ભલામણ કરતું નથી.";
 
 /* Title for prompt confirming the user wants to save their Signal Login to a password manager. */
-"REGISTRATION_SIGNAL_LOGIN_DETAILS_SAVE_TO_PASSWORD_MANAGER_CONFIRM_TITLE" = "Save to Password Manager?";
+"REGISTRATION_SIGNAL_LOGIN_DETAILS_SAVE_TO_PASSWORD_MANAGER_CONFIRM_TITLE" = "પાસવર્ડ મેનેજરમાં સેવ કરવું છે?";
 
 /* Title for error prompt when saved password wasn't found or failed to save. */
-"REGISTRATION_SIGNAL_LOGIN_DETAILS_SAVING_PASSWORD_ERROR_MESSAGE" = "Your login info could not be saved. Make sure you’ve saved it in your password manager, or save it manually.";
+"REGISTRATION_SIGNAL_LOGIN_DETAILS_SAVING_PASSWORD_ERROR_MESSAGE" = "તમારી લૉગ ઇન માહિતી સાચવી શકાઈ નહીં. ખાતરી કરો કે તમે તેને તમારા પાસવર્ડ મેનેજરમાં સેવ કરી છે અથવા તેને જાતે સેવ કરી લો.";
 
 /* Title for error prompt when saved password wasn't found or failed to save. */
-"REGISTRATION_SIGNAL_LOGIN_DETAILS_SAVING_PASSWORD_ERROR_TITLE" = "Error Saving Signal Login";
+"REGISTRATION_SIGNAL_LOGIN_DETAILS_SAVING_PASSWORD_ERROR_TITLE" = "Signal Login સેવ કરવામાં એરર આવી";
 
 /* Title text for the 'Signal Login details' screen shown after purchasing a Signal Login. */
 "REGISTRATION_SIGNAL_LOGIN_DETAILS_TITLE" = "તમારું Signal Login";
 
 /* Message for error prompt when saved password flow is cancelled. */
-"REGISTRATION_SIGNAL_LOGIN_DETAILS_VERIFYING_PASSWORD_CANCEL_MESSAGE" = "Cancelled saving Signal Login information. Make sure you’ve saved it in your password manager, or save it manually.";
+"REGISTRATION_SIGNAL_LOGIN_DETAILS_VERIFYING_PASSWORD_CANCEL_MESSAGE" = "Signal Login માહિતી સેવ કરવાનું રદ કર્યું. ખાતરી કરો કે તમે તેને તમારા પાસવર્ડ મેનેજરમાં સેવ કરી છે અથવા તેને જાતે સેવ કરી લો.";
 
 /* Title for error prompt when saved password flow is cancelled. */
-"REGISTRATION_SIGNAL_LOGIN_DETAILS_VERIFYING_PASSWORD_CANCEL_TITLE" = "Cancelled Saving Signal Login";
+"REGISTRATION_SIGNAL_LOGIN_DETAILS_VERIFYING_PASSWORD_CANCEL_TITLE" = "Signal Login સેવ કરવાનું રદ કર્યું";
 
 /* Message for error prompt when saved password doesn't match the one being saved. */
-"REGISTRATION_SIGNAL_LOGIN_DETAILS_VERIFYING_PASSWORD_ERROR_MESSAGE" = "Your login info could not be confirmed. Make sure you’ve saved it in your password manager, or save it manually.";
+"REGISTRATION_SIGNAL_LOGIN_DETAILS_VERIFYING_PASSWORD_ERROR_MESSAGE" = "તમારી લૉગ ઇન માહિતીની ખાતરી ન કરી શકાઈ. ખાતરી કરો કે તમે તેને તમારા પાસવર્ડ મેનેજરમાં સેવ કરી છે અથવા તેને જાતે સેવ કરી લો.";
 
 /* Title for error prompt when saved password doesn't match the one being saved. */
-"REGISTRATION_SIGNAL_LOGIN_DETAILS_VERIFYING_PASSWORD_ERROR_TITLE" = "Error Confirming Signal Login";
+"REGISTRATION_SIGNAL_LOGIN_DETAILS_VERIFYING_PASSWORD_ERROR_TITLE" = "Signal Loginની ખાતરી કરવામાં એરર આવી";
 
 /* Button on the Signal Login card on the 'Signal Login details' screen to show the full account ID and recovery key. */
 "REGISTRATION_SIGNAL_LOGIN_DETAILS_VIEW_DETAILS_BUTTON" = "વિગતો જુઓ";
 
 /* Explanation text for the 'Signal Login' screen. */
 "REGISTRATION_SIGNAL_LOGIN_EXPLANATION" = "Signal Loginનો ઉપયોગ કરીને ફોન નંબર વગર રજિસ્ટર કરો. એક-વખતની ખરીદી સાથે, શરૂઆત કરવા માટે તમે એક એકાઉન્ટ ID મેળવશો.";
+
+/* Title for error displayed when 'Signal Login' fails. */
+"REGISTRATION_SIGNAL_LOGIN_FAILED_TITLE" = "Incorrect Signal Login";
 
 /* Toast shown after copying the account ID on the 'Signal Login' details sheet. */
 "REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_ACCOUNT_ID_COPIED_TOAST" = "એકાઉન્ટ ID કૉપિ કર્યું";
@@ -8690,10 +8684,10 @@
 "REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_SAVE_AS_PDF_BUTTON" = "PDF તરીક સેવ કરો";
 
 /* Message above the recovery key on the 'Save Signal Login' details sheet. */
-"REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_SAVE_LOGIN_MESSAGE" = "Store your Signal Login somewhere safe and secure. Never share your login info with anyone.";
+"REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_SAVE_LOGIN_MESSAGE" = "તમારા Signal Loginને કોઈક સલામત અને સુરક્ષિત જગ્યાએ સ્ટોર કરો. તમારી લૉગ ઇન માહિતી કોઈની સાથે શેર કરશો નહીં.";
 
 /* Title above the recovery key on the 'Save Signal Login' details sheet. */
-"REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_SAVE_LOGIN_TITLE" = "Save Your Signal Login";
+"REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_SAVE_LOGIN_TITLE" = "તમારું Signal Login સેવ કરો";
 
 /* Title for the sheet showing the accountID and recovery key of a Signal Login. */
 "REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_TITLE" = "Signal Login";
@@ -8701,11 +8695,26 @@
 /* Title for help button for the 'Signal Login' screen. */
 "REGISTRATION_SIGNAL_LOGIN_HELP_BODY" = "તમારા Signal Loginમાં 64-અક્ષરની રિકવરી કી સાથે 32-અક્ષરનું એકાઉન્ટ ID શામેલ છે.\n\nજો તમે તમારું Signal Login ગુમાવી દીધું હોય, તો Signal તમારું એકાઉન્ટ રિસ્ટોર કરવામાં મદદ કરી શકતું નથી. જો તમારી પાસે તમારું જૂનું ડિવાઇસ હોય, તો તમે સેટિંગ્સ > એકાઉન્ટમાં તમારું Signal Login જોઈ શકો છો.";
 
+/* Body for info sheet after failed 'Signal Login'. */
+"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_MESSAGE" = "Make sure you’re entering the same account ID and recovery key that you saved with your Signal Login. Your account can not be recovered without your login info.";
+
+/* Title for info sheet after failed 'Signal Login'. */
+"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_TITLE" = "Incorrect Login Info";
+
 /* Title for help button for the 'Signal Login' screen. */
 "REGISTRATION_SIGNAL_LOGIN_NEED_HELP_TITLE" = "મદદ જોઈએ છે?";
 
 /* Button to initiate a purchase on the 'Signal Login' screen. The replacement is a localized cost (e.g., $2.99). */
 "REGISTRATION_SIGNAL_LOGIN_PAY" = "%1$@ ચૂકવો";
+
+/* An error occurred while attempting to purchase a Signal Login because the product isn't available in this country/storefront. */
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_AVAILABILITY" = "Purchasing a Signal Login isn’t available in your region.";
+
+/* An error occurred while attempting to purchase a Signal Login because purchases aren't allowed in TestFlight builds. */
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_BUILD" = "Install Signal from the App Store to purchase a Signal Login.";
+
+/* An error occurred while attempting to purchase a Signal Login. */
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_ERROR_TITLE" = "Couldn’t Purchase Signal Login";
 
 /* Text for a bullet point describing that an existing Signal Login can be used to log in and restore an account. */
 "REGISTRATION_SIGNAL_LOGIN_SELECTION_EXISTING_BULLET_RESTORE" = "લૉગ ઇન કરો અને તમારું એકાઉન્ટ રિસ્ટોર કરો";
@@ -8745,6 +8754,15 @@
 
 /* Alert shown when submitting a verification code too many times. Embeds {{ duration }}, such as \"5:00\" */
 "REGISTRATION_SUBMIT_CODE_RATE_LIMIT_ALERT_FORMAT" = "તમે કોડ દાખલ કરવાના ઘણા બધા પ્રયાસો કરી લીધા છે. %1$@માં ફરી પ્રયાસ કરો";
+
+/* Description for the registration screen where the user can add an optional username. */
+"REGISTRATION_USERNAME_BODY" = "People can message you by username instead of a phone number.";
+
+/* Footer text below a text field in the registration UI that how usernames work. Embeds a {{ \"learn more\" link. }}. */
+"REGISTRATION_USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "Usernames are always paired with a set of numbers. %1$@";
+
+/* Title text for the registration screen where the user can add an optional username. */
+"REGISTRATION_USERNAME_TITLE" = "Add an optional username";
 
 /* During registration and re-registration, users may have to enter a code to verify ownership of their phone number. If they enter an invalid code, they will see this error message. */
 "REGISTRATION_VERIFICATION_ERROR_INVALID_VERIFICATION_CODE" = "તમે દાખલ કરેલ કોડ માન્ય નથી. કૃપા કરીને કોડ ફરીથી મોકલો અને ફરી પ્રયાસ કરો.";
@@ -8819,7 +8837,7 @@
 "REMOTE_MUTE_TOAST_YOU_MUTED_YOURSELF" = "તમે બીજા ડિવાઇસ પરથી પોતાને મ્યૂટ કર્યા.";
 
 /* Description of how and why Signal iOS uses Touch ID/Face ID/Phone Passcode to remove a two-factor authentication method. */
-"REMOVE_MFA_AUTHENTICATION_REASON" = "Authenticate to remove two-factor authentication method";
+"REMOVE_MFA_AUTHENTICATION_REASON" = "બે-પગલાંની ખાતરી પદ્ધતિ દૂર કરવા પ્રમાણીકૃત કરો";
 
 /* Accessibility label for a button that removes the preview from a drafted message. */
 "REMOVE_PREVIEW" = "પ્રિવ્યૂ દૂર કરો";
@@ -9488,10 +9506,10 @@
 "SETTINGS_AUDIO_DEFAULT_TONE_LABEL_FORMAT" = "%1$@ (મૂળભૂત)";
 
 /* Setting for enabling & disabling sticker and gif autoplay. */
-"SETTINGS_AUTOPLAY_STICKERS_GIFS" = "Autoplay Stickers and GIFs";
+"SETTINGS_AUTOPLAY_STICKERS_GIFS" = "સ્ટીકર અને GIFs ઓટોપ્લે કરો";
 
 /* Footer for setting for enabling & disabling sticker and gif autoplay. */
-"SETTINGS_AUTOPLAY_STICKERS_GIFS_FOOTER" = "When turned on, stickers and GIFs will play automatically.";
+"SETTINGS_AUTOPLAY_STICKERS_GIFS_FOOTER" = "જ્યારે ચાલુ કરવામાં આવે ત્યારે સ્ટીકર અને GIFs આપમેળે પ્લે થશે.";
 
 /* Label for the 'backups' section of app settings. */
 "SETTINGS_BACKUPS" = "બેકઅપ";
@@ -10541,46 +10559,46 @@
 "SETTINGS_SIGNAL_LOGIN_FOOTER" = "તમારા Signal Loginનો ઉપયોગ તમારા એકાઉન્ટને રિકવર અને રિસ્ટોર કરવા માટે થાય છે. તમારી લૉગ ઇન માહિતી કોઈ એવા પાસવર્ડ મેનેજરમાં સુરક્ષિત રીતે સાચવી રાખો જેના પર તમને ભરોસો હોય.";
 
 /* Title for toast confirming the Signal Login was saved successfully */
-"SETTINGS_SIGNAL_LOGIN_SAVED_SUCCESSFULLY_TITLE" = "Saved Signal Login";
+"SETTINGS_SIGNAL_LOGIN_SAVED_SUCCESSFULLY_TITLE" = "Signal Login સેવ કર્યું";
 
 /* Title for the 'Signal Login' section of the account settings. */
 "SETTINGS_SIGNAL_LOGIN_TITLE" = "Signal Login";
 
 /* Error shown in the two-factor authentication table when it fails to load. */
-"SETTINGS_TWO_FACTOR_AUTH_LOADING_ERROR_MESSAGE" = "Couldn’t load your two-factor authentication methods. Check your connection and try again.";
+"SETTINGS_TWO_FACTOR_AUTH_LOADING_ERROR_MESSAGE" = "તમારી બે-પગલાંની ખાતરી પદ્ધતિઓ લોડ ન કરી શક્યા. તમારું કનેક્શન તપાસો અને ફરીથી પ્રયત્ન કરો.";
 
 /* Label for the 'enable registration lock' switch of the privacy settings. */
 "SETTINGS_TWO_FACTOR_AUTH_SWITCH_LABEL" = "રજીસ્ટ્રેશન લૉક";
 
 /* Title for an error when attempting to add an authenticator app. */
-"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_ADD_TOTP_TITLE" = "Couldn’t Add Authenticator App";
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_ADD_TOTP_TITLE" = "પ્રમાણીકરણ ઍપ ઉમેરી શક્યા નહીં";
 
 /* Title for an error when attempting to add an unknown two-factor method. */
-"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_ADD_UNKNOWN_MFA_TITLE" = "Couldn’t Add Two-Factor Authentication";
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_ADD_UNKNOWN_MFA_TITLE" = "બે-પગલાંનું પ્રમાણીકરણ ઉમેરી ન શક્યા";
 
 /* Title for an error when attempting to add a passkey. */
-"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_ADD_WEBAUTHN_TITLE" = "Couldn’t Add Passkey";
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_ADD_WEBAUTHN_TITLE" = "પાસકી ઉમેરી શક્યા નહીં";
 
 /* Title for an error when attempting to remove an authenticator app. */
-"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_REMOVE_TOTP_TITLE" = "Couldn’t Remove Authenticator App";
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_REMOVE_TOTP_TITLE" = "પ્રમાણીકરણ ઍપ દૂર ન કરી શક્યા";
 
 /* Title for an error when attempting to remove an unknown two-factor method. */
-"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_REMOVE_UNKNOWN_MFA_TITLE" = "Couldn’t Remove Two-Factor Authentication";
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_REMOVE_UNKNOWN_MFA_TITLE" = "બે-પગલાંનું પ્રમાણીકરણ દૂર ન કરી શક્યા";
 
 /* Title for an error when attempting to remove a passkey. */
-"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_REMOVE_WEBAUTHN_TITLE" = "Couldn’t Remove Passkey";
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_REMOVE_WEBAUTHN_TITLE" = "પાસકી દૂર ન કરી શક્યા";
 
 /* Title for an error when attempting to rename a two-factor authentication method. */
-"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_RENAME_MFA_METHOD_TITLE" = "Couldn’t Save Name";
+"SETTINGS_TWO_FACTOR_ERROR_COULD_NOT_RENAME_MFA_METHOD_TITLE" = "નામ સેવ કરી ન શક્યા";
 
 /* Message for an error when attempting a two-factor authentication method operation (add/remove/rename). */
-"SETTINGS_TWO_FACTOR_ERROR_MFA_OPERATION_FAILED_MESSAGE" = "Check your internet connection and try again.";
+"SETTINGS_TWO_FACTOR_ERROR_MFA_OPERATION_FAILED_MESSAGE" = "તમારું ઇન્ટરનેટ તપાસો અને ફરી પ્રયાસ કરો.";
 
 /* Title for an error when the limit of two-factor authentication methods has been reached. */
-"SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_MFA_TITLE" = "Can’t Set Up Two-Factor Authentication";
+"SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_MFA_TITLE" = "બે-પગલાંનું પ્રમાણીકરણ સેટઅપ કરી શકતા નથી";
 
 /* Title for an error when the max number of authenticator apps has been reached. */
-"SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_TOTP_TITLE" = "Can’t Set Up Authenticator App";
+"SETTINGS_TWO_FACTOR_ERROR_TOO_MANY_TOTP_TITLE" = "પ્રમાણીકરણ ઍપ સેટઅપ કરી શકતા નથી";
 
 /* Shows when a two-factor authentication method was added. Embeds {{date}}. */
 "SETTINGS_TWO_FACTOR_METHODS_ADDED_FORMAT" = "\"%1$@\" ઉમેર્યા";
@@ -10610,31 +10628,31 @@
 "SETTINGS_TWO_FACTOR_METHODS_REMOVE" = "દૂર કરો";
 
 /* Message for the sheet confirming removal of a authenticator app two-factor method. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_AUTHENTICATOR_APP_MESSAGE" = "You won't be able to use this authenticator app with your Signal Login anymore.";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_AUTHENTICATOR_APP_MESSAGE" = "તમે હવેથી તમારા Signal Login સાથે આ પ્રમાણીકરણ ઍપનો ઉપયોગ કરી શકશો નહીં.";
 
 /* Toast indicating that the user has removed an authenticator app. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_AUTHENTICATOR_APP_SUCCESS_TOAST" = "Authenticator App Removed";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_AUTHENTICATOR_APP_SUCCESS_TOAST" = "પ્રમાણીકરણ ઍપ દૂર કરી";
 
 /* Title for the sheet confirming removal of a authenticator app two-factor method. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_AUTHENTICATOR_APP_TITLE" = "Remove Authenticator App?";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_AUTHENTICATOR_APP_TITLE" = "પ્રમાણીકરણ ઍપ દૂર કરવી છે?";
 
 /* Message for the sheet confirming removal of a passkey two-factor method. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_PASSKEY_MESSAGE" = "You won't be able to use this passkey with your Signal Login anymore.";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_PASSKEY_MESSAGE" = "તમે હવેથી તમારા Signal Login સાથે આ પાસકીનો ઉપયોગ કરી શકશો નહીં.";
 
 /* Toast indicating that the user has removed a passkey. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_PASSKEY_SUCCESS_TOAST" = "Passkey Removed";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_PASSKEY_SUCCESS_TOAST" = "પાસકી દૂર કરી";
 
 /* Title for the sheet confirming removal of a passkey two-factor method. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_PASSKEY_TITLE" = "Remove Passkey?";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_PASSKEY_TITLE" = "પાસકી દૂર કરવી છે?";
 
 /* Message for the sheet confirming removal of an unknown two-factor method. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_MESSAGE" = "You won't be able to use this method with your Signal Login anymore.";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_MESSAGE" = "તમે હવેથી તમારા Signal Login સાથે આ પદ્ધતિનો ઉપયોગ કરી શકશો નહીં.";
 
 /* Toast indicating that the user has removed a unknown two-factor method. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_SUCCESS_TOAST" = "Removed Two-Factor Authentication Method";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_SUCCESS_TOAST" = "બે-પગલાંની ખાતરી પદ્ધતિ દૂર કરી";
 
 /* Title for the sheet confirming removal of an unknown two-factor method. */
-"SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_TITLE" = "Remove Two-Factor Authentication Method?";
+"SETTINGS_TWO_FACTOR_METHODS_REMOVE_UNKNOWN_TITLE" = "બે-પગલાંની ખાતરી પદ્ધતિ દૂર કરવી છે?";
 
 /* Menu option to rename a two-factor authentication method. */
 "SETTINGS_TWO_FACTOR_METHODS_RENAME" = "નામ બદલો";
@@ -10847,7 +10865,7 @@
 "STICKER_KEYBOARD_NO_RECENTS_TOAST" = "કોઈ તાજેતરના સ્ટીકર નથી";
 
 /* Placeholder text for search bar for the sticker keyboard. */
-"STICKER_KEYBOARD_SEARCHBAR_PLACEHOLDER" = "Search by name or emoji";
+"STICKER_KEYBOARD_SEARCHBAR_PLACEHOLDER" = "નામ અથવા ઇમોજીથી શોધો";
 
 /* Section header for favorites in the sticker keyboard */
 "STICKER_KEYBOARD_SECTION_HEADER_LABEL_FAVORITES" = "મનપસંદ";
@@ -10865,16 +10883,16 @@
 "STICKER_PACK_CONFIRM_CLEAR_RECENTS_MESSAGE" = "તાજેતરમાં ઉપયોગ કરેલ સ્ટીકર સાફ કરવા છે?";
 
 /* Confirmation message shown when hiding a sticker pack */
-"STICKER_PACK_CONFIRM_HIDE_AVAILABLE_MESSAGE" = "This will hide the sticker pack from your available packs. You can't add it again without a link or sticker message.";
+"STICKER_PACK_CONFIRM_HIDE_AVAILABLE_MESSAGE" = "This will hide the sticker pack from your available packs.";
 
 /* Button to confirm a user wants to hide a sticker pack */
-"STICKER_PACK_CONFIRM_HIDE_BUTTON" = "Hide";
+"STICKER_PACK_CONFIRM_HIDE_BUTTON" = "છુપાવો";
 
 /* Confirmation message shown when hiding an installed sticker pack */
-"STICKER_PACK_CONFIRM_HIDE_INSTALLED_MESSAGE" = "This will remove the sticker pack and hide it from your available packs. You can't add it again without a link or sticker message.";
+"STICKER_PACK_CONFIRM_HIDE_INSTALLED_MESSAGE" = "This will remove the sticker pack and hide it from your available packs.";
 
 /* Confirmation title when hiding a sticker pack */
-"STICKER_PACK_CONFIRM_HIDE_TITLE" = "Hide Sticker Pack?";
+"STICKER_PACK_CONFIRM_HIDE_TITLE" = "સ્ટીકર પેક છુપાવવું છે?";
 
 /* Button to confirm a user wants to remove a sticker pack */
 "STICKER_PACK_CONFIRM_REMOVE_BUTTON" = "દૂર કરો";
@@ -10886,10 +10904,10 @@
 "STICKER_PACK_CONFIRM_REMOVE_TITLE" = "સ્ટીકર પેક દૂર કરવું છે?";
 
 /* Toast for when a pack has been hidden. */
-"STICKER_PACK_HIDE_TOAST" = "Sticker pack hidden";
+"STICKER_PACK_HIDE_TOAST" = "સ્ટીકર પેક છુપાવ્યું";
 
 /* Button in the toast shown after hiding a sticker pack that undoes the hide. */
-"STICKER_PACK_HIDE_TOAST_UNDO" = "Undo";
+"STICKER_PACK_HIDE_TOAST_UNDO" = "ફેરફાર રદ કરો";
 
 /* Label for a button to copy the link of a sticker pack */
 "STICKER_PACK_LINK" = "લિંક";
@@ -10967,7 +10985,7 @@
 "STICKERS_MANAGE_VIEW_CONTEXT_MENU_COPY" = "લિંક કૉપિ કરો";
 
 /* The title for a context menu item to hide a sticker pack. */
-"STICKERS_MANAGE_VIEW_CONTEXT_MENU_HIDE" = "Hide";
+"STICKERS_MANAGE_VIEW_CONTEXT_MENU_HIDE" = "છુપાવો";
 
 /* The title for a context menu item that uninstalls a sticker pack. */
 "STICKERS_MANAGE_VIEW_CONTEXT_MENU_REMOVE" = "દૂર કરો";
@@ -10978,6 +10996,9 @@
 /* The title for a context menu item that sends the sticker pack link to someone else. */
 "STICKERS_MANAGE_VIEW_CONTEXT_MENU_SEND" = "મોકલો";
 
+/* The title for a context menu item to unhide a hidden sticker pack. */
+"STICKERS_MANAGE_VIEW_CONTEXT_MENU_UNHIDE" = "Unhide";
+
 /* Label indicating that one or more known sticker packs failed to load. */
 "STICKERS_MANAGE_VIEW_FAILED_KNOWN_PACKS" = "કેટલાક સ્ટીકર પેક લોડ કરવામાં નિષ્ફળ થયા";
 
@@ -10986,6 +11007,15 @@
 
 /* An option in the sticker management screen allowing the user to select the filter option 'my stickers'; i.e., their installed packs. */
 "STICKERS_MANAGE_VIEW_FILTER_TAB_MY_STICKERS" = "મારા સ્ટીકર";
+
+/* Voiceover label for the chevron to hide the hidden packs. */
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_HIDE" = "Hide hidden packs";
+
+/* Voiceover label for the chevron to show the hidden packs. */
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_SHOW" = "Show hidden packs";
+
+/* Title for the 'hidden sticker packs' section of the 'manage stickers' view. */
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_TITLE" = "Hidden Sticker Packs";
 
 /* Label indicating that one or more known sticker packs is loading. */
 "STICKERS_MANAGE_VIEW_LOADING_KNOWN_PACKS" = "લોડ કરી રહ્યું છે";
@@ -11572,7 +11602,7 @@
 /* Message shown in conversation view that offers to block an unknown user. */
 "UNKNOWN_CONTACT_BLOCK_OFFER" = "ઉપયોગકર્તા તમારા સંપર્કોમાં નથી. શું તમે આ ઉપયોગકર્તાને બ્લૉક કરવા માગો છો?";
 
-/* Title shown for a group when its name isn't known. Visible for blocked groups whose name isn't known, and in the header of a private reply quoting a message from a group that isn't on this device. */
+/* Title shown for a group when its name isn't known. Visible for blocked groups whose name isn't known, and in the header of a direct reply quoting a message from a group that isn't on this device. */
 "UNKNOWN_GROUP" = "અજાણ્યું ગ્રૂપ";
 
 /* Info message recorded in conversation history when local user receives an unknown message from a linked device and needs to upgrade. */
@@ -11800,8 +11830,8 @@
 /* A message explaining the side effects of changing your username. */
 "USERNAME_SELECTION_CHANGE_USERNAME_CONFIRMATION_MESSAGE" = "તમારું યુઝરનેમ નામ બદલવાથી તમારો હાલનો QR કોડ અને લિંક ફરીથી સેટ થશે. તમને ખાતરી છે?";
 
-/* Footer text below a text field in which users type their desired username, which explains how usernames work. Embeds a {{ \"learn more\" link. }}. */
-"USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "યુઝરનેમમાં હંમેશા બે સંખ્યાઓની જોડી હોય છે. %1$@";
+/* Footer text below a text field that explains how usernames work. Embeds a {{ \"learn more\" link. }}. */
+"USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "People can message you by username instead of a phone number. Usernames are always paired with a set of numbers. %1$@";
 
 /* When the user has entered text into a text field for setting their username, a header displays the username text. This string is shown in the header when the text field is empty. */
 "USERNAME_SELECTION_HEADER_TEXT_FOR_PLACEHOLDER" = "તમારું યુઝરનેમ પસંદ કરો";
