@@ -33,7 +33,7 @@ public struct RegistrationProvisioningMessage {
         case android
     }
 
-    public enum BackupTier: Equatable {
+    public enum BackupTier: Equatable, Sendable {
         case free
         case paid
     }
@@ -119,10 +119,14 @@ public struct RegistrationProvisioningMessage {
 
         self.platform = proto.platform == .android ? .android : .ios
 
-        self.tier = proto.tier == .paid ? .paid : .free
+        if proto.hasTier {
+            self.tier = proto.tier == .paid ? .paid : .free
+        } else {
+            self.tier = nil
+        }
         self.backupVersion = proto.backupVersion
-        self.backupTimestamp = proto.backupTimestampMs
-        self.backupSizeBytes = proto.backupSizeBytes
+        self.backupTimestamp = proto.backupTimestampMs == 0 ? nil : proto.backupTimestampMs
+        self.backupSizeBytes = proto.backupSizeBytes == 0 ? nil : proto.backupSizeBytes
 
         self.restoreMethodToken = proto.restoreMethodToken
 

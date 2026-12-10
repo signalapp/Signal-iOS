@@ -1712,6 +1712,69 @@ public class RegistrationCoordinatorTest {
         }
     }
 
+    // MARK: - Quick Restore Path
+
+    @MainActor @Test(arguments: [nil, .free, .paid] as [RegistrationProvisioningMessage.BackupTier?])
+    func testQuickRestorePath_chooseRestoreMethod(
+        messageTier: RegistrationProvisioningMessage.BackupTier?,
+    ) async {
+        let coordinator = setUpTest(forMode: .registering)
+
+        setupDefaultAccountAttributes()
+
+        #expect(await coordinator.nextStep().isRegistrationSplash)
+        coordinator.setHasOldDevice(true)
+
+        guard case .scanQuickRegistrationQrCode = await coordinator.nextStep() else {
+            Issue.record("must be scanQuickRegistrationQrCode")
+            return
+        }
+
+        coordinator.restoreFromRegistrationMessage(message: RegistrationProvisioningMessage(
+            aci: Stubs.aci,
+            aciIdentityKeyPair: IdentityKeyPair.generate(),
+            accountEntropyPool: AccountEntropyPool(),
+            accountType: .phoneNumberfull(RegistrationProvisioningMessage.PhoneNumberState(
+                phoneNumber: Stubs.e164,
+                pniIdentityKeyPair: IdentityKeyPair.generate(),
+            )),
+            pin: Stubs.pinCode,
+            tier: messageTier,
+            backupVersion: nil,
+            backupTimestamp: nil,
+            backupSizeBytes: nil,
+            restoreMethodToken: UUID().uuidString,
+            lastBackupForwardSecrecyToken: nil,
+            nextBackupSecretData: nil,
+            capabilites: [],
+        ))
+
+        let nextStep = await coordinator.nextStep()
+        guard
+            case .chooseRestoreMethod(let state) = nextStep,
+            case .quickRestore(let backupTier, let platform, noBackupOkAction: _) = state.restorePath
+        else {
+            Issue.record("must be chooseRestoreMethod with quickRestore path")
+            return
+        }
+
+        switch (backupTier, messageTier) {
+        case (nil, nil),
+             (.free, .free),
+             (.paid, .paid):
+            break
+        default:
+            Issue.record("unexpected backup tier: \(String(describing: backupTier))")
+        }
+
+        switch platform {
+        case .ios:
+            break
+        case .android:
+            Issue.record("unexpected platform")
+        }
+    }
+
     // MARK: - Session Path
 
     @MainActor @Test(arguments: Self.testCases())
