@@ -6,6 +6,12 @@
 import Foundation
 
 open class RecipientPickerContainerViewController: OWSViewController, OWSNavigationChildController {
+
+    override open func loadView() {
+        view = UIView()
+        view.backgroundColor = OWSTableViewController2.tableBackgroundColor
+    }
+
     public let recipientPicker = RecipientPickerViewController()
 
     public var childForOWSNavigationConfiguration: OWSNavigationChildController? {
