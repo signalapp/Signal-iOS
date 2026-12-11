@@ -68,16 +68,14 @@ class LocalFileBackupOnboardingIntroViewController: OWSViewController {
             primaryAction: UIAction { [weak self] _ in self?.didTapContinue() },
         )
 
-        let stackView = addStaticContentStackView(
+        let stackView = addScrollableContentStackView(
             arrangedSubviews: [
                 logo,
                 titleLabel,
                 explanationLabel,
                 bulletsStack,
-                .vStretchingSpacer(),
-                continueButton.enclosedInVerticalStackView(isFullWidthButton: true),
             ],
-            isScrollable: true,
+            pinnedFooter: continueButton.enclosedInVerticalStackView(isFullWidthButton: true),
         )
         stackView.spacing = 24
         stackView.setCustomSpacing(36, after: explanationLabel)

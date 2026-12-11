@@ -552,4 +552,84 @@ public extension OWSViewController {
 
         return stackView
     }
+
+    @discardableResult
+    func addScrollableContentStackView(
+        arrangedSubviews: [UIView],
+        pinnedFooter: UIView,
+    ) -> UIStackView {
+        let stackView = UIStackView(arrangedSubviews: arrangedSubviews)
+        stackView.axis = .vertical
+        stackView.spacing = 12
+        stackView.translatesAutoresizingMaskIntoConstraints = false
+
+        let scrollView = UIScrollView()
+        scrollView.clipsToBounds = false
+        // The footer container's height is applied as the bottom inset,
+        // and already covers the bottom safe area.
+        scrollView.contentInsetAdjustmentBehavior = .never
+        scrollView.automaticallyAdjustsScrollIndicatorInsets = false
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(scrollView)
+        scrollView.addSubview(stackView)
+
+        let footerContainer = PinnedFooterContainerView(scrollView: scrollView)
+        footerContainer.translatesAutoresizingMaskIntoConstraints = false
+        if #available(iOS 26, *) {
+            let interaction = UIScrollEdgeElementContainerInteraction()
+            interaction.edge = .bottom
+            interaction.scrollView = scrollView
+            footerContainer.addInteraction(interaction)
+        } else {
+            footerContainer.backgroundColor = view.backgroundColor
+        }
+        view.addSubview(footerContainer)
+        pinnedFooter.translatesAutoresizingMaskIntoConstraints = false
+        footerContainer.addSubview(pinnedFooter)
+
+        NSLayoutConstraint.activate([
+            // Scroll view extends under the footer, to the bottom of the root view.
+            scrollView.frameLayoutGuide.topAnchor.constraint(equalTo: contentLayoutGuide.topAnchor),
+            scrollView.frameLayoutGuide.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            scrollView.frameLayoutGuide.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            scrollView.frameLayoutGuide.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+
+            stackView.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
+            stackView.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
+            stackView.leadingAnchor.constraint(equalTo: contentLayoutGuide.leadingAnchor),
+            stackView.trailingAnchor.constraint(equalTo: contentLayoutGuide.trailingAnchor),
+
+            footerContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            footerContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            footerContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+
+            pinnedFooter.topAnchor.constraint(equalTo: footerContainer.topAnchor, constant: 24),
+            pinnedFooter.bottomAnchor.constraint(equalTo: contentLayoutGuide.bottomAnchor),
+            pinnedFooter.leadingAnchor.constraint(equalTo: contentLayoutGuide.leadingAnchor),
+            pinnedFooter.trailingAnchor.constraint(equalTo: contentLayoutGuide.trailingAnchor),
+        ])
+
+        return stackView
+    }
+}
+
+private class PinnedFooterContainerView: UIView {
+    private weak var scrollView: UIScrollView?
+
+    init(scrollView: UIScrollView) {
+        self.scrollView = scrollView
+        super.init(frame: .zero)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+
+        guard let scrollView, scrollView.contentInset.bottom != bounds.height else { return }
+        scrollView.contentInset.bottom = bounds.height
+        scrollView.verticalScrollIndicatorInsets.bottom = bounds.height
+    }
 }

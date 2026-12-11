@@ -166,17 +166,15 @@ class BackupSaveKeyViewController: OWSViewController, OWSNavigationChildControll
             )
         }
 
-        let stackView = addStaticContentStackView(
+        let stackView = addScrollableContentStackView(
             arrangedSubviews: [
                 heroIconView,
                 headlineLabel,
                 subheadlineLabel,
                 aepTextView,
                 uncollapsedAepTextViewAccessoryButtonStack,
-                .vStretchingSpacer(),
-                bottomButtons.enclosedInVerticalStackView(isFullWidthButtons: true),
             ],
-            isScrollable: true,
+            pinnedFooter: bottomButtons.enclosedInVerticalStackView(isFullWidthButtons: true),
         )
         stackView.spacing = 24
 
