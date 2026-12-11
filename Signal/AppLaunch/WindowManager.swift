@@ -93,7 +93,7 @@ class WindowManager {
         lazy var callView: UIWindow = {
             let window = newWindow(level: ._callView)
             window.backgroundColor = .Signal.background
-            window.overrideUserInterfaceStyle = .dark
+            window.fixedUserInterfaceStyle = .dark
             window.rootViewController = nil
             return window
         }()
