@@ -413,10 +413,11 @@ struct DERScannerTest {
     // see: https://en.wikipedia.org/wiki/X.690#DER_encoding
 
     /// Malformed input is rejected rather than parsed into something arbitrary.
-    @Test
-    func derScannerRejectsMalformedInput() {
+    @Test(arguments: [0, 1, 5])
+    func derScannerRejectsMalformedInput(startIndex: Int) {
         func firstElement(_ bytes: Data) -> HttpSecurityPolicy.DERScanner.Element? {
-            var scanner = HttpSecurityPolicy.DERScanner(data: bytes)
+            let data = (Data(repeating: 0, count: startIndex) + bytes).dropFirst(startIndex)
+            var scanner = HttpSecurityPolicy.DERScanner(data: data)
             return scanner.read()
         }
 
@@ -437,20 +438,23 @@ struct DERScannerTest {
     }
 
     /// A well-formed element reports its own bounds and those of its contents.
-    @Test
-    func derScannerReadsElements() throws {
+    @Test(arguments: [0, 1, 5])
+    func derScannerReadsElements(startIndex: Int) throws {
         // SEQUENCE { INTEGER 1 }, then a trailing INTEGER 2.
-        var scanner = HttpSecurityPolicy.DERScanner(data: Data([0x30, 0x03, 0x02, 0x01, 0x01, 0x02, 0x01, 0x02]))
+        let bytes = Data([0x30, 0x03, 0x02, 0x01, 0x01, 0x02, 0x01, 0x02])
+        let data = (Data(repeating: 0, count: startIndex) + bytes).dropFirst(startIndex)
+        #expect(data.startIndex == startIndex)
+        var scanner = HttpSecurityPolicy.DERScanner(data: data)
 
         let sequenceRead = scanner.read()
         let sequence = try #require(sequenceRead)
         #expect(sequence.tag == HttpSecurityPolicy.DERScanner.sequenceTag)
-        #expect(sequence.elementRange == 0..<5)
-        #expect(sequence.contentRange == 2..<5)
+        #expect(sequence.elementRange == startIndex..<(startIndex + 5))
+        #expect(sequence.contentRange == (startIndex + 2)..<(startIndex + 5))
 
         let trailingIntegerRead = scanner.read()
         let trailing = try #require(trailingIntegerRead)
-        #expect(trailing.elementRange == 5..<8)
+        #expect(trailing.elementRange == (startIndex + 5)..<(startIndex + 8))
 
         #expect(scanner.read() == nil)
     }
