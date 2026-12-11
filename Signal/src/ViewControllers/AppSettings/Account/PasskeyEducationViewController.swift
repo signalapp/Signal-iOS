@@ -11,7 +11,6 @@ class PasskeyEducationViewController: OWSViewController {
     private enum Constants {
         static let bodyHorizontalInset: CGFloat = 24
         static let bulletsHorizontalInset: CGFloat = 36
-        static let buttonHorizontalInset: CGFloat = 24
         static let bulletSpacing: CGFloat = 24
         static let bulletIconSpacing: CGFloat = 12
     }
@@ -123,10 +122,7 @@ class PasskeyEducationViewController: OWSViewController {
             },
         )
         stackView.addArrangedSubview(
-            insetContainer(
-                for: setUpButton,
-                horizontalInset: Constants.buttonHorizontalInset,
-            ),
+            setUpButton.enclosedInVerticalStackView(isFullWidthButton: true),
         )
     }
 
