@@ -7,6 +7,14 @@ import SignalServiceKit
 import UIKit
 
 public class OWSWindow: UIWindow {
+
+    /// Set this to something other than `.unspecified` to prevent the window from following the app-wide setting.
+    public var fixedUserInterfaceStyle: UIUserInterfaceStyle = .unspecified {
+        didSet {
+            applyTheme()
+        }
+    }
+
     override public init(windowScene: UIWindowScene) {
         super.init(windowScene: windowScene)
         commonInit()
@@ -39,6 +47,11 @@ public class OWSWindow: UIWindow {
     }
 
     private func applyTheme() {
+        guard fixedUserInterfaceStyle == .unspecified else {
+            overrideUserInterfaceStyle = fixedUserInterfaceStyle
+            return
+        }
+
         // Ensure system UI elements use the appropriate styling for the selected theme.
         switch Theme.getOrFetchCurrentMode() {
         case .light:
@@ -52,6 +65,8 @@ public class OWSWindow: UIWindow {
 
     override public func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
+
+        guard fixedUserInterfaceStyle == .unspecified else { return }
 
         if traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) {
             Theme.systemThemeChanged()
