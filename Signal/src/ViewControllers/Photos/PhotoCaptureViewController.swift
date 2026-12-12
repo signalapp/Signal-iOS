@@ -242,7 +242,12 @@ class PhotoCaptureViewController: OWSViewController, OWSNavigationChildControlle
 
         // Make padding above top buttons same as leading/trailing margin
         // for concentric corners look.
-        topBar.directionalLayoutMargins.top = view.directionalLayoutMargins.leading
+        topBar.directionalLayoutMargins = NSDirectionalEdgeInsets(
+            top: view.directionalLayoutMargins.leading,
+            leading: 0,
+            bottom: 0,
+            trailing: 0,
+        )
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {

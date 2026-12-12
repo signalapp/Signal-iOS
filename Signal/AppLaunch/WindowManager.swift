@@ -272,6 +272,9 @@ class WindowManager {
         // window level and are shown/hidden as necessary.
         //
         // Note that we always "hide" before we "show".
+        //
+        // Hide screen block window first so its orientation doesn't force
+        // portrait-only screens to rotate underneath it.
         if isScreenBlockActive {
             ensureScreenBlockWindowShown(windows)
             ensureRootWindowHidden(windows)
@@ -281,24 +284,24 @@ class WindowManager {
         }
         // Show Call View
         else if shouldShowCallView, callViewController != nil {
+            ensureScreenBlockWindowHidden(windows)
             ensureCallViewWindowShown(windows)
             ensureRootWindowHidden(windows)
             ensureReturnToCallWindowHidden(windows)
-            ensureScreenBlockWindowHidden(windows)
             ensureClockSkewBlockWindowHidden(windows)
         }
         // Show Clock Skew Block
         else if isClockSkewBlockActive {
+            ensureScreenBlockWindowHidden(windows)
             ensureClockSkewBlockWindowShown(windows)
             ensureRootWindowHidden(windows)
             ensureReturnToCallWindowHidden(windows)
             ensureCallViewWindowHidden(windows)
-            ensureScreenBlockWindowHidden(windows)
         }
         // Show Root Window
         else {
-            ensureRootWindowShown(windows)
             ensureScreenBlockWindowHidden(windows)
+            ensureRootWindowShown(windows)
             ensureClockSkewBlockWindowHidden(windows)
 
             // Add "Return to Call" banner
