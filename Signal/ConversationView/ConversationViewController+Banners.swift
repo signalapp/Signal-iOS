@@ -452,7 +452,7 @@ private class ConversationBannerView: UIView {
             if configuration.totalPinnedMessageCount > 0 {
                 let button: UIButton
                 if #available(iOS 26.0, *) {
-                    button = UIButton(configuration: .clearGlass())
+                    button = UIButton(configuration: .glass())
                 } else {
                     button = UIButton(configuration: .plain())
                 }
