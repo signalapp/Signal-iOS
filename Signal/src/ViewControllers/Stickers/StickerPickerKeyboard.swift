@@ -32,7 +32,15 @@ class StickerKeyboard: CustomKeyboard, StickerPickerViewDelegate, UIGestureRecog
 
     weak var delegate: StickerKeyboardDelegate?
 
+    private let handle = UIVisualEffectView()
     private let handleContainer = UIView()
+
+    private let searchBarSpacer = UIView()
+
+    private static var handleContainerHeight: CGFloat {
+        InteractiveSheetViewController.Constants.handleSize.height
+            + 2 * InteractiveSheetViewController.Constants.handleInsideMargin
+    }
 
     private lazy var stickerPickerView = StickerPickerView(delegate: self, contextMenuActions: .all)
 
@@ -58,16 +66,13 @@ class StickerKeyboard: CustomKeyboard, StickerPickerViewDelegate, UIGestureRecog
             contentView.cornerConfiguration = .uniformTopRadius(.fixed(26))
         }
 
-        searchBar.isHidden = true
-        self.searchBar.alpha = 0
-
         // Grabber handle
 
-        let handle = UIView()
+        updateHandleEffect()
         let handleSize = InteractiveSheetViewController.Constants.handleSize
         let handleInsideMargin = InteractiveSheetViewController.Constants.handleInsideMargin
-        handle.backgroundColor = UIColor.Signal.primaryFill
         handle.layer.cornerRadius = handleSize.height / 2
+        handle.clipsToBounds = true
         handle.translatesAutoresizingMaskIntoConstraints = false
 
         handleContainer.addSubview(handle)
@@ -83,23 +88,50 @@ class StickerKeyboard: CustomKeyboard, StickerPickerViewDelegate, UIGestureRecog
         // Need to set horizontal margins explicitly because they can't be inherited from the parent.
         let hMargin = OWSTableViewController2.cellHInnerMargin
         stickerPickerView.directionalLayoutMargins = .init(margin: hMargin)
-        stickerPickerView.directionalLayoutMargins.top = 8
         searchBar.directionalLayoutMargins = .init(margin: hMargin)
-        let stackView = UIStackView(arrangedSubviews: [handleContainer, searchBar, stickerPickerView])
+
+        searchBarSpacer.translatesAutoresizingMaskIntoConstraints = false
+        searchBarSpacer.heightAnchor.constraint(equalToConstant: Self.handleContainerHeight).isActive = true
+
+        let stackView = UIStackView(arrangedSubviews: [searchBarSpacer, searchBar, stickerPickerView])
         stackView.axis = .vertical
         stackView.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(stackView)
+
+        handleContainer.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(handleContainer)
+
         NSLayoutConstraint.activate([
             stackView.topAnchor.constraint(equalTo: contentView.topAnchor),
             stackView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             stackView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             stackView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
+            handleContainer.topAnchor.constraint(equalTo: contentView.topAnchor),
+            handleContainer.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            handleContainer.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
         ])
+
+        setSearchBarVisible(false)
 
         // Pan gesture for growing sticker keyboard
         let panGesture = UIPanGestureRecognizer(target: self, action: #selector(handlePan(_:)))
         panGesture.delegate = self
         self.addGestureRecognizer(panGesture)
+    }
+
+    private func updateHandleEffect() {
+        let isDark = traitCollection.userInterfaceStyle == .dark
+        handle.effect = UIBlurEffect(
+            style: isDark ? .systemUltraThinMaterialLight : .systemUltraThinMaterialDark,
+        )
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+
+        if traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) {
+            updateHandleEffect()
+        }
     }
 
     required init(coder: NSCoder) {
@@ -117,9 +149,18 @@ class StickerKeyboard: CustomKeyboard, StickerPickerViewDelegate, UIGestureRecog
     }
 
     override func willDismiss() {
-        searchBar.isHidden = true
-        searchBar.alpha = 0
+        setSearchBarVisible(false)
         super.willDismiss()
+    }
+
+    private func setSearchBarVisible(_ isVisible: Bool) {
+        searchBarSpacer.isHidden = !isVisible
+        searchBar.isHidden = !isVisible
+        searchBar.alpha = isVisible ? 1 : 0
+
+        // If search bar is visible, we've already considered the
+        // handleContainerHeight and don't need to add it again.
+        stickerPickerView.directionalLayoutMargins.top = isVisible ? 8 : Self.handleContainerHeight + 8
     }
 
     // MARK: StickerPickerViewDelegate
@@ -360,11 +401,9 @@ class StickerKeyboard: CustomKeyboard, StickerPickerViewDelegate, UIGestureRecog
             case .resize:
                 break
             case .showSearch:
-                self.searchBar.isHidden = false
-                self.searchBar.alpha = 1
+                self.setSearchBarVisible(true)
             case .hideSearch:
-                self.searchBar.isHidden = true
-                self.searchBar.alpha = 0
+                self.setSearchBarVisible(false)
             }
             self.window?.layoutIfNeeded()
         }

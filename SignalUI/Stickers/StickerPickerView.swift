@@ -583,7 +583,11 @@ private class StickerPickerPageView: UIView {
         // However, scroll indicator should go all the way down.
         contentInset.bottom += 8
         for stickerPackCollectionView in stickerPackCollectionViews {
+            let wasScrolledToTop = stickerPackCollectionView.contentOffset.y == -stickerPackCollectionView.adjustedContentInset.top
             stickerPackCollectionView.contentInset = contentInset
+            if wasScrolledToTop {
+                stickerPackCollectionView.contentOffset.y = -stickerPackCollectionView.adjustedContentInset.top
+            }
             stickerPackCollectionView.verticalScrollIndicatorInsets.bottom = stickerPageContentInset.bottom
         }
     }
