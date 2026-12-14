@@ -32,6 +32,7 @@ final class LocalProfileChecker {
     struct RemoteProfile {
         var avatarUrl: String?
         var decryptedProfile: DecryptedProfile?
+        var hasV2Profile: Bool
     }
 
     private struct State {
@@ -125,10 +126,15 @@ final class LocalProfileChecker {
                 Logger.warn("Will reupload; we don't appear to have a profile")
                 return true
             }
+
+            var mismatchedProperties = [String]()
+            if BuildFlags.profilesV2Reupload, !mostRecentRemoteProfile.hasV2Profile {
+                mismatchedProperties.append("v2Profile")
+            }
+
             // We check these because they are considered "Storage Service properties"
             // in OWSUserProfile.applyChanges & consider the local state to be the
             // source of truth.
-            var mismatchedProperties = [String]()
             if localProfile.avatarUrl != mostRecentRemoteProfile.avatarUrl {
                 mustReuploadAvatar = true
                 mismatchedProperties.append("avatarUrl")

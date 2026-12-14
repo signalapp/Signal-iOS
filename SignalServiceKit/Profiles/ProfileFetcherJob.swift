@@ -28,6 +28,7 @@ public class ProfileFetcherJob {
     private let identityManager: any OWSIdentityManager
     private let localProfileChecker: LocalProfileChecker
     private let paymentsHelper: any PaymentsHelper
+    private let localProfileDataHashStore = LocalProfileDataHashStore()
     private let profileManager: any ProfileManager
     private let profileV2Fetcher: ProfileV2Fetcher
     private let recipientCapabilityStore: RecipientCapabilityStore
@@ -576,6 +577,9 @@ public class ProfileFetcherJob {
             )
 
             if localIdentifiers.aci == serviceId {
+                if let profileKey = contents.profileKey {
+                    self.localProfileDataHashStore.setDataHash(contents.v2DataHash, profileKey: profileKey, tx: transaction)
+                }
                 self.reconcileLocalProfileIfNeeded(contents: contents)
             }
 
@@ -671,6 +675,7 @@ public class ProfileFetcherJob {
         self.localProfileChecker.didFetchLocalProfile(LocalProfileChecker.RemoteProfile(
             avatarUrl: contents.avatarUrl,
             decryptedProfile: contents.decryptedProfile,
+            hasV2Profile: contents.v2DataHash != nil,
         ))
     }
 
@@ -711,6 +716,7 @@ public struct ProfileFetchResult {
         let unidentifiedAccessVerifier: Data?
         let hasUnrestrictedUnidentifiedAccess: Bool
         let badges: [OWSUserProfileBadgeInfo]
+        let v2DataHash: ProfileDataHash?
     }
 
     let serviceId: ServiceId
@@ -733,6 +739,7 @@ public struct ProfileFetchResult {
             unidentifiedAccessVerifier: profile.unidentifiedAccessVerifier,
             hasUnrestrictedUnidentifiedAccess: profile.hasUnrestrictedUnidentifiedAccess,
             badges: profile.profileBadgeUserInfos,
+            v2DataHash: nil,
         )
     }
 
@@ -766,6 +773,7 @@ public struct ProfileFetchResult {
             unidentifiedAccessVerifier: fetchedProfile.unidentifiedAccessKeyFingerprint,
             hasUnrestrictedUnidentifiedAccess: fetchedProfile.unrestrictedUnidentifiedAccess,
             badges: entitlementBadges ?? profile.badgeIds.map { OWSUserProfileBadgeInfo(badgeId: $0) },
+            v2DataHash: fetchedProfile.v2DataHash,
         )
     }
 

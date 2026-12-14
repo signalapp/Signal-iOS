@@ -31,6 +31,7 @@ public protocol VersionedProfiles: AnyObject {
         profileAvatarMutation: VersionedProfileAvatarMutation,
         visibleBadgeIds: [String],
         profileKey: Aes256Key,
+        expectedProfileKey: Aes256Key?,
         authedAccount: AuthedAccount,
     ) async throws -> VersionedProfileUpdate
 
@@ -65,7 +66,7 @@ public protocol VersionedProfiles: AnyObject {
 
 public enum VersionedProfileAvatarMutation {
     /// There's an existing avatar that we want to keep.
-    case keepAvatar
+    case keepAvatar(CdnUrl)
     /// There's either (a) no existing avatar and we don't want one after this
     /// change or (b) an existing avatar that we want to clear.
     case clearAvatar
@@ -108,6 +109,7 @@ public class MockVersionedProfiles: VersionedProfiles {
         profileAvatarMutation: VersionedProfileAvatarMutation,
         visibleBadgeIds: [String],
         profileKey: Aes256Key,
+        expectedProfileKey: Aes256Key?,
         authedAccount: AuthedAccount,
     ) async throws -> VersionedProfileUpdate {
         owsFail("Not implemented.")

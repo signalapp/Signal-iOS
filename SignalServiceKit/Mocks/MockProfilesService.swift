@@ -21,6 +21,14 @@ final class MockAuthProfilesService: AuthProfilesService {
         return try await getProfileMocks.update(block: { $0.removeFirst() })(aci, profileKey, etag)
     }
 
+    typealias SetProfileMock = (
+        _ profileKey: ProfileKey,
+        _ profile: Profile,
+        _ expectedCurrentDataHash: ProfileDataHash?,
+        _ expectedCurrentProfileKeyVersion: ProfileKeyVersion?,
+    ) async throws -> ProfileDataHash
+    let setProfileMocks = AtomicValue([SetProfileMock](), lock: .init())
+
     func setProfile(
         aci: Aci,
         profileKey: ProfileKey,
@@ -29,7 +37,12 @@ final class MockAuthProfilesService: AuthProfilesService {
         expectedCurrentProfileKeyVersion: ProfileKeyVersion?,
         avatarCdnUrlValidationConfig: AvatarCdnUrlValidationConfig,
     ) async throws -> ProfileDataHash {
-        owsFail("not implemented")
+        return try await setProfileMocks.update(block: { $0.removeFirst() })(
+            profileKey,
+            profile,
+            expectedCurrentDataHash,
+            expectedCurrentProfileKeyVersion,
+        )
     }
 
     func getAvatarCredential(
@@ -41,8 +54,11 @@ final class MockAuthProfilesService: AuthProfilesService {
         owsFail("not implemented")
     }
 
+    typealias GetAvatarUploadFormLegacyMock = (_ profileKey: ProfileKey) async throws -> S3UploadForm
+    let getAvatarUploadFormLegacyMocks = AtomicValue([GetAvatarUploadFormLegacyMock](), lock: .init())
+
     func getAvatarUploadFormLegacy(aci: Aci, profileKey: ProfileKey) async throws -> S3UploadForm {
-        owsFail("not implemented")
+        return try await getAvatarUploadFormLegacyMocks.update(block: { $0.removeFirst() })(profileKey)
     }
 }
 

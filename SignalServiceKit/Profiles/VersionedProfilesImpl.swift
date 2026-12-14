@@ -111,10 +111,21 @@ public class VersionedProfilesImpl: VersionedProfiles {
         profileAvatarMutation: VersionedProfileAvatarMutation,
         visibleBadgeIds: [String],
         profileKey: Aes256Key,
+        expectedProfileKey: Aes256Key?,
         authedAccount: AuthedAccount,
     ) async throws -> VersionedProfileUpdate {
         let tsAccountManager = DependenciesBridge.shared.tsAccountManager
-        let localAci = try tsAccountManager.localIdentifiersWithMaybeSneakyTransaction(authedAccount: authedAccount).aci
+        let localAci: Aci
+        let isPrimaryDevice: Bool
+        switch authedAccount {
+        case .explicit(let explicit):
+            localAci = explicit.aci
+            isPrimaryDevice = explicit.isPrimaryDevice
+        case .implicit:
+            let registeredState = try tsAccountManager.registeredStateWithMaybeSneakyTransaction()
+            localAci = registeredState.localIdentifiers.aci
+            isPrimaryDevice = registeredState.isPrimary
+        }
         let localProfileKey = try self.parseProfileKey(profileKey: profileKey)
         let commitment = try localProfileKey.getCommitment(userId: localAci)
         let commitmentData = commitment.serialize()
@@ -125,7 +136,7 @@ public class VersionedProfilesImpl: VersionedProfiles {
             }
         }
 
-        let profilePaymentAddressData: Data? = await {
+        let paymentAddressProtoData: Data? = await {
             guard
                 SSKEnvironment.shared.paymentsHelperRef.arePaymentsEnabled,
                 SSKEnvironment.shared.paymentsHelperRef.canUsePayments()
@@ -139,11 +150,43 @@ public class VersionedProfilesImpl: VersionedProfiles {
                 owsFailDebug("Payments enabled, but paymentAddress is missing or empty.")
                 return nil
             }
+            return addressProtoData
+        }()
+
+        let isPhoneNumberShared = SSKEnvironment.shared.databaseStorageRef.read { tx in
+            SSKEnvironment.shared.udManagerRef.phoneNumberSharingMode(tx: tx).orDefault == .everybody
+        }
+
+        if BuildFlags.profilesV2 {
+            let uploader = ProfileV2Uploader(
+                avatarCdn: .cdn0,
+                avatarUploader: { try await Upload.CDN0.upload(data: $0, uploadForm: $1) },
+                localProfileDataHashStore: LocalProfileDataHashStore(),
+                db: DependenciesBridge.shared.db,
+                serviceProvider: DependenciesBridge.shared.chatConnectionManager,
+            )
+            return try await uploader.setProfile(ProfileV2Uploader.Request(
+                aci: localAci,
+                profileKey: localProfileKey,
+                expectedProfileKey: expectedProfileKey.map { try self.parseProfileKey(profileKey: $0) },
+                givenName: profileGivenName?.stringValue.rawValue,
+                familyName: profileFamilyName?.stringValue.rawValue,
+                bio: profileBio,
+                bioEmoji: profileBioEmoji,
+                avatarMutation: profileAvatarMutation,
+                isPhoneNumberShared: isPhoneNumberShared,
+                paymentAddress: paymentAddressProtoData,
+                visibleBadgeIds: visibleBadgeIds,
+                isPrimaryDevice: isPrimaryDevice,
+            ))
+        }
+
+        let profilePaymentAddressData: Data? = paymentAddressProtoData.map { addressProtoData in
             var result = Data()
             result.append(UInt32(addressProtoData.count).littleEndianData)
             result.append(addressProtoData)
             return result
-        }()
+        }
 
         let nameValue: ProfileValue? = try {
             guard let profileGivenName else {
@@ -180,9 +223,7 @@ public class VersionedProfilesImpl: VersionedProfiles {
         let bioValue = try encryptOptionalString(profileBio, paddedLengths: [128, 254, 512])
         let bioEmojiValue = try encryptOptionalString(profileBioEmoji, paddedLengths: [32])
         let paymentAddressValue = try encryptOptionalData(profilePaymentAddressData, paddedLengths: [554])
-        let phoneNumberSharingValue = try encryptBoolean(SSKEnvironment.shared.databaseStorageRef.read { tx in
-            SSKEnvironment.shared.udManagerRef.phoneNumberSharingMode(tx: tx).orDefault == .everybody
-        })
+        let phoneNumberSharingValue = try encryptBoolean(isPhoneNumberShared)
 
         let profileKeyVersion = try localProfileKey.getProfileKeyVersion(userId: localAci)
         let profileKeyVersionString = try profileKeyVersion.asHexadecimalString()

@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import LibSignalClient
 
 extension Upload {
     public enum CDN0 {
@@ -43,6 +44,20 @@ extension Upload.CDN0.Form {
             credential: credential,
             date: date,
             signature: signature,
+            attachmentId: nil,
+            attachmentIdString: nil,
+        )
+    }
+
+    init(s3UploadForm: S3UploadForm) {
+        self.init(
+            acl: s3UploadForm.acl,
+            key: s3UploadForm.key,
+            policy: s3UploadForm.policy,
+            algorithm: s3UploadForm.algorithm,
+            credential: s3UploadForm.credential,
+            date: s3UploadForm.date,
+            signature: s3UploadForm.signature,
             attachmentId: nil,
             attachmentIdString: nil,
         )

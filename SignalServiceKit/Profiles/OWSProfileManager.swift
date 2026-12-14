@@ -1052,6 +1052,7 @@ extension OWSProfileManager: ProfileManager {
                 profileAvatarMutation: avatarUpdate.remoteMutation,
                 visibleBadgeIds: newVisibleBadgeIds,
                 profileKey: profileKey,
+                expectedProfileKey: userProfile.profileKey,
                 authedAccount: authedAccount,
             )
             await SSKEnvironment.shared.databaseStorageRef.awaitableWrite { tx in
@@ -1086,6 +1087,17 @@ extension OWSProfileManager: ProfileManager {
         } catch let error where error.isNetworkFailureOrTimeout {
             // We retry network errors forever (with exponential backoff).
             throw error
+        } catch ProfileUploadError.profileKeyOutOfDate {
+            // Learn the new profile key from Storage Service, then retry.
+            do {
+                try await SSKEnvironment.shared.storageServiceManagerRef.restoreOrCreateManifestIfNecessary(
+                    authedAccount: authedAccount,
+                    masterKeySource: .implicit,
+                )
+            } catch {
+                Logger.warn("Couldn't fetch the storage manifest: \(error)")
+            }
+            throw ProfileUploadError.profileKeyOutOfDate
         } catch {
             // Other errors cause us to give up immediately.
             await SSKEnvironment.shared.databaseStorageRef.awaitableWrite { tx in self.tryToDequeueProfileChanges(profileChanges, tx: tx) }
@@ -1137,8 +1149,8 @@ extension OWSProfileManager: ProfileManager {
             return (.clearAvatar, .setTo(nil))
         case .noChange:
             // We aren't changing the avatar, so use the existing value.
-            if localUserProfile.avatarUrl != nil {
-                return (.keepAvatar, .noChange)
+            if let avatarUrl = localUserProfile.avatarUrl {
+                return (.keepAvatar(avatarUrl), .noChange)
             }
             return (.clearAvatar, .setTo(nil))
         }

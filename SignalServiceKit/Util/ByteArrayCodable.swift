@@ -10,6 +10,7 @@ public protocol ByteArrayInitializable: ByteArray {
     init(contents: Data) throws
 }
 
+extension ProfileKey: ByteArrayInitializable {}
 extension ReceiptCredentialRequestContext: ByteArrayInitializable {}
 extension ReceiptCredentialPresentation: ByteArrayInitializable {}
 extension ReceiptCredential: ByteArrayInitializable {}
