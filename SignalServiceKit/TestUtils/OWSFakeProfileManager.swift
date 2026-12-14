@@ -67,7 +67,7 @@ extension OWSFakeProfileManager: ProfileManager {
     func warmCaches() {
     }
 
-    func fetchLocalUsersProfile(authedAccount: AuthedAccount) async throws -> FetchedProfile {
+    func fetchLocalUsersProfile(authedAccount: AuthedAccount) async throws -> ProfileFetchResult {
         throw OWSGenericError("Not supported.")
     }
 

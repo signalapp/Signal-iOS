@@ -82,7 +82,7 @@ public protocol ProfileManager: ProfileManagerProtocol {
 
     // MARK: -
 
-    func fetchLocalUsersProfile(authedAccount: AuthedAccount) async throws -> FetchedProfile
+    func fetchLocalUsersProfile(authedAccount: AuthedAccount) async throws -> ProfileFetchResult
     func fetchUserProfiles(for addresses: [SignalServiceAddress], tx: DBReadTransaction) -> [OWSUserProfile?]
 
     func reuploadLocalProfile(

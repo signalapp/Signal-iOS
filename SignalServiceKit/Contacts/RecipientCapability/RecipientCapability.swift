@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
 
+import LibSignalClient
+
 /// Capabilities we track for recipients.
 ///
 /// The raw value is the key the server returns.
@@ -24,6 +26,15 @@ public enum RecipientCapability: String, CaseIterable {
         switch self {
         case .adminRemoveAndDelete, .replyPrivately: true
         case .dummy: false
+        }
+    }
+
+    /// Map RecipientCapability to the DeviceCapability defined in libsignal.
+    var deviceCapability: DeviceCapability? {
+        switch self {
+        case .dummy: nil
+        case .adminRemoveAndDelete: .adminRemoveAndDelete
+        case .replyPrivately: .replyPrivately
         }
     }
 }

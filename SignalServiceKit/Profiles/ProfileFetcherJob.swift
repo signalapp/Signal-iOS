@@ -29,6 +29,7 @@ public class ProfileFetcherJob {
     private let localProfileChecker: LocalProfileChecker
     private let paymentsHelper: any PaymentsHelper
     private let profileManager: any ProfileManager
+    private let profileV2Fetcher: ProfileV2Fetcher
     private let recipientCapabilityStore: RecipientCapabilityStore
     private let recipientStore: RecipientStore
     private let recipientFetcher: RecipientFetcher
@@ -52,6 +53,7 @@ public class ProfileFetcherJob {
         localProfileChecker: LocalProfileChecker,
         paymentsHelper: any PaymentsHelper,
         profileManager: any ProfileManager,
+        profileV2Fetcher: ProfileV2Fetcher,
         recipientCapabilityStore: RecipientCapabilityStore,
         recipientStore: RecipientStore,
         recipientFetcher: RecipientFetcher,
@@ -74,6 +76,7 @@ public class ProfileFetcherJob {
         self.localProfileChecker = localProfileChecker
         self.paymentsHelper = paymentsHelper
         self.profileManager = profileManager
+        self.profileV2Fetcher = profileV2Fetcher
         self.recipientCapabilityStore = recipientCapabilityStore
         self.recipientStore = recipientStore
         self.recipientFetcher = recipientFetcher
@@ -87,7 +90,7 @@ public class ProfileFetcherJob {
 
     // MARK: -
 
-    public func run() async throws -> FetchedProfile {
+    public func run() async throws -> ProfileFetchResult {
         let backgroundTask = addBackgroundTask()
         defer {
             backgroundTask.end()
@@ -96,7 +99,7 @@ public class ProfileFetcherJob {
         let localIdentifiers = try tsAccountManager.localIdentifiersWithMaybeSneakyTransaction(authedAccount: authedAccount)
         do {
             let fetchedProfile = try await requestProfile(localIdentifiers: localIdentifiers)
-            try await updateProfile(
+            await updateProfile(
                 fetchedProfile: fetchedProfile,
                 localIdentifiers: localIdentifiers,
                 userProfileWriter: userProfileWriter,
@@ -113,7 +116,7 @@ public class ProfileFetcherJob {
         }
     }
 
-    private func requestProfile(localIdentifiers: LocalIdentifiers) async throws -> FetchedProfile {
+    private func requestProfile(localIdentifiers: LocalIdentifiers) async throws -> ProfileFetchResult {
         do {
             return try await Retry.performWithBackoff(maxAttempts: 3) {
                 return try await requestProfileAttempt(localIdentifiers: localIdentifiers)
@@ -124,22 +127,28 @@ public class ProfileFetcherJob {
             throw ProfileRequestError.notFound
         } catch where error.httpStatusCode == 429 {
             throw ProfileRequestError.rateLimit
+        } catch SignalError.rateLimitedError {
+            throw ProfileRequestError.rateLimit
         }
     }
 
-    private func requestProfileAttempt(localIdentifiers: LocalIdentifiers) async throws -> FetchedProfile {
+    private func requestProfileAttempt(localIdentifiers: LocalIdentifiers) async throws -> ProfileFetchResult {
         let serviceId = self.serviceId
         let versionedProfiles = self.versionedProfiles
 
         let versionedFetchParameters = try db.read { tx in
             return try self.readVersionedFetchParameters(localIdentifiers: localIdentifiers, tx: tx)
         }
-        if let versionedFetchParameters {
+        if let versionedFetchParameters, BuildFlags.profilesV2 {
+            if let fetchedProfile = try await requestVersionedProfileV2(versionedFetchParameters) {
+                return fetchedProfile
+            }
+        } else if let versionedFetchParameters {
             let versionedProfileRequest = try versionedProfiles.versionedProfileRequest(
-                for: versionedFetchParameters.aci,
+                for: versionedFetchParameters.target.aci,
                 profileKey: versionedFetchParameters.profileKey,
                 shouldRequestCredential: versionedFetchParameters.shouldRequestCredential,
-                udAccessKey: versionedFetchParameters.auth?.key,
+                udAccessKey: versionedFetchParameters.target.udAccess?.key,
                 auth: self.authedAccount.chatServiceAuth,
             )
             do {
@@ -154,8 +163,8 @@ public class ProfileFetcherJob {
 
                 await versionedProfiles.didFetchProfile(profile: profile, profileRequest: versionedProfileRequest)
 
-                return FetchedProfile(profile: profile, profileKey: versionedProfileRequest.profileKey)
-            } catch where versionedFetchParameters.auth != nil && error.httpStatusCode == 401 {
+                return ProfileFetchResult(profile: profile, profileKey: versionedProfileRequest.profileKey, avatarCdn: .cdn0)
+            } catch where versionedFetchParameters.target.udAccess != nil && error.httpStatusCode == 401 {
                 // Fall back to an unversioned fetch...
             }
         }
@@ -204,14 +213,102 @@ public class ProfileFetcherJob {
             params: params,
         )
 
-        return FetchedProfile(profile: profile, profileKey: nil)
+        return ProfileFetchResult(profile: profile, profileKey: nil, avatarCdn: .cdn0)
+    }
+
+    /// Returns nil if the caller should fall back to an unversioned fetch.
+    private func requestVersionedProfileV2(
+        _ parameters: VersionedFetchParameters,
+    ) async throws -> ProfileFetchResult? {
+        let aci = parameters.target.aci
+        let profileKey = parameters.profileKey
+        let fetchedProfile: ProfileFetchResult
+        do {
+            switch parameters.target {
+            case .localUser:
+                let localProfile = try await profileV2Fetcher.fetchLocalProfile(aci: aci, profileKey: profileKey)
+                fetchedProfile = ProfileFetchResult(
+                    aci: aci,
+                    profileKey: profileKey,
+                    fetchedProfile: localProfile.fetchedProfile,
+                    entitlementBadges: localProfile.badges,
+                    capabilities: localProfile.capabilities,
+                )
+            case .otherUser(_, let udAccess):
+                let otherProfile = try await profileV2Fetcher.fetchProfile(
+                    aci: aci,
+                    profileKey: profileKey,
+                    accessKey: udAccess.key.keyData,
+                )
+                fetchedProfile = ProfileFetchResult(
+                    aci: aci,
+                    profileKey: profileKey,
+                    fetchedProfile: otherProfile.fetchedProfile,
+                    entitlementBadges: nil,
+                    capabilities: otherProfile.capabilities,
+                )
+            }
+        } catch SignalError.requestUnauthorized where !parameters.target.isLocalUser {
+            // Our access key for them is probably out of date or their account no longer
+            // exists. An unversioned fetch figures this out and will cause us to no longer
+            // use the stale key.
+            return nil
+        } catch SignalError.profileNotFound, SignalError.profileCantBeDecoded {
+            // There's no usable profile for this key, but an unversioned fetch still
+            // updates their identity key and capabilities.
+            return nil
+        }
+
+        if parameters.shouldRequestCredential {
+            do {
+                let credential = try await profileV2Fetcher.fetchProfileKeyCredential(aci: aci, profileKey: profileKey)
+                try await versionedProfiles.didFetchProfileKeyCredential(credential: credential, aci: aci, profileKey: profileKey)
+            } catch {
+                Logger.warn("Couldn't fetch profile key credential: \(error)")
+                if mustFetchNewCredential {
+                    switch error {
+                    case SignalError.requestUnauthorized, SignalError.profileNotFound:
+                        throw ProfileFetcherError.couldNotFetchCredential
+                    default:
+                        // Rethrow other errors (like network errors)
+                        throw error
+                    }
+                }
+            }
+        }
+
+        return fetchedProfile
+    }
+
+    private enum VersionedFetchTarget {
+        case localUser(Aci)
+        case otherUser(Aci, OWSUDAccess)
+
+        var aci: Aci {
+            switch self {
+            case .localUser(let aci), .otherUser(let aci, _): aci
+            }
+        }
+
+        var udAccess: OWSUDAccess? {
+            switch self {
+            case .localUser: nil
+            case .otherUser(_, let udAccess): udAccess
+            }
+        }
+
+        var isLocalUser: Bool {
+            switch self {
+            case .localUser: true
+            case .otherUser: false
+            }
+        }
     }
 
     private struct VersionedFetchParameters {
-        var aci: Aci
+        var target: VersionedFetchTarget
         var profileKey: ProfileKey
         var shouldRequestCredential: Bool
-        var auth: OWSUDAccess?
     }
 
     private func readVersionedFetchParameters(
@@ -229,20 +326,18 @@ public class ProfileFetcherJob {
             return nil
         }
         return VersionedFetchParameters(
-            aci: _versionedFetchParameters.aci,
+            target: _versionedFetchParameters.target,
             profileKey: _versionedFetchParameters.profileKey,
             shouldRequestCredential: try (
                 self.mustFetchNewCredential
-                    || self.versionedProfiles.validProfileKeyCredential(for: _versionedFetchParameters.aci, transaction: tx) == nil
+                    || self.versionedProfiles.validProfileKeyCredential(for: _versionedFetchParameters.target.aci, transaction: tx) == nil
             ),
-            auth: _versionedFetchParameters.auth,
         )
     }
 
     private struct _VersionedFetchParameters {
-        var aci: Aci
+        var target: VersionedFetchTarget
         var profileKey: ProfileKey
-        var auth: OWSUDAccess?
     }
 
     private static func _readVersionedFetchParameters(
@@ -263,12 +358,12 @@ public class ProfileFetcherJob {
             guard let profileKey else {
                 return nil
             }
-            let auth: OWSUDAccess?
+            let target: VersionedFetchTarget
             if localIdentifiers.aci == aci {
                 // Don't use UD for "self" profile fetches.
-                auth = nil
+                target = .localUser(aci)
             } else if let udAccess = udManager.udAccess(for: aci, tx: tx) {
-                auth = udAccess
+                target = .otherUser(aci, udAccess)
             } else {
                 // We probably have the wrong profile key. Fall back to an unversioned
                 // fetch; that'll allow us to check if we know the profile key or not.
@@ -276,9 +371,8 @@ public class ProfileFetcherJob {
             }
 
             return _VersionedFetchParameters(
-                aci: aci,
+                target: target,
                 profileKey: ProfileKey(profileKey),
-                auth: auth,
             )
         }
     }
@@ -337,12 +431,13 @@ public class ProfileFetcherJob {
     }
 
     private func updateProfile(
-        fetchedProfile: FetchedProfile,
+        fetchedProfile: ProfileFetchResult,
         localIdentifiers: LocalIdentifiers,
         userProfileWriter: UserProfileWriter,
-    ) async throws {
-        let avatarDownloadResult = try await downloadAvatarIfNeeded(
-            fetchedProfile,
+    ) async {
+        let avatarDownloadResult = await downloadAvatarIfNeeded(
+            serviceId: fetchedProfile.serviceId,
+            contents: fetchedProfile.contents,
             localIdentifiers: localIdentifiers,
         )
 
@@ -360,24 +455,25 @@ public class ProfileFetcherJob {
     }
 
     private func downloadAvatarIfNeeded(
-        _ fetchedProfile: FetchedProfile,
+        serviceId: ServiceId,
+        contents: ProfileFetchResult.Contents,
         localIdentifiers: LocalIdentifiers,
-    ) async throws -> AvatarDownloadResult {
-        if localIdentifiers.contains(serviceId: fetchedProfile.profile.serviceId) {
+    ) async -> AvatarDownloadResult {
+        if localIdentifiers.contains(serviceId: serviceId) {
             // Profile fetches NEVER touch the local user's avatar.
             return AvatarDownloadResult(avatarUrl: .noChange, localFileUrl: .noChange)
         }
-        guard let profileKey = fetchedProfile.profileKey, fetchedProfile.decryptedProfile != nil else {
+        guard let profileKey = contents.profileKey, contents.decryptedProfile != nil else {
             // If we don't have a profile key for this user, or if the rest of their
             // encrypted profile wasn't valid, don't change their avatar because we
             // aren't changing their name.
             return AvatarDownloadResult(avatarUrl: .noChange, localFileUrl: .noChange)
         }
-        guard let newAvatarUrl = fetchedProfile.profile.avatarUrlPath.flatMap({ ProfileAvatarCdn.cdn0.avatarUrl(forPathOrUrl: $0) }) else {
+        guard let newAvatarUrl = contents.avatarUrl else {
             // If profile has no avatar, we don't need to download the avatar.
             return AvatarDownloadResult(avatarUrl: .setTo(nil), localFileUrl: .setTo(nil))
         }
-        let profileAddress = SignalServiceAddress(fetchedProfile.profile.serviceId)
+        let profileAddress = SignalServiceAddress(serviceId)
         let didAlreadyDownloadAvatar = db.read { tx -> Bool in
             let userProfile = profileManager.userProfile(for: profileAddress, tx: tx)
             guard let userProfile else {
@@ -430,20 +526,20 @@ public class ProfileFetcherJob {
     }
 
     private func updateProfile(
-        fetchedProfile: FetchedProfile,
+        fetchedProfile: ProfileFetchResult,
         avatarDownloadResult: AvatarDownloadResult,
         localIdentifiers: LocalIdentifiers,
         userProfileWriter: UserProfileWriter,
     ) async {
-        let profile = fetchedProfile.profile
-        let serviceId = profile.serviceId
+        let serviceId = fetchedProfile.serviceId
+        let contents = fetchedProfile.contents
 
         await db.awaitableWrite { transaction in
             if let aci = serviceId as? Aci {
                 self.updateUnidentifiedAccess(
                     aci: aci,
-                    verifier: profile.unidentifiedAccessVerifier,
-                    hasUnrestrictedAccess: profile.hasUnrestrictedUnidentifiedAccess,
+                    verifier: contents.unidentifiedAccessVerifier,
+                    hasUnrestrictedAccess: contents.hasUnrestrictedUnidentifiedAccess,
                     tx: transaction,
                 )
             }
@@ -462,10 +558,10 @@ public class ProfileFetcherJob {
             if !localIdentifiers.contains(serviceId: serviceId) || localIdentifiers.aci == serviceId {
                 self.profileManager.updateProfile(
                     address: OWSUserProfile.insertableAddress(serviceId: serviceId, localIdentifiers: localIdentifiers),
-                    decryptedProfile: fetchedProfile.decryptedProfile,
+                    decryptedProfile: contents.decryptedProfile,
                     avatarUrl: avatarDownloadResult.avatarUrl,
                     avatarFileName: avatarFilename,
-                    profileBadgeUserInfos: profile.profileBadgeUserInfos,
+                    profileBadgeUserInfos: contents.badges,
                     lastFetchDate: Date(),
                     userProfileWriter: userProfileWriter,
                     tx: transaction,
@@ -474,17 +570,17 @@ public class ProfileFetcherJob {
 
             self.updateCapabilitiesIfNeeded(
                 serviceId: serviceId,
-                fetchedCapabilities: fetchedProfile.profile.capabilities,
+                fetchedCapabilities: fetchedProfile.capabilities,
                 localIdentifiers: localIdentifiers,
                 tx: transaction,
             )
 
             if localIdentifiers.aci == serviceId {
-                self.reconcileLocalProfileIfNeeded(fetchedProfile: fetchedProfile)
+                self.reconcileLocalProfileIfNeeded(contents: contents)
             }
 
-            if (try? self.identityManager.identityKey(for: serviceId, tx: transaction)) != profile.identityKey {
-                self.identityManager.saveIdentityKey(profile.identityKey, for: serviceId, shouldUpdateStorageService: true, tx: transaction)
+            if (try? self.identityManager.identityKey(for: serviceId, tx: transaction)) != contents.identityKey {
+                self.identityManager.saveIdentityKey(contents.identityKey, for: serviceId, shouldUpdateStorageService: true, tx: transaction)
             }
         }
     }
@@ -565,7 +661,7 @@ public class ProfileFetcherJob {
         }
     }
 
-    private func reconcileLocalProfileIfNeeded(fetchedProfile: FetchedProfile) {
+    private func reconcileLocalProfileIfNeeded(contents: ProfileFetchResult.Contents) {
         guard CurrentAppContext().isMainApp else {
             return
         }
@@ -573,8 +669,8 @@ public class ProfileFetcherJob {
             return
         }
         self.localProfileChecker.didFetchLocalProfile(LocalProfileChecker.RemoteProfile(
-            avatarUrl: fetchedProfile.profile.avatarUrlPath.flatMap { ProfileAvatarCdn.cdn0.avatarUrl(forPathOrUrl: $0) },
-            decryptedProfile: fetchedProfile.decryptedProfile,
+            avatarUrl: contents.avatarUrl,
+            decryptedProfile: contents.decryptedProfile,
         ))
     }
 
@@ -599,24 +695,78 @@ public struct DecryptedProfile {
     public let nameComponents: Result<(givenName: String, familyName: String?)?, Error>
     public let bio: Result<String?, Error>
     public let bioEmoji: Result<String?, Error>
-    public let paymentAddressData: Result<Data?, Error>
+    public let paymentAddressProto: Result<SSKProtoPaymentAddress?, Error>
     public let identityKey: IdentityKey
     public let phoneNumberSharing: Result<Bool?, Error>
 }
 
 // MARK: -
 
-public struct FetchedProfile {
-    let profile: SignalServiceProfile
-    let profileKey: ProfileKey?
-    public let decryptedProfile: DecryptedProfile?
-    public let identityKey: IdentityKey
+public struct ProfileFetchResult {
+    struct Contents {
+        let profileKey: ProfileKey?
+        let decryptedProfile: DecryptedProfile?
+        let identityKey: IdentityKey
+        let avatarUrl: CdnUrl?
+        let unidentifiedAccessVerifier: Data?
+        let hasUnrestrictedUnidentifiedAccess: Bool
+        let badges: [OWSUserProfileBadgeInfo]
+    }
 
-    init(profile: SignalServiceProfile, profileKey: ProfileKey?) {
-        self.profile = profile
-        self.profileKey = profileKey
-        self.decryptedProfile = Self.decrypt(profile: profile, profileKey: profileKey)
-        self.identityKey = profile.identityKey
+    let serviceId: ServiceId
+    let capabilities: [RecipientCapability: Bool]
+    let contents: Contents
+
+    public var decryptedProfile: DecryptedProfile? {
+        return contents.decryptedProfile
+    }
+
+    /// For profiles fetched through the legacy REST endpoints.
+    init(profile: SignalServiceProfile, profileKey: ProfileKey?, avatarCdn: ProfileAvatarCdn) {
+        self.serviceId = profile.serviceId
+        self.capabilities = profile.capabilities
+        self.contents = Contents(
+            profileKey: profileKey,
+            decryptedProfile: Self.decrypt(profile: profile, profileKey: profileKey),
+            identityKey: profile.identityKey,
+            avatarUrl: profile.avatarUrlPath.flatMap { avatarCdn.avatarUrl(forPathOrUrl: $0) },
+            unidentifiedAccessVerifier: profile.unidentifiedAccessVerifier,
+            hasUnrestrictedUnidentifiedAccess: profile.hasUnrestrictedUnidentifiedAccess,
+            badges: profile.profileBadgeUserInfos,
+        )
+    }
+
+    /// For profiles fetched through libsignal.
+    ///
+    /// - Parameter entitlementBadges: The local user's badges from their account
+    ///   entitlements, including expiration and visibility. When nil, badges are
+    ///   built from the profile's badge IDs alone.
+    init(
+        aci: Aci,
+        profileKey: ProfileKey,
+        fetchedProfile: FetchedProfile,
+        entitlementBadges: [OWSUserProfileBadgeInfo]?,
+        capabilities: [RecipientCapability: Bool],
+    ) {
+        let profile = fetchedProfile.profile
+        self.serviceId = aci
+        self.capabilities = capabilities
+        self.contents = Contents(
+            profileKey: profileKey,
+            decryptedProfile: DecryptedProfile(
+                nameComponents: .success(profile.givenName.strippedOrNil.map { ($0, profile.familyName.strippedOrNil) }),
+                bio: .success(profile.about.nilIfEmpty),
+                bioEmoji: .success(profile.aboutEmoji.nilIfEmpty),
+                paymentAddressProto: Result { try profile.paymentAddress.map { try SSKProtoPaymentAddress(serializedData: $0) } },
+                identityKey: fetchedProfile.identityKey,
+                phoneNumberSharing: .success(profile.phoneNumberSharing),
+            ),
+            identityKey: fetchedProfile.identityKey,
+            avatarUrl: profile.avatar,
+            unidentifiedAccessVerifier: fetchedProfile.unidentifiedAccessKeyFingerprint,
+            hasUnrestrictedUnidentifiedAccess: fetchedProfile.unrestrictedUnidentifiedAccess,
+            badges: entitlementBadges ?? profile.badgeIds.map { OWSUserProfileBadgeInfo(badgeId: $0) },
+        )
     }
 
     private static func decrypt(profile: SignalServiceProfile, profileKey: ProfileKey?) -> DecryptedProfile? {
@@ -642,9 +792,10 @@ public struct FetchedProfile {
         let bioEmoji = Result { try profile.bioEmojiEncrypted.flatMap {
             try OWSUserProfile.decrypt(profileStringData: $0, profileKey: profileKey)
         }}
-        let paymentAddressData = Result { try profile.paymentAddressEncrypted.map {
+        let paymentAddressProto = Result { try profile.paymentAddressEncrypted.map {
             owsAssertDebug(!$0.isEmpty, "encrypted payment address shouldn't be empty")
-            return try OWSUserProfile.decrypt(profileData: $0, profileKey: profileKey)
+            let paymentAddressData = try unpadPaymentAddressData(OWSUserProfile.decrypt(profileData: $0, profileKey: profileKey))
+            return try SSKProtoPaymentAddress(serializedData: paymentAddressData)
         }}
         let phoneNumberSharing = Result { try profile.phoneNumberSharingEncrypted.map {
             try OWSUserProfile.decrypt(profileBooleanData: $0, profileKey: profileKey)
@@ -653,20 +804,14 @@ public struct FetchedProfile {
             nameComponents: nameComponents,
             bio: bio,
             bioEmoji: bioEmoji,
-            paymentAddressData: paymentAddressData,
+            paymentAddressProto: paymentAddressProto,
             identityKey: profile.identityKey,
             phoneNumberSharing: phoneNumberSharing,
         )
     }
-}
 
-// MARK: -
-
-extension DecryptedProfile {
-    public func paymentAddress() throws -> TSPaymentAddress? {
-        guard var paymentAddressData = try paymentAddressData.get() else {
-            return nil
-        }
+    private static func unpadPaymentAddressData(_ paddedData: Data) throws -> Data {
+        var paymentAddressData = paddedData
         guard let (dataLength, dataLengthCount) = UInt32.from(littleEndianData: paymentAddressData) else {
             throw OWSGenericError("paymentAddressData doesn't specify a length")
         }
@@ -675,7 +820,17 @@ extension DecryptedProfile {
         guard paymentAddressData.count == dataLength else {
             throw OWSGenericError("paymentAddressData is too short")
         }
-        let proto = try SSKProtoPaymentAddress(serializedData: paymentAddressData)
-        return try TSPaymentAddress.fromProto(proto, identityKey: identityKey)
+        return paymentAddressData
+    }
+}
+
+// MARK: -
+
+extension DecryptedProfile {
+    public func paymentAddress() throws -> TSPaymentAddress? {
+        guard let paymentAddressProto = try paymentAddressProto.get() else {
+            return nil
+        }
+        return try TSPaymentAddress.fromProto(paymentAddressProto, identityKey: identityKey)
     }
 }

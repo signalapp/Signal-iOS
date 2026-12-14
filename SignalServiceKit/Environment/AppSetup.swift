@@ -1520,6 +1520,11 @@ extension AppSetup.GlobalsContinuation {
             localProfileChecker: localProfileChecker,
             paymentsHelper: paymentsHelper,
             profileManager: profileManager,
+            profileV2Fetcher: ProfileV2Fetcher(
+                serviceProvider: chatConnectionManager,
+                avatarCdn: .cdn0,
+                serverPublicParams: TSConstants.serverPublicParams(),
+            ),
             reachabilityManager: reachabilityManager,
             recipientCapabilityStore: recipientCapabilityStore,
             recipientStore: recipientStore,

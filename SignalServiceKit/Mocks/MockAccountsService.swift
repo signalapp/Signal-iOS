@@ -77,12 +77,18 @@ final class MockAccountsService: AuthAccountsService {
         owsFail("not implemented")
     }
 
+    typealias GetAccountEntitlementsMock = () async throws -> AccountEntitlements
+    let getAccountEntitlementsMocks = AtomicValue([GetAccountEntitlementsMock](), lock: .init())
+
     func getAccountEntitlements() async throws -> AccountEntitlements {
-        owsFail("not implemented")
+        return try await getAccountEntitlementsMocks.update(block: { $0.removeFirst() })()
     }
 
+    typealias GetAccountCapabilitiesMock = () async throws -> Set<DeviceCapability>
+    let getAccountCapabilitiesMocks = AtomicValue([GetAccountCapabilitiesMock](), lock: .init())
+
     func getAccountCapabilities() async throws -> Set<DeviceCapability> {
-        owsFail("not implemented")
+        return try await getAccountCapabilitiesMocks.update(block: { $0.removeFirst() })()
     }
 
     func answerChallenge(_ token: String, answer: ChallengeAnswer) async throws -> Bool {

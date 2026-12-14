@@ -34,8 +34,8 @@ public struct ProfileFetchContext {
 }
 
 public protocol ProfileFetcher {
-    func fetchProfileImpl(for serviceId: ServiceId, context: ProfileFetchContext, authedAccount: AuthedAccount) async throws -> FetchedProfile
-    func fetchProfileSyncImpl(for serviceId: ServiceId, context: ProfileFetchContext, authedAccount: AuthedAccount) -> Task<FetchedProfile, Error>
+    func fetchProfileImpl(for serviceId: ServiceId, context: ProfileFetchContext, authedAccount: AuthedAccount) async throws -> ProfileFetchResult
+    func fetchProfileSyncImpl(for serviceId: ServiceId, context: ProfileFetchContext, authedAccount: AuthedAccount) -> Task<ProfileFetchResult, Error>
     func waitForPendingFetches(for serviceId: ServiceId) async throws
 }
 
@@ -44,7 +44,7 @@ extension ProfileFetcher {
         for serviceId: ServiceId,
         context: ProfileFetchContext = ProfileFetchContext(),
         authedAccount: AuthedAccount = .implicit,
-    ) async throws -> FetchedProfile {
+    ) async throws -> ProfileFetchResult {
         return try await fetchProfileImpl(for: serviceId, context: context, authedAccount: authedAccount)
     }
 
@@ -52,7 +52,7 @@ extension ProfileFetcher {
         for serviceId: ServiceId,
         context: ProfileFetchContext = ProfileFetchContext(),
         authedAccount: AuthedAccount = .implicit,
-    ) -> Task<FetchedProfile, Error> {
+    ) -> Task<ProfileFetchResult, Error> {
         return fetchProfileSyncImpl(for: serviceId, context: context, authedAccount: authedAccount)
     }
 }
@@ -110,6 +110,7 @@ public actor ProfileFetcherImpl: ProfileFetcher {
         localProfileChecker: LocalProfileChecker,
         paymentsHelper: any PaymentsHelper,
         profileManager: any ProfileManager,
+        profileV2Fetcher: ProfileV2Fetcher,
         reachabilityManager: any SSKReachabilityManager,
         recipientCapabilityStore: RecipientCapabilityStore,
         recipientStore: RecipientStore,
@@ -136,6 +137,7 @@ public actor ProfileFetcherImpl: ProfileFetcher {
                 localProfileChecker: localProfileChecker,
                 paymentsHelper: paymentsHelper,
                 profileManager: profileManager,
+                profileV2Fetcher: profileV2Fetcher,
                 recipientCapabilityStore: recipientCapabilityStore,
                 recipientStore: recipientStore,
                 recipientFetcher: recipientFetcher,
@@ -173,7 +175,7 @@ public actor ProfileFetcherImpl: ProfileFetcher {
         for serviceId: ServiceId,
         context: ProfileFetchContext,
         authedAccount: AuthedAccount,
-    ) -> Task<FetchedProfile, Error> {
+    ) -> Task<ProfileFetchResult, Error> {
         // Insert this before starting the Task to ensure we've denoted the pending
         // fetch before returning control to the caller.
         let fetchState = insertFetchState(serviceId: serviceId)
@@ -191,7 +193,7 @@ public actor ProfileFetcherImpl: ProfileFetcher {
         for serviceId: ServiceId,
         context: ProfileFetchContext,
         authedAccount: AuthedAccount,
-    ) async throws -> FetchedProfile {
+    ) async throws -> ProfileFetchResult {
         // We're already running concurrently with other code, so no new race
         // conditions are introduced by calling `insertFetchState` inline.
         return try await fetchProfileWithOptionsAndFinalize(
@@ -207,7 +209,7 @@ public actor ProfileFetcherImpl: ProfileFetcher {
         fetchState: FetchState,
         context: ProfileFetchContext,
         authedAccount: AuthedAccount,
-    ) async throws -> FetchedProfile {
+    ) async throws -> ProfileFetchResult {
         let result = await Result {
             try await fetchProfileWithOptions(
                 serviceId: serviceId,
@@ -223,7 +225,7 @@ public actor ProfileFetcherImpl: ProfileFetcher {
         serviceId: ServiceId,
         context: ProfileFetchContext,
         authedAccount: AuthedAccount,
-    ) async throws -> FetchedProfile {
+    ) async throws -> ProfileFetchResult {
         if context.isOpportunistic {
             if !CurrentAppContext().isMainApp {
                 throw ProfileFetcherError.skippingOpportunisticFetch
@@ -237,7 +239,7 @@ public actor ProfileFetcherImpl: ProfileFetcher {
         serviceId: ServiceId,
         context: ProfileFetchContext,
         authedAccount: AuthedAccount,
-    ) async throws -> FetchedProfile {
+    ) async throws -> ProfileFetchResult {
         if CurrentAppContext().isRunningTests {
             throw ProfileFetcherError.skippingOpportunisticFetch
         }
@@ -261,7 +263,7 @@ public actor ProfileFetcherImpl: ProfileFetcher {
         serviceId: ServiceId,
         context: ProfileFetchContext,
         authedAccount: AuthedAccount,
-    ) async throws -> FetchedProfile {
+    ) async throws -> ProfileFetchResult {
         let result = await Result { try await jobCreator(
             serviceId,
             context.groupId,

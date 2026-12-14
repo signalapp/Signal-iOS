@@ -312,23 +312,35 @@ public class VersionedProfilesImpl: VersionedProfiles {
                 throw OWSAssertionError("Missing ACI.")
             }
 
-            try await SSKEnvironment.shared.databaseStorageRef.awaitableWrite { tx throws in
-                let profileManager = SSKEnvironment.shared.profileManagerRef
-                let userProfile = profileManager.userProfile(for: SignalServiceAddress(profileRequest.aci), tx: tx)
-                guard let userProfile else {
-                    throw OWSAssertionError("Missing profile in database.")
-                }
-
-                guard profileRequest.profileKey.serialize() == userProfile.profileKey?.keyData else {
-                    Logger.warn("Profile key for versioned profile fetch does not match current profile key.")
-                    return
-                }
-
-                try CredentialStore.setCredential(profileKeyCredential, for: profileRequest.aci, transaction: tx)
-            }
+            try await didFetchProfileKeyCredential(
+                credential: profileKeyCredential,
+                aci: profileRequest.aci,
+                profileKey: profileRequest.profileKey,
+            )
         } catch {
             owsFailDebug("Invalid credential: \(error).")
             return
+        }
+    }
+
+    public func didFetchProfileKeyCredential(
+        credential: ExpiringProfileKeyCredential,
+        aci: Aci,
+        profileKey: ProfileKey,
+    ) async throws {
+        try await SSKEnvironment.shared.databaseStorageRef.awaitableWrite { tx throws in
+            let profileManager = SSKEnvironment.shared.profileManagerRef
+            let userProfile = profileManager.userProfile(for: SignalServiceAddress(aci), tx: tx)
+            guard let userProfile else {
+                throw OWSAssertionError("Missing profile in database.")
+            }
+
+            guard profileKey.serialize() == userProfile.profileKey?.keyData else {
+                Logger.warn("Profile key for versioned profile fetch does not match current profile key.")
+                return
+            }
+
+            try CredentialStore.setCredential(credential, for: aci, transaction: tx)
         }
     }
 

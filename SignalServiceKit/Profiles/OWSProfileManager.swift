@@ -299,7 +299,7 @@ extension OWSProfileManager: ProfileManager {
         }
     }
 
-    public func fetchLocalUsersProfile(authedAccount: AuthedAccount) async throws -> FetchedProfile {
+    public func fetchLocalUsersProfile(authedAccount: AuthedAccount) async throws -> ProfileFetchResult {
         let profileFetcher = SSKEnvironment.shared.profileFetcherRef
         let tsAccountManager = DependenciesBridge.shared.tsAccountManager
         return try await profileFetcher.fetchProfile(

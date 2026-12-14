@@ -52,6 +52,12 @@ public protocol VersionedProfiles: AnyObject {
         profileRequest: VersionedProfileRequest,
     ) async
 
+    func didFetchProfileKeyCredential(
+        credential: ExpiringProfileKeyCredential,
+        aci: Aci,
+        profileKey: ProfileKey,
+    ) async throws
+
     func clearProfileKeyCredentials(tx: DBWriteTransaction)
 }
 
@@ -91,6 +97,8 @@ public class MockVersionedProfiles: VersionedProfiles {
     }
 
     public func didFetchProfile(profile: SignalServiceProfile, profileRequest: VersionedProfileRequest) async {}
+
+    public func didFetchProfileKeyCredential(credential: ExpiringProfileKeyCredential, aci: Aci, profileKey: ProfileKey) async throws {}
 
     public func updateProfile(
         profileGivenName: OWSUserProfile.NameComponent?,
