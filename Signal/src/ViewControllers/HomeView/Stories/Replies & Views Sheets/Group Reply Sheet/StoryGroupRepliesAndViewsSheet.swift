@@ -91,7 +91,7 @@ class StoryGroupRepliesAndViewsSheet: OWSViewController, StoryGroupReplier, Stor
         segmentedControlContainer.addSubview(viewsAndRepliesControl)
         viewsAndRepliesControl.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            viewsAndRepliesControl.topAnchor.constraint(equalTo: segmentedControlContainer.topAnchor, constant: 8),
+            viewsAndRepliesControl.topAnchor.constraint(equalTo: segmentedControlContainer.topAnchor, constant: 24),
             viewsAndRepliesControl.leadingAnchor.constraint(greaterThanOrEqualTo: segmentedControlContainer.leadingAnchor),
             viewsAndRepliesControl.centerXAnchor.constraint(equalTo: segmentedControlContainer.centerXAnchor),
             viewsAndRepliesControl.bottomAnchor.constraint(equalTo: segmentedControlContainer.bottomAnchor),
@@ -127,6 +127,9 @@ class StoryGroupRepliesAndViewsSheet: OWSViewController, StoryGroupReplier, Stor
         // Page 1: "Views"
         addChild(viewsViewController)
         pageContainer.addSubview(viewsViewController.view)
+        // This VC's view has a semi-transparent background color already.
+        // Remove child's background color so that there's no overlap of two semi-transparent views.
+        viewsViewController.view.backgroundColor = .clear
         viewsViewController.view.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
             viewsViewController.view.topAnchor.constraint(equalTo: pageContainer.topAnchor),
@@ -138,6 +141,9 @@ class StoryGroupRepliesAndViewsSheet: OWSViewController, StoryGroupReplier, Stor
         // Page 2: "Replies"
         addChild(groupReplyViewController)
         pageContainer.addSubview(groupReplyViewController.view)
+        // This VC's view has a semi-transparent background color already.
+        // Remove child's background color so that there's no overlap of two semi-transparent views.
+        groupReplyViewController.view.backgroundColor = .clear
         groupReplyViewController.view.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
             groupReplyViewController.view.topAnchor.constraint(equalTo: pageContainer.topAnchor),
