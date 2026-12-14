@@ -483,6 +483,10 @@ public class RemoteConfig {
         getUInt8Value(forFlag: .ringrtcDredDuration, defaultValue: 0)
     }
 
+    public var ringrtcAudioAdaptationEnabled: Bool {
+        return isEnabled(.ringrtcAudioAdaptationEnabled, defaultValue: false)
+    }
+
     public var ringrtcNwPathMonitorTrial: Bool {
         return !isEnabled(.ringrtcNwPathMonitorTrialKillSwitch, defaultValue: false)
     }
@@ -810,6 +814,7 @@ private enum IsEnabledFlag: String, FlagType {
     case paypalGiftDonationKillSwitch = "ios.paypalGiftDonationKillSwitch"
     case paypalMonthlyDonationKillSwitch = "ios.paypalMonthlyDonationKillSwitch"
     case paypalOneTimeDonationKillSwitch = "ios.paypalOneTimeDonationKillSwitch"
+    case ringrtcAudioAdaptationEnabled = "ios.ringrtcAudioAdaptationEnabled"
     case ringrtcNwPathMonitorTrialKillSwitch = "ios.ringrtcNwPathMonitorTrialKillSwitch"
     case ringrtcSvcEnabled = "ios.ringrtcSvcEnabled"
     case ringrtcH265Enabled = "ios.ringrtcH265Enabled"
@@ -843,6 +848,7 @@ private enum IsEnabledFlag: String, FlagType {
         case .paypalGiftDonationKillSwitch: false
         case .paypalMonthlyDonationKillSwitch: false
         case .paypalOneTimeDonationKillSwitch: false
+        case .ringrtcAudioAdaptationEnabled: true
         case .ringrtcNwPathMonitorTrialKillSwitch: true // cached during launch, so not hot-swapped in practice
         case .ringrtcSvcEnabled: false
         case .ringrtcVp9Enabled: true

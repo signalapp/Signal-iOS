@@ -461,6 +461,7 @@ final class IndividualCallService: CallServiceStateObserver {
                     enableH265Encode: RingrtcH265Config.enableH265Encode(with: remoteConfigCurrent),
                     enableH265Decode: RingrtcH265Config.enableH265Decode(with: remoteConfigCurrent),
                     dredDuration: remoteConfigCurrent.ringrtcDredDuration,
+                    enableAdaptation: remoteConfigCurrent.ringrtcAudioAdaptationEnabled,
                     statsIntervalSecs: statsIntervalSecs > 0 ? UInt16(exactly: statsIntervalSecs) : nil,
                 )
             } catch {
