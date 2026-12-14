@@ -820,8 +820,11 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
         }
 
         // Do not embed `UITableViewHeaderFooterView` in another `UITableViewHeaderFooterView`.
-        if hostedView is UITableViewHeaderFooterView {
-            return hostedView
+        if let headerFooterView = hostedView as? UITableViewHeaderFooterView {
+            if #unavailable(iOS 17) {
+                headerFooterView.backgroundConfiguration = .clear()
+            }
+            return headerFooterView
         }
 
         guard
@@ -860,6 +863,10 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
             let headerFooterView = tableView.dequeueReusableHeaderFooterView(withIdentifier: Self.sectionFooterReuseIdentifier)
         {
             headerFooterView.contentConfiguration = contentConfiguration
+            if #unavailable(iOS 17) {
+                // Remove UIKit default background color. Later iOS versions have clear background by default.
+                headerFooterView.backgroundConfiguration = .clear()
+            }
             return headerFooterView
         }
 
@@ -878,8 +885,12 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
         }
 
         // Do not embed `UITableViewHeaderFooterView` in another `UITableViewHeaderFooterView`.
-        if hostedView is UITableViewHeaderFooterView {
-            return hostedView
+        if let headerFooterView = hostedView as? UITableViewHeaderFooterView {
+            if #unavailable(iOS 17) {
+                // Remove UIKit default background color. Later iOS versions have clear background by default.
+                headerFooterView.backgroundConfiguration = .clear()
+            }
+            return headerFooterView
         }
 
         guard

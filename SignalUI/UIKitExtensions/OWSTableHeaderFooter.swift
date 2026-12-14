@@ -38,6 +38,10 @@ public enum OWSTableHeaderFooter {
         // Which is why we can always use UIListContentConfiguration.
         let footerView = UITableViewHeaderFooterView()
         footerView.contentConfiguration = OWSTableViewController2.footerContentConfiguration(text: text)
+        if #unavailable(iOS 17) {
+            // Remove UIKit default background color. Later iOS versions have clear background by default.
+            footerView.backgroundConfiguration = .clear()
+        }
         return footerView
     }
 
