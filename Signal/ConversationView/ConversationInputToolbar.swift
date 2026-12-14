@@ -3434,6 +3434,93 @@ class ConversationInputToolbar: UIView, AttachmentKeyboardDelegate, Conversation
         inputToolbarDelegate?.presentManageStickersView()
     }
 
+    // MARK: - Sticker keyboard resizing
+
+    /// While the sticker keyboard is resized by a drag, the keyboard layout
+    /// guide (which positions this toolbar) doesn't change until
+    /// `reloadInputViews()` runs. Until then we draw the toolbar's position
+    /// manually with a transform.
+    private struct StickerKeyboardDrag {
+        let startToolbarBottom: CGFloat
+        let startKeyboardHeight: CGFloat
+        var keyboardHeight: CGFloat
+        var isInteractive: Bool
+    }
+
+    private var stickerKeyboardDrag: StickerKeyboardDrag?
+
+    /// How far the drag transform currently moves the toolbar up from its
+    /// layout position. The conversation adds this to its bottom content
+    /// inset, so messages follow the toolbar on screen.
+    var stickerKeyboardDragExtraHeight: CGFloat {
+        guard stickerKeyboardDrag != nil else { return 0 }
+        return -transform.ty
+    }
+
+    /// The toolbar's bottom edge in window coordinates, ignoring `transform`.
+    private var untransformedBottomEdge: CGFloat? {
+        guard let superview, window != nil else { return nil }
+        let bottomCenter = CGPoint(x: center.x, y: center.y + bounds.height / 2)
+        return superview.convert(bottomCenter, to: nil).y
+    }
+
+    func stickerKeyboardDidPan(toHeight height: CGFloat, startHeight: CGFloat) {
+        if stickerKeyboardDrag == nil {
+            guard let bottom = untransformedBottomEdge else { return }
+            stickerKeyboardDrag = StickerKeyboardDrag(
+                startToolbarBottom: bottom,
+                startKeyboardHeight: startHeight,
+                keyboardHeight: height,
+                isInteractive: true,
+            )
+        } else {
+            stickerKeyboardDrag?.keyboardHeight = height
+        }
+        updateStickerKeyboardDragOffset()
+
+        // Updates contentInsets for the CVC so messages move with the pan.
+        inputToolbarDelegate?.updateToolbarHeight()
+    }
+
+    func stickerKeyboardWillSettle(toHeight height: CGFloat) {
+        stickerKeyboardDrag?.keyboardHeight = height
+        stickerKeyboardDrag?.isInteractive = false
+        updateStickerKeyboardDragOffset()
+
+        // Updates contentInsets for the CVC so messages move with the pan.
+        inputToolbarDelegate?.updateToolbarHeight()
+    }
+
+    func stickerKeyboardDidSettle() {
+        // Update the real keyboard frame.
+        // The toolbar looks right because we've been setting transform manually, but
+        // its real layout position needs to be updated.
+        inputTextView.reloadInputViews()
+        updateStickerKeyboardDragOffset()
+    }
+
+    func updateStickerKeyboardDragOffset() {
+        guard let drag = stickerKeyboardDrag, let autoLayoutBottomEdge = untransformedBottomEdge else {
+            if stickerKeyboardDrag == nil, transform != .identity {
+                transform = .identity
+            }
+            return
+        }
+
+        // Calculate the transform we need to show the toolbar as moving along with
+        // the keyboard pan, by measuring its offset from auto-layout.
+        let transformedBottomEdge = drag.startToolbarBottom - (drag.keyboardHeight - drag.startKeyboardHeight)
+        let offset = transformedBottomEdge - autoLayoutBottomEdge
+
+        if !drag.isInteractive, abs(offset) < 0.5 {
+            // Keyboard has settled and the transform matches auto-layout, drag is over.
+            stickerKeyboardDrag = nil
+            transform = .identity
+        } else {
+            transform = CGAffineTransform(translationX: 0, y: offset)
+        }
+    }
+
     func stickerKeyboardDidChangeHeight() {
         inputTextView.reloadInputViews()
     }

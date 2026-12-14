@@ -95,7 +95,8 @@ extension ConversationViewController {
         let oldInsets = collectionView.contentInset
         var newInsets = oldInsets
 
-        newInsets.bottom = bottomBarContainer.frame.height - collectionView.safeAreaInsets.bottom
+        let stickerKeyboardDragExtraHeight = inputToolbar?.stickerKeyboardDragExtraHeight ?? 0
+        newInsets.bottom = bottomBarContainer.frame.height + stickerKeyboardDragExtraHeight - collectionView.safeAreaInsets.bottom
         newInsets.top = (bannerStackView?.height ?? 0)
 
         let wasScrolledToBottom = self.isScrolledToBottom

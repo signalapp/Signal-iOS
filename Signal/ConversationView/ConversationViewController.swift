@@ -538,6 +538,10 @@ final class ConversationViewController: OWSViewController, OWSNavigationChildCon
         // So here we unsure the proper height once we know everything's been laid out.
         inputToolbar.ensureTextViewHeight()
 
+        // If the keyboard layout guide just moved, adjust the toolbar's
+        // drag transform in this same layout pass so the move isn't visible.
+        inputToolbar.updateStickerKeyboardDragOffset()
+
         updateContentInsets()
     }
 

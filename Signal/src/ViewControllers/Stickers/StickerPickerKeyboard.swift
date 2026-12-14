@@ -16,12 +16,23 @@ protocol StickerKeyboardDelegate: StickerPickerContextMenuDelegate {
 
     func stickerKeyboardDidChangeHeight()
 
+    /// The sticker keyboard is being resized.
+    func stickerKeyboardDidPan(toHeight height: CGFloat, startHeight: CGFloat)
+
+    /// The drag ended and the keyboard is animating to `height`.
+    func stickerKeyboardWillSettle(toHeight height: CGFloat)
+
+    /// The settle animation finished. The real keyboard frame can now be updated.
+    func stickerKeyboardDidSettle()
+
     func didTapSearchStickerKeyboard()
 }
 
 class StickerKeyboard: CustomKeyboard, StickerPickerViewDelegate, UIGestureRecognizerDelegate, UISearchBarDelegate {
 
     weak var delegate: StickerKeyboardDelegate?
+
+    private let handleContainer = UIView()
 
     private lazy var stickerPickerView = StickerPickerView(delegate: self, contextMenuActions: .all)
 
@@ -59,7 +70,6 @@ class StickerKeyboard: CustomKeyboard, StickerPickerViewDelegate, UIGestureRecog
         handle.layer.cornerRadius = handleSize.height / 2
         handle.translatesAutoresizingMaskIntoConstraints = false
 
-        let handleContainer = UIView()
         handleContainer.addSubview(handle)
 
         NSLayoutConstraint.activate([
@@ -187,6 +197,7 @@ class StickerKeyboard: CustomKeyboard, StickerPickerViewDelegate, UIGestureRecog
     // MARK: - Growing keyboard
 
     private var pendingPanAction: PanAction?
+    private var panStartHeight: CGFloat = 0
 
     // Requires the scroll views inside the sticker keyboard to ignore
     // scrolling until we've handled the pan gesture.
@@ -217,13 +228,16 @@ class StickerKeyboard: CustomKeyboard, StickerPickerViewDelegate, UIGestureRecog
     }
 
     private enum PanAction {
-        case expand
-        case collapse
+        case resize
         case showSearch
         case hideSearch
     }
 
     private func panAction(for sender: UIPanGestureRecognizer) -> PanAction? {
+        if panIsOnGrabber(sender) {
+            return .resize
+        }
+
         let velocity = sender.velocity(in: self)
 
         guard abs(velocity.y) > abs(velocity.x) else {
@@ -231,35 +245,97 @@ class StickerKeyboard: CustomKeyboard, StickerPickerViewDelegate, UIGestureRecog
             return nil
         }
 
-        let isExpanded = heightConstraint.constant >= maxHeight()
         if velocity.y < 0 {
-            // Dragging up. Let gesture fallthrough if we're already at the top.
-            // Or if the search bar is visible, so we can hide it.
+            // Dragging up on the non-grabber area. Let gesture fallthrough if we're already at the top.
+            // Or if the search bar is visible, hide it.
             if !searchBar.isHidden {
                 return .hideSearch
             }
-
-            return isExpanded ? nil : .expand
+            return nil
         }
 
-        // Dragging down. Require user to be scrolled to the top before accepting the gesture.
+        // Dragging down on the non-grabber area. Require user to be scrolled to the top before showing the search bar.
         guard stickerPickerView.currentCollectionIsScrolledToTop else { return nil }
-        if isExpanded {
-            return searchBar.isHidden ? .showSearch : .collapse
-        }
         return searchBar.isHidden ? .showSearch : nil
+    }
+
+    private func panIsOnGrabber(_ sender: UIPanGestureRecognizer) -> Bool {
+        // Current location of the finger minus how far its panned tells
+        // us if the pan started in the vicinity of the grabber.
+        let location = sender.location(in: handleContainer)
+        let translation = sender.translation(in: handleContainer)
+        let startPoint = CGPoint(
+            x: location.x - translation.x,
+            y: location.y - translation.y,
+        )
+
+        // Some vertical leeway for grabbing to make it easier.
+        let grabberVerticalPadding: CGFloat = 12
+        let grabbableArea = handleContainer.bounds.insetBy(dx: 0, dy: -grabberVerticalPadding)
+        return grabbableArea.contains(startPoint)
+    }
+
+    private func heightWithResistance(_ proposedHeight: CGFloat) -> CGFloat {
+        let resistanceDivisor: CGFloat = 3
+        let minHeight = minHeight()
+        let maxHeight = maxHeight()
+
+        if proposedHeight > maxHeight {
+            return maxHeight + (proposedHeight - maxHeight) / resistanceDivisor
+        }
+        if proposedHeight < minHeight {
+            return minHeight - (minHeight - proposedHeight) / resistanceDivisor
+        }
+        return proposedHeight
+    }
+
+    private func handleResize(_ sender: UIPanGestureRecognizer) {
+        switch sender.state {
+        case .began:
+            panStartHeight = heightConstraint.constant
+            fallthrough
+        case .changed:
+            let proposedHeight = panStartHeight - sender.translation(in: self).y
+            heightConstraint.constant = heightWithResistance(proposedHeight)
+            delegate?.stickerKeyboardDidPan(toHeight: heightConstraint.constant, startHeight: panStartHeight)
+        case .ended, .cancelled, .failed:
+            let currentHeight = heightConstraint.constant
+            let finalHeight: CGFloat
+            if currentHeight >= maxHeight() {
+                finalHeight = maxHeight()
+            } else if currentHeight <= minHeight() {
+                finalHeight = minHeight()
+            } else {
+                let velocity = sender.velocity(in: self).y
+                finalHeight = velocity < 0 ? maxHeight() : minHeight()
+            }
+            heightConstraint.constant = finalHeight
+
+            UIView.animate(
+                withDuration: 0.35,
+                delay: 0,
+                usingSpringWithDamping: 1,
+                initialSpringVelocity: 0,
+                options: [.beginFromCurrentState, .allowUserInteraction],
+            ) {
+                self.delegate?.stickerKeyboardWillSettle(toHeight: finalHeight)
+                self.window?.layoutIfNeeded()
+            } completion: { _ in
+                self.delegate?.stickerKeyboardDidSettle()
+            }
+        default:
+            break
+        }
     }
 
     @objc
     private func handlePan(_ sender: UIPanGestureRecognizer) {
-        guard sender.state == .began else { return }
         guard let action = pendingPanAction else { return }
 
         switch action {
-        case .expand:
-            heightConstraint.constant = maxHeight()
-        case .collapse:
-            heightConstraint.constant = minHeight()
+        case .resize:
+            handleResize(sender)
+            return
         case .showSearch, .hideSearch:
             break
         }
@@ -272,7 +348,7 @@ class StickerKeyboard: CustomKeyboard, StickerPickerViewDelegate, UIGestureRecog
             options: [.beginFromCurrentState, .allowUserInteraction],
         ) {
             switch action {
-            case .expand, .collapse:
+            case .resize:
                 break
             case .showSearch:
                 self.searchBar.isHidden = false
@@ -282,7 +358,6 @@ class StickerKeyboard: CustomKeyboard, StickerPickerViewDelegate, UIGestureRecog
                 self.searchBar.alpha = 0
             }
             self.window?.layoutIfNeeded()
-            self.delegate?.stickerKeyboardDidChangeHeight()
         }
     }
 
