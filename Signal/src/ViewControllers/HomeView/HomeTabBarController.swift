@@ -1274,7 +1274,7 @@ class HomeTabSplitViewController: UISplitViewController, UISplitViewControllerDe
         // `splitViewController(_:willHide:)` for both columns as one would expect.
         // However, those delegate callbacks are not called for the collapsed split view
         // controller on iOS 15-18. To handle the change from the root view (eg chat list)
-        // to detail view (eg convesation view) and back, and update visibility
+        // to detail view (eg conversation view) and back, and update visibility
         // of the tab bar accordingly, we need to monitor UINavigationController
         // for the `primary` column. That navigation controller is the one that responsible
         // for presenting anything that's pushed on top of the root in a collapsed split view.
@@ -1576,6 +1576,19 @@ class HomeTabSplitViewController: UISplitViewController, UISplitViewControllerDe
         // See comment in `resetSecondaryViewController()` about why we do this.
         if viewController is HomeTabViewController {
             resetSecondaryViewControllerIfNeeded()
+            return
+        }
+
+        // In showDetailViewController, we wrap each detail view in a nav
+        // controller. We need to remove the previous detail views in the stack.
+        let stack = navigationController.viewControllers
+        if
+            viewController is UINavigationController,
+            let firstDetailIndex = stack.firstIndex(where: { $0 is UINavigationController }),
+            stack[firstDetailIndex] !== viewController
+        {
+            let primaryStack = stack.prefix(upTo: firstDetailIndex)
+            navigationController.setViewControllers(primaryStack + [viewController], animated: false)
         }
     }
 }
