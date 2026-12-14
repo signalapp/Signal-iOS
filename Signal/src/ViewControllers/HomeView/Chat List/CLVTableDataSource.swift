@@ -474,6 +474,12 @@ class CLVTableDataSource: NSObject, UITableViewDataSource, UITableViewDelegate {
         _ tableView: UITableView,
         previewForDismissingContextMenuWithConfiguration configuration: UIContextMenuConfiguration,
     ) -> UITargetedPreview? {
+
+        // Workaround for an occasional crash when opening the app from a notification.
+        // NSInternalInconsistencyException: UIPreviewTarget requires that the container view is in a window,
+        // but it is not. (container: <Signal.CLVTableView:).
+        guard tableView.window != nil else { return nil }
+
         guard
             let threadId = configuration.identifier as? String,
             let indexPath = renderState.indexPath(forUniqueId: threadId)
