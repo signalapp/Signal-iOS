@@ -3152,7 +3152,17 @@ class ConversationInputToolbar: UIView, AttachmentKeyboardDelegate, Conversation
                 return
             }
 
-            setDesiredKeyboardType(keyboardType, animated: animated)
+            if
+                desiredKeyboardType == .sticker,
+                let stickerKeyboard = _stickerKeyboard,
+                stickerKeyboard.isExpanded
+            {
+                stickerKeyboard.collapse { [weak self] in
+                    self?.setDesiredKeyboardType(keyboardType, animated: animated)
+                }
+            } else {
+                setDesiredKeyboardType(keyboardType, animated: animated)
+            }
         }
 
         beginEditingMessage()
@@ -3306,6 +3316,16 @@ class ConversationInputToolbar: UIView, AttachmentKeyboardDelegate, Conversation
 
     @objc
     private func textInputViewTapped() {
+        if
+            desiredKeyboardType == .sticker,
+            let stickerKeyboard = _stickerKeyboard,
+            stickerKeyboard.isExpanded
+        {
+            stickerKeyboard.collapse { [weak self] in
+                self?.clearDesiredKeyboard()
+            }
+            return
+        }
         clearDesiredKeyboard()
     }
 

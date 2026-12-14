@@ -173,14 +173,21 @@ class StickerKeyboard: CustomKeyboard, StickerPickerViewDelegate, UIGestureRecog
         animateHeightChange(to: heightBeforeContextMenu)
     }
 
-    private func collapse() {
-        heightBeforeContextMenu = nil
+    var isExpanded: Bool {
         let minHeight = minHeight()
-        guard minHeight > 0, heightConstraint.constant > minHeight else { return }
-        animateHeightChange(to: minHeight)
+        return minHeight > 0 && heightConstraint.constant > minHeight
     }
 
-    private func animateHeightChange(to height: CGFloat) {
+    func collapse(completion: (() -> Void)? = nil) {
+        heightBeforeContextMenu = nil
+        guard isExpanded else {
+            completion?()
+            return
+        }
+        animateHeightChange(to: minHeight(), completion: completion)
+    }
+
+    private func animateHeightChange(to height: CGFloat, completion: (() -> Void)? = nil) {
         heightConstraint.constant = height
         UIView.animate(
             withDuration: 0.35,
@@ -191,6 +198,8 @@ class StickerKeyboard: CustomKeyboard, StickerPickerViewDelegate, UIGestureRecog
         ) {
             self.window?.layoutIfNeeded()
             self.delegate?.stickerKeyboardDidChangeHeight()
+        } completion: { _ in
+            completion?()
         }
     }
 
