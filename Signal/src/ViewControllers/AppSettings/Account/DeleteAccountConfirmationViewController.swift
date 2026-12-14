@@ -10,9 +10,57 @@ class DeleteAccountConfirmationViewController: OWSTableViewController2 {
     private var phoneNumberCountry: PhoneNumberCountry?
 
     private let registeredStateAtStart: RegisteredState
+    private let db: DB
+    private let localUsernameManager: LocalUsernameManager
+    private let donationSubscriptionManager: DonationSubscriptionManager
+    private let backupKeyService: BackupKeyService
+    private let tsAccountManager: TSAccountManager
+    private let paymentsSwiftRef: PaymentsSwift
+    private let paymentsHelperRef: PaymentsHelper
+    private let phoneNumberUtil: PhoneNumberUtil
+    private let reachabilityManagerRef: SSKReachabilityManager
+    private let registrationStateChangeManager: RegistrationStateChangeManager
 
-    init(registeredState: RegisteredState) {
+    init(
+        registeredState: RegisteredState,
+        backupKeyService: BackupKeyService,
+        db: DB,
+        donationSubscriptionManager: DonationSubscriptionManager,
+        localUsernameManager: LocalUsernameManager,
+        tsAccountManager: TSAccountManager,
+        paymentsSwiftRef: PaymentsSwift,
+        paymentsHelperRef: PaymentsHelper,
+        phoneNumberUtil: PhoneNumberUtil,
+        reachabilityManagerRef: SSKReachabilityManager,
+        registrationStateChangeManager: RegistrationStateChangeManager,
+    ) {
         self.registeredStateAtStart = registeredState
+        self.backupKeyService = backupKeyService
+        self.db = db
+        self.donationSubscriptionManager = donationSubscriptionManager
+        self.localUsernameManager = localUsernameManager
+        self.tsAccountManager = tsAccountManager
+        self.paymentsSwiftRef = paymentsSwiftRef
+        self.paymentsHelperRef = paymentsHelperRef
+        self.phoneNumberUtil = phoneNumberUtil
+        self.reachabilityManagerRef = reachabilityManagerRef
+        self.registrationStateChangeManager = registrationStateChangeManager
+    }
+
+    convenience init(registeredState: RegisteredState) {
+        self.init(
+            registeredState: registeredState,
+            backupKeyService: DependenciesBridge.shared.backupKeyService,
+            db: DependenciesBridge.shared.db,
+            donationSubscriptionManager: DependenciesBridge.shared.donationSubscriptionManager,
+            localUsernameManager: DependenciesBridge.shared.localUsernameManager,
+            tsAccountManager: DependenciesBridge.shared.tsAccountManager,
+            paymentsSwiftRef: SUIEnvironment.shared.paymentsSwiftRef,
+            paymentsHelperRef: SSKEnvironment.shared.paymentsHelperRef,
+            phoneNumberUtil: SSKEnvironment.shared.phoneNumberUtilRef,
+            reachabilityManagerRef: SSKEnvironment.shared.reachabilityManagerRef,
+            registrationStateChangeManager: DependenciesBridge.shared.registrationStateChangeManager,
+        )
     }
 
     private lazy var nationalNumberTextField = UITextField()
@@ -30,23 +78,29 @@ class DeleteAccountConfirmationViewController: OWSTableViewController2 {
             shouldAvoidKeyboard = true
         }
 
-        navigationItem.leftBarButtonItem = .cancelButton(dismissingFrom: self)
-        navigationItem.rightBarButtonItem = .prominentButton(title: CommonStrings.deleteButton) { [weak self] in
-            self?.didTapDelete()
-        }
-        if #available(iOS 26, *) {
-            navigationItem.rightBarButtonItem?.tintColor = .Signal.red
-        } else {
-            navigationItem.rightBarButtonItem?.setTitleTextAttributes(
-                [.foregroundColor: UIColor.Signal.red],
-                for: .normal,
-            )
+        navigationItem.rightBarButtonItem = .closeButton { [weak self] in
+            self?.dismiss(animated: true)
         }
 
         if let phoneNumber = registeredStateAtStart.localIdentifiers.phoneNumber {
             populateDefaultPhoneNumberCountry(phoneNumber: phoneNumber)
         }
         updateTableContents()
+    }
+
+    override func bottomFooter() -> UIView? {
+        var configuration = UIButton.Configuration.largePrimary(title: OWSLocalizedString(
+            "DELETE_ACCOUNT_CONFIRMATION_DELETE_BUTTON",
+            comment: "Title for the 'delete' button on the 'delete account' screen",
+        ))
+        configuration.baseBackgroundColor = .Signal.red
+        let button = UIButton(
+            configuration: configuration,
+            primaryAction: UIAction { [weak self] _ in
+                self?.didTapDelete()
+            },
+        )
+        return OWSTableViewController2.buildHeaderFooterView(for: UIStackView.verticalButtonStack(buttons: [button]))
     }
 
     override func viewIsAppearing(_ animated: Bool) {
@@ -103,36 +157,101 @@ class DeleteAccountConfirmationViewController: OWSTableViewController2 {
     }
 
     func buildHeaderCell() -> UITableViewCell {
-        let imageView = UIImageView(image: Theme.isDarkThemeEnabled ? #imageLiteral(resourceName: "delete-account-dark") : #imageLiteral(resourceName: "delete-account-light"))
-        imageView.autoSetDimensions(to: CGSize(square: 112))
-        let imageContainer = UIView()
-        imageContainer.addSubview(imageView)
-        imageView.autoPinEdge(toSuperviewEdge: .top)
-        imageView.autoPinEdge(toSuperviewEdge: .bottom, withInset: 12)
-        imageView.autoHCenterInSuperview()
+        let imageView = UIImageView(image: .deleteAccount)
+        imageView.autoSetDimensions(to: CGSize(square: 80))
+        imageView.contentMode = .scaleAspectFit
 
         let titleLabel = UILabel.titleLabelForRegistration(text: OWSLocalizedString(
             "DELETE_ACCOUNT_CONFIRMATION_TITLE",
             comment: "Title for the 'delete account' confirmation view.",
         ))
+        titleLabel.font = UIFont.dynamicTypeTitle2Clamped.semibold()
 
-        let descriptionLabel = UILabel.explanationLabelForRegistration(text: OWSLocalizedString(
-            "DELETE_ACCOUNT_CONFIRMATION_DESCRIPTION",
-            comment: "Description for the 'delete account' confirmation view.",
-        ))
+        let localUsername = db.read { tx in localUsernameManager.usernameState(tx: tx).username }
+
+        let introText: String
+        if registeredStateAtStart.localIdentifiers.hasPhoneNumber {
+            introText = OWSLocalizedString(
+                "DELETE_ACCOUNT_CONFIRMATION_INTRO_WITH_PHONE_NUMBER",
+                comment: "Introduction to the list of consequences on the 'delete account' confirmation view. ",
+            )
+        } else {
+            if let username = localUsername {
+                let format = OWSLocalizedString(
+                    "DELETE_ACCOUNT_CONFIRMATION_INTRO_WITH_USERNAME",
+                    comment: "Introduction to the list of consequences on the 'delete account' confirmation view. Embeds {{ username }}",
+                )
+                introText = String.nonPluralLocalizedStringWithFormat(format, username)
+            } else {
+                introText = OWSLocalizedString(
+                    "DELETE_ACCOUNT_CONFIRMATION_INTRO",
+                    comment: "Introduction to the list of consequences on the 'delete account' confirmation view.",
+                )
+            }
+        }
+
+        let descriptionLabel = UILabel.explanationLabelForRegistration(text: introText)
+        descriptionLabel.font = .dynamicTypeSubheadline
+
+        let accountInfoText = OWSLocalizedString(
+            "DELETE_ACCOUNT_CONFIRMATION_BULLET_ACCOUNT_INFO",
+            comment: "First consequence listed on the 'delete account' view.",
+        )
+
+        let bulletTexts = [
+            accountInfoText,
+            OWSLocalizedString(
+                "DELETE_ACCOUNT_CONFIRMATION_BULLET_MESSAGES",
+                comment: "Second consequence listed on the 'delete account' view.",
+            ),
+            OWSLocalizedString(
+                "DELETE_ACCOUNT_CONFIRMATION_BULLET_UNDONE",
+                comment: "Third consequence listed on the 'delete account' view.",
+            ),
+        ]
+        let bulletList = UIStackView(arrangedSubviews: bulletTexts.map(buildBulletRow(text:)))
+        bulletList.axis = .vertical
+        bulletList.spacing = 4
 
         let headerView = UIStackView(arrangedSubviews: [
-            imageContainer,
+            imageView.wrappedInContainerView(alignment: .center),
             titleLabel,
             descriptionLabel,
+            bulletList,
         ])
         headerView.axis = .vertical
         headerView.spacing = 12
+        headerView.setCustomSpacing(16, after: descriptionLabel)
 
         let cell = OWSTableItem.newCell()
+        cell.contentView.directionalLayoutMargins.top = 0
         cell.contentView.addSubview(headerView)
         headerView.autoPinEdgesToSuperviewMargins()
         return cell
+    }
+
+    private func buildBulletRow(text: String) -> UIView {
+        let bulletLabel = UILabel()
+        bulletLabel.text = "•"
+        bulletLabel.font = .dynamicTypeSubheadline
+        bulletLabel.textColor = .Signal.secondaryLabel
+        bulletLabel.adjustsFontForContentSizeCategory = true
+        bulletLabel.isAccessibilityElement = false
+        bulletLabel.setContentHuggingHorizontalHigh()
+        bulletLabel.setCompressionResistanceHorizontalHigh()
+
+        let textLabel = UILabel()
+        textLabel.text = text
+        textLabel.font = .dynamicTypeSubheadline
+        textLabel.textColor = .Signal.secondaryLabel
+        textLabel.adjustsFontForContentSizeCategory = true
+        textLabel.numberOfLines = 0
+
+        let row = UIStackView(arrangedSubviews: [bulletLabel, textLabel])
+        row.axis = .horizontal
+        row.alignment = .firstBaseline
+        row.spacing = 8
+        return row
     }
 
     private var phoneNumberCell: UITableViewCell?
@@ -204,7 +323,7 @@ class DeleteAccountConfirmationViewController: OWSTableViewController2 {
             }
         }
 
-        guard SSKEnvironment.shared.reachabilityManagerRef.isReachable else {
+        guard reachabilityManagerRef.isReachable else {
             OWSActionSheets.showActionSheet(
                 title: OWSLocalizedString(
                     "DELETE_ACCOUNT_CONFIRMATION_NO_INTERNET",
@@ -223,8 +342,8 @@ class DeleteAccountConfirmationViewController: OWSTableViewController2 {
 
     private func showDeletionConfirmUI_checkPayments() {
         if
-            SSKEnvironment.shared.paymentsHelperRef.arePaymentsEnabled,
-            let paymentBalance = SUIEnvironment.shared.paymentsSwiftRef.currentPaymentBalance,
+            paymentsHelperRef.arePaymentsEnabled,
+            let paymentBalance = paymentsSwiftRef.currentPaymentBalance,
             !paymentBalance.amount.isZero
         {
             showDeleteAccountPaymentsConfirmationUI(paymentBalance: paymentBalance.amount)
@@ -296,23 +415,81 @@ class DeleteAccountConfirmationViewController: OWSTableViewController2 {
     }
 
     private func showDeletionConfirmUI() {
-
-        OWSActionSheets.showConfirmationAlert(
-            title: OWSLocalizedString(
-                "DELETE_ACCOUNT_CONFIRMATION_ACTION_SHEEET_TITLE",
-                comment: "Title for the action sheet confirmation title of the 'delete account confirmation' view controller.",
-            ),
-            message: OWSLocalizedString(
-                "DELETE_ACCOUNT_CONFIRMATION_ACTION_SHEEET_MESSAGE",
-                comment: "Title for the action sheet message of the 'delete account confirmation' view controller.",
-            ),
-            proceedTitle: OWSLocalizedString(
-                "DELETE_ACCOUNT_CONFIRMATION_ACTION_SHEEET_ACTION",
-                comment: "Title for the action sheet 'delete' action of the 'delete account confirmation' view controller.",
-            ),
-            proceedStyle: .destructive,
-            proceedAction: { [weak self] _ in self?.deleteAccount() },
+        let title = OWSLocalizedString(
+            "DELETE_ACCOUNT_CONFIRMATION_ACTION_SHEEET_TITLE",
+            comment: "Title for the 'delete account' confirmation sheet",
         )
+
+        let localUsername = db.read { tx in localUsernameManager.usernameState(tx: tx).username }
+
+        let message: String
+        if let localUsername {
+            let format = OWSLocalizedString(
+                "DELETE_ACCOUNT_WITH_USERNAME_CONFIRMATION_ACTION_SHEEET_MESSAGE",
+                comment: "Message for the 'delete account' confirmation sheet when username is present. Embeds {{ username }}",
+            )
+            message = String.nonPluralLocalizedStringWithFormat(format, localUsername)
+        } else {
+            message = OWSLocalizedString(
+                "DELETE_ACCOUNT_CONFIRMATION_ACTION_SHEEET_MESSAGE",
+                comment: "Message for the 'delete account' confirmation sheet",
+            )
+        }
+        let proceedTitle = OWSLocalizedString(
+            "DELETE_ACCOUNT_CONFIRMATION_ACTION_SHEEET_ACTION",
+            comment: "Title for the 'delete account' confirmation sheet action",
+        )
+
+        if registeredStateAtStart.localIdentifiers.hasPhoneNumber {
+            // The user already proved they own the account by typing their phone number.
+            OWSActionSheets.showConfirmationAlert(
+                title: title,
+                message: message,
+                proceedTitle: proceedTitle,
+                proceedStyle: .destructive,
+                proceedAction: { [weak self] _ in self?.deleteAccount() },
+            )
+            return
+        } else {
+            presentActionSheet(Self.buildCheckboxConfirmationSheet(
+                title: title,
+                message: message,
+                proceedTitle: proceedTitle,
+                onDelete: { [weak self] in self?.deleteAccount() },
+            ))
+        }
+    }
+
+    static func buildCheckboxConfirmationSheet(
+        title: String,
+        message: String,
+        proceedTitle: String,
+        onDelete: @escaping @MainActor () -> Void,
+    ) -> ActionSheetController {
+        let actionSheet = ActionSheetController()
+        let checkbox = ConfirmationCheckboxRow(title: OWSLocalizedString(
+            "DELETE_ACCOUNT_CONFIRMATION_CHECKBOX",
+            comment: "Label for the 'delete account' confirmation checkbox.",
+        ))
+        actionSheet.customHeader = checkbox
+        actionSheet.setTitle(title, message: message)
+
+        let deleteAction = ActionSheetAction(title: proceedTitle, style: .destructive) { _ in
+            onDelete()
+        }
+        deleteAction.button.isEnabled = false
+        deleteAction.button.configurationUpdateHandler = { button in
+            var configuration = button.configuration
+            configuration?.baseBackgroundColor = button.isEnabled ? .Signal.red : .Signal.secondaryFill
+            configuration?.baseForegroundColor = button.isEnabled ? .white : .Signal.tertiaryLabel
+            button.configuration = configuration
+        }
+        checkbox.onChange = { [weak deleteAction] isChecked in
+            deleteAction?.button.isEnabled = isChecked
+        }
+        actionSheet.addAction(deleteAction)
+        actionSheet.addAction(OWSActionSheets.cancelAction)
+        return actionSheet
     }
 
     private func deleteAccount() {
@@ -363,11 +540,8 @@ class DeleteAccountConfirmationViewController: OWSTableViewController2 {
     }
 
     private func deleteBackupIfNecessary() async throws {
-        let backupKeyService = DependenciesBridge.shared.backupKeyService
         let backupSettingsStore = BackupSettingsStore()
-        let db = DependenciesBridge.shared.db
         let logger = PrefixedLogger(prefix: "[Backups]")
-        let tsAccountManager = DependenciesBridge.shared.tsAccountManager
 
         // Fetch this again in case we got deregistered while the view was visible.
         let registeredState = try tsAccountManager.registeredStateWithMaybeSneakyTransaction()
@@ -395,22 +569,20 @@ class DeleteAccountConfirmationViewController: OWSTableViewController2 {
     }
 
     private func deleteDonationSubscriptionIfNecessary() async throws {
-        let activeSubscriptionId = SSKEnvironment.shared.databaseStorageRef.read {
-            DependenciesBridge.shared.donationSubscriptionManager.getSubscriberID(tx: $0)
+        let activeSubscriptionId = db.read {
+            donationSubscriptionManager.getSubscriberID(tx: $0)
         }
         guard let activeSubscriptionId else {
             return
         }
         Logger.info("Found subscriber ID. Canceling subscription...")
-        return try await DependenciesBridge.shared.donationSubscriptionManager.cancelSubscription(for: activeSubscriptionId)
+        return try await donationSubscriptionManager.cancelSubscription(for: activeSubscriptionId)
     }
 
     private func leaveGroups() async throws {
-        let databaseStorage = SSKEnvironment.shared.databaseStorageRef
-
         var sendUpdatePromises = [Promise<Void>]()
-        for uniqueId in databaseStorage.read(block: ThreadFinder().fetchUniqueIds(tx:)) {
-            let leavePromise = await databaseStorage.awaitableWrite { tx -> Promise<[Promise<Void>]> in
+        for uniqueId in db.read(block: ThreadFinder().fetchUniqueIds(tx:)) {
+            let leavePromise = await db.awaitableWrite { tx -> Promise<[Promise<Void>]> in
                 guard
                     let thread = TSThread.fetchViaCache(uniqueId: uniqueId, transaction: tx),
                     let groupThread = thread as? TSGroupThread,
@@ -454,7 +626,7 @@ class DeleteAccountConfirmationViewController: OWSTableViewController2 {
 
     private func unregisterAccount() async throws {
         Logger.info("Unregistering...")
-        try await DependenciesBridge.shared.registrationStateChangeManager.unregisterFromService()
+        try await registrationStateChangeManager.unregisterFromService()
     }
 
     private func resetAppDataAndExit() -> Never {
@@ -471,7 +643,6 @@ class DeleteAccountConfirmationViewController: OWSTableViewController2 {
             return false
         }
 
-        let phoneNumberUtil = SSKEnvironment.shared.phoneNumberUtilRef
         let parsedNumber = phoneNumberUtil.parsePhoneNumber(
             countryCode: phoneNumberCountry.countryCode,
             nationalNumber: nationalNumber,
@@ -492,7 +663,6 @@ extension DeleteAccountConfirmationViewController: CountryCodeViewControllerDele
     }
 
     private func populateDefaultPhoneNumberCountry(phoneNumber: String) {
-        let phoneNumberUtil = SSKEnvironment.shared.phoneNumberUtilRef
         let defaultCountry: PhoneNumberCountry
         let localCountry = PhoneNumberCountry.buildCountry(forCountryCode: phoneNumberUtil.preferredCountryCode(forLocalNumber: phoneNumber))
         if let localCountry {
@@ -521,5 +691,91 @@ extension DeleteAccountConfirmationViewController: UITextFieldDelegate {
         let phoneNumberCountry = phoneNumberCountry.owsFailUnwrap("must exist when we have a phone number")
         TextFieldFormatting.phoneNumberTextField(textField, changeCharactersIn: range, replacementString: string, plusPrefixedCallingCode: phoneNumberCountry.plusPrefixedCallingCode)
         return false
+    }
+}
+
+// MARK: - ConfirmationCheckboxRow
+
+/// A pill-shaped row with a label and a circular checkbox on the trailing edge.
+private class ConfirmationCheckboxRow: UIButton {
+    var onChange: ((Bool) -> Void)?
+
+    private lazy var label: UILabel = {
+        let label = UILabel()
+        label.font = .dynamicTypeBody
+        label.textColor = .Signal.label
+        label.numberOfLines = 0
+        return label
+    }()
+
+    private lazy var checkmarkView: UIImageView = {
+        let imageView = UIImageView()
+        imageView.contentMode = .scaleAspectFit
+        imageView.setContentHuggingHorizontalHigh()
+        imageView.setCompressionResistanceHorizontalHigh()
+        return imageView
+    }()
+
+    private lazy var stackView: UIStackView = {
+        let stackView = UIStackView()
+        stackView.axis = .horizontal
+        stackView.alignment = .center
+        stackView.spacing = 12
+        stackView.isUserInteractionEnabled = false
+        stackView.translatesAutoresizingMaskIntoConstraints = false
+        return stackView
+    }()
+
+    init(title: String) {
+        super.init(frame: .zero)
+
+        backgroundColor = ActionSheetAction.buttonBackgroundColor
+        layoutMargins = UIEdgeInsets(top: 14, left: 16, bottom: 14, right: 16)
+
+        label.text = title
+
+        stackView.addArrangedSubviews([label, checkmarkView])
+        addSubview(stackView)
+        stackView.autoPinEdgesToSuperviewMargins()
+        checkmarkView.autoSetDimensions(to: CGSize(square: 24))
+
+        accessibilityLabel = title
+        accessibilityTraits = [.button]
+        isAccessibilityElement = true
+
+        addAction(UIAction { [weak self] _ in self?.toggle() }, for: .primaryActionTriggered)
+        updateAppearance()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        layer.cornerRadius = bounds.height / 2
+    }
+
+    override var isHighlighted: Bool {
+        didSet { alpha = isHighlighted ? 0.6 : 1 }
+    }
+
+    private func toggle() {
+        isSelected.toggle()
+        updateAppearance()
+        onChange?(isSelected)
+    }
+
+    private func updateAppearance() {
+        let configuration = UIImage.SymbolConfiguration(pointSize: 22, weight: .regular)
+        if isSelected {
+            checkmarkView.image = UIImage(systemName: "checkmark.circle.fill", withConfiguration: configuration)
+            checkmarkView.tintColor = .Signal.red
+            accessibilityTraits = [.button, .selected]
+        } else {
+            checkmarkView.image = UIImage(systemName: "circle", withConfiguration: configuration)
+            checkmarkView.tintColor = .Signal.tertiaryLabel
+            accessibilityTraits = [.button]
+        }
     }
 }

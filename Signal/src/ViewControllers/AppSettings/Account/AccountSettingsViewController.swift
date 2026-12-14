@@ -253,7 +253,9 @@ class AccountSettingsViewController: OWSTableViewController2 {
                     textColor: .Signal.red,
                     accessibilityIdentifier: UIView.accessibilityIdentifier(in: self, name: "delete_account"),
                     actionBlock: { [weak self] in
-                        self?.unregisterUser(registeredState: registeredState)
+                        Task {
+                            await self?.unregisterUser(registeredState: registeredState)
+                        }
                     },
                 ))
                 contents.add(accountSection)
@@ -830,7 +832,8 @@ class AccountSettingsViewController: OWSTableViewController2 {
         )
     }
 
-    private func unregisterUser(registeredState: RegisteredState) {
+    private func unregisterUser(registeredState: RegisteredState) async {
+        guard await LocalDeviceAuthentication(useCase: .deleteAccount).performBiometricAuth() != nil else { return }
         let vc = DeleteAccountConfirmationViewController(registeredState: registeredState)
         presentFormSheet(OWSNavigationController(rootViewController: vc), animated: true)
     }

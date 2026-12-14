@@ -3250,26 +3250,50 @@
 /* info message text in conversation view */
 "DECLINED_VOICE_CALL" = "You declined a voice call";
 
-/* Title for the action sheet 'delete' action of the 'delete account confirmation' view controller. */
+/* Description of how and why Signal iOS uses Touch ID/Face ID/Phone Passcode to delete the current Signal account. */
+"DELETE_ACCOUNT_AUTHENTICATION_REASON" = "Authenticate to delete Signal account";
+
+/* Title for the 'delete account' confirmation sheet action */
 "DELETE_ACCOUNT_CONFIRMATION_ACTION_SHEEET_ACTION" = "Delete Account";
 
-/* Title for the action sheet message of the 'delete account confirmation' view controller. */
+/* Message for the 'delete account' confirmation sheet */
 "DELETE_ACCOUNT_CONFIRMATION_ACTION_SHEEET_MESSAGE" = "This will delete your Signal account and reset the application. The app will close after this process is complete.";
 
-/* Title for the action sheet confirmation title of the 'delete account confirmation' view controller. */
+/* Title for the 'delete account' confirmation sheet */
 "DELETE_ACCOUNT_CONFIRMATION_ACTION_SHEEET_TITLE" = "Are you sure you want to delete your account?";
+
+/* First consequence listed on the 'delete account' view. */
+"DELETE_ACCOUNT_CONFIRMATION_BULLET_ACCOUNT_INFO" = "Delete your account info and profile photo";
+
+/* Second consequence listed on the 'delete account' view. */
+"DELETE_ACCOUNT_CONFIRMATION_BULLET_MESSAGES" = "Delete all your messages";
+
+/* Third consequence listed on the 'delete account' view. */
+"DELETE_ACCOUNT_CONFIRMATION_BULLET_UNDONE" = "This action can not be undone";
+
+/* Label for the 'delete account' confirmation checkbox. */
+"DELETE_ACCOUNT_CONFIRMATION_CHECKBOX" = "Yes, delete my account";
 
 /* Title for the 'country code' row of the 'delete account confirmation' view controller. */
 "DELETE_ACCOUNT_CONFIRMATION_COUNTRY_CODE_TITLE" = "Country Code";
 
+/* Title for the 'delete' button on the 'delete account' screen */
+"DELETE_ACCOUNT_CONFIRMATION_DELETE_BUTTON" = "Delete Account";
+
 /* Title for the action sheet when delete failed on the 'delete account confirmation' view controller. */
 "DELETE_ACCOUNT_CONFIRMATION_DELETE_FAILED" = "Failed to delete account. Make sure that Wi-Fi or mobile data is turned on, then try again.";
 
-/* Description for the 'delete account' confirmation view. */
-"DELETE_ACCOUNT_CONFIRMATION_DESCRIPTION" = "This will delete your account info, profile, and all of your messages.";
-
 /* Indicates the work we are doing while deleting the account */
 "DELETE_ACCOUNT_CONFIRMATION_IN_PROGRESS" = "Deleting Account...";
+
+/* Introduction to the list of consequences on the 'delete account' confirmation view. */
+"DELETE_ACCOUNT_CONFIRMATION_INTRO" = "Deleting your Signal account will permanently:";
+
+/* Introduction to the list of consequences on the 'delete account' confirmation view.  */
+"DELETE_ACCOUNT_CONFIRMATION_INTRO_WITH_PHONE_NUMBER" = "Deleting your Signal account will:";
+
+/* Introduction to the list of consequences on the 'delete account' confirmation view. Embeds {{ username }} */
+"DELETE_ACCOUNT_CONFIRMATION_INTRO_WITH_USERNAME" = "Deleting your Signal account with username “%@” will permanently:";
 
 /* Title for the action sheet when you have no internet on the 'delete account confirmation' view controller. */
 "DELETE_ACCOUNT_CONFIRMATION_NO_INTERNET" = "No internet connection. Make sure that Wi-Fi or mobile data is turned on, then try again.";
@@ -3285,6 +3309,9 @@
 
 /* Title for the action sheet when you enter the wrong number on the 'delete account confirmation' view controller. */
 "DELETE_ACCOUNT_CONFIRMATION_WRONG_NUMBER" = "The phone number you entered doesn’t match your account’s.";
+
+/* Message for the 'delete account' confirmation sheet when username is present. Embeds {{ username }} */
+"DELETE_ACCOUNT_WITH_USERNAME_CONFIRMATION_ACTION_SHEEET_MESSAGE" = "This will delete your Signal account with username “%@” and reset the application. The app will close after this process is complete.";
 
 /* action sheet body */
 "DELETE_ALL_MESSAGES_IN_CONVERSATION_ALERT_BODY" = "Delete all messages in the chat?";
