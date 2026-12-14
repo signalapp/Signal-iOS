@@ -8,10 +8,10 @@ public import LibSignalClient
 
 public struct VersionedProfileUpdate {
     // This will only be set if there is a profile avatar.
-    public let avatarUrlPath: OptionalChange<String?>
+    public let avatarUrl: OptionalChange<String?>
 
-    public init(avatarUrlPath: OptionalChange<String?>) {
-        self.avatarUrlPath = avatarUrlPath
+    public init(avatarUrl: OptionalChange<String?>) {
+        self.avatarUrl = avatarUrl
     }
 }
 

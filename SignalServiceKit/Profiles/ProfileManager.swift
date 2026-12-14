@@ -103,14 +103,14 @@ public protocol ProfileManager: ProfileManagerProtocol {
     /// wait for it to finish, and then ask to download the same avatar again,
     /// this method will download it twice.
     func downloadAndDecryptAvatar(
-        avatarUrlPath: String,
+        avatarUrl: String,
         profileKey: ProfileKey,
     ) async throws -> URL
 
     func updateProfile(
         address: OWSUserProfile.InsertableAddress,
         decryptedProfile: DecryptedProfile?,
-        avatarUrlPath: OptionalChange<String?>,
+        avatarUrl: OptionalChange<String?>,
         avatarFileName: OptionalChange<String?>,
         profileBadgeUserInfos: [OWSUserProfileBadgeInfo],
         lastFetchDate: Date,

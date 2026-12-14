@@ -219,7 +219,7 @@ final class UserProfile2Test: XCTestCase {
         try db.write { tx in
             try tx.database.execute(sql: """
                 INSERT INTO "model_OWSUserProfile" (
-                    "id","recordType","uniqueId","avatarFileName","avatarUrlPath","profileKey","profileName","recipientPhoneNumber","recipientUUID","familyName","lastFetchDate","lastMessagingDate","bio","bioEmoji","profileBadgeInfo","isStoriesCapable","canReceiveGiftBadges","isPniCapable"
+                    "id","recordType","uniqueId","avatarFileName","avatarUrl","profileKey","profileName","recipientPhoneNumber","recipientUUID","familyName","lastFetchDate","lastMessagingDate","bio","bioEmoji","profileBadgeInfo","isStoriesCapable","canReceiveGiftBadges","isPniCapable"
                 ) VALUES (
                     1,
                     41,
@@ -245,7 +245,7 @@ final class UserProfile2Test: XCTestCase {
                     41,
                     '00000000-0000-4000-8000-00000000000B',
                     '00000000-0000-4000-8000-00000000000C.jpg',
-                    'profiles/AAAAAAAAAAAAAAAAAAAAAA==',
+                    'https://cdn.signal.org/profiles/AAAAAAAAAAAAAAAAAAAAAA==',
                     X'02030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021',
                     'Alice',
                     '+16505550102',
@@ -271,7 +271,7 @@ final class UserProfile2Test: XCTestCase {
             XCTAssertEqual(userProfiles[0].serviceIdString, nil)
             XCTAssertEqual(userProfiles[0].phoneNumber, OWSUserProfile.Constants.localProfilePhoneNumber)
             XCTAssertEqual(userProfiles[0].avatarFileName, nil)
-            XCTAssertEqual(userProfiles[0].avatarUrlPath, nil)
+            XCTAssertEqual(userProfiles[0].avatarUrl, nil)
             XCTAssertEqual(userProfiles[0].profileKey?.keyData, Data(1...32))
             XCTAssertEqual(userProfiles[0].givenName, "Bob")
             XCTAssertEqual(userProfiles[0].familyName, "Smith")
@@ -286,7 +286,7 @@ final class UserProfile2Test: XCTestCase {
             XCTAssertEqual(userProfiles[1].serviceIdString, "00000000-0000-4000-8000-00000000000D")
             XCTAssertEqual(userProfiles[1].phoneNumber, "+16505550102")
             XCTAssertEqual(userProfiles[1].avatarFileName, "00000000-0000-4000-8000-00000000000C.jpg")
-            XCTAssertEqual(userProfiles[1].avatarUrlPath, "profiles/AAAAAAAAAAAAAAAAAAAAAA==")
+            XCTAssertEqual(userProfiles[1].avatarUrl, "https://cdn.signal.org/profiles/AAAAAAAAAAAAAAAAAAAAAA==")
             XCTAssertEqual(userProfiles[1].profileKey?.keyData, Data(2...33))
             XCTAssertEqual(userProfiles[1].givenName, "Alice")
             XCTAssertEqual(userProfiles[1].familyName, "Johnson")

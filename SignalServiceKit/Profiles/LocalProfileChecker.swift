@@ -30,7 +30,7 @@ final class LocalProfileChecker {
     }
 
     struct RemoteProfile {
-        var avatarUrlPath: String?
+        var avatarUrl: String?
         var decryptedProfile: DecryptedProfile?
     }
 
@@ -129,9 +129,9 @@ final class LocalProfileChecker {
             // in OWSUserProfile.applyChanges & consider the local state to be the
             // source of truth.
             var mismatchedProperties = [String]()
-            if localProfile.avatarUrlPath != mostRecentRemoteProfile.avatarUrlPath {
+            if localProfile.avatarUrl != mostRecentRemoteProfile.avatarUrl {
                 mustReuploadAvatar = true
-                mismatchedProperties.append("avatarUrlPath")
+                mismatchedProperties.append("avatarUrl")
             }
             if localProfile.givenName != (try? decryptedProfile.nameComponents.get()?.givenName) {
                 mismatchedProperties.append("givenName")

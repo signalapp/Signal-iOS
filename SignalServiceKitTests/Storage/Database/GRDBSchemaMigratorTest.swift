@@ -3282,4 +3282,42 @@ struct GRDBSchemaMigratorTest {
             }
         }
     }
+
+    @Test
+    func testMigrateUserProfileAvatarUrlPathToAvatarUrl() throws {
+        let databaseQueue = DatabaseQueue()
+        try databaseQueue.write { db in
+            try db.execute(sql: """
+            CREATE TABLE "model_OWSUserProfile" (
+                "id" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                "avatarUrlPath" TEXT
+            );
+
+            INSERT INTO "model_OWSUserProfile" ("id", "avatarUrlPath") VALUES
+                (1, 'profiles/AAAA'),
+                (2, NULL),
+                (3, ''),
+                (4, 'https://cdn.example.com/profiles/BBBB'),
+                (5, 'http://cdn.example.com/profiles/CCCC');
+            """)
+
+            do {
+                let tx = DBWriteTransaction(database: db)
+                defer { tx.finalizeTransaction() }
+                try GRDBSchemaMigrator.migrateUserProfileAvatarUrlPathToAvatarUrl(
+                    avatarCdnUrlPrefix: "https://cdn.signal.org/",
+                    tx: tx,
+                )
+            }
+
+            let rows = try Row.fetchAll(db, sql: "SELECT id, avatarUrl FROM model_OWSUserProfile ORDER BY id")
+            #expect(rows.map { $0["avatarUrl"] as String? } == [
+                "https://cdn.signal.org/profiles/AAAA",
+                nil,
+                nil,
+                "https://cdn.example.com/profiles/BBBB",
+                "http://cdn.example.com/profiles/CCCC",
+            ])
+        }
+    }
 }

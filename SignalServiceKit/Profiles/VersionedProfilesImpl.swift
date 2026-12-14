@@ -216,21 +216,21 @@ public class VersionedProfilesImpl: VersionedProfiles {
         )
         let response = try await SSKEnvironment.shared.networkManagerRef.asyncRequest(request)
 
-        let avatarUrlPath: OptionalChange<String?>
+        let avatarUrl: OptionalChange<String?>
         switch profileAvatarMutation {
         case .keepAvatar:
-            avatarUrlPath = .noChange
+            avatarUrl = .noChange
         case .clearAvatar:
-            avatarUrlPath = .setTo(nil)
+            avatarUrl = .setTo(nil)
         case .changeAvatar(let avatarData):
             let encryptedAvatarData = try OWSUserProfile.encrypt(profileData: avatarData, profileKey: profileKey)
-            avatarUrlPath = .setTo(try await uploadAvatar(
+            avatarUrl = .setTo(try await uploadAvatar(
                 formResponseData: response.responseBodyData,
                 encryptedAvatarData: encryptedAvatarData,
             ))
         }
 
-        return VersionedProfileUpdate(avatarUrlPath: avatarUrlPath)
+        return VersionedProfileUpdate(avatarUrl: avatarUrl)
     }
 
     private func uploadAvatar(formResponseData: Data?, encryptedAvatarData: Data) async throws -> String {
@@ -240,7 +240,8 @@ public class VersionedProfilesImpl: VersionedProfiles {
         else {
             throw OWSAssertionError("Could not parse response.")
         }
-        return try await Upload.CDN0.upload(data: encryptedAvatarData, uploadForm: uploadForm)
+        let avatarUrlPath = try await Upload.CDN0.upload(data: encryptedAvatarData, uploadForm: uploadForm)
+        return ProfileAvatarCdn.cdn0.avatarUrl(forPath: avatarUrlPath)
     }
 
     // MARK: - Get

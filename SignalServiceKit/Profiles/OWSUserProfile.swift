@@ -216,7 +216,7 @@ public final class OWSUserProfile: NSObject, SDSCodableModel, Decodable {
     ///
     /// This URL is downloaded, decrypted, and saved to `avatarFileName`.
     @objc
-    public private(set) var avatarUrlPath: String?
+    public private(set) var avatarUrl: String?
 
     @objc
     public private(set) var profileKey: Aes256Key?
@@ -261,7 +261,7 @@ public final class OWSUserProfile: NSObject, SDSCodableModel, Decodable {
         givenName: String? = nil,
         familyName: String? = nil,
         profileKey: Aes256Key? = nil,
-        avatarUrlPath: String? = nil,
+        avatarUrl: String? = nil,
     ) {
         let serviceId: ServiceId?
         let phoneNumber: String?
@@ -280,7 +280,7 @@ public final class OWSUserProfile: NSObject, SDSCodableModel, Decodable {
             serviceIdString: serviceId?.serviceIdUppercaseString,
             phoneNumber: phoneNumber,
             avatarFileName: nil,
-            avatarUrlPath: avatarUrlPath,
+            avatarUrl: avatarUrl,
             profileKey: profileKey,
             givenName: givenName,
             familyName: familyName,
@@ -300,7 +300,7 @@ public final class OWSUserProfile: NSObject, SDSCodableModel, Decodable {
         serviceIdString: String?,
         phoneNumber: String?,
         avatarFileName: String?,
-        avatarUrlPath: String?,
+        avatarUrl: String?,
         profileKey: Aes256Key?,
         givenName: String?,
         familyName: String?,
@@ -317,7 +317,7 @@ public final class OWSUserProfile: NSObject, SDSCodableModel, Decodable {
         self.serviceIdString = serviceIdString
         self.phoneNumber = phoneNumber
         self.avatarFileName = avatarFileName
-        self.avatarUrlPath = avatarUrlPath
+        self.avatarUrl = avatarUrl
         self.profileKey = profileKey
         self.givenName = givenName
         self.familyName = familyName
@@ -338,7 +338,7 @@ public final class OWSUserProfile: NSObject, SDSCodableModel, Decodable {
             serviceIdString: serviceIdString,
             phoneNumber: phoneNumber,
             avatarFileName: avatarFileName,
-            avatarUrlPath: avatarUrlPath,
+            avatarUrl: avatarUrl,
             profileKey: profileKey,
             givenName: givenName,
             familyName: familyName,
@@ -361,7 +361,7 @@ public final class OWSUserProfile: NSObject, SDSCodableModel, Decodable {
         guard serviceIdString == otherProfile.serviceIdString else { return false }
         guard phoneNumber == otherProfile.phoneNumber else { return false }
         guard avatarFileName == otherProfile.avatarFileName else { return false }
-        guard avatarUrlPath == otherProfile.avatarUrlPath else { return false }
+        guard avatarUrl == otherProfile.avatarUrl else { return false }
         guard profileKey == otherProfile.profileKey else { return false }
         guard givenName == otherProfile.givenName else { return false }
         guard familyName == otherProfile.familyName else { return false }
@@ -380,7 +380,7 @@ public final class OWSUserProfile: NSObject, SDSCodableModel, Decodable {
         case recordType
         case uniqueId
         case avatarFileName
-        case avatarUrlPath
+        case avatarUrl
         case profileKey
         case givenName = "profileName"
         case phoneNumber = "recipientPhoneNumber"
@@ -406,7 +406,7 @@ public final class OWSUserProfile: NSObject, SDSCodableModel, Decodable {
         try container.encodeIfPresent(serviceIdString, forKey: .serviceIdString)
         try container.encodeIfPresent(phoneNumber, forKey: .phoneNumber)
         try container.encodeIfPresent(avatarFileName, forKey: .avatarFileName)
-        try container.encodeIfPresent(avatarUrlPath, forKey: .avatarUrlPath)
+        try container.encodeIfPresent(avatarUrl, forKey: .avatarUrl)
         try container.encodeIfPresent(profileKey?.keyData, forKey: .profileKey)
         try container.encodeIfPresent(givenName, forKey: .givenName)
         try container.encodeIfPresent(familyName, forKey: .familyName)
@@ -429,7 +429,7 @@ public final class OWSUserProfile: NSObject, SDSCodableModel, Decodable {
         serviceIdString = try container.decodeIfPresent(String.self, forKey: .serviceIdString)
         phoneNumber = try container.decodeIfPresent(String.self, forKey: .phoneNumber)
         avatarFileName = try container.decodeIfPresent(String.self, forKey: .avatarFileName)
-        avatarUrlPath = try container.decodeIfPresent(String.self, forKey: .avatarUrlPath)
+        avatarUrl = try container.decodeIfPresent(String.self, forKey: .avatarUrl)
         profileKey = try container.decodeIfPresent(Data.self, forKey: .profileKey).map(Self.decodeProfileKey(_:))
         givenName = try container.decodeIfPresent(String.self, forKey: .givenName)
         familyName = try container.decodeIfPresent(String.self, forKey: .familyName)
@@ -505,21 +505,21 @@ public final class OWSUserProfile: NSObject, SDSCodableModel, Decodable {
     /// If you specify a new `avatarFileName` (ie the local path), the file
     /// specified by the old value is deleted from the disk.
     ///
-    /// If you specify a new `avatarUrlPath` (ie the remote URL) without
+    /// If you specify a new `avatarUrl` (ie the remote URL) without
     /// specifying its corresponding `avatarFileName` (ie the local path), then
     /// `avatarFileName` is cleared and the existing file is deleted.
-    private func updateAvatar(avatarUrlPath: OptionalChange<String?>, avatarFileName: OptionalChange<String?>) -> Bool {
-        let oldAvatarUrlPath = self.avatarUrlPath
-        let newAvatarUrlPath = avatarUrlPath.orExistingValue(oldAvatarUrlPath)
-        let urlPathDidChange = oldAvatarUrlPath != newAvatarUrlPath
+    private func updateAvatar(avatarUrl: OptionalChange<String?>, avatarFileName: OptionalChange<String?>) -> Bool {
+        let oldAvatarUrl = self.avatarUrl
+        let newAvatarUrl = avatarUrl.orExistingValue(oldAvatarUrl)
+        let urlDidChange = oldAvatarUrl != newAvatarUrl
 
         let oldAvatarFileName = self.avatarFileName
-        // If we're changing avatarUrlPath, we must provide a new avatarFileName.
+        // If we're changing avatarUrl, we must provide a new avatarFileName.
         // If we don't, we use `nil` to delete the existing one that's wrong.
-        let newAvatarFileName = avatarFileName.orExistingValue(urlPathDidChange ? nil : oldAvatarFileName)
+        let newAvatarFileName = avatarFileName.orExistingValue(urlDidChange ? nil : oldAvatarFileName)
         let fileNameDidChange = oldAvatarFileName != newAvatarFileName
 
-        guard urlPathDidChange || fileNameDidChange else {
+        guard urlDidChange || fileNameDidChange else {
             return false
         }
 
@@ -528,7 +528,7 @@ public final class OWSUserProfile: NSObject, SDSCodableModel, Decodable {
             OWSFileSystem.deleteFileIfExists(oldAvatarFilePath)
         }
 
-        self.avatarUrlPath = newAvatarUrlPath
+        self.avatarUrl = newAvatarUrl
         self.avatarFileName = newAvatarFileName
         return true
     }
@@ -990,7 +990,7 @@ private struct UserProfileChanges {
     var familyName: OptionalChange<String?>
     var bio: OptionalChange<String?>
     var bioEmoji: OptionalChange<String?>
-    var avatarUrlPath: OptionalChange<String?>
+    var avatarUrl: OptionalChange<String?>
     var avatarFileName: OptionalChange<String?>
     var lastFetchDate: OptionalChange<Date>
     var lastMessagingDate: OptionalChange<Date>
@@ -1078,10 +1078,10 @@ extension OWSUserProfile {
         }
 
         // We special-case avatar changes in a few places.
-        let canUpdateAvatarUrlPath = canModifyStorageServiceProperties
-        let canUpdateAvatarFileName = canUpdateAvatarUrlPath || userProfileWriter == .avatarDownload
+        let canUpdateAvatarUrl = canModifyStorageServiceProperties
+        let canUpdateAvatarFileName = canUpdateAvatarUrl || userProfileWriter == .avatarDownload
         let didChangeAvatar = updateAvatar(
-            avatarUrlPath: canUpdateAvatarUrlPath ? changes.avatarUrlPath : .noChange,
+            avatarUrl: canUpdateAvatarUrl ? changes.avatarUrl : .noChange,
             avatarFileName: canUpdateAvatarFileName ? changes.avatarFileName : .noChange,
         )
 
@@ -1174,7 +1174,7 @@ extension OWSUserProfile {
             changeSummary(for: \.profileKey, logDescription: "profileKey"),
             changeSummary(for: \.givenName, logDescription: "givenName"),
             changeSummary(for: \.familyName, logDescription: "familyName"),
-            changeSummary(for: \.avatarUrlPath, logDescription: "avatarUrlPath"),
+            changeSummary(for: \.avatarUrl, logDescription: "avatarUrl"),
             changeSummary(for: \.avatarFileName, logDescription: "avatarFileName"),
         ].compacted()
 
@@ -1435,7 +1435,7 @@ extension OWSUserProfile {
         familyName: OptionalChange<String?> = .noChange,
         bio: OptionalChange<String?> = .noChange,
         bioEmoji: OptionalChange<String?> = .noChange,
-        avatarUrlPath: OptionalChange<String?> = .noChange,
+        avatarUrl: OptionalChange<String?> = .noChange,
         avatarFileName: OptionalChange<String?> = .noChange,
         lastFetchDate: OptionalChange<Date> = .noChange,
         lastMessagingDate: OptionalChange<Date> = .noChange,
@@ -1452,7 +1452,7 @@ extension OWSUserProfile {
                 familyName: familyName,
                 bio: bio,
                 bioEmoji: bioEmoji,
-                avatarUrlPath: avatarUrlPath,
+                avatarUrl: avatarUrl,
                 avatarFileName: avatarFileName,
                 lastFetchDate: lastFetchDate,
                 lastMessagingDate: lastMessagingDate,
@@ -1480,7 +1480,7 @@ extension OWSUserProfile {
     public func upsertWithNoSideEffects(
         givenName: String?,
         familyName: String?,
-        avatarUrlPath: String?,
+        avatarUrl: String?,
         bio: String?,
         bioEmoji: String?,
         profileKey: Aes256Key?,
@@ -1488,7 +1488,7 @@ extension OWSUserProfile {
     ) {
         self.givenName = givenName
         self.familyName = familyName
-        self.avatarUrlPath = avatarUrlPath
+        self.avatarUrl = avatarUrl
         self.profileKey = profileKey
         self.bio = bio
         self.bioEmoji = bioEmoji

@@ -355,7 +355,7 @@ public class ProfileFetcherJob {
     }
 
     private struct AvatarDownloadResult {
-        var remoteRelativePath: OptionalChange<String?>
+        var avatarUrl: OptionalChange<CdnUrl?>
         var localFileUrl: OptionalChange<URL?>
     }
 
@@ -365,17 +365,17 @@ public class ProfileFetcherJob {
     ) async throws -> AvatarDownloadResult {
         if localIdentifiers.contains(serviceId: fetchedProfile.profile.serviceId) {
             // Profile fetches NEVER touch the local user's avatar.
-            return AvatarDownloadResult(remoteRelativePath: .noChange, localFileUrl: .noChange)
+            return AvatarDownloadResult(avatarUrl: .noChange, localFileUrl: .noChange)
         }
         guard let profileKey = fetchedProfile.profileKey, fetchedProfile.decryptedProfile != nil else {
             // If we don't have a profile key for this user, or if the rest of their
             // encrypted profile wasn't valid, don't change their avatar because we
             // aren't changing their name.
-            return AvatarDownloadResult(remoteRelativePath: .noChange, localFileUrl: .noChange)
+            return AvatarDownloadResult(avatarUrl: .noChange, localFileUrl: .noChange)
         }
-        guard let newAvatarUrlPath = fetchedProfile.profile.avatarUrlPath else {
+        guard let newAvatarUrl = fetchedProfile.profile.avatarUrlPath.flatMap({ ProfileAvatarCdn.cdn0.avatarUrl(forPathOrUrl: $0) }) else {
             // If profile has no avatar, we don't need to download the avatar.
-            return AvatarDownloadResult(remoteRelativePath: .setTo(nil), localFileUrl: .setTo(nil))
+            return AvatarDownloadResult(avatarUrl: .setTo(nil), localFileUrl: .setTo(nil))
         }
         let profileAddress = SignalServiceAddress(fetchedProfile.profile.serviceId)
         let didAlreadyDownloadAvatar = db.read { tx -> Bool in
@@ -383,10 +383,10 @@ public class ProfileFetcherJob {
             guard let userProfile else {
                 return false
             }
-            return userProfile.avatarUrlPath == newAvatarUrlPath && userProfile.hasAvatarData()
+            return userProfile.avatarUrl == newAvatarUrl && userProfile.hasAvatarData()
         }
         if didAlreadyDownloadAvatar {
-            return AvatarDownloadResult(remoteRelativePath: .noChange, localFileUrl: .noChange)
+            return AvatarDownloadResult(avatarUrl: .noChange, localFileUrl: .noChange)
         }
 
         let shouldPreventDownload = db.read { tx -> Bool in
@@ -397,13 +397,13 @@ public class ProfileFetcherJob {
         }
 
         if shouldPreventDownload {
-            return AvatarDownloadResult(remoteRelativePath: .setTo(newAvatarUrlPath), localFileUrl: .setTo(nil))
+            return AvatarDownloadResult(avatarUrl: .setTo(newAvatarUrl), localFileUrl: .setTo(nil))
         }
 
         let temporaryAvatarUrl: URL?
         do {
             temporaryAvatarUrl = try await profileManager.downloadAndDecryptAvatar(
-                avatarUrlPath: newAvatarUrlPath,
+                avatarUrl: newAvatarUrl,
                 profileKey: profileKey,
             )
         } catch {
@@ -424,7 +424,7 @@ public class ProfileFetcherJob {
             temporaryAvatarUrl = nil
         }
         return AvatarDownloadResult(
-            remoteRelativePath: .setTo(newAvatarUrlPath),
+            avatarUrl: .setTo(newAvatarUrl),
             localFileUrl: .setTo(temporaryAvatarUrl),
         )
     }
@@ -463,7 +463,7 @@ public class ProfileFetcherJob {
                 self.profileManager.updateProfile(
                     address: OWSUserProfile.insertableAddress(serviceId: serviceId, localIdentifiers: localIdentifiers),
                     decryptedProfile: fetchedProfile.decryptedProfile,
-                    avatarUrlPath: avatarDownloadResult.remoteRelativePath,
+                    avatarUrl: avatarDownloadResult.avatarUrl,
                     avatarFileName: avatarFilename,
                     profileBadgeUserInfos: profile.profileBadgeUserInfos,
                     lastFetchDate: Date(),
@@ -573,7 +573,7 @@ public class ProfileFetcherJob {
             return
         }
         self.localProfileChecker.didFetchLocalProfile(LocalProfileChecker.RemoteProfile(
-            avatarUrlPath: fetchedProfile.profile.avatarUrlPath,
+            avatarUrl: fetchedProfile.profile.avatarUrlPath.flatMap { ProfileAvatarCdn.cdn0.avatarUrl(forPathOrUrl: $0) },
             decryptedProfile: fetchedProfile.decryptedProfile,
         ))
     }

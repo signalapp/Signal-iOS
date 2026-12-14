@@ -124,7 +124,7 @@ class BackupArchiveAccountDataArchiver {
             accountData.profileKey = profileKeyData
             accountData.givenName = localProfile.givenName ?? ""
             accountData.familyName = localProfile.familyName ?? ""
-            accountData.avatarURLPath = localProfile.avatarUrlPath ?? ""
+            accountData.avatarURLPath = localProfile.avatarUrl.map { ProfileAvatarCdn.cdn0.legacyAvatarUrlPathValue(forUrl: $0) } ?? ""
             accountData.bioText = localProfile.bio ?? ""
             accountData.bioEmoji = localProfile.bioEmoji ?? ""
 
@@ -387,7 +387,7 @@ class BackupArchiveAccountDataArchiver {
         profileManager.insertLocalUserProfile(
             givenName: accountData.givenName,
             familyName: accountData.familyName.nilIfEmpty,
-            avatarUrlPath: accountData.avatarURLPath.nilIfEmpty,
+            avatarUrl: ProfileAvatarCdn.cdn0.avatarUrl(forPathOrUrl: accountData.avatarURLPath),
             bio: accountData.bioText.nilIfEmpty,
             bioEmoji: accountData.bioEmoji.nilIfEmpty,
             profileKey: profileKey,

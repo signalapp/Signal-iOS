@@ -413,7 +413,7 @@ extension OWSContactsManager: ContactManager {
             return false
         }
 
-        guard profile.avatarUrlPath?.nilIfEmpty != nil else {
+        guard profile.avatarUrl?.nilIfEmpty != nil else {
             // There is no known avatar at all, so nothing to blur
             return false
         }

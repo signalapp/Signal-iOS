@@ -311,7 +311,7 @@ extension OWSProfileManager: ProfileManager {
     public func updateProfile(
         address: OWSUserProfile.InsertableAddress,
         decryptedProfile: DecryptedProfile?,
-        avatarUrlPath: OptionalChange<String?>,
+        avatarUrl: OptionalChange<String?>,
         avatarFileName: OptionalChange<String?>,
         profileBadgeUserInfos: [OWSUserProfileBadgeInfo],
         lastFetchDate: Date,
@@ -368,7 +368,7 @@ extension OWSProfileManager: ProfileManager {
             familyName: familyNameChange,
             bio: bioChange,
             bioEmoji: bioEmojiChange,
-            avatarUrlPath: avatarUrlPath,
+            avatarUrl: avatarUrl,
             avatarFileName: avatarFileName,
             lastFetchDate: .setTo(lastFetchDate),
             badges: .setTo(profileBadgeUserInfos),
@@ -1067,7 +1067,7 @@ extension OWSProfileManager: ProfileManager {
                     familyName: .setTo(newFamilyName?.stringValue.rawValue),
                     bio: .setTo(newBio),
                     bioEmoji: .setTo(newBioEmoji),
-                    avatarUrlPath: .setTo(versionedUpdate.avatarUrlPath.orExistingValue(userProfile.avatarUrlPath)),
+                    avatarUrl: .setTo(versionedUpdate.avatarUrl.orExistingValue(userProfile.avatarUrl)),
                     avatarFileName: .setTo(avatarUpdate.filenameChange.orExistingValue(userProfile.avatarFileName)),
                     userProfileWriter: profileChanges.userProfileWriter,
                     transaction: tx,
@@ -1137,7 +1137,7 @@ extension OWSProfileManager: ProfileManager {
             return (.clearAvatar, .setTo(nil))
         case .noChange:
             // We aren't changing the avatar, so use the existing value.
-            if localUserProfile.avatarUrlPath != nil {
+            if localUserProfile.avatarUrl != nil {
                 return (.keepAvatar, .noChange)
             }
             return (.clearAvatar, .setTo(nil))
@@ -1492,7 +1492,7 @@ public class PendingProfileUpdate: NSObject, NSSecureCoding {
 
 extension OWSProfileManager {
     fileprivate struct AvatarDownloadKey: Hashable {
-        let avatarUrlPath: String
+        let avatarUrl: String
         let profileKey: Data
     }
 
@@ -1501,8 +1501,8 @@ extension OWSProfileManager {
         guard
             let oldProfile,
             let profileKey = oldProfile.profileKey,
-            let avatarUrlPath = oldProfile.avatarUrlPath,
-            !avatarUrlPath.isEmpty,
+            let avatarUrl = oldProfile.avatarUrl,
+            !avatarUrl.isEmpty,
             oldProfile.avatarFileName == nil
         else {
             return
@@ -1510,7 +1510,7 @@ extension OWSProfileManager {
         let shouldRetry: Bool
         do {
             let typedProfileKey = ProfileKey(profileKey)
-            let temporaryFileUrl = try await downloadAndDecryptAvatar(avatarUrlPath: avatarUrlPath, profileKey: typedProfileKey)
+            let temporaryFileUrl = try await downloadAndDecryptAvatar(avatarUrl: avatarUrl, profileKey: typedProfileKey)
             var didConsumeFilePath = false
             defer {
                 if !didConsumeFilePath { try? FileManager.default.removeItem(at: temporaryFileUrl) }
@@ -1521,7 +1521,7 @@ extension OWSProfileManager {
                     return (false, false)
                 }
                 // If the URL/profileKey change, we have a new avatar to download.
-                guard newProfile.profileKey == profileKey, newProfile.avatarUrlPath == avatarUrlPath else {
+                guard newProfile.profileKey == profileKey, newProfile.avatarUrl == avatarUrl else {
                     return (true, false)
                 }
                 let avatarFilename = try OWSUserProfile.consumeTemporaryAvatarFileUrl(.setTo(temporaryFileUrl), tx: tx)
@@ -1538,11 +1538,13 @@ extension OWSProfileManager {
         }
     }
 
-    public func downloadAndDecryptAvatar(avatarUrlPath: String, profileKey: ProfileKey) async throws -> URL {
+    public func downloadAndDecryptAvatar(avatarUrl: String, profileKey: ProfileKey) async throws -> URL {
         let backgroundTask = OWSBackgroundTask(label: "\(#function)")
         defer { backgroundTask.end() }
 
-        assert(!avatarUrlPath.isEmpty)
+        guard let avatarUrlPath = ProfileAvatarCdn.cdn0.avatarUrlPath(forUrl: avatarUrl) else {
+            throw OWSGenericError("Avatar isn't on a known CDN")
+        }
         return try await Retry.performWithBackoff(maxAttempts: 4, isRetryable: { $0.isNetworkFailureOrTimeout }) {
             Logger.info("")
             let urlSession = await SSKEnvironment.shared.signalServiceRef.sharedUrlSessionForCdn(cdnNumber: 0)

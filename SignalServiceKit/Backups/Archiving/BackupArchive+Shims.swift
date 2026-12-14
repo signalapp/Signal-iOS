@@ -269,7 +269,7 @@ protocol _MessageBackup_ProfileManagerShim {
     func insertLocalUserProfile(
         givenName: String,
         familyName: String?,
-        avatarUrlPath: String?,
+        avatarUrl: String?,
         bio: String?,
         bioEmoji: String?,
         profileKey: Aes256Key,
@@ -334,7 +334,7 @@ class _MessageBackup_ProfileManagerWrapper: _MessageBackup_ProfileManagerShim {
     func insertLocalUserProfile(
         givenName: String,
         familyName: String?,
-        avatarUrlPath: String?,
+        avatarUrl: String?,
         bio: String?,
         bioEmoji: String?,
         profileKey: Aes256Key,
@@ -352,7 +352,7 @@ class _MessageBackup_ProfileManagerWrapper: _MessageBackup_ProfileManagerShim {
         localUserProfile.upsertWithNoSideEffects(
             givenName: givenName,
             familyName: familyName,
-            avatarUrlPath: avatarUrlPath,
+            avatarUrl: avatarUrl,
             bio: bio,
             bioEmoji: bioEmoji,
             profileKey: profileKey,
@@ -383,7 +383,7 @@ class _MessageBackup_ProfileManagerWrapper: _MessageBackup_ProfileManagerShim {
         profile.upsertWithNoSideEffects(
             givenName: givenName,
             familyName: familyName,
-            avatarUrlPath: nil,
+            avatarUrl: nil,
             bio: nil,
             bioEmoji: nil,
             profileKey: profileKey,

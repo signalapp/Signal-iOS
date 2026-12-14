@@ -389,6 +389,7 @@ public class GRDBSchemaMigrator {
         case addLastReceivedIdentityKeyToRecipientIdentity
         case removeSubscriptionConfigResponseBody
         case migrateSomeKeyValueStores5
+        case migrateUserProfileAvatarUrlPathToAvatarUrl
 
         // NOTE: Every time we add a migration id, consider
         // incrementing grdbSchemaVersionLatest.
@@ -6411,6 +6412,12 @@ public class GRDBSchemaMigrator {
             return .success(())
         }
 
+        migrator.registerMigration(.migrateUserProfileAvatarUrlPathToAvatarUrl) { tx in
+            let avatarCdnUrlPrefix = TSConstants.isUsingProductionService ? "https://cdn.signal.org/" : "https://cdn-staging.signal.org/"
+            try migrateUserProfileAvatarUrlPathToAvatarUrl(avatarCdnUrlPrefix: avatarCdnUrlPrefix, tx: tx)
+            return .success(())
+        }
+
         // MARK: - Schema Migration Insertion Point
     }
 
@@ -9555,6 +9562,21 @@ public class GRDBSchemaMigrator {
     static func dropOWSReaction(tx: DBWriteTransaction) throws {
         let tableName = "model_OWSReaction"
         try tx.database.drop(table: tableName)
+    }
+
+    static func migrateUserProfileAvatarUrlPathToAvatarUrl(avatarCdnUrlPrefix: String, tx: DBWriteTransaction) throws {
+        try tx.database.execute(sql: "ALTER TABLE model_OWSUserProfile RENAME COLUMN avatarUrlPath TO avatarUrl")
+        try tx.database.execute(sql: "UPDATE model_OWSUserProfile SET avatarUrl = NULL WHERE avatarUrl = ''")
+        try tx.database.execute(
+            sql: """
+            UPDATE model_OWSUserProfile
+            SET avatarUrl = ? || avatarUrl
+            WHERE avatarUrl IS NOT NULL
+            AND avatarUrl NOT LIKE 'https://%'
+            AND avatarUrl NOT LIKE 'http://%'
+            """,
+            arguments: [avatarCdnUrlPrefix],
+        )
     }
 
     static func dedupeSignalRecipients(tx: DBWriteTransaction) throws {

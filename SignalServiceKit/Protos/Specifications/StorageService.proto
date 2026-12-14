@@ -259,7 +259,8 @@ message AccountRecord {
   bytes profileKey = 1;
   string givenName = 2;
   string familyName = 3;
-  string avatarUrl = 4;
+  string avatarPath = 4;
+  string avatarUrl = 61;
   bool noteToSelfArchived = 5;
   bool readReceipts = 6;
   bool sealedSenderIndicators = 7;
@@ -314,6 +315,7 @@ message AccountRecord {
   OptionalBool notifyForRepliesIfMuted = 58; // If unset, consider this on
   OptionalBool showUnreadReminders = 59;
   OptionalBool notifyWhenContactJoins = 60; // If unset, consider this off
+  // NEXT ID: 62
 }
 
 message StoryDistributionListRecord {

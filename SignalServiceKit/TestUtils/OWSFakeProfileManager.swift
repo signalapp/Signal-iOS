@@ -79,14 +79,14 @@ extension OWSFakeProfileManager: ProfileManager {
         throw OWSGenericError("Not supported.")
     }
 
-    func downloadAndDecryptAvatar(avatarUrlPath: String, profileKey: ProfileKey) async throws -> URL {
+    func downloadAndDecryptAvatar(avatarUrl: String, profileKey: ProfileKey) async throws -> URL {
         throw OWSGenericError("Not supported.")
     }
 
     func updateProfile(
         address: OWSUserProfile.InsertableAddress,
         decryptedProfile: DecryptedProfile?,
-        avatarUrlPath: OptionalChange<String?>,
+        avatarUrl: OptionalChange<String?>,
         avatarFileName: OptionalChange<String?>,
         profileBadgeUserInfos: [OWSUserProfileBadgeInfo],
         lastFetchDate: Date,
@@ -152,7 +152,7 @@ extension OWSFakeProfileManager: ProfileManager {
             serviceIdString: userProfile.serviceIdString,
             phoneNumber: userProfile.phoneNumber,
             avatarFileName: userProfile.avatarFileName,
-            avatarUrlPath: userProfile.avatarUrlPath,
+            avatarUrl: userProfile.avatarUrl,
             profileKey: Aes256Key(data: profileKeyData)!,
             givenName: userProfile.givenName,
             familyName: userProfile.familyName,

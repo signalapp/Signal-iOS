@@ -100,7 +100,7 @@ class UserProfileMergerTest: XCTestCase {
             serviceIdString: serviceId?.serviceIdUppercaseString,
             phoneNumber: phoneNumber,
             avatarFileName: nil,
-            avatarUrlPath: nil,
+            avatarUrl: nil,
             profileKey: profileKey.map { Aes256Key(data: $0)! },
             givenName: nil,
             familyName: nil,

@@ -159,7 +159,7 @@ class GRDBFullTextSearcherTest: SignalBaseTest {
             serviceIdString: aci.serviceIdUppercaseString,
             phoneNumber: nil,
             avatarFileName: nil,
-            avatarUrlPath: nil,
+            avatarUrl: nil,
             profileKey: nil,
             givenName: givenName,
             familyName: familyName,

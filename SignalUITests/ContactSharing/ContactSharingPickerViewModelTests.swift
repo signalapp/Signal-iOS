@@ -1071,7 +1071,7 @@ struct ContactSharingPickerViewModelTests {
             serviceIdString: nil,
             phoneNumber: nil,
             avatarFileName: nil,
-            avatarUrlPath: nil,
+            avatarUrl: nil,
             profileKey: nil,
             givenName: givenName,
             familyName: familyName,

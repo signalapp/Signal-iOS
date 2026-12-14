@@ -3377,7 +3377,7 @@ public class RegistrationCoordinatorTest {
                 serviceIdString: nil,
                 phoneNumber: nil,
                 avatarFileName: nil,
-                avatarUrlPath: nil,
+                avatarUrl: nil,
                 profileKey: Aes256Key(data: Data(count: 32))!,
                 givenName: "Johnny",
                 familyName: "McJohnface",

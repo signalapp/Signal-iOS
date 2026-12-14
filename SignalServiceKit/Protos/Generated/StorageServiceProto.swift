@@ -3620,6 +3620,16 @@ public struct StorageServiceProtoAccountRecord: Codable, CustomDebugStringConver
         return !proto.familyName.isEmpty
     }
 
+    public var avatarPath: String? {
+        guard hasAvatarPath else {
+            return nil
+        }
+        return proto.avatarPath
+    }
+    public var hasAvatarPath: Bool {
+        return !proto.avatarPath.isEmpty
+    }
+
     public var avatarURL: String? {
         guard hasAvatarURL else {
             return nil
@@ -3919,6 +3929,9 @@ extension StorageServiceProtoAccountRecord {
         if let _value = familyName {
             builder.setFamilyName(_value)
         }
+        if let _value = avatarPath {
+            builder.setAvatarPath(_value)
+        }
         if let _value = avatarURL {
             builder.setAvatarURL(_value)
         }
@@ -4034,6 +4047,16 @@ public struct StorageServiceProtoAccountRecordBuilder {
 
     public mutating func setFamilyName(_ valueParam: String) {
         proto.familyName = valueParam
+    }
+
+    @available(swift, obsoleted: 1.0)
+    public mutating func setAvatarPath(_ valueParam: String?) {
+        guard let valueParam = valueParam else { return }
+        proto.avatarPath = valueParam
+    }
+
+    public mutating func setAvatarPath(_ valueParam: String) {
+        proto.avatarPath = valueParam
     }
 
     @available(swift, obsoleted: 1.0)

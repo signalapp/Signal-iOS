@@ -1486,8 +1486,9 @@ class StorageServiceAccountRecordUpdater: StorageServiceRecordUpdater {
         if let profileFamilyName = localProfile?.familyName {
             builder.setFamilyName(profileFamilyName)
         }
-        if let profileAvatarUrlPath = localProfile?.avatarUrlPath {
-            builder.setAvatarURL(profileAvatarUrlPath)
+        if let profileAvatarUrl = localProfile?.avatarUrl {
+            builder.setAvatarURL(profileAvatarUrl)
+            builder.setAvatarPath(ProfileAvatarCdn.cdn0.legacyAvatarUrlPathValue(forUrl: profileAvatarUrl))
         }
 
         if let thread = TSContactThread.getWithContactAddress(localAddress, transaction: transaction) {
@@ -1656,7 +1657,8 @@ class StorageServiceAccountRecordUpdater: StorageServiceRecordUpdater {
 
         // Gather some local contact state to do comparisons against.
         let localUserProfile = profileManager.localUserProfile(tx: transaction)
-        let localAvatarUrl = localUserProfile?.avatarUrlPath
+        let localAvatarUrl = localUserProfile?.avatarUrl
+        let remoteAvatarUrl = ProfileAvatarCdn.cdn0.avatarUrl(storedUrl: record.avatarURL, storedPath: record.avatarPath)
 
         // On the primary device, we only ever want to take the profile key from
         // storage service if we have no record of a local profile. This allows us
@@ -1708,7 +1710,7 @@ class StorageServiceAccountRecordUpdater: StorageServiceRecordUpdater {
             let normalizedRemoteGivenName,
             localUserProfile?.givenName != normalizedRemoteGivenName
             || localUserProfile?.familyName != normalizedRemoteFamilyName
-            || localAvatarUrl != record.avatarURL
+            || localAvatarUrl != remoteAvatarUrl
         {
             let localUserProfile = OWSUserProfile.getOrBuildUserProfileForLocalUser(
                 userProfileWriter: .storageService,
@@ -1717,7 +1719,7 @@ class StorageServiceAccountRecordUpdater: StorageServiceRecordUpdater {
             localUserProfile.update(
                 givenName: .setTo(normalizedRemoteGivenName),
                 familyName: .setTo(normalizedRemoteFamilyName),
-                avatarUrlPath: .setTo(record.avatarURL),
+                avatarUrl: .setTo(remoteAvatarUrl),
                 userProfileWriter: .storageService,
                 transaction: transaction,
             )
@@ -1737,6 +1739,12 @@ class StorageServiceAccountRecordUpdater: StorageServiceRecordUpdater {
             || localUserProfile?.familyName != nil && !record.hasFamilyName
             || localAvatarUrl != nil && !record.hasAvatarURL
         {
+            needsUpdate = true
+        }
+
+        if record.hasAvatarURL, record.avatarURL != remoteAvatarUrl {
+            // Older clients that do not know about `avatarURL` may change just `avatarPath`.
+            // If this happens, update the record to bring the two fields back in sync.
             needsUpdate = true
         }
 
