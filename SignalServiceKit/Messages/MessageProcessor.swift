@@ -156,14 +156,21 @@ public class MessageProcessor: MessageWaiter {
         }
     }
 
-    private func drainPendingEnvelopes() {
+    private func canDrainEnvelopes() -> Bool {
         let tsAccountManager = DependenciesBridge.shared.tsAccountManager
+        let messagePipelineSupervisor = SSKEnvironment.shared.messagePipelineSupervisorRef
+        return (
+            CurrentAppContext().shouldProcessIncomingMessages
+                && tsAccountManager.registrationStateWithMaybeSneakyTransaction.isRegistered
+                && tsAccountManager.storedDeviceIdWithMaybeTransaction.ifValid != nil
+                && messagePipelineSupervisor.isMessageProcessingPermitted,
+        )
+    }
 
-        guard CurrentAppContext().shouldProcessIncomingMessages else { return }
-        guard tsAccountManager.registrationStateWithMaybeSneakyTransaction.isRegistered else { return }
-        guard tsAccountManager.storedDeviceIdWithMaybeTransaction.ifValid != nil else { return }
-        guard SSKEnvironment.shared.messagePipelineSupervisorRef.isMessageProcessingPermitted else { return }
-
+    private func drainPendingEnvelopes() {
+        guard canDrainEnvelopes() else {
+            return
+        }
         queueForProcessing.async {
             self.isDrainingPendingEnvelopes.set(true)
             while autoreleasepool(invoking: { self.drainNextBatch() }) {}
@@ -182,7 +189,7 @@ public class MessageProcessor: MessageWaiter {
     private func drainNextBatch() -> Bool {
         assertOnQueue(queueForProcessing)
 
-        guard SSKEnvironment.shared.messagePipelineSupervisorRef.isMessageProcessingPermitted else {
+        guard canDrainEnvelopes() else {
             return false
         }
 
