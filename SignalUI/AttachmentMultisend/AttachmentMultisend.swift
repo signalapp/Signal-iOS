@@ -58,12 +58,15 @@ public class AttachmentMultisend {
         )
 
         return try await deps.databaseStorage.awaitableWrite { tx in
+            let registeredState = try deps.tsAccountManager.registeredState(tx: tx)
+
             let preparedMessages = try prepareMessages(
                 // Stories get an untruncated message body
                 forSendingMessageBodyForStories: approvedMessageBody,
                 approvedAttachments: segmentedAttachments,
                 isViewOnce: approvedAttachments.isViewOnce,
                 toDestinations: destinations,
+                registeredState: registeredState,
                 tx: tx,
             )
 
@@ -86,9 +89,12 @@ public class AttachmentMultisend {
         let textAttachment = try await textAttachment.validateAndPrepareForSending()
 
         return try await deps.databaseStorage.awaitableWrite { tx in
+            let registeredState = try deps.tsAccountManager.registeredState(tx: tx)
+
             let preparedMessages = try prepareMessages(
                 forSendingTextAttachment: textAttachment,
                 toConversations: conversations,
+                registeredState: registeredState,
                 tx: tx,
             )
 
@@ -229,6 +235,7 @@ public class AttachmentMultisend {
         approvedAttachments: [SegmentAttachmentResult],
         isViewOnce: Bool,
         toDestinations destinations: [Destination],
+        registeredState: RegisteredState,
         tx: DBWriteTransaction,
     ) throws -> [PreparedOutgoingMessage] {
         let segmentedAttachments = approvedAttachments.reduce([], { arr, segmented in
@@ -277,6 +284,7 @@ public class AttachmentMultisend {
             approvedMessageBody: messageBodyForStories,
             groupStoryThreads: groupStoryThreads,
             privateStoryThreads: privateStoryThreads,
+            registeredState: registeredState,
             tx: tx,
         )
 
@@ -296,6 +304,7 @@ public class AttachmentMultisend {
     private class func prepareMessages(
         forSendingTextAttachment textAttachment: UnsentTextAttachment.ForSending,
         toConversations conversations: [ConversationItem],
+        registeredState: RegisteredState,
         tx: DBWriteTransaction,
     ) throws -> [PreparedOutgoingMessage] {
         var privateStoryThreads = [TSPrivateStoryThread]()
@@ -320,6 +329,7 @@ public class AttachmentMultisend {
             textAttachment: textAttachment,
             groupStoryThreads: groupStoryThreads,
             privateStoryThreads: privateStoryThreads,
+            registeredState: registeredState,
             tx: tx,
         )
 
@@ -612,6 +622,7 @@ public class AttachmentMultisend {
         approvedMessageBody: MessageBody?,
         groupStoryThreads: [TSGroupThread],
         privateStoryThreads: [TSPrivateStoryThread],
+        registeredState: RegisteredState,
         tx: DBReadTransaction,
     ) throws -> [StoryMessageBuilder] {
         if groupStoryThreads.isEmpty, privateStoryThreads.isEmpty {
@@ -619,9 +630,7 @@ public class AttachmentMultisend {
             return []
         }
 
-        guard let localAci = deps.tsAccountManager.localIdentifiers(tx: tx)?.aci else {
-            throw OWSAssertionError("Sending without a local aci!")
-        }
+        let localAci = registeredState.localIdentifiers.aci
 
         let storyCaption = approvedMessageBody?
             .hydrating(mentionHydrator: ContactsMentionHydrator.mentionHydrator(transaction: tx))
@@ -644,11 +653,10 @@ public class AttachmentMultisend {
         textAttachment: UnsentTextAttachment.ForSending,
         groupStoryThreads: [TSGroupThread],
         privateStoryThreads: [TSPrivateStoryThread],
+        registeredState: RegisteredState,
         tx: DBWriteTransaction,
     ) throws -> StoryMessageBuilder {
-        guard let localAci = deps.tsAccountManager.localIdentifiers(tx: tx)?.aci else {
-            throw OWSAssertionError("Sending without a local aci!")
-        }
+        let localAci = registeredState.localIdentifiers.aci
 
         let validatedLinkPreviewDataSource: ValidatedLinkPreviewDataSource?
         if let linkPreviewDraft = textAttachment.linkPreviewDraft {
