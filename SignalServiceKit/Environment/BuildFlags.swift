@@ -109,9 +109,6 @@ public enum BuildFlags {
 
     public static let groupDataDeletionReceive = build <= .production
     public static let groupDataDeletionSend = groupDataDeletionReceive && build <= .internal
-
-    public static let profilesV2 = build <= .dev
-    public static let profilesV2Reupload = profilesV2 && build <= .dev
 }
 
 // MARK: -

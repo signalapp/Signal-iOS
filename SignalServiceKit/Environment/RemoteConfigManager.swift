@@ -447,6 +447,16 @@ public class RemoteConfig {
 
     // MARK: -
 
+    public var profilesV2Enabled: Bool {
+        return isEnabled(.profilesV2)
+    }
+
+    public var profilesV2ReuploadEnabled: Bool {
+        return profilesV2Enabled && isEnabled(.profilesV2Reupload)
+    }
+
+    // MARK: -
+
     public var maxMfaKeys: Int {
         let value = getUInt32Value(
             forFlag: .maxMfaKeys,
@@ -814,6 +824,8 @@ private enum IsEnabledFlag: String, FlagType {
     case paypalGiftDonationKillSwitch = "ios.paypalGiftDonationKillSwitch"
     case paypalMonthlyDonationKillSwitch = "ios.paypalMonthlyDonationKillSwitch"
     case paypalOneTimeDonationKillSwitch = "ios.paypalOneTimeDonationKillSwitch"
+    case profilesV2 = "ios.profilesV2"
+    case profilesV2Reupload = "ios.profilesV2Reupload"
     case ringrtcAudioAdaptationEnabled = "ios.ringrtcAudioAdaptationEnabled"
     case ringrtcNwPathMonitorTrialKillSwitch = "ios.ringrtcNwPathMonitorTrialKillSwitch"
     case ringrtcSvcEnabled = "ios.ringrtcSvcEnabled"
@@ -848,6 +860,8 @@ private enum IsEnabledFlag: String, FlagType {
         case .paypalGiftDonationKillSwitch: false
         case .paypalMonthlyDonationKillSwitch: false
         case .paypalOneTimeDonationKillSwitch: false
+        case .profilesV2: true
+        case .profilesV2Reupload: true
         case .ringrtcAudioAdaptationEnabled: true
         case .ringrtcNwPathMonitorTrialKillSwitch: true // cached during launch, so not hot-swapped in practice
         case .ringrtcSvcEnabled: false

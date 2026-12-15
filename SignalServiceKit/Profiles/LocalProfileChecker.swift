@@ -9,6 +9,7 @@ final class LocalProfileChecker {
     private let db: any DB
     private let messageProcessor: MessageProcessor
     private let profileManager: any ProfileManager
+    private let remoteConfigProvider: any RemoteConfigProvider
     private let storageServiceManager: any StorageServiceManager
     private let tsAccountManager: any TSAccountManager
     private let udManager: any OWSUDManager
@@ -17,6 +18,7 @@ final class LocalProfileChecker {
         db: any DB,
         messageProcessor: MessageProcessor,
         profileManager: any ProfileManager,
+        remoteConfigProvider: any RemoteConfigProvider,
         storageServiceManager: any StorageServiceManager,
         tsAccountManager: any TSAccountManager,
         udManager: any OWSUDManager,
@@ -24,6 +26,7 @@ final class LocalProfileChecker {
         self.db = db
         self.messageProcessor = messageProcessor
         self.profileManager = profileManager
+        self.remoteConfigProvider = remoteConfigProvider
         self.storageServiceManager = storageServiceManager
         self.tsAccountManager = tsAccountManager
         self.udManager = udManager
@@ -128,7 +131,10 @@ final class LocalProfileChecker {
             }
 
             var mismatchedProperties = [String]()
-            if BuildFlags.profilesV2Reupload, !mostRecentRemoteProfile.hasV2Profile {
+            if
+                remoteConfigProvider.currentConfig().profilesV2ReuploadEnabled,
+                !mostRecentRemoteProfile.hasV2Profile
+            {
                 mismatchedProperties.append("v2Profile")
             }
 

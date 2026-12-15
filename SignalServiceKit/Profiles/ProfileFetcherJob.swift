@@ -36,6 +36,7 @@ public class ProfileFetcherJob {
     private let recipientCapabilityStore: RecipientCapabilityStore
     private let recipientStore: RecipientStore
     private let recipientFetcher: RecipientFetcher
+    private let remoteConfigProvider: any RemoteConfigProvider
     private let syncManager: any SyncManager
     private let threadStore: any ThreadStore
     private let tsAccountManager: any TSAccountManager
@@ -62,6 +63,7 @@ public class ProfileFetcherJob {
         recipientCapabilityStore: RecipientCapabilityStore,
         recipientStore: RecipientStore,
         recipientFetcher: RecipientFetcher,
+        remoteConfigProvider: any RemoteConfigProvider,
         syncManager: any SyncManager,
         threadStore: any ThreadStore,
         tsAccountManager: any TSAccountManager,
@@ -87,6 +89,7 @@ public class ProfileFetcherJob {
         self.recipientCapabilityStore = recipientCapabilityStore
         self.recipientStore = recipientStore
         self.recipientFetcher = recipientFetcher
+        self.remoteConfigProvider = remoteConfigProvider
         self.syncManager = syncManager
         self.threadStore = threadStore
         self.tsAccountManager = tsAccountManager
@@ -146,7 +149,10 @@ public class ProfileFetcherJob {
         let versionedFetchParameters = try db.read { tx in
             return try self.readVersionedFetchParameters(localIdentifiers: localIdentifiers, tx: tx)
         }
-        if let versionedFetchParameters, BuildFlags.profilesV2 {
+        if
+            let versionedFetchParameters,
+            remoteConfigProvider.currentConfig().profilesV2Enabled
+        {
             if let fetchedProfile = try await requestVersionedProfileV2(versionedFetchParameters) {
                 return fetchedProfile
             }

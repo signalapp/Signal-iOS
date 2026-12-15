@@ -92,7 +92,10 @@ public class VersionedProfilesImpl: VersionedProfiles {
 
     // MARK: - Init
 
-    public init() {
+    private let remoteConfigProvider: any RemoteConfigProvider
+
+    public init(remoteConfigProvider: any RemoteConfigProvider) {
+        self.remoteConfigProvider = remoteConfigProvider
     }
 
     // MARK: -
@@ -157,7 +160,7 @@ public class VersionedProfilesImpl: VersionedProfiles {
             SSKEnvironment.shared.udManagerRef.phoneNumberSharingMode(tx: tx).orDefault == .everybody
         }
 
-        if BuildFlags.profilesV2 {
+        if remoteConfigProvider.currentConfig().profilesV2Enabled {
             let uploader = ProfileV2Uploader(
                 avatarCdn: .cdn0,
                 avatarUploader: { try await Upload.CDN0.upload(data: $0, uploadForm: $1) },

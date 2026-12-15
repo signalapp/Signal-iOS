@@ -333,7 +333,7 @@ extension AppSetup.GlobalsContinuation {
             db: databaseStorage,
             tsAccountManager: tsAccountManager,
         )
-        let versionedProfiles = testDependencies.versionedProfiles ?? VersionedProfilesImpl()
+        let versionedProfiles = testDependencies.versionedProfiles ?? VersionedProfilesImpl(remoteConfigProvider: remoteConfigProvider)
 
         let lastVisibleInteractionStore = LastVisibleInteractionStore()
         let usernameLookupManager = UsernameLookupManagerImpl(
@@ -1504,6 +1504,7 @@ extension AppSetup.GlobalsContinuation {
             db: db,
             messageProcessor: messageProcessor,
             profileManager: profileManager,
+            remoteConfigProvider: remoteConfigProvider,
             storageServiceManager: storageServiceManager,
             tsAccountManager: tsAccountManager,
             udManager: udManager,
@@ -1530,6 +1531,7 @@ extension AppSetup.GlobalsContinuation {
             recipientCapabilityStore: recipientCapabilityStore,
             recipientStore: recipientStore,
             recipientFetcher: recipientFetcher,
+            remoteConfigProvider: remoteConfigProvider,
             syncManager: syncManager,
             threadStore: threadStore,
             tsAccountManager: tsAccountManager,
