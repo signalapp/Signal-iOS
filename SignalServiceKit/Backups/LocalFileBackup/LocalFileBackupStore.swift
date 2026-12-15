@@ -43,11 +43,27 @@ public struct LocalFileBackupStore {
         }
     }
 
-    func exportRecords(batchSize: Int, tx: DBReadTransaction) -> [BackupLocalFileAttachmentExportRecord] {
-        failIfThrows {
-            try BackupLocalFileAttachmentExportRecord
+    func exportRecords(
+        afterAttachmentRowId startingRowId: Attachment.IDType?,
+        batchSize: Int,
+        tx: DBReadTransaction,
+    ) -> [BackupLocalFileAttachmentExportRecord] {
+        let idColumn = Column(BackupLocalFileAttachmentExportRecord.CodingKeys.attachmentRowId)
+        return failIfThrows {
+            var query = BackupLocalFileAttachmentExportRecord.all()
+            if let startingRowId {
+                query = query.filter(idColumn > startingRowId)
+            }
+            return try query
+                .order(idColumn.asc)
                 .limit(batchSize)
                 .fetchAll(tx.database)
+        }
+    }
+
+    func deleteAllExportRecords(tx: DBWriteTransaction) {
+        failIfThrows {
+            _ = try BackupLocalFileAttachmentExportRecord.deleteAll(tx.database)
         }
     }
 

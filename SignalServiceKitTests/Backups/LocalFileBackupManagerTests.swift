@@ -329,7 +329,7 @@ struct LocalFileBackupManagerTests {
             .appendingPathComponent(presentMediaName)
 
         #expect(FileManager.default.fileExists(atPath: presentMediaPath.path))
-        #expect(db.read { tx in LocalFileBackupStore().exportRecords(batchSize: 10, tx: tx) }.isEmpty)
+        #expect(db.read { tx in LocalFileBackupStore().exportRecords(afterAttachmentRowId: nil, batchSize: 10, tx: tx) }.isEmpty)
     }
 
     @Test
@@ -378,10 +378,153 @@ struct LocalFileBackupManagerTests {
 
         // Read the manifest back and count frames.
         let manifestURL = currentBackupDir.appendingPathComponent("files")
+        let mediaNamesInManifest = try readManifestMediaNames(at: manifestURL)
 
+        #expect(mediaNamesInManifest.count == attachmentCount)
+        #expect(Set(mediaNamesInManifest).count == attachmentCount)
+    }
+
+    @Test
+    func testWriteQueuedAttachmentsResumes() async throws {
+        // Mock a state we'd be in if copying terminated before completing, by copying some attachments.
+        let attachmentCount = LocalFileBackupManager.attachmentBatchSize * 2 + 1
+        let copiedBeforeTerminationCount = LocalFileBackupManager.attachmentBatchSize + 10
+
+        var mockAttachments: [Attachment] = []
+        for _ in 0..<attachmentCount {
+            mockAttachments.append(try LocalFileBackupTestSupport.makeMockAttachmentWithRealFile())
+        }
+
+        let ids: [Attachment.IDType] = db.write { tx in
+            mockAttachments.map { LocalFileBackupTestSupport.insertMockAttachment($0, tx: tx) }
+        }
+
+        try await localFileBackupAttachmentMetadataManager.ensureAttachmentMetadataExists(progressSink: nil)
+
+        let collector = LocalFileBackupAttachmentCollector()
+        for id in ids {
+            collector.append(id: id)
+        }
+        try await localFileBackupManager.queueLocalBackupAttachmentsForExport(
+            localFileBackupAttachmentCollector: collector,
+        )
+
+        let localBackupURL = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer {
+            try? FileManager.default.removeItem(at: localBackupURL)
+        }
+
+        let currentBackupDirectoryName = LocalFileBackupManager.FileStructure.backupDirectory(date: Date())
+        let currentBackupDir = localBackupURL.appendingPathComponent(currentBackupDirectoryName)
+        try FileManager.default.createDirectory(at: currentBackupDir, withIntermediateDirectories: true)
+
+        let filesDir = localBackupURL.appendingPathComponent("files")
+
+        let expectedMediaNames: [String] = try zip(ids, mockAttachments).map { id, attachment in
+            let localKey = try db.read { tx in
+                try BackupLocalFileAttachmentMetadataRecord
+                    .filter(key: id)
+                    .fetchOne(tx.database)!.localKey
+            }
+            return LocalFileBackupAttachmentNaming.mediaName(
+                localKey: localKey,
+                plaintextHash: attachment.plaintextHash!,
+            )
+        }
+
+        func mediaPath(_ mediaName: String) -> URL {
+            return filesDir
+                .appendingPathComponent(LocalFileBackupAttachmentNaming.subdirectoryName(mediaName: mediaName))
+                .appendingPathComponent(mediaName)
+        }
+
+        let preTerminateContents = Data("copied-before-termination".utf8)
+        for mediaName in expectedMediaNames.prefix(copiedBeforeTerminationCount) {
+            let path = mediaPath(mediaName)
+            try FileManager.default.createDirectory(at: path.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try preTerminateContents.write(to: path)
+        }
+
+        let manifestURL = currentBackupDir.appendingPathComponent("files")
+        #expect(!FileManager.default.fileExists(atPath: manifestURL.path))
+        #expect(db.read { tx in LocalFileBackupStore().exportRecordsCount(tx: tx) } == attachmentCount)
+
+        // Resume and run to completion.
+        try await localFileBackupManager.writeQueuedAttachmentsToDisk(
+            backupsRootDirectory: localBackupURL,
+            currentBackupDirectoryName: currentBackupDirectoryName,
+            progress: nil,
+        )
+
+        // The manifest lists every attachment exactly once, including those copied before termination.
+        let manifestMediaNames = try readManifestMediaNames(at: manifestURL)
+        #expect(manifestMediaNames.count == attachmentCount)
+        #expect(Set(manifestMediaNames) == Set(expectedMediaNames))
+
+        // Attachments copied before termination were skipped, not re-copied.
+        for mediaName in expectedMediaNames.prefix(copiedBeforeTerminationCount) {
+            #expect(try Data(contentsOf: mediaPath(mediaName)) == preTerminateContents)
+        }
+
+        // The remaining attachments were copied.
+        for mediaName in expectedMediaNames.dropFirst(copiedBeforeTerminationCount) {
+            let path = mediaPath(mediaName)
+            #expect(FileManager.default.fileExists(atPath: path.path))
+            #expect(try Data(contentsOf: path) != preTerminateContents)
+        }
+
+        #expect(db.read { tx in LocalFileBackupStore().exportRecordsCount(tx: tx) } == 0)
+    }
+
+    @Test
+    func testWriteQueuedAttachmentsOnCompleteRunsWithQueueClearedAfterManifest() async throws {
+        let mockAttachment = try LocalFileBackupTestSupport.makeMockAttachmentWithRealFile()
+        let id = db.write { tx in
+            LocalFileBackupTestSupport.insertMockAttachment(mockAttachment, tx: tx)
+        }
+        try await localFileBackupAttachmentMetadataManager.ensureAttachmentMetadataExists(progressSink: nil)
+
+        let collector = LocalFileBackupAttachmentCollector()
+        collector.append(id: id)
+        try await localFileBackupManager.queueLocalBackupAttachmentsForExport(localFileBackupAttachmentCollector: collector)
+
+        let localBackupURL = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer {
+            try? FileManager.default.removeItem(at: localBackupURL)
+        }
+
+        let currentBackupDirectoryName = LocalFileBackupManager.FileStructure.backupDirectory(date: Date())
+        let currentBackupDir = localBackupURL.appendingPathComponent(currentBackupDirectoryName)
+        try FileManager.default.createDirectory(at: currentBackupDir, withIntermediateDirectories: true)
+        let manifestURL = currentBackupDir.appendingPathComponent("files")
+
+        var onCompleteCallCount = 0
+        var exportRecordCountInOnComplete: Int?
+        var manifestExistedInOnComplete: Bool?
+
+        try await localFileBackupManager.writeQueuedAttachmentsToDisk(
+            backupsRootDirectory: localBackupURL,
+            currentBackupDirectoryName: currentBackupDirectoryName,
+            progress: nil,
+            onComplete: { tx in
+                onCompleteCallCount += 1
+                // Same transaction as the queue clear: the deletion is already visible here.
+                exportRecordCountInOnComplete = LocalFileBackupStore().exportRecordsCount(tx: tx)
+                manifestExistedInOnComplete = FileManager.default.fileExists(atPath: manifestURL.path)
+            },
+        )
+
+        #expect(onCompleteCallCount == 1)
+        #expect(exportRecordCountInOnComplete == 0)
+        #expect(manifestExistedInOnComplete == true)
+    }
+
+    /// Reads a files manifest, returning media names in order (duplicates preserved).
+    private func readManifestMediaNames(at manifestURL: URL) throws -> [String] {
         guard let rawInputStream = InputStream(url: manifestURL) else {
-            Issue.record("Unable to open manifest input stream")
-            return
+            throw OWSAssertionError("Unable to open manifest input stream")
         }
         rawInputStream.open()
         defer { rawInputStream.close() }
@@ -391,20 +534,19 @@ struct LocalFileBackupManagerTests {
             inputStream: rawInputStream,
         )
 
-        var mediaNamesInManifest: Set<String> = []
+        var mediaNames: [String] = []
         while inputStream.hasBytesAvailable {
             let data = try inputStream.read(maxLength: 65_536)
             if data.isEmpty { break }
             let frame = try LocalBackupProto_FilesFrame(serializedBytes: data)
             switch frame.item {
             case .mediaName(let mediaName):
-                mediaNamesInManifest.insert(mediaName)
+                mediaNames.append(mediaName)
             case nil:
-                throw OWSAssertionError("FAIL unexpected nil frame itme")
+                throw OWSAssertionError("Unexpected nil frame item")
             }
         }
-
-        #expect(mediaNamesInManifest.count == attachmentCount)
+        return mediaNames
     }
 
     func writeAttachmentToFilesDir(

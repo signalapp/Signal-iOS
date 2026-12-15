@@ -326,10 +326,14 @@ public class LocalFileBackupManager: NSObject {
 
     /// - Parameter backupsRootDirectory
     /// The SignalBackups directory.
+    /// - Parameter onComplete
+    /// Called in the same write transaction that clears the export queue, after the
+    /// files manifest has been written. Use it to persist that attachment copy finished.
     func writeQueuedAttachmentsToDisk(
         backupsRootDirectory: URL,
         currentBackupDirectoryName: String,
         progress progressSink: OWSProgressSink?,
+        onComplete: (DBWriteTransaction) -> Void = { _ in },
     ) async throws {
         let fileCoordinator = NSFileCoordinator()
 
@@ -340,10 +344,17 @@ public class LocalFileBackupManager: NSObject {
         }
         let source = progressSink?.addSource(withLabel: ProgressLabel.writeQueuedAttachment, unitCount: totalByteCount)
 
+        var attachmentManifestData = Data()
+        var lastAttachmentRowId: Attachment.IDType?
+
         while true {
             try Task.checkCancellation()
             let (attachmentsWithMetadata, localFileExports) = db.read { tx in
-                let localFileExports = localFileBackupStore.exportRecords(batchSize: Self.attachmentBatchSize, tx: tx)
+                let localFileExports = localFileBackupStore.exportRecords(
+                    afterAttachmentRowId: lastAttachmentRowId,
+                    batchSize: Self.attachmentBatchSize,
+                    tx: tx,
+                )
                 let ids = localFileExports.map({ $0.attachmentRowId })
                 let attachments = attachmentStore.fetch(ids: ids, tx: tx)
                 let attachmentsWithMetadata: [AttachmentWithMetadata] = attachments.compactMap {
@@ -362,13 +373,10 @@ public class LocalFileBackupManager: NSObject {
 
                 return (attachmentsWithMetadata, localFileExports)
             }
-            if localFileExports.isEmpty { break }
 
-            let attachmentMetadataFile = backupsRootDirectory
-                .appendingPathComponent(currentBackupDirectoryName)
-                .appendingPathComponent(FileStructure.attachmentDirectory.rawValue)
-
-            var attachmentManifestData = Data()
+            guard let lastExportInBatch = localFileExports.last else {
+                break
+            }
 
             for attachmentWithMetadata in attachmentsWithMetadata {
                 let attachmentByteCount = UInt64(safeCast: attachmentWithMetadata.metadata.unencryptedByteCount)
@@ -439,24 +447,31 @@ public class LocalFileBackupManager: NSObject {
                 await Task.yield()
             }
 
-            try fileCoordinator.coordinateThrows(writingItemAt: attachmentMetadataFile) { manifestURL in
-                if !FileManager.default.fileExists(atPath: manifestURL.path) {
-                    FileManager.default.createFile(atPath: manifestURL.path, contents: nil)
-                }
-                let fileHandle = try FileHandle(forWritingTo: manifestURL)
-                defer { try? fileHandle.close() }
-                try fileHandle.seekToEnd()
-                try fileHandle.write(contentsOf: attachmentManifestData)
-            }
-
-            await db.awaitableWrite { tx in
-                failIfThrows {
-                    for localFileExport in localFileExports {
-                        try localFileExport.delete(tx.database)
-                    }
-                }
-            }
+            lastAttachmentRowId = lastExportInBatch.attachmentRowId
         }
+
+        let attachmentManifestFile = backupsRootDirectory
+            .appendingPathComponent(currentBackupDirectoryName)
+            .appendingPathComponent(FileStructure.attachmentDirectory.rawValue)
+
+        let tempManifestURL = OWSFileSystem.temporaryFileUrl(isAvailableWhileDeviceLocked: true)
+        defer { try? OWSFileSystem.deleteFileIfExists(url: tempManifestURL) }
+        try attachmentManifestData.write(to: tempManifestURL)
+
+        try fileCoordinator.coordinateThrows(writingItemAt: attachmentManifestFile, options: [.forReplacing]) { manifestURL in
+            // A previous attempt may have written the manifest before being terminated
+            // (before export records were cleared); replace it rather than appending.
+            if FileManager.default.fileExists(atPath: manifestURL.path) {
+                try FileManager.default.removeItem(at: manifestURL)
+            }
+            try FileManager.default.copyItem(at: tempManifestURL, to: manifestURL)
+        }
+
+        await db.awaitableWrite { tx in
+            localFileBackupStore.deleteAllExportRecords(tx: tx)
+            onComplete(tx)
+        }
+
         source?.complete()
     }
 

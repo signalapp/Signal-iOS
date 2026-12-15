@@ -121,7 +121,8 @@ class LocalFileBackupExportJob {
             }
 
             let backupsRootDirectory = LocalFileBackupManager.FileStructure.rootDirectoryInFileLocation(resolvedURL)
-            let currentDirectoryName: String
+            /// Nil if attachments were already copied in a previous run.
+            let currentDirectoryName: String?
             let backupDate: Date
             let backupSizeBytes: UInt64
 
@@ -141,6 +142,11 @@ class LocalFileBackupExportJob {
                 )
 
                 logger.info("Queueing local attachments for export...")
+                // Clear any export records left behind by a previous cancelled/failed run,
+                // so this backup's manifest only reflects attachments queued for it.
+                await db.awaitableWrite { tx in
+                    localFileBackupStore.deleteAllExportRecords(tx: tx)
+                }
                 try await localFileBackupManager.queueLocalBackupAttachmentsForExport(
                     localFileBackupAttachmentCollector: localFileBackupAttachmentCollector,
                 )
@@ -157,7 +163,7 @@ class LocalFileBackupExportJob {
 
                 await db.awaitableWrite { tx in
                     localFileBackupExportJobStore.setReachedResumptionPoint(
-                        .postBackupFileCopy(directoryName: currentDirectoryName, backupDate: backupDate, backupSizeBytes: backupSizeBytes),
+                        .postBackupFileCopy(directoryName: currentBackupDirectoryName, backupDate: backupDate, backupSizeBytes: backupSizeBytes),
                         tx: tx,
                     )
                 }
@@ -167,14 +173,34 @@ class LocalFileBackupExportJob {
                 currentDirectoryName = directoryName
                 backupDate = resumedBackupDate
                 backupSizeBytes = resumedBackupSizeBytes
+            case .postAttachmentCopy(let resumedBackupDate, let resumedBackupSizeBytes):
+                await performWithDummyProgress(progress.child(for: .attachmentMetadataPrep), work: {})
+                await performWithDummyProgress(progress.child(for: .backupFileExport), work: {})
+                await performWithDummyProgress(progress.child(for: .attachmentCopy), work: {})
+                currentDirectoryName = nil
+                backupDate = resumedBackupDate
+                backupSizeBytes = resumedBackupSizeBytes
             }
 
-            logger.info("Copying attachments to disk...")
-            try await localFileBackupManager.writeQueuedAttachmentsToDisk(
-                backupsRootDirectory: backupsRootDirectory,
-                currentBackupDirectoryName: currentDirectoryName,
-                progress: progress.child(for: .attachmentCopy),
-            )
+            if let currentDirectoryName {
+                logger.info("Copying attachments to disk...")
+                try await localFileBackupManager.writeQueuedAttachmentsToDisk(
+                    backupsRootDirectory: backupsRootDirectory,
+                    currentBackupDirectoryName: currentDirectoryName,
+                    progress: progress.child(for: .attachmentCopy),
+                    onComplete: { tx in
+                        // Same transaction as clearing the export queue: once the queue is
+                        // empty, a resume must skip straight to cleanup rather than re-run
+                        // the copy (which would overwrite the manifest with an empty one).
+                        localFileBackupExportJobStore.setReachedResumptionPoint(
+                            .postAttachmentCopy(backupDate: backupDate, backupSizeBytes: backupSizeBytes),
+                            tx: tx,
+                        )
+                    },
+                )
+            } else {
+                logger.info("Attachments already copied; skipping to cleanup.")
+            }
 
             logger.info("Cleaning up orphaned attachments and old backups...")
             try await localFileBackupManager.cleanUpOldBackupsAndOrphanedAttachments(backupsRootDirectory: backupsRootDirectory)

@@ -129,6 +129,69 @@ struct LocalFileBackupExportJobRunnerTests {
     }
 
     @Test
+    func localFileBackup_resumedAfterAttachmentCopy() async throws {
+        // Mock the state if we were terminated after attachments were copied, the manifest
+        // was written, and the export queue was cleared, but before cleanup finished.
+        let currentBackupDir = LocalFileBackupManager.FileStructure.backupDirectory(date: Date())
+        let backupsRootDir = LocalFileBackupManager.FileStructure.rootDirectoryInFileLocation(backupsURL)
+        let currentBackupURL = backupsRootDir.appendingPathComponent(currentBackupDir)
+        try FileManager.default.createDirectory(at: currentBackupURL, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: backupsURL) }
+
+        let filesDir = backupsRootDir.appendingPathComponent(LocalFileBackupManager.FileStructure.attachmentDirectory.rawValue)
+        func writeMediaFile(_ mediaName: String) throws -> URL {
+            let subdir = filesDir.appendingPathComponent(LocalFileBackupAttachmentNaming.subdirectoryName(mediaName: mediaName))
+            try FileManager.default.createDirectory(at: subdir, withIntermediateDirectories: true)
+            let url = subdir.appendingPathComponent(mediaName)
+            try Data("attachment".utf8).write(to: url)
+            return url
+        }
+
+        let referencedMediaName = Randomness.generateRandomBytes(32).hexadecimalString
+        let orphanMediaName = Randomness.generateRandomBytes(32).hexadecimalString
+        let referencedFile = try writeMediaFile(referencedMediaName)
+        let orphanFile = try writeMediaFile(orphanMediaName)
+
+        var frame = LocalBackupProto_FilesFrame()
+        frame.item = .mediaName(referencedMediaName)
+        let manifestData = try frame.serializedData().prefixedWithVarintLength()
+        let manifestURL = currentBackupURL.appendingPathComponent(LocalFileBackupManager.FileStructure.attachmentDirectory.rawValue)
+        try manifestData.write(to: manifestURL)
+
+        // Export queue is empty
+        #expect(db.read { tx in LocalFileBackupStore().exportRecordsCount(tx: tx) } == 0)
+
+        let backupDate = Date(millisecondsSince1970: 1_700_000_000_000)
+        let backupSizeBytes: UInt64 = 1234
+        await db.awaitableWrite { tx in
+            localFileBackupExportJobStore.setReachedResumptionPoint(
+                .postAttachmentCopy(backupDate: backupDate, backupSizeBytes: backupSizeBytes),
+                tx: tx,
+            )
+        }
+
+        _ = await jobRunner.resumeIfNecessary()?.result
+
+        // The manifest from the earlier run is untouched (not replaced with an empty one).
+        #expect(try Data(contentsOf: manifestURL) == manifestData)
+
+        // Cleanup ran against the intact manifest: referenced attachment kept, orphan removed.
+        #expect(FileManager.default.fileExists(atPath: referencedFile.path))
+        #expect(!FileManager.default.fileExists(atPath: orphanFile.path))
+
+        // The backup was recorded and the resumption point cleared.
+        let (lastBackupDetails, resumptionPoint) = db.read { tx in
+            (
+                LocalFileBackupStore().lastBackupDetails(tx: tx),
+                localFileBackupExportJobStore.lastReachedResumptionPoint(tx: tx),
+            )
+        }
+        #expect(lastBackupDetails?.date == backupDate)
+        #expect(lastBackupDetails?.backupTotalSizeBytes == backupSizeBytes)
+        #expect(resumptionPoint == nil)
+    }
+
+    @Test
     func localFileBackup_errorIfRemoteIsRunning() async throws {
         // Claim the lock as a remote backup.
         let claim = backupExportLock.tryClaim(asHolder: .remote, start: {

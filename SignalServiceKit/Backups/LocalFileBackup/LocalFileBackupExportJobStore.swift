@@ -36,6 +36,12 @@ public struct LocalFileBackupExportJobStore {
         /// The backup date & size are calculated at the start of the backup,
         /// but not stored until it completes, so we pass them with resumption.
         case postBackupFileCopy(directoryName: String, backupDate: Date, backupSizeBytes: UInt64)
+        /// The job should be resumed after attachments were copied, the files manifest was
+        /// written, and the export queue was cleared, but cleanup hasn't completed.
+        /// This resumption point must be set in the same transaction that clears the export queue,
+        /// so a resume never re-runs the attachment copy with an empty queue, which would
+        /// overwrite the completed manifest with an empty one.
+        case postAttachmentCopy(backupDate: Date, backupSizeBytes: UInt64)
     }
 
     public func lastReachedResumptionPoint(tx: DBReadTransaction) -> ResumptionPoint? {
@@ -53,6 +59,15 @@ public struct LocalFileBackupExportJobStore {
                 return nil
             }
             return .postBackupFileCopy(directoryName: name, backupDate: backupDate, backupSizeBytes: backupSizeBytes)
+        case 1:
+            guard
+                let backupDate = kvStore.fetchValue(Date.self, forKey: Keys.inProgressBackupDate, tx: tx),
+                let backupSizeBytes = kvStore.fetchValue(UInt64.self, forKey: Keys.inProgressBackupSizeBytes, tx: tx)
+            else {
+                Logger.warn("postAttachmentCopy checkpoint missing backup details")
+                return nil
+            }
+            return .postAttachmentCopy(backupDate: backupDate, backupSizeBytes: backupSizeBytes)
         default:
             owsFailDebug("Unexpected resumption point raw value: \(raw)")
             return nil
@@ -69,6 +84,11 @@ public struct LocalFileBackupExportJobStore {
         case .postBackupFileCopy(let name, let backupDate, let backupSizeBytes):
             kvStore.writeValue(Int64(0), forKey: Keys.resumptionPoint, tx: tx)
             kvStore.writeValue(name, forKey: Keys.currentBackupDirectoryName, tx: tx)
+            kvStore.writeValue(backupDate, forKey: Keys.inProgressBackupDate, tx: tx)
+            kvStore.writeValue(backupSizeBytes, forKey: Keys.inProgressBackupSizeBytes, tx: tx)
+        case .postAttachmentCopy(let backupDate, let backupSizeBytes):
+            kvStore.writeValue(1, forKey: Keys.resumptionPoint, tx: tx)
+            kvStore.removeValue(forKey: Keys.currentBackupDirectoryName, tx: tx)
             kvStore.writeValue(backupDate, forKey: Keys.inProgressBackupDate, tx: tx)
             kvStore.writeValue(backupSizeBytes, forKey: Keys.inProgressBackupSizeBytes, tx: tx)
         }
