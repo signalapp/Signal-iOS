@@ -40,8 +40,7 @@ public class IncomingPniChangeNumberProcessorImpl: IncomingPniChangeNumberProces
     private struct PniChangePhoneNumberData {
         let identityKeyPair: IdentityKeyPair
         let signedPreKey: LibSignalClient.SignedPreKeyRecord
-        // TODO (PQXDH): 8/14/2023 - This should me made non-optional after 90 days
-        let lastResortKyberPreKey: LibSignalClient.KyberPreKeyRecord?
+        let lastResortKyberPreKey: LibSignalClient.KyberPreKeyRecord
         let registrationId: UInt32
         let e164: E164
     }
@@ -68,9 +67,7 @@ public class IncomingPniChangeNumberProcessorImpl: IncomingPniChangeNumberProces
 
         identityManager.setIdentityKeyPair(pniChangeData.identityKeyPair, for: .pni, tx: tx)
 
-        if let lastResortKey = pniChangeData.lastResortKyberPreKey {
-            pniProtocolStore.kyberPreKeyStore.storeLastResortPreKeyFromRegistration(lastResortKey, tx: tx)
-        }
+        pniProtocolStore.kyberPreKeyStore.storeLastResortPreKeyFromRegistration(pniChangeData.lastResortKyberPreKey, tx: tx)
 
         pniProtocolStore.signedPreKeyStore.storeSignedPreKeyFromRegistration(pniChangeData.signedPreKey, tx: tx)
 
@@ -102,7 +99,7 @@ public class IncomingPniChangeNumberProcessorImpl: IncomingPniChangeNumberProces
 
         let pniIdentityKeyPair = try IdentityKeyPair(bytes: proto.identityKeyPair ?? Data())
         let pniSignedPreKey = try LibSignalClient.SignedPreKeyRecord(bytes: proto.signedPreKey ?? Data())
-        let pniLastResortKyberPreKey = try proto.lastResortKyberPreKey.map { try LibSignalClient.KyberPreKeyRecord(bytes: $0) }
+        let pniLastResortKyberPreKey = try LibSignalClient.KyberPreKeyRecord(bytes: proto.lastResortKyberPreKey ?? Data())
         let pniRegistrationId = proto.registrationID
         try RegistrationIdGenerator.validate(pniRegistrationId)
 
