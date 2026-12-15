@@ -14,10 +14,11 @@ public class RegistrationIdGenerator {
 
     enum Constants {
         static let maximumRegistrationId: UInt32 = 0x3fff
+        static let validRegistrationIds = 1...maximumRegistrationId
     }
 
     public static func generate() -> UInt32 {
-        return UInt32.random(in: 1...Constants.maximumRegistrationId)
+        return UInt32.random(in: Constants.validRegistrationIds)
     }
 
     public func generate() -> UInt32 {
@@ -25,8 +26,8 @@ public class RegistrationIdGenerator {
     }
 
     public static func validate(_ registrationId: UInt32) throws {
-        guard registrationId > 0 else {
-            throw OWSGenericError("invalid registration ID")
+        guard Constants.validRegistrationIds.contains(registrationId) else {
+            throw OWSGenericError("invalid registration ID: \(registrationId)")
         }
     }
 }
