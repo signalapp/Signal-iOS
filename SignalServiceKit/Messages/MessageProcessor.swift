@@ -217,16 +217,6 @@ public class MessageProcessor: MessageWaiter {
             // Start the timer once we acquire a write transaction.
             startTime = CACurrentMediaTime()
 
-            // This is only called via `drainPendingEnvelopes`, and that confirms that
-            // we're registered. Consequently, this generally shouldn't fail.
-            let tsAccountManager = DependenciesBridge.shared.tsAccountManager
-            guard let registeredState = try? tsAccountManager.registeredState(tx: tx) else {
-                return
-            }
-            guard let localDeviceId = tsAccountManager.storedDeviceId(tx: tx).ifValid else {
-                return
-            }
-
             // If we manage to process this message without crashing, we suspect we
             // don't have a delivery loop.
             if CurrentAppContext().isNSE {
@@ -239,6 +229,17 @@ public class MessageProcessor: MessageWaiter {
                 messageCount < Constants.incomingMessageBatchLimit,
                 receiptCount < Constants.incomingReceiptBatchLimit
             {
+                // This is only called via `drainPendingEnvelopes`, and that confirms that
+                // we're registered. This generally shouldn't fail barring race conditions.
+                // We "refetch" it before processing each message in case we receive a
+                // message that changes our PNI.
+                let tsAccountManager = DependenciesBridge.shared.tsAccountManager
+                guard let registeredState = try? tsAccountManager.registeredState(tx: tx) else {
+                    break
+                }
+                guard let localDeviceId = tsAccountManager.storedDeviceId(tx: tx).ifValid else {
+                    break
+                }
                 guard SSKEnvironment.shared.messagePipelineSupervisorRef.isMessageProcessingPermitted else {
                     break
                 }
