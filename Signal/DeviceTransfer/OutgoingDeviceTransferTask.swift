@@ -16,7 +16,7 @@ class OutgoingDeviceTransferTask {
     private let registrationStateChangeManager: RegistrationStateChangeManager
     private let deviceSleepManager: DeviceSleepManager?
 
-    private let transferredFileIds = AtomicValue<[String]>([], lock: .init())
+    private let transferredFileIds = AtomicSet<String>(lock: .init())
     private var throughputMonitor: ThroughputMonitor?
     private var session: DeviceTransfer.Session?
     private var transferInProgress = false
@@ -172,7 +172,7 @@ class OutgoingDeviceTransferTask {
         deviceSleepManager?.addBlock(blockObject: sleepBlockObject)
 
         // Only send the files if we haven't yet sent the manifest.
-        guard !transferredFileIds.get().contains(DeviceTransfer.Constants.manifestIdentifier) else { return }
+        guard !transferredFileIds.contains(DeviceTransfer.Constants.manifestIdentifier) else { return }
 
         logger.info("Start sending files to new device")
         let task = sendTask.update {
@@ -303,7 +303,7 @@ class OutgoingDeviceTransferTask {
 
     private func send(session: DeviceTransfer.Session, file: DeviceTransferProtoFile) async throws {
         try Task.checkCancellation()
-        if transferredFileIds.get().contains(file.identifier) {
+        if transferredFileIds.contains(file.identifier) {
             logger.info("File was already transferred, skipping")
             return
         }
@@ -352,7 +352,7 @@ class OutgoingDeviceTransferTask {
         } catch {
             throw OWSGenericError("Transferring file \(file.identifier) failed \(error)")
         }
-        transferredFileIds.update { $0.append(file.identifier) }
+        transferredFileIds.insert(file.identifier)
     }
 
     private func stopTransfer(error: Error? = nil, notifyRegState: Bool = true) async {
@@ -594,9 +594,7 @@ class OutgoingDeviceTransferTask {
 
         logger.info("Successfully sent manifest to new device.")
 
-        transferredFileIds.update {
-            $0.append(DeviceTransfer.Constants.manifestIdentifier)
-        }
+        transferredFileIds.insert(DeviceTransfer.Constants.manifestIdentifier)
         throughputMonitor?.start()
     }
 

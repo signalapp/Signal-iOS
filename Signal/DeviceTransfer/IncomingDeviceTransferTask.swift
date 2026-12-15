@@ -11,9 +11,9 @@ class IncomingDeviceTransferTask {
     private let logger = PrefixedLogger(prefix: "[DeviceTransfer][Incoming]")
 
     // Incoming Device state
-    private var manifest: DeviceTransferProtoManifest?
-    private let receivedFileIds = AtomicValue<[String]>([], lock: .init())
-    private let skippedFileIds = AtomicValue<[String]>([], lock: .init())
+    private var manifestFileIndex: DeviceTransferManifestFileIndex?
+    private let receivedFileIds = AtomicSet<String>(lock: .init())
+    private let skippedFileIds = AtomicSet<String>(lock: .init())
 
     private var session: DeviceTransfer.Session?
     private var throughputMonitor: ThroughputMonitor?
@@ -268,8 +268,8 @@ class IncomingDeviceTransferTask {
             )
         }
 
-        self.manifest = manifest
-        receivedFileIds.update { $0.append(DeviceTransfer.Constants.manifestIdentifier) }
+        self.manifestFileIndex = DeviceTransferManifestFileIndex(manifest: manifest)
+        receivedFileIds.insert(DeviceTransfer.Constants.manifestIdentifier)
 
         await db.awaitableWrite { tx in
             registrationStateChangeManager.setIsTransferInProgress(tx: tx)
@@ -352,7 +352,7 @@ class IncomingDeviceTransferTask {
 
     private func startReceiving(fileName: String, session: DeviceTransfer.Session, progress: Progress?) throws {
         guard transferInProgress else { return }
-        guard let manifest else {
+        guard let manifestFileIndex else {
             return owsFailDebug("Received file while not expecting one")
         }
 
@@ -362,26 +362,15 @@ class IncomingDeviceTransferTask {
             return owsFailDebug("Received incorrectly formatted resourceName: \(fileName)")
         }
 
-        guard !receivedFileIds.get().contains(fileIdentifier) else {
+        guard !receivedFileIds.contains(fileIdentifier) else {
             return logger.info("Ignoring duplicate file: \(fileIdentifier)")
         }
 
-        guard !skippedFileIds.get().contains(fileIdentifier) else {
+        guard !skippedFileIds.contains(fileIdentifier) else {
             return logger.info("Ignoring previously skipped file: \(fileIdentifier)")
         }
 
-        guard
-            let file: DeviceTransferProtoFile = {
-                switch fileIdentifier {
-                case DeviceTransfer.Constants.databaseIdentifier:
-                    return manifest.database?.database
-                case DeviceTransfer.Constants.databaseWALIdentifier:
-                    return manifest.database?.wal
-                default:
-                    return manifest.files.first(where: { $0.identifier == fileIdentifier })
-                }
-            }()
-        else {
+        guard let file = manifestFileIndex.file(withIdentifier: fileIdentifier) else {
             return owsFailDebug("Received unexpected file on new device: \(fileIdentifier)")
         }
 
@@ -401,7 +390,7 @@ class IncomingDeviceTransferTask {
             return
         }
 
-        guard let manifest else {
+        guard let manifestFileIndex else {
             return owsFailDebug("Received file while not expecting one")
         }
 
@@ -411,26 +400,15 @@ class IncomingDeviceTransferTask {
             return owsFailDebug("Received incorrectly formatted resourceName: \(fileName)")
         }
 
-        guard !receivedFileIds.get().contains(fileIdentifier) else {
+        guard !receivedFileIds.contains(fileIdentifier) else {
             return logger.info("Ignoring duplicate file: \(fileIdentifier)")
         }
 
-        guard !skippedFileIds.get().contains(fileIdentifier) else {
+        guard !skippedFileIds.contains(fileIdentifier) else {
             return logger.info("Ignoring previously skipped file: \(fileIdentifier)")
         }
 
-        guard
-            let file: DeviceTransferProtoFile = {
-                switch fileIdentifier {
-                case DeviceTransfer.Constants.databaseIdentifier:
-                    return manifest.database?.database
-                case DeviceTransfer.Constants.databaseWALIdentifier:
-                    return manifest.database?.wal
-                default:
-                    return manifest.files.first(where: { $0.identifier == fileIdentifier })
-                }
-            }()
-        else {
+        guard let file = manifestFileIndex.file(withIdentifier: fileIdentifier) else {
             return owsFailDebug("Received unexpected file on new device: \(fileIdentifier)")
         }
 
@@ -446,7 +424,7 @@ class IncomingDeviceTransferTask {
 
         guard computedHash != DeviceTransfer.Constants.missingFileHash else {
             logger.warn("Received notification of missing file: \(file.identifier), skipping.")
-            skippedFileIds.update { $0.append(file.identifier) }
+            skippedFileIds.insert(file.identifier)
             return
         }
 
@@ -463,12 +441,12 @@ class IncomingDeviceTransferTask {
             return await failTransfer(DeviceTransfer.Error.assertion, "Failed to move file into place \(file.identifier)")
         }
 
-        receivedFileIds.update { $0.append(file.identifier) }
+        receivedFileIds.insert(file.identifier)
     }
 
     private func verifyTransferCompletedSuccessfully(
-        receivedFileIds: AtomicValue<[String]>,
-        skippedFileIds: AtomicValue<[String]>,
+        receivedFileIds: AtomicSet<String>,
+        skippedFileIds: AtomicSet<String>,
     ) -> Bool {
         guard let manifest = DeviceTransfer.Utils.readManifestFromTransferDirectory() else {
             owsFailDebug("Missing manifest file")
@@ -478,9 +456,9 @@ class IncomingDeviceTransferTask {
         // Check that there aren't any files that we were
         // expecting that are missing.
         for file in manifest.files {
-            guard !skippedFileIds.get().contains(file.identifier) else { continue }
+            guard !skippedFileIds.contains(file.identifier) else { continue }
 
-            guard receivedFileIds.get().contains(file.identifier) else {
+            guard receivedFileIds.contains(file.identifier) else {
                 owsFailDebug("did not receive file \(file.identifier)")
                 return false
             }
@@ -508,7 +486,7 @@ class IncomingDeviceTransferTask {
             return false
         }
 
-        guard receivedFileIds.get().contains(DeviceTransfer.Constants.databaseIdentifier) else {
+        guard receivedFileIds.contains(DeviceTransfer.Constants.databaseIdentifier) else {
             owsFailDebug("did not receive database file")
             return false
         }
@@ -525,7 +503,7 @@ class IncomingDeviceTransferTask {
             return false
         }
 
-        guard receivedFileIds.get().contains(DeviceTransfer.Constants.databaseWALIdentifier) else {
+        guard receivedFileIds.contains(DeviceTransfer.Constants.databaseWALIdentifier) else {
             owsFailDebug("did not receive database wal file")
             return false
         }
