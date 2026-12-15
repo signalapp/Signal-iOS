@@ -605,6 +605,9 @@ public enum DatabaseRecovery {
                     if error.isSqliteFullError {
                         break
                     }
+                    guard reopenAfterReadError(databaseStorage: from) else {
+                        break
+                    }
                 }
 
                 guard
@@ -764,6 +767,7 @@ public enum DatabaseRecovery {
                         return .noRowsAtOrAfter
                     }
                 } catch {
+                    _ = reopenAfterReadError(databaseStorage: databaseStorage)
                     return .unreadable
                 }
             }
@@ -803,6 +807,20 @@ public enum DatabaseRecovery {
         }
 
         // MARK: Utilities
+
+        /// Once a page fails to decrypt, SQLCipher fails every later read on that
+        /// connection, so replace the connections after a read error.
+        ///
+        /// - Returns: Whether the database was reopened.
+        private static func reopenAfterReadError(databaseStorage: SDSDatabaseStorage) -> Bool {
+            do {
+                try databaseStorage.reopenGRDBStorage()
+                return true
+            } catch {
+                logger.warn("Couldn't reopen database: \(error.grdbErrorForLogging)")
+                return false
+            }
+        }
 
         /// Determine whether a table name *could* lead to SQL injection.
         ///
