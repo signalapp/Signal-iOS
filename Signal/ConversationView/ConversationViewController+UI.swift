@@ -29,8 +29,6 @@ extension ConversationViewController {
         } else {
             headerView.titleLabel.text = title
         }
-
-        headerView.updateTitleSpinning()
     }
 
     func createHeaderViews() {

@@ -9,7 +9,6 @@ import SignalUI
 
 public enum InMemorySettings {
     static var spinningCheckmarks = false
-    static var spinningConversationTitle = false
     static var forceCallQualitySurvey = false
 }
 
@@ -244,13 +243,6 @@ class InternalSettingsViewController: OWSTableViewController2 {
             isOn: { InMemorySettings.spinningCheckmarks },
             actionBlock: { [weak self] uiSwitch in
                 self?.spinCheckmarks(uiSwitch)
-            },
-        ))
-        otherSection.add(.switch(
-            withText: "Spinning conversation title",
-            isOn: { InMemorySettings.spinningConversationTitle },
-            actionBlock: { _ in
-                InMemorySettings.spinningConversationTitle.toggle()
             },
         ))
         otherSection.add(.switch(
