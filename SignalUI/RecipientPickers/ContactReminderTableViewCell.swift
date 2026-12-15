@@ -37,22 +37,15 @@ class ContactReminderTableViewCell: UITableViewCell, CustomBackgroundColorCell {
     }()
 
     private lazy var learnMoreButton: UIButton = {
-        let button = UIButton(type: .system)
-        button.setTitle(
-            OWSLocalizedString(
+        let button = UIButton(
+            configuration: .smallBorderless(title: OWSLocalizedString(
                 "LINKED_DEVICE_MANAGE_CONTACTS_LEARN_MORE",
                 comment: "A button shown in a banner when you tap the 'New Chat' icon at the top of the list of chats. Tapping it opens a website with more details.",
-            ),
-            for: .normal,
+            )),
+            primaryAction: UIAction { [weak self] _ in self?.didTapLearnMore() },
         )
-        button.setTitleColor(.Signal.label, for: .normal)
-        button.titleLabel!.font = .dynamicTypeSubheadline.semibold()
-        button.addAction(
-            UIAction { [weak self] _ in self?.didTapLearnMore() },
-            for: .primaryActionTriggered,
-        )
-        button.ows_contentEdgeInsets = UIEdgeInsets(top: 6, left: 0, bottom: 3, right: 0)
-        button.setCompressionResistanceHigh()
+        button.configuration?.baseForegroundColor = .Signal.label
+        button.configuration?.contentInsets.leading = 0 // align with text above
         return button
     }()
 
@@ -64,14 +57,14 @@ class ContactReminderTableViewCell: UITableViewCell, CustomBackgroundColorCell {
     }()
 
     private lazy var closeButton: UIButton = {
-        let button = UIButton(type: .system)
-        button.setTemplateImageName("x-20", tintColor: .Signal.label)
-        button.addAction(
-            UIAction { [weak self] _ in self?.didTapDismiss() },
-            for: .primaryActionTriggered,
+        var buttonConfig = UIButton.Configuration.plain()
+        buttonConfig.image = UIImage(imageLiteralResourceName: "x-20")
+        buttonConfig.contentInsets.trailing = 0 // otherwise too much space between X and cell's trailing edge
+        buttonConfig.baseForegroundColor = .Signal.label
+        return UIButton(
+            configuration: buttonConfig,
+            primaryAction: UIAction { [weak self] _ in self?.didTapDismiss() },
         )
-        button.setCompressionResistanceHigh()
-        return button
     }()
 
     private lazy var labelContainer: UIView = {
@@ -87,6 +80,7 @@ class ContactReminderTableViewCell: UITableViewCell, CustomBackgroundColorCell {
         stackView.axis = .horizontal
         stackView.alignment = .top
         stackView.spacing = 12
+        stackView.setCustomSpacing(0, after: labelContainer)
         return stackView
     }()
 
