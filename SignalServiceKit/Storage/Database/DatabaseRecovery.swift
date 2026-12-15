@@ -558,6 +558,7 @@ public enum DatabaseRecovery {
             CombinedGroupSendEndorsementRecord.databaseTableName,
             IndividualGroupSendEndorsementRecord.databaseTableName,
             SenderKeySentToDeviceRecord.databaseTableName,
+            ProfileEtagRecord.databaseTableName,
         ]
 
         /// Log the tables we're explicitly skipping.

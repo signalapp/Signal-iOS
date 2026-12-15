@@ -321,7 +321,13 @@ public extension PaymentsImpl {
 
     private func fetchPublicAddress(for recipientAci: Aci) async throws -> MobileCoin.PublicAddress {
         let profileFetcher = SSKEnvironment.shared.profileFetcherRef
-        let fetchedProfile = try await profileFetcher.fetchProfile(for: recipientAci)
+
+        // The payment address isn't stored locally, so we need the full profile
+        // even if it hasn't changed since the last fetch.
+        let fetchedProfile = try await profileFetcher.fetchProfile(
+            for: recipientAci,
+            context: ProfileFetchContext(skipEtag: true),
+        )
 
         guard let decryptedProfile = fetchedProfile.decryptedProfile else {
             throw PaymentsError.userHasNoPublicAddress

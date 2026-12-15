@@ -1224,6 +1224,12 @@ extension OWSUserProfile {
             tx: tx,
         )
 
+        deleteProfileEtagIfNeeded(
+            changeResult: changeResult,
+            userProfileWriter: userProfileWriter,
+            tx: tx,
+        )
+
         if changeResult == .nothing {
             return
         }
@@ -1348,6 +1354,25 @@ extension OWSUserProfile {
         }
 
         return nil
+    }
+
+    /// If something other than a profile fetch changes another user's
+    /// profile, our copy may no longer match the server's. Delete the etag so
+    /// the next fetch gets a full response.
+    private func deleteProfileEtagIfNeeded(
+        changeResult: UserVisibleChange,
+        userProfileWriter: UserProfileWriter,
+        tx: DBWriteTransaction,
+    ) {
+        guard
+            userProfileWriter != .profileFetch,
+            changeResult != .nothing,
+            case .otherUser(let address) = internalAddress,
+            let recipient = RecipientStore().fetchRecipient(address: address, tx: tx)
+        else {
+            return
+        }
+        ProfileEtagStore().deleteEtag(recipientId: recipient.id, tx: tx)
     }
 
     /// Deletes any name a third party shared for this account once we know a

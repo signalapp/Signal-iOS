@@ -1519,6 +1519,7 @@ extension AppSetup.GlobalsContinuation {
             identityManager: identityManager,
             localProfileChecker: localProfileChecker,
             paymentsHelper: paymentsHelper,
+            profileEtagStore: ProfileEtagStore(),
             profileManager: profileManager,
             profileV2Fetcher: ProfileV2Fetcher(
                 serviceProvider: chatConnectionManager,

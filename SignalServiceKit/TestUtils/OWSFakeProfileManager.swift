@@ -88,7 +88,7 @@ extension OWSFakeProfileManager: ProfileManager {
         decryptedProfile: DecryptedProfile?,
         avatarUrl: OptionalChange<String?>,
         avatarFileName: OptionalChange<String?>,
-        profileBadgeUserInfos: [OWSUserProfileBadgeInfo],
+        profileBadgeUserInfos: OptionalChange<[OWSUserProfileBadgeInfo]>,
         lastFetchDate: Date,
         userProfileWriter: UserProfileWriter,
         tx: DBWriteTransaction,

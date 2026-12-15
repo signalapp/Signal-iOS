@@ -85,9 +85,28 @@ struct ProfileV2FetcherTests {
             return [.replyPrivately]
         }) }
 
-        let otherProfile = try await makeFetcher().fetchProfile(aci: aci, profileKey: profileKey, accessKey: accessKey)
+        let otherProfile = try await makeFetcher().fetchProfile(aci: aci, profileKey: profileKey, accessKey: accessKey, etag: nil)
 
-        #expect(otherProfile.fetchedProfile == fetchedProfile)
+        #expect(otherProfile.profile == .fetched(fetchedProfile))
+        #expect(otherProfile.capabilities == ProfileV2Fetcher.recipientCapabilities([.replyPrivately]))
+    }
+
+    @Test
+    func unchangedProfileStillFetchesCapabilities() async throws {
+        unauthProfilesService.getProfileMocks.update { $0.append({ _, _, etag in
+            #expect(etag == Data([1]))
+            return nil
+        }) }
+        unauthProfilesService.getCapabilitiesMocks.update { $0.append({ _, _ in [.replyPrivately] }) }
+
+        let otherProfile = try await makeFetcher().fetchProfile(
+            aci: aci,
+            profileKey: profileKey,
+            accessKey: Data(repeating: 7, count: 16),
+            etag: Data([1]),
+        )
+
+        #expect(otherProfile.profile == .unchanged)
         #expect(otherProfile.capabilities == ProfileV2Fetcher.recipientCapabilities([.replyPrivately]))
     }
 }

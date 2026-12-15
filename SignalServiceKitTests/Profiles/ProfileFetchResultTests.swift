@@ -20,6 +20,8 @@ struct ProfileFetchResultTests {
             profileKey: profileKey,
             fetchedProfile: FetchedProfile(
                 profile: profile,
+                etag: Data([9]),
+                v2DataHash: Data([7]),
                 identityKey: identityKey,
                 unidentifiedAccessKeyFingerprint: Data([8]),
                 unrestrictedUnidentifiedAccess: true,
@@ -46,7 +48,7 @@ struct ProfileFetchResultTests {
         #expect(try decryptedProfile.bioEmoji.get() == nil)
         #expect(try decryptedProfile.phoneNumberSharing.get() == nil)
         #expect(try decryptedProfile.paymentAddressProto.get() == nil)
-        #expect(result.contents.avatarUrl == nil)
+        #expect(try #require(result.contents).avatarUrl == nil)
     }
 
     @Test
@@ -65,7 +67,7 @@ struct ProfileFetchResultTests {
             badgeIds: ["badge"],
         ))
 
-        let contents = result.contents
+        let contents = try #require(result.contents)
         let decryptedProfile = try #require(contents.decryptedProfile)
         let nameComponents = try #require(try decryptedProfile.nameComponents.get())
         #expect(nameComponents.givenName == "Ada")
@@ -80,6 +82,8 @@ struct ProfileFetchResultTests {
         #expect(contents.badges.map(\.badgeId) == ["badge"])
         #expect(contents.unidentifiedAccessVerifier == Data([8]))
         #expect(contents.hasUnrestrictedUnidentifiedAccess)
+        #expect(contents.etag == Data([9]))
+        #expect(contents.v2DataHash == Data([7]))
         #expect(result.capabilities == [.replyPrivately: true])
     }
 

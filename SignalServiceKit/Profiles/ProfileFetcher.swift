@@ -16,6 +16,10 @@ public struct ProfileFetchContext {
     /// If true, the fetch must try to fetch a new credential.
     public var mustFetchNewCredential: Bool
 
+    /// If true, the fetch doesn't send a stored etag, so the server returns the
+    /// profile even if it hasn't changed since it was last fetched.
+    public var skipEtag: Bool
+
     /// The nature of the user profile fetch.  This determines side-effect behavior
     /// such as if storage service is updated after the write.
     public var userProfileWriter: UserProfileWriter
@@ -24,11 +28,13 @@ public struct ProfileFetchContext {
         groupId: GroupIdentifier? = nil,
         isOpportunistic: Bool = false,
         mustFetchNewCredential: Bool = false,
+        skipEtag: Bool = false,
         userProfileWriter: UserProfileWriter = .profileFetch,
     ) {
         self.groupId = groupId
         self.isOpportunistic = isOpportunistic
         self.mustFetchNewCredential = mustFetchNewCredential
+        self.skipEtag = skipEtag
         self.userProfileWriter = userProfileWriter
     }
 }
@@ -67,6 +73,7 @@ public actor ProfileFetcherImpl: ProfileFetcher {
         ServiceId,
         GroupIdentifier?,
         _ mustFetchNewCredential: Bool,
+        _ skipEtag: Bool,
         AuthedAccount,
         UserProfileWriter,
     ) -> ProfileFetcherJob
@@ -109,6 +116,7 @@ public actor ProfileFetcherImpl: ProfileFetcher {
         identityManager: any OWSIdentityManager,
         localProfileChecker: LocalProfileChecker,
         paymentsHelper: any PaymentsHelper,
+        profileEtagStore: ProfileEtagStore,
         profileManager: any ProfileManager,
         profileV2Fetcher: ProfileV2Fetcher,
         reachabilityManager: any SSKReachabilityManager,
@@ -123,11 +131,12 @@ public actor ProfileFetcherImpl: ProfileFetcher {
     ) {
         self.reachabilityManager = reachabilityManager
         self.tsAccountManager = tsAccountManager
-        self.jobCreator = { serviceId, groupIdContext, mustFetchNewCredential, authedAccount, userProfileWriter in
+        self.jobCreator = { serviceId, groupIdContext, mustFetchNewCredential, skipEtag, authedAccount, userProfileWriter in
             return ProfileFetcherJob(
                 serviceId: serviceId,
                 groupIdContext: groupIdContext,
                 mustFetchNewCredential: mustFetchNewCredential,
+                skipEtag: skipEtag,
                 authedAccount: authedAccount,
                 accountChecker: accountChecker,
                 db: db,
@@ -136,6 +145,7 @@ public actor ProfileFetcherImpl: ProfileFetcher {
                 identityManager: identityManager,
                 localProfileChecker: localProfileChecker,
                 paymentsHelper: paymentsHelper,
+                profileEtagStore: profileEtagStore,
                 profileManager: profileManager,
                 profileV2Fetcher: profileV2Fetcher,
                 recipientCapabilityStore: recipientCapabilityStore,
@@ -268,6 +278,7 @@ public actor ProfileFetcherImpl: ProfileFetcher {
             serviceId,
             context.groupId,
             context.mustFetchNewCredential,
+            context.skipEtag,
             authedAccount,
             context.userProfileWriter,
         ).run() }

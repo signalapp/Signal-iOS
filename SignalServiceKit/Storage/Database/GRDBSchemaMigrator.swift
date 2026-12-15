@@ -390,6 +390,7 @@ public class GRDBSchemaMigrator {
         case removeSubscriptionConfigResponseBody
         case migrateSomeKeyValueStores5
         case migrateUserProfileAvatarUrlPathToAvatarUrl
+        case addProfileEtag
 
         // NOTE: Every time we add a migration id, consider
         // incrementing grdbSchemaVersionLatest.
@@ -6415,6 +6416,16 @@ public class GRDBSchemaMigrator {
         migrator.registerMigration(.migrateUserProfileAvatarUrlPathToAvatarUrl) { tx in
             let avatarCdnUrlPrefix = TSConstants.isUsingProductionService ? "https://cdn.signal.org/" : "https://cdn-staging.signal.org/"
             try migrateUserProfileAvatarUrlPathToAvatarUrl(avatarCdnUrlPrefix: avatarCdnUrlPrefix, tx: tx)
+            return .success(())
+        }
+
+        migrator.registerMigration(.addProfileEtag) { tx in
+            try tx.database.create(table: "ProfileEtag") {
+                $0.column("recipientId", .integer).notNull().primaryKey()
+                    .references("model_SignalRecipient", column: "id", onDelete: .cascade, onUpdate: .cascade)
+                $0.column("etag", .blob).notNull()
+                $0.column("profileKey", .blob).notNull()
+            }
             return .success(())
         }
 

@@ -15,7 +15,12 @@ struct ProfileV2Fetcher {
     }
 
     struct OtherProfile {
-        let fetchedProfile: FetchedProfile
+        enum Profile: Equatable {
+            case unchanged
+            case fetched(FetchedProfile)
+        }
+
+        let profile: Profile
         let capabilities: [RecipientCapability: Bool]
     }
 
@@ -63,24 +68,30 @@ struct ProfileV2Fetcher {
         aci: Aci,
         profileKey: ProfileKey,
         accessKey: Data,
+        etag: ProfileEtag?,
     ) async throws -> OtherProfile {
         async let fetchedProfile = serviceProvider.withUnauthService(.profiles) {
             try await $0.getProfile(
                 aci: aci,
                 profileKey: profileKey,
                 auth: .accessKey(accessKey),
-                etag: nil,
+                etag: etag,
                 avatarCdnUrlValidationConfig: avatarCdn.makeValidationConfig(),
             )
         }
         async let capabilities = serviceProvider.withUnauthService(.profiles) {
             try await $0.getCapabilities(aci: aci, auth: .accessKey(accessKey))
         }
-        guard let fetchedProfile = try await fetchedProfile else {
+        let profile: OtherProfile.Profile
+        if let fetchedProfile = try await fetchedProfile {
+            profile = .fetched(fetchedProfile)
+        } else if etag != nil {
+            profile = .unchanged
+        } else {
             throw OWSAssertionError("Missing profile for a fetch without an etag.")
         }
         return OtherProfile(
-            fetchedProfile: fetchedProfile,
+            profile: profile,
             capabilities: Self.recipientCapabilities(try await capabilities),
         )
     }

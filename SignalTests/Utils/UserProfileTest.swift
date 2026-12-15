@@ -211,6 +211,63 @@ class UserProfileTest: SignalBaseTest {
             XCTAssertNil(userProfiles[3])
         }
     }
+
+    private func profileEtagAfterUpdate(_ update: (OWSUserProfile, DBWriteTransaction) -> Void) throws -> ProfileEtag? {
+        let aci = Aci.randomForTesting()
+        let address = SignalServiceAddress(aci)
+        let profileKey = try ProfileKey(contents: Data(repeating: 1, count: 32))
+        let profileEtagStore = ProfileEtagStore()
+
+        let recipient = write { tx in
+            DependenciesBridge.shared.recipientFetcher.fetchOrCreate(serviceId: aci, tx: tx)
+        }
+
+        write { tx in
+            OWSUserProfile(address: .otherUser(address), givenName: "Alice").anyInsert(transaction: tx)
+            profileEtagStore.setEtag(Data([1]), recipientId: recipient.id, profileKey: profileKey, tx: tx)
+        }
+
+        write { tx in
+            update(OWSUserProfile.getUserProfile(for: .otherUser(address), tx: tx)!, tx)
+        }
+
+        return read { tx in profileEtagStore.etag(recipientId: recipient.id, profileKey: profileKey, tx: tx) }
+    }
+
+    private func profileEtagAfterNameChange(userProfileWriter: UserProfileWriter) throws -> ProfileEtag? {
+        try profileEtagAfterUpdate { profile, tx in
+            profile.update(givenName: .setTo("Bob"), userProfileWriter: userProfileWriter, transaction: tx)
+        }
+    }
+
+    func testStorageServiceNameChangeDeletesProfileEtag() throws {
+        XCTAssertNil(try profileEtagAfterNameChange(userProfileWriter: .storageService))
+    }
+
+    func testProfileFetchNameChangeKeepsProfileEtag() throws {
+        XCTAssertEqual(try profileEtagAfterNameChange(userProfileWriter: .profileFetch), Data([1]))
+    }
+
+    func testStorageServiceUnchangedNameKeepsProfileEtag() throws {
+        let etag = try profileEtagAfterUpdate { profile, tx in
+            profile.update(givenName: .setTo("Alice"), userProfileWriter: .storageService, transaction: tx)
+        }
+        XCTAssertEqual(etag, Data([1]))
+    }
+
+    func testLastMessagingDateChangeKeepsProfileEtag() throws {
+        let etag = try profileEtagAfterUpdate { profile, tx in
+            profile.update(lastMessagingDate: .setTo(Date()), userProfileWriter: .metadataUpdate, transaction: tx)
+        }
+        XCTAssertEqual(etag, Data([1]))
+    }
+
+    func testPaymentActivationDeletesProfileEtag() throws {
+        let etag = try profileEtagAfterUpdate { profile, tx in
+            profile.update(hasPaymentAddress: .setTo(true), userProfileWriter: .paymentActivation, transaction: tx)
+        }
+        XCTAssertNil(etag)
+    }
 }
 
 final class UserProfile2Test: XCTestCase {
