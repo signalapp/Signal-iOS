@@ -432,7 +432,7 @@ public class RemoteConfig {
     // MARK: -
 
     public var accountIdentifierSharingSend: Bool {
-        return BuildFlags.accountIdentifierSharingSend || isEnabled(.contactSharingV2)
+        return isEnabled(.contactSharingV2)
     }
 
     // MARK: -

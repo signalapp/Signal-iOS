@@ -73,11 +73,6 @@ public enum BuildFlags {
         public static let ignoreFetchDelay = build <= .internal
     }
 
-    /// The new contact sharing picker, which can share signal contacts by ACI. We plan to turn this
-    /// on after receive support has baked in prod for a bit so that more devices can handle the
-    /// ACI share.
-    public static let accountIdentifierSharingSend = build <= .internal
-
     public static let phoneNumberlessCanLinkNewDevices = true
     public static let phoneNumberlessCanBeLinkedDevice = true
     public static let phoneNumberlessCanSendQuickRestoreMessage = true
