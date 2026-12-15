@@ -48,29 +48,13 @@ class GroupCallErrorView: UIView {
         return label
     }()
 
-    private(set) lazy var button: UIButton = {
-        let buttonLabel = OWSLocalizedString(
+    private(set) lazy var button = UIButton(
+        configuration: .smallSecondary(title: OWSLocalizedString(
             "GROUP_CALL_ERROR_DETAILS",
             comment: "A button to receive more info about not seeing a participant in group call grid",
-        )
-
-        let button = UIButton()
-        button.backgroundColor = .ows_gray75
-
-        button.ows_contentEdgeInsets = UIEdgeInsets(top: 3, leading: 12, bottom: 3, trailing: 12)
-        button.layer.cornerRadius = 12
-        button.clipsToBounds = true
-
-        button.titleLabel?.textAlignment = .center
-        button.titleLabel?.font = UIFont.dynamicTypeSubheadline.semibold()
-        button.setTitle(buttonLabel, for: .normal)
-
-        button.addAction(
-            UIAction { [weak self] _ in self?.didTapButton() },
-            for: .primaryActionTriggered,
-        )
-        return button
-    }()
+        )),
+        primaryAction: UIAction { [weak self] _ in self?.didTapButton() },
+    )
 
     private lazy var miniBlockIndicator = UIImageView()
 
