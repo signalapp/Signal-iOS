@@ -797,6 +797,7 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
         // Only use those when using standard horizontal margins for header text (iOS 26+)
         // because custom margins are negative and are not supported by UIListContentConfiguration.
         if
+            !section.addBetaLabel,
             Self.useNativeSectionTitleAppearance,
             let contentConfiguration = headerContentConfiguration(for: section),
             let headerFooterView = tableView.dequeueReusableHeaderFooterView(withIdentifier: Self.sectionHeaderReuseIdentifier)
@@ -811,7 +812,11 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
             hostedView = customHeaderView
             insets = .zero
         } else if let textView = buildHeaderTextView(forSection: section) {
-            hostedView = textView
+            if section.addBetaLabel {
+                hostedView = BetaLabel.append(after: textView).wrappedInContainerView(alignment: .leading)
+            } else {
+                hostedView = textView
+            }
             insets = Self.headerTextInsets
         } else {
             // `section.hasHeader` check above should make this branch unreachable.

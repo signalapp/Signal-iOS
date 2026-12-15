@@ -47,6 +47,7 @@ final class RegistrationSignalLoginSplashViewController: OWSViewController {
         static let buttonHorizontalMargin: CGFloat = 40
         static let buttonBottomMargin: CGFloat = 16
         static let contentToButtonSpacing: CGFloat = 16
+        static let betaNoticeToButtonSpacing: CGFloat = 16
         static let stackViewHorizontalMargin: CGFloat = 20
 
         // TODO[#less]: Point this at the Signal Login support article once it exists.
@@ -237,12 +238,19 @@ final class RegistrationSignalLoginSplashViewController: OWSViewController {
             trailing: Constants.buttonHorizontalMargin,
         )
         container.insetsLayoutMarginsFromSafeArea = false
-        container.addSubview(continueButton)
+        let stackView = UIStackView(arrangedSubviews: [
+            UILabel.signalLoginBetaNotice(),
+            continueButton,
+        ])
+        stackView.axis = .vertical
+        stackView.spacing = Constants.betaNoticeToButtonSpacing
+        stackView.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(stackView)
         NSLayoutConstraint.activate([
-            continueButton.topAnchor.constraint(equalTo: container.layoutMarginsGuide.topAnchor),
-            continueButton.bottomAnchor.constraint(equalTo: container.layoutMarginsGuide.bottomAnchor),
-            continueButton.leadingAnchor.constraint(equalTo: container.layoutMarginsGuide.leadingAnchor),
-            continueButton.trailingAnchor.constraint(equalTo: container.layoutMarginsGuide.trailingAnchor),
+            stackView.topAnchor.constraint(equalTo: container.layoutMarginsGuide.topAnchor),
+            stackView.bottomAnchor.constraint(equalTo: container.layoutMarginsGuide.bottomAnchor),
+            stackView.leadingAnchor.constraint(equalTo: container.layoutMarginsGuide.leadingAnchor),
+            stackView.trailingAnchor.constraint(equalTo: container.layoutMarginsGuide.trailingAnchor),
         ])
         return container
     }()
@@ -262,7 +270,7 @@ final class RegistrationSignalLoginSplashViewController: OWSViewController {
 
         let stackView = UIStackView(arrangedSubviews: [
             titleImageView,
-            titleLabel,
+            BetaLabel.append(after: titleLabel).wrappedInContainerView(alignment: .center),
             bodyTextView,
             purchaseOptionView,
             existingLoginOptionView,
@@ -273,6 +281,12 @@ final class RegistrationSignalLoginSplashViewController: OWSViewController {
 
         scrollView.addSubview(stackView)
         view.addSubview(scrollView)
+        // For the beta notice extend the button backdrop to hide content
+        // that scrolls beneath it.
+        let buttonBackdrop = UIView()
+        buttonBackdrop.backgroundColor = view.backgroundColor
+        buttonBackdrop.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(buttonBackdrop)
         view.addSubview(buttonContainer)
 
         NSLayoutConstraint.activate([
@@ -299,6 +313,11 @@ final class RegistrationSignalLoginSplashViewController: OWSViewController {
             buttonContainer.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
             buttonContainer.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             buttonContainer.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+
+            buttonBackdrop.topAnchor.constraint(equalTo: buttonContainer.topAnchor),
+            buttonBackdrop.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            buttonBackdrop.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            buttonBackdrop.trailingAnchor.constraint(equalTo: view.trailingAnchor),
         ])
 
         navigationItem.hidesBackButton = true

@@ -58,6 +58,30 @@ extension UILabel {
         result.lineBreakMode = .byWordWrapping
         return result
     }
+
+    static func signalLoginBetaNotice() -> UILabel {
+        let label = UILabel()
+        label.numberOfLines = 0
+        label.textAlignment = .center
+
+        let text = NSMutableAttributedString(
+            attributedString: SignalSymbol.infoCircle.attributedString(for: .footnote, clamped: true),
+        )
+        text.append(NSAttributedString(
+            string: " " + OWSLocalizedString(
+                "SIGNAL_LOGIN_BETA_NOTICE",
+                comment: "Notice on Signal Login screens explaining that Signal Login is a beta feature.",
+            ),
+            attributes: [.font: UIFont.dynamicTypeFootnoteClamped],
+        ))
+        text.addAttribute(
+            .foregroundColor,
+            value: UIColor.Signal.secondaryLabel,
+            range: NSRange(location: 0, length: text.length),
+        )
+        label.attributedText = text
+        return label
+    }
 }
 
 // MARK: - Buttons

@@ -296,6 +296,7 @@ class AccountSettingsViewController: OWSTableViewController2 {
 
     private func signalLoginSection(registeredState: RegisteredState) -> OWSTableSection {
         let section = OWSTableSection()
+        section.addBetaLabel = true
         section.headerTitle = OWSLocalizedString(
             "SETTINGS_SIGNAL_LOGIN_TITLE",
             comment: "Title for the 'Signal Login' section of the account settings.",

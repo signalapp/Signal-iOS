@@ -49,6 +49,8 @@ public class OWSTableSection {
     public var hasBackground = true
     public var hasSeparators = true
 
+    public var addBetaLabel = false
+
     public var separatorInsetLeading: CGFloat?
     public var separatorInsetTrailing: CGFloat?
 

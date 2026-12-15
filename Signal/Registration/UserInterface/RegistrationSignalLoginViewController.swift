@@ -133,11 +133,11 @@ class RegistrationSignalLoginViewController: OWSViewController {
 
         titleLabel = UILabel()
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        stackView.addArrangedSubview(titleLabel)
+        stackView.addArrangedSubview(BetaLabel.append(after: titleLabel).wrappedInContainerView(alignment: .center))
         titleLabel.font = UIFont.dynamicTypeTitle2.semibold()
         titleLabel.textColor = .Signal.label
         titleLabel.textAlignment = .center
-        titleLabel.numberOfLines = 1
+        titleLabel.numberOfLines = 0
         titleLabel.text = OWSLocalizedString(
             "REGISTRATION_SIGNAL_LOGIN_TITLE",
             comment: "Title text for the 'Signal Login' screen.",

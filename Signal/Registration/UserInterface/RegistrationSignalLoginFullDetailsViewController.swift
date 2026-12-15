@@ -173,16 +173,18 @@ class RegistrationSignalLoginFullDetailsViewController: OWSViewController {
             },
         )
 
-        let topView = switch state.detailsDisplayType {
+        let topViews: [UIView] = switch state.detailsDisplayType {
         case .basicDetails, .saveToPasswordManager:
-            buildCardView()
+            [
+                UILabel.signalLoginBetaNotice(),
+                buildCardView(),
+            ]
         case .confirmManualEntry:
-            buildSaveLoginView()
+            [buildSaveLoginView()]
         }
 
         let stackView = addStaticContentStackView(
-            arrangedSubviews: [
-                topView,
+            arrangedSubviews: topViews + [
                 buildSectionHeader(text: OWSLocalizedString(
                     "REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_ACCOUNT_ID_HEADER",
                     comment: "Header above the account ID on the 'Signal Login' details sheet.",
@@ -457,11 +459,43 @@ class RegistrationSignalLoginFullDetailsViewController: OWSViewController {
 #if DEBUG
 
 @available(iOS 17, *)
-#Preview {
+#Preview("Manual") {
     let state = RegistrationSignalLoginFullDetailsState(
         aci: Aci.randomForTesting(),
         aep: AccountEntropyPool(),
         detailsDisplayType: .confirmManualEntry,
+        passwordManager: { fatalError("not implemented") },
+    )
+    return UINavigationController(
+        rootViewController: RegistrationSignalLoginFullDetailsViewController(
+            state: state,
+            goToNextStep: {},
+        ),
+    )
+}
+
+@available(iOS 17, *)
+#Preview("Basic") {
+    let state = RegistrationSignalLoginFullDetailsState(
+        aci: Aci.randomForTesting(),
+        aep: AccountEntropyPool(),
+        detailsDisplayType: .basicDetails,
+        passwordManager: { fatalError("not implemented") },
+    )
+    return UINavigationController(
+        rootViewController: RegistrationSignalLoginFullDetailsViewController(
+            state: state,
+            goToNextStep: {},
+        ),
+    )
+}
+
+@available(iOS 17, *)
+#Preview("Save Password") {
+    let state = RegistrationSignalLoginFullDetailsState(
+        aci: Aci.randomForTesting(),
+        aep: AccountEntropyPool(),
+        detailsDisplayType: .saveToPasswordManager,
         passwordManager: { fatalError("not implemented") },
     )
     return UINavigationController(

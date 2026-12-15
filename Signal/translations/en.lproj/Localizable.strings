@@ -10801,6 +10801,9 @@
 /* Placeholder of the 'Account ID' username field. */
 "SIGNAL_LOGIN_ACCOUNT_ID_PLACEHOLDER_TITLE" = "Account ID";
 
+/* Notice on Signal Login screens explaining that Signal Login is a beta feature. */
+"SIGNAL_LOGIN_BETA_NOTICE" = "This is a Beta feature that will be updated on an ongoing basis.";
+
 /* Placeholder of the 'Recovery Key' password field. */
 "SIGNAL_LOGIN_RECOVERY_KEY_PLACEHOLDER_TITLE" = "Recovery Key";
 
