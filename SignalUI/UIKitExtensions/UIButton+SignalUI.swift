@@ -202,7 +202,7 @@ public extension UIButton.Configuration {
         configuration.titleTextAttributesTransformer = .defaultFont(.dynamicTypeSubheadlineClamped.medium())
         configuration.contentInsets = .smallButtonContentInsets
         configuration.baseForegroundColor = .Signal.label
-        configuration.background.backgroundColor = .Signal.secondaryFill
+        configuration.baseBackgroundColor = .Signal.secondaryFill
         return configuration
     }
 

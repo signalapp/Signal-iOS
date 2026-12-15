@@ -788,25 +788,22 @@ class ProfileSettingsViewController: OWSTableViewController2 {
         let cell = OWSTableItem.newCell()
         cell.selectionStyle = .none
 
-        let changeButton = UIButton(type: .custom)
-
-        changeButton.setTitle(OWSLocalizedString("CHANGE_AVATAR_BUTTON_LABEL", comment: "Button label to allow user to change avatar"), for: .normal)
-        changeButton.titleLabel?.font = .dynamicTypeSubheadline.semibold()
-        changeButton.ows_contentEdgeInsets = UIEdgeInsets(hMargin: 16, vMargin: 6)
-        changeButton.layer.cornerRadius = 16
-
-        changeButton.setTitleColor(Theme.isDarkThemeEnabled ? .ows_gray05 : .ows_gray95, for: .normal)
-        changeButton.backgroundColor = self.cellBackgroundColor
-
+        var buttonConfig = UIButton.Configuration.smallSecondary(title: OWSLocalizedString(
+            "CHANGE_AVATAR_BUTTON_LABEL",
+            comment: "Button label to allow user to change avatar",
+        ))
+        buttonConfig.baseBackgroundColor = OWSTableViewController2.defaultCellBackgroundColor
+        buttonConfig.titleTextAttributesTransformer = .defaultFont(.dynamicTypeSubheadline.semibold())
+        let changeButton = UIButton(
+            configuration: buttonConfig,
+            primaryAction: UIAction { [weak self] _ in
+                self?.presentAvatarSettingsView()
+            },
+        )
         cell.contentView.addSubview(changeButton)
         changeButton.autoPinHeightToSuperviewMargins()
         changeButton.autoPinWidthToSuperviewMargins(relation: .lessThanOrEqual)
-        changeButton.autoCenterInSuperview()
-        changeButton.setContentHuggingHigh()
-        changeButton.addAction(
-            UIAction { [weak self] _ in self?.presentAvatarSettingsView() },
-            for: .primaryActionTriggered,
-        )
+        changeButton.autoCenterInSuperviewMargins()
         return cell
     }
 
