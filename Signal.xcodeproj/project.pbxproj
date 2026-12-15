@@ -3537,7 +3537,7 @@
 			repositoryURL = "https://github.com/signalapp/GRDB.swift";
 			requirement = {
 				kind = exactVersion;
-				version = "5.26.0-signal.2";
+				version = "5.26.0-signal.3";
 			};
 		};
 		63DAB296308A59A000764C31 /* XCRemoteSwiftPackageReference "sqlcipher" */ = {
@@ -3545,7 +3545,7 @@
 			repositoryURL = "https://github.com/signalapp/sqlcipher";
 			requirement = {
 				kind = exactVersion;
-				version = "4.21.0-signal.1";
+				version = "4.22.0-signal.1";
 			};
 		};
 		63DC452E3079AF9100119464 /* XCRemoteSwiftPackageReference "lottie-ios" */ = {

@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/signalapp/GRDB.swift",
       "state" : {
-        "revision" : "7fb1620fcece12b7e46117c4426c64e4f94cc96a",
-        "version" : "5.26.0-signal.2"
+        "revision" : "ed8ed92e4b73a8287a4545c457fcb668407baf2c",
+        "version" : "5.26.0-signal.3"
       }
     },
     {
@@ -122,8 +122,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/signalapp/sqlcipher",
       "state" : {
-        "revision" : "e16f28143a62f9a682ed39cd12364f88183fa300",
-        "version" : "4.21.0-signal.1"
+        "revision" : "491c446013a277ded38dc456c559c035d862f632",
+        "version" : "4.22.0-signal.1"
       }
     },
     {
