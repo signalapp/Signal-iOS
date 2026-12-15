@@ -296,8 +296,15 @@ class ExperienceUpgradeManager {
             return
         }
 
+        // Some megaphones share an ID but are different Megaphone subclasses
+        // (e.g., Backups upsells), and some are the same subclass with
+        // different IDs (e.g., overlapping remote megaphones).
+        //
+        // If both the ID and subclass match, assume it's the same megaphone and
+        // do nothing.
         if
             let lastPresentedMegaphone,
+            lastPresentedMegaphone.experienceUpgrade.uniqueId == nextMegaphone.experienceUpgrade.uniqueId,
             type(of: lastPresentedMegaphone) == type(of: nextMegaphone)
         {
             return
