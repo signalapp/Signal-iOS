@@ -824,9 +824,6 @@ public class OWSReceiptManager: NSObject {
             {
                 batch.recordCount += 1
 
-                let interaction = InteractionFinder.fetch(rowId: record.messageId, transaction: tx)
-                    .owsFailUnwrap("must exist or this logic will loop infinitely")
-
                 let reactionFinder = ReactionFinder(messageId: record.messageId)
                 let unreadReactions = reactionFinder.fetchUnreadReactions(inThreadId: record.threadId, tx: tx)
                 for var unreadReaction in unreadReactions {
@@ -836,10 +833,17 @@ public class OWSReceiptManager: NSObject {
                 batch.markedCount += 1
 
                 if let localAci {
-                    guard let outgoingMessage = interaction as? TSOutgoingMessage else {
-                        owsFailDebug("can't have reactions on \(type(of: interaction))", logger: logger)
-                        break
+                    guard
+                        let interaction = InteractionFinder.fetch(
+                            rowId: record.messageId,
+                            transaction: tx,
+                        ),
+                        let outgoingMessage = interaction as? TSOutgoingMessage
+                    else {
+                        logger.warn("Missing or non-outgoing message for reaction.")
+                        continue
                     }
+
                     receiptsForMessage.append(LinkedDeviceReadReceipt(
                         senderAci: localAci,
                         messageUniqueId: outgoingMessage.uniqueId,
