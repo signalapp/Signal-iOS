@@ -198,7 +198,8 @@ message AccountData {
   UsernameLink usernameLink = 3;
   string givenName = 4;
   string familyName = 5;
-  string avatarUrlPath = 6;
+  string avatarUrlPath = 6; // Deprecated: will eventually be fully replaced by avatarUrl
+  string avatarUrl = 17;
   SubscriberData donationSubscriberData = 7;
   reserved /*backupsSubscriberData*/ 8; // A deprecated format
   AccountSettings accountSettings = 9;
@@ -209,6 +210,7 @@ message AccountData {
   string bioEmoji = 14;
   reserved /*keyTransparencyData*/ 15;
   IOSSpecificSettings iosSpecificSettings = 16;
+  // NEXT ID: 18
 }
 
 message Recipient {

@@ -346,9 +346,15 @@ public nonisolated struct BackupProto_AccountData: @unchecked Sendable {
     set {_uniqueStorage()._familyName = newValue}
   }
 
+  /// Deprecated: will eventually be fully replaced by avatarUrl
   public var avatarURLPath: String {
     get {_storage._avatarURLPath}
     set {_uniqueStorage()._avatarURLPath = newValue}
+  }
+
+  public var avatarURL: String {
+    get {_storage._avatarURL}
+    set {_uniqueStorage()._avatarURL = newValue}
   }
 
   public var donationSubscriberData: BackupProto_AccountData.SubscriberData {
@@ -402,6 +408,7 @@ public nonisolated struct BackupProto_AccountData: @unchecked Sendable {
     set {_uniqueStorage()._bioEmoji = newValue}
   }
 
+  /// NEXT ID: 18
   public var iosSpecificSettings: BackupProto_AccountData.IOSSpecificSettings {
     get {_storage._iosSpecificSettings ?? BackupProto_AccountData.IOSSpecificSettings()}
     set {_uniqueStorage()._iosSpecificSettings = newValue}
@@ -7161,7 +7168,7 @@ nonisolated extension BackupProto_Frame: SwiftProtobuf.Message, SwiftProtobuf._M
 
 nonisolated extension BackupProto_AccountData: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".AccountData"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}profileKey\0\u{1}username\0\u{1}usernameLink\0\u{1}givenName\0\u{1}familyName\0\u{1}avatarUrlPath\0\u{1}donationSubscriberData\0\u{2}\u{2}accountSettings\0\u{1}backupsSubscriberData\0\u{1}svrPin\0\u{1}androidSpecificSettings\0\u{1}bioText\0\u{1}bioEmoji\0\u{2}\u{2}iosSpecificSettings\0\u{c}\u{8}\u{1}\u{c}\u{f}\u{1}")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}profileKey\0\u{1}username\0\u{1}usernameLink\0\u{1}givenName\0\u{1}familyName\0\u{1}avatarUrlPath\0\u{1}donationSubscriberData\0\u{2}\u{2}accountSettings\0\u{1}backupsSubscriberData\0\u{1}svrPin\0\u{1}androidSpecificSettings\0\u{1}bioText\0\u{1}bioEmoji\0\u{2}\u{2}iosSpecificSettings\0\u{1}avatarUrl\0\u{c}\u{8}\u{1}\u{c}\u{f}\u{1}")
 
   fileprivate class _StorageClass {
     var _profileKey: Data = Data()
@@ -7170,6 +7177,7 @@ nonisolated extension BackupProto_AccountData: SwiftProtobuf.Message, SwiftProto
     var _givenName: String = String()
     var _familyName: String = String()
     var _avatarURLPath: String = String()
+    var _avatarURL: String = String()
     var _donationSubscriberData: BackupProto_AccountData.SubscriberData? = nil
     var _accountSettings: BackupProto_AccountData.AccountSettings? = nil
     var _backupsSubscriberData: BackupProto_AccountData.IAPSubscriberData? = nil
@@ -7194,6 +7202,7 @@ nonisolated extension BackupProto_AccountData: SwiftProtobuf.Message, SwiftProto
       _givenName = source._givenName
       _familyName = source._familyName
       _avatarURLPath = source._avatarURLPath
+      _avatarURL = source._avatarURL
       _donationSubscriberData = source._donationSubscriberData
       _accountSettings = source._accountSettings
       _backupsSubscriberData = source._backupsSubscriberData
@@ -7234,6 +7243,7 @@ nonisolated extension BackupProto_AccountData: SwiftProtobuf.Message, SwiftProto
         case 13: try { try decoder.decodeSingularStringField(value: &_storage._bioText) }()
         case 14: try { try decoder.decodeSingularStringField(value: &_storage._bioEmoji) }()
         case 16: try { try decoder.decodeSingularMessageField(value: &_storage._iosSpecificSettings) }()
+        case 17: try { try decoder.decodeSingularStringField(value: &_storage._avatarURL) }()
         default: break
         }
       }
@@ -7288,6 +7298,9 @@ nonisolated extension BackupProto_AccountData: SwiftProtobuf.Message, SwiftProto
       try { if let v = _storage._iosSpecificSettings {
         try visitor.visitSingularMessageField(value: v, fieldNumber: 16)
       } }()
+      if !_storage._avatarURL.isEmpty {
+        try visitor.visitSingularStringField(value: _storage._avatarURL, fieldNumber: 17)
+      }
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -7303,6 +7316,7 @@ nonisolated extension BackupProto_AccountData: SwiftProtobuf.Message, SwiftProto
         if _storage._givenName != rhs_storage._givenName {return false}
         if _storage._familyName != rhs_storage._familyName {return false}
         if _storage._avatarURLPath != rhs_storage._avatarURLPath {return false}
+        if _storage._avatarURL != rhs_storage._avatarURL {return false}
         if _storage._donationSubscriberData != rhs_storage._donationSubscriberData {return false}
         if _storage._accountSettings != rhs_storage._accountSettings {return false}
         if _storage._backupsSubscriberData != rhs_storage._backupsSubscriberData {return false}
