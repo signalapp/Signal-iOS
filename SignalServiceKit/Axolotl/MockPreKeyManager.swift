@@ -15,14 +15,6 @@ class MockPreKeyManager: PreKeyManager {
     func checkPreKeysIfNecessary() async throws { }
     var attemptedRefreshes: [(OWSIdentity, Bool)] = []
 
-    func createPreKeysForRegistration(signedBy keyPair: IdentityKeyPair) -> RegistrationPreKeyBundle {
-        return RegistrationPreKeyBundle(
-            identityKey: keyPair,
-            signedPreKey: SignedPreKeyStoreImpl.generateSignedPreKey(keyId: PreKeyId.random(), signedBy: keyPair.privateKey),
-            lastResortPreKey: generateLastResortKyberPreKey(signedBy: keyPair.privateKey),
-        )
-    }
-
     var didFinalizeRegistrationPrekeys = false
 
     func finalizePreKeysFromRegistration(

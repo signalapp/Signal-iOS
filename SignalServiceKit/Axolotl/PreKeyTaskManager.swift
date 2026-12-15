@@ -69,23 +69,6 @@ struct PreKeyTaskManager {
 
     // MARK: Registration/Provisioning
 
-    func createForRegistration(signedBy keyPair: IdentityKeyPair) -> RegistrationPreKeyBundle {
-        logger.info("create for registration")
-        let identityKey = keyPair.privateKey
-        return RegistrationPreKeyBundle(
-            identityKey: keyPair,
-            signedPreKey: SignedPreKeyStoreImpl.generateSignedPreKey(
-                keyId: PreKeyId.random(),
-                signedBy: identityKey,
-            ),
-            lastResortPreKey: KyberPreKeyStoreImpl.generatePreKeyRecord(
-                keyId: PreKeyId.random(),
-                now: dateProvider(),
-                signedBy: identityKey,
-            ),
-        )
-    }
-
     func persistFromRegistration(
         forIdentity identity: OWSIdentity,
         ecSignedPreKey: LibSignalClient.SignedPreKeyRecord,

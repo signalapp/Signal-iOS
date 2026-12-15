@@ -4,7 +4,7 @@
 //
 
 import Foundation
-import LibSignalClient
+public import LibSignalClient
 
 private let lastPreKeyRotationDate = "lastKeyRotationDate"
 
@@ -62,7 +62,7 @@ public class SignedPreKeyStoreImpl {
         ).upperBound
     }
 
-    static func generateSignedPreKey(
+    public static func generateSignedPreKey(
         keyId: UInt32,
         signedBy identityKey: PrivateKey,
     ) -> LibSignalClient.SignedPreKeyRecord {

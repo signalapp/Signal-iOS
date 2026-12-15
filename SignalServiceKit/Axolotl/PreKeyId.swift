@@ -5,12 +5,12 @@
 
 import Foundation
 
-enum PreKeyId {
+public enum PreKeyId {
     private enum Constants {
         static let upperBound: UInt32 = 0x1000000
     }
 
-    static func random() -> UInt32 {
+    public static func random() -> UInt32 {
         return UInt32.random(in: 1..<Constants.upperBound)
     }
 

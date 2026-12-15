@@ -4,7 +4,7 @@
 //
 
 import Foundation
-import LibSignalClient
+public import LibSignalClient
 
 public class KyberPreKeyStoreImpl {
 
@@ -38,7 +38,7 @@ public class KyberPreKeyStoreImpl {
         return preKeyStore.allocatePreKeyIds(in: metadataStore, lastPreKeyIdKey: Constants.lastKeyId, count: count, tx: tx)
     }
 
-    static func generatePreKeyRecord(
+    public static func generatePreKeyRecord(
         keyId: UInt32,
         now: Date,
         signedBy identityKey: PrivateKey,

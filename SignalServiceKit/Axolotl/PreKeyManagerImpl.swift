@@ -176,11 +176,6 @@ public class PreKeyManagerImpl: PreKeyManager {
         }
     }
 
-    public func createPreKeysForRegistration(signedBy keyPair: IdentityKeyPair) -> RegistrationPreKeyBundle {
-        logger.info("create pre keys")
-        return taskManager.createForRegistration(signedBy: keyPair)
-    }
-
     public func finalizePreKeysFromRegistration(
         forIdentity identity: OWSIdentity,
         ecSignedPreKey: SignedPreKeyRecord,

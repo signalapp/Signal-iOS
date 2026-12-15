@@ -293,15 +293,20 @@ final class PreKeyTaskTests: XCTestCase {
 
     func testNoRotationImmediatelyAfterRegistration() async throws {
         let identityKey = IdentityKeyPair.generate()
-        mockIdentityManager.identityKeyPairs[.aci] = identityKey
-        let registrationBundle = taskManager.createForRegistration(signedBy: identityKey)
         XCTAssertEqual(aciSignedPreKeyCount(), 0)
         XCTAssertEqual(aciKyberLastResortPreKeyCount(), 0)
         await mockDb.awaitableWrite { tx in
             taskManager.persistFromRegistration(
                 forIdentity: .aci,
-                ecSignedPreKey: registrationBundle.signedPreKey,
-                kemLastResortPreKey: registrationBundle.lastResortPreKey,
+                ecSignedPreKey: SignedPreKeyStoreImpl.generateSignedPreKey(
+                    keyId: PreKeyId.random(),
+                    signedBy: identityKey.privateKey,
+                ),
+                kemLastResortPreKey: KyberPreKeyStoreImpl.generatePreKeyRecord(
+                    keyId: PreKeyId.random(),
+                    now: mockDateProvider.targetDate(),
+                    signedBy: identityKey.privateKey,
+                ),
                 tx: tx,
             )
         }

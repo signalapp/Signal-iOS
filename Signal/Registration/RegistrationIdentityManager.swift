@@ -22,10 +22,22 @@ struct RegistrationIdentityManager {
         self.tsAccountManager = tsAccountManager
     }
 
-    func generateIdentity(signedBy keyPair: IdentityKeyPair) -> RegistrationIdentity {
+    func generateIdentity(signedBy keyPair: IdentityKeyPair, now: Date = Date()) -> RegistrationIdentity {
+        let identityKey = keyPair.privateKey
         return RegistrationIdentity(
             registrationId: RegistrationIdGenerator.generate(),
-            preKeyBundle: preKeyManager.createPreKeysForRegistration(signedBy: keyPair),
+            preKeyBundle: RegistrationPreKeyBundle(
+                identityKey: keyPair,
+                signedPreKey: SignedPreKeyStoreImpl.generateSignedPreKey(
+                    keyId: PreKeyId.random(),
+                    signedBy: identityKey,
+                ),
+                lastResortPreKey: KyberPreKeyStoreImpl.generatePreKeyRecord(
+                    keyId: PreKeyId.random(),
+                    now: now,
+                    signedBy: identityKey,
+                ),
+            ),
         )
     }
 

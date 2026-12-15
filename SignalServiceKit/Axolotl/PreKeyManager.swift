@@ -13,12 +13,6 @@ public protocol PreKeyManager {
 
     func checkPreKeysIfNecessary() async throws
 
-    /// Creates a new set of pre keys for registration. The caller must provide
-    /// the identity key that should be used to sign the pre keys.
-    func createPreKeysForRegistration(
-        signedBy keyPair: IdentityKeyPair,
-    ) -> RegistrationPreKeyBundle
-
     /// Finalizes pre keys from registration. Must be called to save the pre
     /// keys to the database. Shouldn't be called for the `.pni` identity unless
     /// the account has a phone number.

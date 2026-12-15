@@ -175,14 +175,6 @@ public class _RegistrationCoordinator_PreKeyManagerMock: PreKeyManager {
     public func rotateSignedPreKeysIfNeeded() async throws { fatalError() }
     public func refreshOneTimePreKeys(forIdentity identity: OWSIdentity, alsoRefreshSignedPreKey shouldRefreshSignedPreKey: Bool) async throws { fatalError() }
 
-    public typealias CreatePreKeysMock = (_ keyPair: IdentityKeyPair) -> RegistrationPreKeyBundle
-    private var createPreKeysMocks = [CreatePreKeysMock]()
-    public func addCreatePreKeysMock(_ mock: @escaping CreatePreKeysMock) { createPreKeysMocks.append(mock) }
-    public func createPreKeysForRegistration(signedBy keyPair: IdentityKeyPair) -> RegistrationPreKeyBundle {
-        run.addObservedStep(.createPreKeys)
-        return createPreKeysMocks.removeFirst()(keyPair)
-    }
-
     public typealias FinalizePreKeyBundleMock = (OWSIdentity, SignedPreKeyRecord, KyberPreKeyRecord, DBWriteTransaction) -> Void
     private var finalizePreKeyBundleMocks = [FinalizePreKeyBundleMock]()
     public func addFinalizePreKeyBundleMock(_ mock: @escaping FinalizePreKeyBundleMock) { finalizePreKeyBundleMocks.append(mock) }
