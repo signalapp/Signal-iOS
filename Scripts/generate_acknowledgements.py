@@ -30,6 +30,10 @@ SWIFT_PACKAGE_LICENSE_PATHS = {
         "MobileCoin": "LICENSE",
         "LibMobileCoin": "Vendor/libmobilecoin/LICENSE",
     },
+    # Also has an identical LICENSE.txt.
+    "sqlcipher": {
+        "SQLCipher": "LICENSE.md",
+    },
 }
 
 TEST_ONLY_SWIFT_PACKAGES = {

@@ -495,13 +495,15 @@ final class DatabaseRecoveryTest: SSKBaseTest {
         // Rows usually get a page each, but that depends on the database's
         // layout, so check that we corrupted exactly the rows we meant to.
         let corruptedDatabaseStorage = try cloneDatabaseStorage(databaseStorage)
-        let unreadableRows = (0..<rowCount).filter { i in
+        let unreadableRows = try (0..<rowCount).filter { i in
             do {
                 try corruptedDatabaseStorage.readThrows(file: #file, function: #function, line: #line) { tx in
                     _ = try Row.fetchOne(tx.database, sql: "SELECT * FROM \(tableName) WHERE rowid = ?", arguments: [rowIds[i]])
                 }
                 return false
             } catch {
+                // SQLCipher fails every later read on this connection.
+                try corruptedDatabaseStorage.reopenGRDBStorage()
                 return true
             }
         }
