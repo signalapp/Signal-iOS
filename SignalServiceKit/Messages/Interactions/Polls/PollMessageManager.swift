@@ -129,6 +129,7 @@ public class PollMessageManager {
         voteAuthor: Aci,
         pollVoteProto: SSKProtoDataMessagePollVote,
         threadUniqueId: String,
+        localIdentifiers: LocalIdentifiers,
         transaction: DBWriteTransaction,
     ) throws -> (TSMessage, shouldNotifyAuthorOfVote: Bool)? {
         guard Timestamp.isValid(pollVoteProto.targetSentTimestamp) else {
@@ -143,9 +144,7 @@ public class PollMessageManager {
             return nil
         }
 
-        guard let localAci = accountManager.localIdentifiers(tx: transaction)?.aci else {
-            throw OWSAssertionError("User not registered")
-        }
+        let localAci = localIdentifiers.aci
 
         guard
             let targetMessage = try interactionStore.fetchMessage(
@@ -185,15 +184,14 @@ public class PollMessageManager {
         pollTerminateProto: SSKProtoDataMessagePollTerminate,
         terminateAuthor: Aci,
         threadUniqueId: String,
+        localIdentifiers: LocalIdentifiers,
         transaction: DBWriteTransaction,
     ) throws -> TSMessage? {
         guard Timestamp.isValid(pollTerminateProto.targetSentTimestamp) else {
             throw OWSAssertionError("Invalid timestamp.")
         }
 
-        guard let localAci = accountManager.localIdentifiers(tx: transaction)?.aci else {
-            throw OWSAssertionError("User not registered")
-        }
+        let localAci = localIdentifiers.aci
 
         guard
             let targetMessage = try interactionStore.fetchMessage(

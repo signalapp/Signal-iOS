@@ -513,6 +513,7 @@ public class OWSReceiptManager: NSObject {
         _ receiptProtos: [T],
         senderAciBinary: KeyPath<T, Data?>,
         messageTimestamp: KeyPath<T, UInt64>,
+        registeredState: RegisteredState,
         tx: DBWriteTransaction,
         markMessage: (TSMessage) -> Void,
         markStoryMessage: (StoryMessage) -> Void,
@@ -545,7 +546,7 @@ public class OWSReceiptManager: NSObject {
             let messages = interactions.compactMap({ $0 as? TSMessage }).filter {
                 switch $0 {
                 case is TSOutgoingMessage:
-                    return senderAci == DependenciesBridge.shared.tsAccountManager.localIdentifiers(tx: tx)?.aci
+                    return senderAci == registeredState.localIdentifiers.aci
                 case let incomingMessage as TSIncomingMessage:
                     return senderAci == incomingMessage.authorAddress.serviceId
                 default:
@@ -572,12 +573,14 @@ public class OWSReceiptManager: NSObject {
     func processReadReceiptsFromLinkedDevice(
         _ readReceiptProtos: [SSKProtoSyncMessageRead],
         readTimestamp: UInt64,
+        registeredState: RegisteredState,
         tx: DBWriteTransaction,
     ) -> [SSKProtoSyncMessageRead] {
         return processReceiptsFromLinkedDevice(
             readReceiptProtos,
             senderAciBinary: \.senderAciBinary,
             messageTimestamp: \.timestamp,
+            registeredState: registeredState,
             tx: tx,
             markMessage: {
                 markMessageAsReadOnLinkedDevice($0, readTimestamp: readTimestamp, tx: tx)
@@ -591,12 +594,14 @@ public class OWSReceiptManager: NSObject {
     func processViewedReceiptsFromLinkedDevice(
         _ viewedReceiptProtos: [SSKProtoSyncMessageViewed],
         viewedTimestamp: UInt64,
+        registeredState: RegisteredState,
         tx: DBWriteTransaction,
     ) -> [SSKProtoSyncMessageViewed] {
         return processReceiptsFromLinkedDevice(
             viewedReceiptProtos,
             senderAciBinary: \.senderAciBinary,
             messageTimestamp: \.timestamp,
+            registeredState: registeredState,
             tx: tx,
             markMessage: {
                 markMessageAsViewedOnLinkedDevice($0, viewedTimestamp: viewedTimestamp, tx: tx)
@@ -1082,6 +1087,7 @@ public class OWSReceiptManager: NSObject {
         recipientDeviceId: DeviceId,
         sentTimestamps: [UInt64],
         deliveryTimestamp: UInt64,
+        localIdentifiers: LocalIdentifiers,
         context: DeliveryReceiptContext,
         tx: DBWriteTransaction,
     ) -> [UInt64] {
@@ -1092,6 +1098,7 @@ public class OWSReceiptManager: NSObject {
                         withDeliveredRecipient: SignalServiceAddress(recipientServiceId),
                         deviceId: recipientDeviceId,
                         deliveryTimestamp: deliveryTimestamp,
+                        localIdentifiers: localIdentifiers,
                         context: context,
                         tx: tx,
                     )
@@ -1112,6 +1119,7 @@ public class OWSReceiptManager: NSObject {
         recipientDeviceId: DeviceId,
         sentTimestamps: [UInt64],
         readTimestamp: UInt64,
+        localIdentifiers: LocalIdentifiers,
         tx: DBWriteTransaction,
     ) -> [UInt64] {
         guard Self.areReadReceiptsEnabled(transaction: tx) else {
@@ -1126,6 +1134,7 @@ public class OWSReceiptManager: NSObject {
                         withReadRecipient: SignalServiceAddress(recipientAci),
                         deviceId: recipientDeviceId,
                         readTimestamp: readTimestamp,
+                        localIdentifiers: localIdentifiers,
                         tx: tx,
                     )
                 }
@@ -1145,6 +1154,7 @@ public class OWSReceiptManager: NSObject {
         recipientDeviceId: DeviceId,
         sentTimestamps: [UInt64],
         viewedTimestamp: UInt64,
+        localIdentifiers: LocalIdentifiers,
         tx: DBWriteTransaction,
     ) -> [UInt64] {
         return processReceiptsForMessages(sentAt: sentTimestamps, tx: tx) { sentTimestamp, messages in
@@ -1155,6 +1165,7 @@ public class OWSReceiptManager: NSObject {
                             withViewedRecipient: SignalServiceAddress(recipientAci),
                             deviceId: recipientDeviceId,
                             viewedTimestamp: viewedTimestamp,
+                            localIdentifiers: localIdentifiers,
                             tx: tx,
                         )
                     }
@@ -1163,7 +1174,7 @@ public class OWSReceiptManager: NSObject {
                 }
                 return true
             }
-            let localAci = DependenciesBridge.shared.tsAccountManager.localIdentifiers(tx: tx)!.aci
+            let localAci = localIdentifiers.aci
             let storyMessage = StoryFinder.story(timestamp: sentTimestamp, author: localAci, transaction: tx)
             if let storyMessage {
                 if StoryManager.areViewReceiptsEnabled(tx: tx) {

@@ -140,11 +140,12 @@ public class StoryManager {
 
     public class func processStoryMessageTranscript(
         _ proto: SSKProtoSyncMessageSent,
+        localIdentifiers: LocalIdentifiers,
         transaction: DBWriteTransaction,
     ) throws {
         let existingStory = StoryFinder.story(
             timestamp: proto.timestamp,
-            author: DependenciesBridge.shared.tsAccountManager.localIdentifiers(tx: transaction)!.aci,
+            author: localIdentifiers.aci,
             transaction: transaction,
         )
 
@@ -165,7 +166,7 @@ public class StoryManager {
                 owsFailDebug("Missing existing story for recipient update with timestamp \(proto.timestamp)")
             }
         } else if existingStory == nil {
-            let message = try StoryMessage.create(withSentTranscript: proto, transaction: transaction)
+            let message = try StoryMessage.create(withSentTranscript: proto, localIdentifiers: localIdentifiers, transaction: transaction)
 
             DependenciesBridge.shared.attachmentDownloadManager.enqueueDownloadOfAttachmentsForStoryMessage(message, tx: transaction)
 

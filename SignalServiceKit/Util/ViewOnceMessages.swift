@@ -172,6 +172,7 @@ public class ViewOnceMessages: NSObject {
     public class func processIncomingSyncMessage(
         _ message: SSKProtoSyncMessageViewOnceOpen,
         envelope: SSKProtoEnvelope,
+        localIdentifiers: LocalIdentifiers,
         transaction: DBWriteTransaction,
     ) -> ViewOnceSyncMessageProcessingResult {
         guard let messageSender = try? message.senderAciBinary.map({ try Aci.parseFrom(serviceIdBinary: $0) }) else {

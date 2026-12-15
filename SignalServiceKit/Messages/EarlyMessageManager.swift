@@ -231,11 +231,10 @@ public class EarlyMessageManager {
         senderDeviceId: DeviceId,
         timestamp: UInt64,
         associatedMessageTimestamp: UInt64,
+        registeredState: RegisteredState,
         tx: DBWriteTransaction,
     ) {
-        guard let localAci = DependenciesBridge.shared.tsAccountManager.localIdentifiers(tx: tx)?.aci else {
-            return owsFailDebug("missing local address")
-        }
+        let localAci = registeredState.localIdentifiers.aci
 
         let identifier = MessageIdentifier(timestamp: associatedMessageTimestamp, author: localAci)
 
@@ -360,6 +359,7 @@ public class EarlyMessageManager {
                     withReadRecipient: sender,
                     deviceId: deviceId,
                     readTimestamp: timestamp,
+                    localIdentifiers: registeredState.localIdentifiers,
                     tx: transaction,
                 )
             case .outgoingMessageViewed(let sender, let deviceId, let timestamp):
@@ -377,6 +377,7 @@ public class EarlyMessageManager {
                     withViewedRecipient: sender,
                     deviceId: deviceId,
                     viewedTimestamp: timestamp,
+                    localIdentifiers: registeredState.localIdentifiers,
                     tx: transaction,
                 )
             case .outgoingMessageDelivered(let sender, let deviceId, let timestamp):
@@ -394,6 +395,7 @@ public class EarlyMessageManager {
                     withDeliveredRecipient: sender,
                     deviceId: deviceId,
                     deliveryTimestamp: timestamp,
+                    localIdentifiers: registeredState.localIdentifiers,
                     context: PassthroughDeliveryReceiptContext(),
                     tx: transaction,
                 )

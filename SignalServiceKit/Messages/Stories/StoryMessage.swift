@@ -273,6 +273,7 @@ public final class StoryMessage: NSObject, SDSCodableModel, Decodable {
     @discardableResult
     public static func create(
         withSentTranscript proto: SSKProtoSyncMessageSent,
+        localIdentifiers: LocalIdentifiers,
         transaction: DBWriteTransaction,
     ) throws -> StoryMessage {
         Logger.info("Processing StoryMessage from transcript with timestamp \(proto.timestamp)")
@@ -344,7 +345,7 @@ public final class StoryMessage: NSObject, SDSCodableModel, Decodable {
             throw OWSAssertionError("Missing attachment for StoryMessage.")
         }
 
-        let authorAci = DependenciesBridge.shared.tsAccountManager.localIdentifiers(tx: transaction)!.aci
+        let authorAci = localIdentifiers.aci
 
         // Count replies in some recipient replied and sent us the reply
         // before our linked device sent us the transcript.

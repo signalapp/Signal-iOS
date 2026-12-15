@@ -30,6 +30,7 @@ public protocol PaymentsHelper: AnyObject {
     func processIncomingPaymentSyncMessage(
         _ paymentProto: SSKProtoSyncMessageOutgoingPayment,
         messageTimestamp: UInt64,
+        localIdentifiers: LocalIdentifiers,
         transaction: DBWriteTransaction,
     )
 
@@ -243,6 +244,7 @@ extension MockPaymentsHelper: PaymentsHelperSwift, PaymentsHelper {
     public func processIncomingPaymentSyncMessage(
         _ paymentProto: SSKProtoSyncMessageOutgoingPayment,
         messageTimestamp: UInt64,
+        localIdentifiers: LocalIdentifiers,
         transaction: DBWriteTransaction,
     ) {
         owsFail("Not implemented.")

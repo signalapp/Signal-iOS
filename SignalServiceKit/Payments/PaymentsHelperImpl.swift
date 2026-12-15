@@ -369,6 +369,7 @@ public class PaymentsHelperImpl: PaymentsHelperSwift, PaymentsHelper {
     public func processIncomingPaymentSyncMessage(
         _ paymentProto: SSKProtoSyncMessageOutgoingPayment,
         messageTimestamp: UInt64,
+        localIdentifiers: LocalIdentifiers,
         transaction: DBWriteTransaction,
     ) {
         Logger.info("")
@@ -485,7 +486,7 @@ public class PaymentsHelperImpl: PaymentsHelperSwift, PaymentsHelper {
             if
                 paymentType == .outgoingPaymentNotFromLocalDevice,
                 let recipientAci,
-                recipientAci != DependenciesBridge.shared.tsAccountManager.localIdentifiers(tx: transaction)?.aci
+                !localIdentifiers.contains(serviceId: recipientAci)
             {
                 let thread = TSContactThread.getOrCreateThread(
                     withContactAddress: SignalServiceAddress(recipientAci),

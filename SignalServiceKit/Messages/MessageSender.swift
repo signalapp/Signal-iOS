@@ -1200,6 +1200,7 @@ public class MessageSenderImpl: MessageSender, DeviceMessageBuilder {
             await markNoteToSelfMessageAsReadAndViewedIfNecessary(
                 message,
                 sendResult: sendResult,
+                localIdentifiers: localIdentifiers,
                 localDeviceId: localDeviceId,
             )
         }
@@ -1272,6 +1273,7 @@ public class MessageSenderImpl: MessageSender, DeviceMessageBuilder {
     private func markNoteToSelfMessageAsReadAndViewedIfNecessary(
         _ message: any SendableMessage,
         sendResult: SendPreparedMessageResult,
+        localIdentifiers: LocalIdentifiers,
         localDeviceId: DeviceId,
     ) async {
         // Non-TSOutgoingMessage/"normal" messages never have receipts and thus
@@ -1293,6 +1295,7 @@ public class MessageSenderImpl: MessageSender, DeviceMessageBuilder {
                     withReadRecipient: sendingAddress,
                     deviceId: localDeviceId,
                     readTimestamp: message.timestamp,
+                    localIdentifiers: localIdentifiers,
                     tx: tx,
                 )
                 if message.isVoiceMessage || message.isViewOnceMessage {
@@ -1300,6 +1303,7 @@ public class MessageSenderImpl: MessageSender, DeviceMessageBuilder {
                         withViewedRecipient: sendingAddress,
                         deviceId: localDeviceId,
                         viewedTimestamp: message.timestamp,
+                        localIdentifiers: localIdentifiers,
                         tx: tx,
                     )
                 }

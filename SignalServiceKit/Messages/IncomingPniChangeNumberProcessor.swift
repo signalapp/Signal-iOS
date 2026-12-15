@@ -11,6 +11,7 @@ public protocol IncomingPniChangeNumberProcessor {
     func processIncomingPniChangePhoneNumber(
         proto: SSKProtoSyncMessagePniChangeNumber,
         updatedPni: Pni,
+        registeredState: RegisteredState,
         tx: DBWriteTransaction,
     )
 }
@@ -48,12 +49,10 @@ public class IncomingPniChangeNumberProcessorImpl: IncomingPniChangeNumberProces
     public func processIncomingPniChangePhoneNumber(
         proto: SSKProtoSyncMessagePniChangeNumber,
         updatedPni: Pni,
+        registeredState: RegisteredState,
         tx: DBWriteTransaction,
     ) {
-        guard let localAci = tsAccountManager.localIdentifiers(tx: tx)?.aci else {
-            owsFailDebug("Missing ACI while processing incoming PNI change-number sync message!")
-            return
-        }
+        let localAci = registeredState.localIdentifiers.aci
 
         let pniChangeData: PniChangePhoneNumberData
         do {

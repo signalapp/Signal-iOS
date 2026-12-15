@@ -574,6 +574,7 @@ extension TSOutgoingMessage {
     private func maybeClearShouldSharePhoneNumber(
         for recipientAddress: SignalServiceAddress,
         recipientDeviceId deviceId: DeviceId,
+        localIdentifiers: LocalIdentifiers,
         transaction: DBWriteTransaction,
     ) {
         guard let aci = recipientAddress.serviceId as? Aci else {
@@ -623,8 +624,7 @@ extension TSOutgoingMessage {
             return
         }
 
-        let tsAccountManager = DependenciesBridge.shared.tsAccountManager
-        guard let currentPni = tsAccountManager.localIdentifiers(tx: transaction)?.pni else {
+        guard let currentPni = localIdentifiers.pni else {
             owsFailDebug("missing local PNI")
             return
         }
@@ -729,6 +729,7 @@ extension TSOutgoingMessage {
         withDeliveredRecipient recipientAddress: SignalServiceAddress,
         deviceId: DeviceId,
         deliveryTimestamp timestamp: UInt64,
+        localIdentifiers: LocalIdentifiers,
         context: DeliveryReceiptContext,
         tx: DBWriteTransaction,
     ) {
@@ -738,6 +739,7 @@ extension TSOutgoingMessage {
             receiptType: .delivered,
             receiptTimestamp: timestamp,
             tryToClearPhoneNumberSharing: true,
+            localIdentifiers: localIdentifiers,
             context: context,
             tx: tx,
         )
@@ -747,6 +749,7 @@ extension TSOutgoingMessage {
         withReadRecipient recipientAddress: SignalServiceAddress,
         deviceId: DeviceId,
         readTimestamp timestamp: UInt64,
+        localIdentifiers: LocalIdentifiers,
         tx: DBWriteTransaction,
     ) {
         handleReceipt(
@@ -754,6 +757,7 @@ extension TSOutgoingMessage {
             deviceId: deviceId,
             receiptType: .read,
             receiptTimestamp: timestamp,
+            localIdentifiers: localIdentifiers,
             context: PassthroughDeliveryReceiptContext(),
             tx: tx,
         )
@@ -763,6 +767,7 @@ extension TSOutgoingMessage {
         withViewedRecipient recipientAddress: SignalServiceAddress,
         deviceId: DeviceId,
         viewedTimestamp timestamp: UInt64,
+        localIdentifiers: LocalIdentifiers,
         tx: DBWriteTransaction,
     ) {
         handleReceipt(
@@ -770,6 +775,7 @@ extension TSOutgoingMessage {
             deviceId: deviceId,
             receiptType: .viewed,
             receiptTimestamp: timestamp,
+            localIdentifiers: localIdentifiers,
             context: PassthroughDeliveryReceiptContext(),
             tx: tx,
         )
@@ -795,6 +801,7 @@ extension TSOutgoingMessage {
         receiptType: IncomingReceiptType,
         receiptTimestamp: UInt64,
         tryToClearPhoneNumberSharing: Bool = false,
+        localIdentifiers: LocalIdentifiers,
         context: any DeliveryReceiptContext,
         tx: DBWriteTransaction,
     ) {
@@ -808,7 +815,12 @@ extension TSOutgoingMessage {
 
         // Note that this relies on the Message Send Log, so we have to execute it first.
         if tryToClearPhoneNumberSharing {
-            maybeClearShouldSharePhoneNumber(for: recipientAddress, recipientDeviceId: deviceId, transaction: tx)
+            maybeClearShouldSharePhoneNumber(
+                for: recipientAddress,
+                recipientDeviceId: deviceId,
+                localIdentifiers: localIdentifiers,
+                transaction: tx,
+            )
         }
 
         // This is only necessary for delivery receipts, but while we're here with

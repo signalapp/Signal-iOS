@@ -153,7 +153,11 @@ public final class MessageReceiver {
                     plaintextData: plaintextData,
                     isPlaintextCipher: nil,
                 )
-                checkForUnknownLinkedDevice(in: decryptedEnvelope, tx: tx)
+                checkForUnknownLinkedDevice(
+                    in: decryptedEnvelope,
+                    localIdentifiers: registeredState.localIdentifiers,
+                    tx: tx,
+                )
                 let buildResult = MessageReceiverRequest.buildRequest(
                     for: decryptedEnvelope,
                     serverDeliveryTimestamp: serverDeliveryTimestamp,
@@ -177,7 +181,12 @@ public final class MessageReceiver {
             case .serverReceipt:
                 owsAssertDebug(plaintextData == nil)
                 let envelope = try ServerReceiptEnvelope(validatedEnvelope)
-                handleDeliveryReceipt(envelope: envelope, context: PassthroughDeliveryReceiptContext(), tx: tx)
+                handleDeliveryReceipt(
+                    envelope: envelope,
+                    context: PassthroughDeliveryReceiptContext(),
+                    registeredState: registeredState,
+                    tx: tx,
+                )
             }
         } catch {
             Logger.warn("Dropping invalid envelope \(error)")
@@ -211,11 +220,11 @@ public final class MessageReceiver {
             owsAssertDebug(!request.shouldDiscardVisibleMessages)
             handleIncomingEnvelope(request: request, callMessage: callMessage, registeredState: registeredState, tx: tx)
         case .typingMessage(let typingMessage):
-            handleIncomingEnvelope(request: request, typingMessage: typingMessage, tx: tx)
+            handleIncomingEnvelope(request: request, typingMessage: typingMessage, registeredState: registeredState, tx: tx)
         case .nullMessage:
             break
         case .receiptMessage(let receiptMessage):
-            handleIncomingEnvelope(request: request, receiptMessage: receiptMessage, context: context, tx: tx)
+            handleIncomingEnvelope(request: request, receiptMessage: receiptMessage, registeredState: registeredState, context: context, tx: tx)
         case .decryptionErrorMessage(let decryptionErrorMessage):
             handleIncomingEnvelope(request: request, decryptionErrorMessage: decryptionErrorMessage, tx: tx)
         case .storyMessage(let storyMessage):
@@ -247,6 +256,7 @@ public final class MessageReceiver {
     func handleDeliveryReceipt(
         envelope: ServerReceiptEnvelope,
         context: DeliveryReceiptContext,
+        registeredState: RegisteredState,
         tx: DBWriteTransaction,
     ) {
         // Server-generated delivery receipts don't include a "delivery timestamp".
@@ -265,6 +275,7 @@ public final class MessageReceiver {
             recipientDeviceId: envelope.sourceDeviceId,
             sentTimestamps: [envelope.validatedEnvelope.timestamp],
             deliveryTimestamp: deliveryTimestamp,
+            localIdentifiers: registeredState.localIdentifiers,
             context: context,
             tx: tx,
         )
@@ -275,6 +286,7 @@ public final class MessageReceiver {
             senderDeviceId: envelope.sourceDeviceId,
             associatedMessageTimestamps: earlyReceiptTimestamps,
             actionTimestamp: deliveryTimestamp,
+            registeredState: registeredState,
             tx: tx,
         )
     }
@@ -545,6 +557,7 @@ public final class MessageReceiver {
                             pollTerminateProto: pollTerminate,
                             terminateAuthor: localIdentifiers.aci,
                             threadUniqueId: uniqueId,
+                            localIdentifiers: registeredState.localIdentifiers,
                             transaction: tx,
                         )
 
@@ -577,10 +590,12 @@ public final class MessageReceiver {
                 } else if let pollVote = dataMessage.pollVote {
                     do {
                         guard
-                            let uniqueId = transcript.threadForDataMessage?.uniqueId, let (targetMessage, _) = try DependenciesBridge.shared.pollMessageManager.processIncomingPollVote(
+                            let uniqueId = transcript.threadForDataMessage?.uniqueId,
+                            let (targetMessage, _) = try DependenciesBridge.shared.pollMessageManager.processIncomingPollVote(
                                 voteAuthor: localIdentifiers.aci,
                                 pollVoteProto: pollVote,
                                 threadUniqueId: uniqueId,
+                                localIdentifiers: registeredState.localIdentifiers,
                                 transaction: tx,
                             )
                         else {
@@ -639,7 +654,7 @@ public final class MessageReceiver {
                 }
             } else if sent.isStoryTranscript {
                 do {
-                    try StoryManager.processStoryMessageTranscript(sent, transaction: tx)
+                    try StoryManager.processStoryMessageTranscript(sent, localIdentifiers: registeredState.localIdentifiers, transaction: tx)
                 } catch {
                     owsFailDebug("Failed to process story message transcript \(error)")
                 }
@@ -674,6 +689,7 @@ public final class MessageReceiver {
             let earlyReceipts = SSKEnvironment.shared.receiptManagerRef.processReadReceiptsFromLinkedDevice(
                 syncMessage.read,
                 readTimestamp: decryptedEnvelope.timestamp,
+                registeredState: registeredState,
                 tx: tx,
             )
             for readReceiptProto in earlyReceipts {
@@ -689,6 +705,7 @@ public final class MessageReceiver {
             let earlyReceipts = SSKEnvironment.shared.receiptManagerRef.processViewedReceiptsFromLinkedDevice(
                 syncMessage.viewed,
                 viewedTimestamp: decryptedEnvelope.timestamp,
+                registeredState: registeredState,
                 tx: tx,
             )
             for viewedReceiptProto in earlyReceipts {
@@ -715,7 +732,12 @@ public final class MessageReceiver {
             }
         } else if let viewOnceOpen = syncMessage.viewOnceOpen {
             Logger.info("Received view-once read receipt sync message")
-            let result = ViewOnceMessages.processIncomingSyncMessage(viewOnceOpen, envelope: envelope, transaction: tx)
+            let result = ViewOnceMessages.processIncomingSyncMessage(
+                viewOnceOpen,
+                envelope: envelope,
+                localIdentifiers: localIdentifiers,
+                transaction: tx,
+            )
             switch result {
             case .success, .invalidSyncMessage:
                 break
@@ -750,6 +772,7 @@ public final class MessageReceiver {
             SSKEnvironment.shared.paymentsHelperRef.processIncomingPaymentSyncMessage(
                 outgoingPayment,
                 messageTimestamp: request.serverDeliveryTimestamp,
+                localIdentifiers: localIdentifiers,
                 transaction: tx,
             )
         } else if let pniChangeNumber = syncMessage.pniChangeNumber {
@@ -768,6 +791,7 @@ public final class MessageReceiver {
             pniProcessor.processIncomingPniChangePhoneNumber(
                 proto: pniChangeNumber,
                 updatedPni: updatedPni,
+                registeredState: registeredState,
                 tx: tx,
             )
         } else if let callEvent = syncMessage.callEvent {
@@ -1039,7 +1063,7 @@ public final class MessageReceiver {
 
         var message: TSIncomingMessage?
         if dataMessage.flags & UInt32(SSKProtoDataMessageFlags.expirationTimerUpdate.rawValue) != 0 {
-            updateDisappearingMessageConfiguration(envelope: envelope, dataMessage: dataMessage, thread: thread, tx: tx)
+            updateDisappearingMessageConfiguration(envelope: envelope, dataMessage: dataMessage, thread: thread, registeredState: registeredState, tx: tx)
         } else if dataMessage.flags & UInt32(SSKProtoDataMessageFlags.profileKeyUpdate.rawValue) != 0 {
             // Do nothing, we handle profile keys on all incoming messages above.
         } else {
@@ -1266,6 +1290,7 @@ public final class MessageReceiver {
                         voteAuthor: envelope.sourceAci,
                         pollVoteProto: pollVote,
                         threadUniqueId: thread.uniqueId,
+                        localIdentifiers: registeredState.localIdentifiers,
                         transaction: tx,
                     )
                 else {
@@ -1426,7 +1451,7 @@ public final class MessageReceiver {
             return nil
         }
 
-        updateDisappearingMessageConfiguration(envelope: envelope, dataMessage: dataMessage, thread: thread, tx: tx)
+        updateDisappearingMessageConfiguration(envelope: envelope, dataMessage: dataMessage, thread: thread, registeredState: registeredState, tx: tx)
 
         var storyTimestamp: UInt64?
         var storyAuthorAci: Aci?
@@ -1487,6 +1512,7 @@ public final class MessageReceiver {
                     pollTerminateProto: pollTerminate,
                     terminateAuthor: envelope.sourceAci,
                     threadUniqueId: thread.uniqueId,
+                    localIdentifiers: registeredState.localIdentifiers,
                     transaction: tx,
                 )
 
@@ -1768,8 +1794,7 @@ public final class MessageReceiver {
 
         // Any messages sent from the current user - from this device or another -
         // should be automatically marked as read.
-        let tsAccountManager = DependenciesBridge.shared.tsAccountManager
-        if envelope.sourceAci == tsAccountManager.localIdentifiers(tx: tx)?.aci {
+        if registeredState.localIdentifiers.contains(serviceId: envelope.sourceAci) {
             let hasPendingMessageRequest = updatedThread.hasPendingMessageRequest(transaction: tx)
             owsFailDebug("Incoming messages from yourself aren't supported.")
             // Don't send a read receipt for messages sent by ourselves.
@@ -1805,13 +1830,10 @@ public final class MessageReceiver {
         envelope: DecryptedIncomingEnvelope,
         dataMessage: SSKProtoDataMessage,
         thread: TSThread,
+        registeredState: RegisteredState,
         tx: DBWriteTransaction,
     ) {
-        let tsAccountManager = DependenciesBridge.shared.tsAccountManager
-        guard
-            let contactThread = thread as? TSContactThread,
-            let localIdentifiers = tsAccountManager.localIdentifiers(tx: tx)
-        else {
+        guard let contactThread = thread as? TSContactThread else {
             return
         }
 
@@ -1827,7 +1849,7 @@ public final class MessageReceiver {
                 version: dataMessage.expireTimerVersion,
             ),
             changeAuthor: envelope.sourceAci,
-            localIdentifiers: localIdentifiers,
+            localIdentifiers: registeredState.localIdentifiers,
             transaction: tx,
         )
     }
@@ -1917,12 +1939,12 @@ public final class MessageReceiver {
     private func handleIncomingEnvelope(
         request: MessageReceiverRequest,
         typingMessage: SSKProtoTypingMessage,
+        registeredState: RegisteredState,
         tx: DBWriteTransaction,
     ) {
         let envelope = request.decryptedEnvelope
 
-        let tsAccountManager = DependenciesBridge.shared.tsAccountManager
-        if envelope.sourceAci == tsAccountManager.localIdentifiers(tx: tx)?.aci {
+        if registeredState.localIdentifiers.contains(serviceId: envelope.sourceAci) {
             return
         }
         let thread: TSThread
@@ -1998,6 +2020,7 @@ public final class MessageReceiver {
     private func handleIncomingEnvelope(
         request: MessageReceiverRequest,
         receiptMessage: SSKProtoReceiptMessage,
+        registeredState: RegisteredState,
         context: DeliveryReceiptContext,
         tx: DBWriteTransaction,
     ) {
@@ -2024,6 +2047,7 @@ public final class MessageReceiver {
                 recipientDeviceId: envelope.sourceDeviceId,
                 sentTimestamps: sentTimestamps,
                 deliveryTimestamp: envelope.timestamp,
+                localIdentifiers: registeredState.localIdentifiers,
                 context: context,
                 tx: tx,
             )
@@ -2033,6 +2057,7 @@ public final class MessageReceiver {
                 recipientDeviceId: envelope.sourceDeviceId,
                 sentTimestamps: sentTimestamps,
                 readTimestamp: envelope.timestamp,
+                localIdentifiers: registeredState.localIdentifiers,
                 tx: tx,
             )
         case .viewed:
@@ -2041,6 +2066,7 @@ public final class MessageReceiver {
                 recipientDeviceId: envelope.sourceDeviceId,
                 sentTimestamps: sentTimestamps,
                 viewedTimestamp: envelope.timestamp,
+                localIdentifiers: registeredState.localIdentifiers,
                 tx: tx,
             )
         }
@@ -2051,6 +2077,7 @@ public final class MessageReceiver {
             senderDeviceId: envelope.sourceDeviceId,
             associatedMessageTimestamps: earlyTimestamps,
             actionTimestamp: envelope.timestamp,
+            registeredState: registeredState,
             tx: tx,
         )
     }
@@ -2069,6 +2096,7 @@ public final class MessageReceiver {
         senderDeviceId: DeviceId,
         associatedMessageTimestamps: [UInt64],
         actionTimestamp: UInt64,
+        registeredState: RegisteredState,
         tx: DBWriteTransaction,
     ) {
         for associatedMessageTimestamp in associatedMessageTimestamps {
@@ -2078,6 +2106,7 @@ public final class MessageReceiver {
                 senderDeviceId: senderDeviceId,
                 timestamp: actionTimestamp,
                 associatedMessageTimestamp: associatedMessageTimestamp,
+                registeredState: registeredState,
                 tx: tx,
             )
         }
@@ -2374,11 +2403,11 @@ public final class MessageReceiver {
         return message
     }
 
-    func checkForUnknownLinkedDevice(in envelope: DecryptedIncomingEnvelope, tx: DBWriteTransaction) {
+    func checkForUnknownLinkedDevice(in envelope: DecryptedIncomingEnvelope, localIdentifiers: LocalIdentifiers, tx: DBWriteTransaction) {
         let aci = envelope.sourceAci
         let deviceId = envelope.sourceDeviceId
 
-        guard aci == DependenciesBridge.shared.tsAccountManager.localIdentifiers(tx: tx)?.aci else {
+        guard localIdentifiers.contains(serviceId: aci) else {
             return
         }
 

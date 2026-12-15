@@ -351,7 +351,7 @@ public class MessageProcessor: MessageWaiter {
         case .clearPlaceholdersOnly(let decryptedEnvelope):
             SSKEnvironment.shared.messageReceiverRef.finishProcessingEnvelope(decryptedEnvelope, tx: transaction)
         case .serverReceipt(let serverReceiptEnvelope):
-            SSKEnvironment.shared.messageReceiverRef.handleDeliveryReceipt(envelope: serverReceiptEnvelope, context: context, tx: transaction)
+            SSKEnvironment.shared.messageReceiverRef.handleDeliveryReceipt(envelope: serverReceiptEnvelope, context: context, registeredState: registeredState, tx: transaction)
         }
     }
 
@@ -446,7 +446,7 @@ private struct ProcessingRequestBuilder {
             case .serverReceipt(let receiptEnvelope):
                 return .serverReceipt(receiptEnvelope)
             case .decryptedMessage(let decryptedEnvelope):
-                return processingRequest(for: decryptedEnvelope, tx: tx)
+                return processingRequest(for: decryptedEnvelope, localIdentifiers: localIdentifiers, tx: tx)
             }
         } catch {
             return .completed(error: error)
@@ -501,6 +501,7 @@ private struct ProcessingRequestBuilder {
 
     private func processingRequest(
         for decryptedEnvelope: DecryptedIncomingEnvelope,
+        localIdentifiers: LocalIdentifiers,
         tx: DBWriteTransaction,
     ) -> ProcessingRequest.State {
         owsPrecondition(CurrentAppContext().shouldProcessIncomingMessages)
@@ -552,7 +553,11 @@ private struct ProcessingRequestBuilder {
             // (e.g. the app crashed or was killed), we'll have to re-decrypt again
             // before we process. This is safe since the decrypt operation would also
             // be rolled back (since the transaction didn't commit) and should be rare.
-            messageReceiver.checkForUnknownLinkedDevice(in: decryptedEnvelope, tx: tx)
+            messageReceiver.checkForUnknownLinkedDevice(
+                in: decryptedEnvelope,
+                localIdentifiers: localIdentifiers,
+                tx: tx,
+            )
 
             let buildResult = MessageReceiverRequest.buildRequest(
                 for: decryptedEnvelope,

@@ -198,6 +198,7 @@ struct PollManagerTest {
                 pollTerminateProto: terminateProto,
                 terminateAuthor: pollAuthorAci,
                 threadUniqueId: groupThread.uniqueId,
+                localIdentifiers: .forUnitTests,
                 transaction: tx,
             )
         }
@@ -250,6 +251,7 @@ struct PollManagerTest {
                 pollTerminateProto: terminateProto,
                 terminateAuthor: LocalIdentifiers.forUnitTests.aci,
                 threadUniqueId: groupThread.uniqueId,
+                localIdentifiers: .forUnitTests,
                 transaction: tx,
             )
         }
@@ -303,6 +305,7 @@ struct PollManagerTest {
                 voteAuthor: voterAci,
                 pollVoteProto: pollWaffleVoteProto,
                 threadUniqueId: groupThread.uniqueId,
+                localIdentifiers: .forUnitTests,
                 transaction: tx,
             )
         }
@@ -333,6 +336,7 @@ struct PollManagerTest {
                 voteAuthor: voterAci,
                 pollVoteProto: pollVoteProtoRevoke,
                 threadUniqueId: groupThread.uniqueId,
+                localIdentifiers: .forUnitTests,
                 transaction: tx,
             )
         }
@@ -403,6 +407,7 @@ struct PollManagerTest {
                 voteAuthor: waffleVoterAci,
                 pollVoteProto: pollWaffleVoteProto,
                 threadUniqueId: groupThread.uniqueId,
+                localIdentifiers: .forUnitTests,
                 transaction: tx,
             )
         }
@@ -419,6 +424,7 @@ struct PollManagerTest {
                 voteAuthor: pancakeVoterAci,
                 pollVoteProto: pollPancakesVoteProto,
                 threadUniqueId: groupThread.uniqueId,
+                localIdentifiers: .forUnitTests,
                 transaction: tx,
             )
         }
@@ -452,6 +458,7 @@ struct PollManagerTest {
                 voteAuthor: pancakeVoterAci,
                 pollVoteProto: pollVoteProtoRevoke,
                 threadUniqueId: groupThread.uniqueId,
+                localIdentifiers: .forUnitTests,
                 transaction: tx,
             )
         }
@@ -518,6 +525,7 @@ struct PollManagerTest {
                 voteAuthor: voterAci,
                 pollVoteProto: pollVoteProto,
                 threadUniqueId: groupThread.uniqueId,
+                localIdentifiers: .forUnitTests,
                 transaction: tx,
             )
         }
@@ -551,6 +559,7 @@ struct PollManagerTest {
                 voteAuthor: voterAci,
                 pollVoteProto: pollVoteProtoRevoke,
                 threadUniqueId: groupThread.uniqueId,
+                localIdentifiers: .forUnitTests,
                 transaction: tx,
             )
         }
@@ -608,6 +617,7 @@ struct PollManagerTest {
                 voteAuthor: voterAci,
                 pollVoteProto: pollVoteProto,
                 threadUniqueId: groupThread.uniqueId,
+                localIdentifiers: .forUnitTests,
                 transaction: tx,
             )
         }
@@ -625,6 +635,7 @@ struct PollManagerTest {
                 voteAuthor: voterAci,
                 pollVoteProto: oldPollVoteProto,
                 threadUniqueId: groupThread.uniqueId,
+                localIdentifiers: .forUnitTests,
                 transaction: tx,
             )
         }
@@ -682,6 +693,7 @@ struct PollManagerTest {
                 voteAuthor: voterAci,
                 pollVoteProto: pollVoteProto,
                 threadUniqueId: groupThread.uniqueId,
+                localIdentifiers: .forUnitTests,
                 transaction: tx,
             )
         }
@@ -699,6 +711,7 @@ struct PollManagerTest {
                 voteAuthor: voterAci,
                 pollVoteProto: pollUnVoteProto,
                 threadUniqueId: groupThread.uniqueId,
+                localIdentifiers: .forUnitTests,
                 transaction: tx,
             )
         }
@@ -727,6 +740,7 @@ struct PollManagerTest {
                 voteAuthor: voterAci,
                 pollVoteProto: oldPollVoteProto,
                 threadUniqueId: groupThread.uniqueId,
+                localIdentifiers: .forUnitTests,
                 transaction: tx,
             )
         }
@@ -814,6 +828,7 @@ struct PollManagerTest {
                 voteAuthor: user1Aci,
                 pollVoteProto: user1VoteProto1,
                 threadUniqueId: groupThread.uniqueId,
+                localIdentifiers: .forUnitTests,
                 transaction: tx,
             )
 
@@ -821,6 +836,7 @@ struct PollManagerTest {
                 voteAuthor: user1Aci,
                 pollVoteProto: user1VoteProto2,
                 threadUniqueId: groupThread.uniqueId,
+                localIdentifiers: .forUnitTests,
                 transaction: tx,
             )
         }
@@ -845,6 +861,7 @@ struct PollManagerTest {
                 voteAuthor: user2Aci,
                 pollVoteProto: user2VoteProto1,
                 threadUniqueId: groupThread.uniqueId,
+                localIdentifiers: .forUnitTests,
                 transaction: tx,
             )
 
@@ -852,6 +869,7 @@ struct PollManagerTest {
                 voteAuthor: user2Aci,
                 pollVoteProto: user2VoteProto2,
                 threadUniqueId: groupThread.uniqueId,
+                localIdentifiers: .forUnitTests,
                 transaction: tx,
             )
         }
@@ -929,6 +947,7 @@ struct PollManagerTest {
                     voteAuthor: aci,
                     pollVoteProto: proto,
                     threadUniqueId: groupThread.uniqueId,
+                    localIdentifiers: .forUnitTests,
                     transaction: tx,
                 )
             }
@@ -1839,6 +1858,7 @@ struct PollManagerTest {
                 voteAuthor: voterAci,
                 pollVoteProto: pollVoteProto,
                 threadUniqueId: otherThread.uniqueId,
+                localIdentifiers: .forUnitTests,
                 transaction: tx,
             )
         }

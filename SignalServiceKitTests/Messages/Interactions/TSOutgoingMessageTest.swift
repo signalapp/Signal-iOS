@@ -13,14 +13,21 @@ class TSOutgoingMessageTest: SSKBaseTest {
 
     override func setUp() {
         super.setUp()
+        registerForTests(localIdentifiers: .forUnitTests)
+        identityManager.generateAndPersistNewIdentityKey(for: .aci)
+        identityManager.generateAndPersistNewIdentityKey(for: .pni)
+    }
+
+    private var localIdentifiers: LocalIdentifiers!
+
+    private func registerForTests(localIdentifiers: LocalIdentifiers) {
+        self.localIdentifiers = localIdentifiers
         SSKEnvironment.shared.databaseStorageRef.write { tx in
             (DependenciesBridge.shared.registrationStateChangeManager as! RegistrationStateChangeManagerImpl).registerForTests(
-                localIdentifiers: .forUnitTests,
+                localIdentifiers: localIdentifiers,
                 tx: tx,
             )
         }
-        identityManager.generateAndPersistNewIdentityKey(for: .aci)
-        identityManager.generateAndPersistNewIdentityKey(for: .pni)
     }
 
     func testIsUrgent() {
@@ -157,6 +164,7 @@ class TSOutgoingMessageTest: SSKBaseTest {
                 withDeliveredRecipient: otherAddress,
                 deviceId: DeviceId(validating: 1)!,
                 deliveryTimestamp: NSDate.ows_millisecondTimeStamp(),
+                localIdentifiers: localIdentifiers,
                 context: PassthroughDeliveryReceiptContext(),
                 tx: transaction,
             )
@@ -204,6 +212,7 @@ class TSOutgoingMessageTest: SSKBaseTest {
                 withDeliveredRecipient: otherAddress,
                 deviceId: DeviceId(validating: 1)!,
                 deliveryTimestamp: NSDate.ows_millisecondTimeStamp(),
+                localIdentifiers: localIdentifiers,
                 context: PassthroughDeliveryReceiptContext(),
                 tx: transaction,
             )
@@ -215,6 +224,7 @@ class TSOutgoingMessageTest: SSKBaseTest {
                 withDeliveredRecipient: otherAddress,
                 deviceId: DeviceId(validating: 2)!,
                 deliveryTimestamp: NSDate.ows_millisecondTimeStamp(),
+                localIdentifiers: localIdentifiers,
                 context: PassthroughDeliveryReceiptContext(),
                 tx: transaction,
             )
@@ -256,6 +266,7 @@ class TSOutgoingMessageTest: SSKBaseTest {
                 withDeliveredRecipient: otherAddress,
                 deviceId: DeviceId(validating: 1)!,
                 deliveryTimestamp: NSDate.ows_millisecondTimeStamp(),
+                localIdentifiers: localIdentifiers,
                 context: PassthroughDeliveryReceiptContext(),
                 tx: transaction,
             )
@@ -297,6 +308,7 @@ class TSOutgoingMessageTest: SSKBaseTest {
                 withDeliveredRecipient: otherAddress,
                 deviceId: DeviceId(validating: 1)!,
                 deliveryTimestamp: NSDate.ows_millisecondTimeStamp(),
+                localIdentifiers: localIdentifiers,
                 context: PassthroughDeliveryReceiptContext(),
                 tx: transaction,
             )
@@ -336,19 +348,13 @@ class TSOutgoingMessageTest: SSKBaseTest {
 
         // Change our PNI, using registerForTests(...) instead of updateLocalPhoneNumber(...) because the latter kicks
         // off a request to check with the server.
-        let aci = try! DependenciesBridge.shared.tsAccountManager.registeredStateWithMaybeSneakyTransaction().localIdentifiers.aci
-        SSKEnvironment.shared.databaseStorageRef.write { tx in
-            (DependenciesBridge.shared.registrationStateChangeManager as! RegistrationStateChangeManagerImpl).registerForTests(
-                localIdentifiers: LocalIdentifiers(
-                    aci: aci,
-                    accountType: .phoneNumberfull(
-                        phoneNumber: "+17775550199",
-                        pni: .randomForTesting(),
-                    ),
-                ),
-                tx: tx,
-            )
-        }
+        registerForTests(localIdentifiers: LocalIdentifiers(
+            aci: localIdentifiers.aci,
+            accountType: .phoneNumberfull(
+                phoneNumber: "+17775550199",
+                pni: .randomForTesting(),
+            ),
+        ))
 
         write { transaction in
             // Changing your number resets this setting.
@@ -359,6 +365,7 @@ class TSOutgoingMessageTest: SSKBaseTest {
                 withDeliveredRecipient: otherAddress,
                 deviceId: DeviceId(validating: 1)!,
                 deliveryTimestamp: NSDate.ows_millisecondTimeStamp(),
+                localIdentifiers: localIdentifiers,
                 context: PassthroughDeliveryReceiptContext(),
                 tx: transaction,
             )
