@@ -16,14 +16,25 @@ final class GroupCallViewController: CallViewController {
 
     private let groupCall: GroupCall
 
-    private let ringRtcCall: SignalRingRTC.GroupCall
+    private var ringRtcCall: SignalRingRTC.GroupCall { groupCall.ringRtcCall }
 
-    // MARK: CallViewController
+    // MARK: Minimizing
 
     override var isCallMinimized: Bool {
         didSet {
             speakerView.isCallMinimized = isCallMinimized
         }
+    }
+
+    override var canMinimizeCall: Bool { groupCall.hasJoinedOrIsWaitingForAdminApproval }
+
+    // MARK: Dismissal
+
+    override func prepareForDismissal() {
+        super.prepareForDismissal()
+
+        raisedHandsToast.raisedHands.removeAll()
+        callLinkApprovalViewModel.requests.removeAll()
     }
 
     // MARK: Call Drawer
@@ -214,7 +225,6 @@ final class GroupCallViewController: CallViewController {
     private var approvalStackHeightConstraint: NSLayoutConstraint?
 
     private var hasUnresolvedSafetyNumberMismatch = false
-    private var hasDismissed = false
 
     private var membersAtJoin: Set<SignalServiceAddress>?
 
@@ -284,7 +294,7 @@ final class GroupCallViewController: CallViewController {
         )
     }
 
-    init(
+    private init(
         call: SignalCall,
         groupCall: GroupCall,
         didUserEverSwipeToSpeakerView: Bool,
@@ -292,7 +302,6 @@ final class GroupCallViewController: CallViewController {
         phoneNumberSharingMode: PhoneNumberSharingMode,
     ) {
         self.groupCall = groupCall
-        self.ringRtcCall = groupCall.ringRtcCall
         self.didUserEverSwipeToSpeakerView = didUserEverSwipeToSpeakerView
         self.didUserEverSwipeToScreenShare = didUserEverSwipeToScreenShare
 
@@ -962,8 +971,6 @@ final class GroupCallViewController: CallViewController {
         }
     }
 
-    override func didPressHangup() { }
-
     override func didPressMore() {
         if callControlsOverflowView.isHidden {
             callDrawerSheetStateManager.submitState(.callControlsAndOverflow)
@@ -1067,7 +1074,7 @@ final class GroupCallViewController: CallViewController {
         {
             dismissCallDrawerSheet(animated: false)
 
-            showIncomingCallControls(isVideoCall: true)
+            showIncomingCallControls()
 
             // These views aren't visible at this point, but we need them to be configured anyway.
             updateMemberViewFrames(viewSize: viewSize)
@@ -1241,60 +1248,6 @@ final class GroupCallViewController: CallViewController {
         callHeader.isHidden = false
     }
 
-    private func dismissCall(shouldHangUp: Bool = true) {
-        if shouldHangUp {
-            callService.callUIAdapter.localHangupCall(call)
-        }
-        didHangupCall()
-    }
-
-    private func didHangupCall() {
-        guard !hasDismissed else {
-            return
-        }
-        hasDismissed = true
-
-        guard isViewLoaded else {
-            // This can happen if the call is canceled before it's ever shown (ie a
-            // ring that's not answered).
-            AppEnvironment.shared.windowManagerRef.endCall(viewController: self)
-            return
-        }
-
-        callDrawerSheetStateManager.submitState(.callControls)
-        raisedHandsToast.raisedHands.removeAll()
-        callLinkApprovalViewModel.requests.removeAll()
-
-        guard
-            let homeViewSnapshot = SignalApp.shared.snapshotHomeTabBarController(afterScreenUpdates: false),
-            view.superview?.insertSubview(homeViewSnapshot, belowSubview: view) != nil
-        else {
-            // This can happen if we're in the background when the call is dismissed (say, from CallKit).
-            AppEnvironment.shared.windowManagerRef.endCall(viewController: self)
-            return
-        }
-
-        homeViewSnapshot.autoPinEdgesToSuperviewEdges()
-
-        callDrawerSheet.cancelAnimationAndUpdateConstraints()
-        callDrawerSheet.dismiss(animated: true) { [self] in
-            dismissSelf(splitViewSnapshot: homeViewSnapshot)
-        }
-    }
-
-    private func dismissSelf(splitViewSnapshot: UIView) {
-        UIView.animate(
-            withDuration: 0.2,
-            animations: {
-                self.view.alpha = 0
-            },
-            completion: { _ in
-                splitViewSnapshot.removeFromSuperview()
-                AppEnvironment.shared.windowManagerRef.endCall(viewController: self)
-            },
-        )
-    }
-
     private var hasAtLeastTwoOthers: Bool {
         switch ringRtcCall.localDeviceState.joinState {
         case .notJoined, .joining, .pending:
@@ -1341,12 +1294,6 @@ final class GroupCallViewController: CallViewController {
         callService.callUIAdapter.answerCall(call)
     }
 
-    override func declineIncomingCall() {
-        super.declineIncomingCall()
-
-        dismissCall()
-    }
-
     // MARK: Profile updates
 
     @objc
@@ -1381,15 +1328,14 @@ final class GroupCallViewController: CallViewController {
             }
         }
     }
-}
 
-// MARK: CallViewControllerWindowReference
+    // MARK: CallViewControllerWindowReference
 
-extension GroupCallViewController: CallViewControllerWindowReference {
-    var localVideoViewReference: CallMemberView { localMemberView }
-    var remoteVideoViewReference: CallMemberView { speakerView }
+    override var localVideoViewReference: CallMemberView { localMemberView }
 
-    var remoteVideoAddress: SignalServiceAddress {
+    override var remoteVideoViewReference: CallMemberView { speakerView }
+
+    override var remoteVideoAddress: SignalServiceAddress {
         guard let firstMember = ringRtcCall.remoteDeviceStates.sortedByAddedTime.first else {
             let tsAccountManager = DependenciesBridge.shared.tsAccountManager
             let registeredState = tsAccountManager.mustBeRegisteredStateWithMaybeSneakyTransaction()
@@ -1398,17 +1344,11 @@ extension GroupCallViewController: CallViewControllerWindowReference {
         return firstMember.address
     }
 
-    var isJustMe: Bool {
+    override var isJustMe: Bool {
         groupCall.isJustMe
     }
 
-    func minimizeIfNeeded() {
-        if !isCallMinimized {
-            didTapBackButton()
-        }
-    }
-
-    func returnFromPip(pipWindow: UIWindow) {
+    override func returnFromPip(pipWindow: UIWindow) {
         // The call "pip" uses our remote and local video views since only
         // one `AVCaptureVideoPreviewLayer` per capture session is supported.
         // We need to re-add them when we return to this view.
@@ -1431,7 +1371,7 @@ extension GroupCallViewController: CallViewControllerWindowReference {
         animateReturnFromPip(pipSnapshot: pipSnapshot, pipFrame: pipWindow.frame, homeViewSnapshot: homeViewSnapshot)
     }
 
-    func willMoveToPip(pipWindow: UIWindow) {
+    override func willMoveToPip(pipWindow: UIWindow) {
         localMemberView.applyChangesToCallMemberViewAndVideoView { view in
             if !isJustMe {
                 view.isHidden = true
@@ -1509,7 +1449,7 @@ extension GroupCallViewController: CallViewControllerWindowReference {
                 if success {
                     resendMediaKeysAndResetMismatch()
                 } else {
-                    self.dismissCall()
+                    self.dismissIfPossible(shouldHangUp: true)
                 }
             }
         } else {
@@ -1679,7 +1619,7 @@ extension GroupCallViewController: GroupCallObserver {
 
         switch reason {
         case .deviceExplicitlyDisconnected:
-            dismissCall(shouldHangUp: false)
+            dismissIfPossible(shouldHangUp: false)
             return
 
         case .hasMaxDevices:
@@ -1773,7 +1713,7 @@ extension GroupCallViewController: GroupCallObserver {
             style: .default,
             handler: { [weak self] _ in
                 if shouldDismissCallAfterDismissingActionSheet {
-                    self?.dismissCall()
+                    self?.dismissIfPossible(shouldHangUp: true)
                 }
             },
         ))
@@ -1879,14 +1819,7 @@ extension GroupCallViewController: GroupCallObserver {
 
 extension GroupCallViewController: CallHeaderDelegate {
     func didTapBackButton() {
-        if groupCall.hasJoinedOrIsWaitingForAdminApproval {
-            isCallMinimized = true
-            AppEnvironment.shared.windowManagerRef.leaveCallView()
-            // This ensures raised hands are removed
-            updateCallUI()
-        } else {
-            dismissCall()
-        }
+        minimizeIfNeeded()
     }
 
     func didTapMembersButton() {

@@ -6,8 +6,8 @@
 import SignalServiceKit
 import SignalUI
 
-class CallViewController: UIViewController, InCallControlsViewDelegate, CallDrawerSheetDelegate,
-    CallDrawerSheetStateDelegate, SheetPanDelegate
+class CallViewController: UIViewController, CallViewControllerWindowReference,
+    InCallControlsViewDelegate, CallDrawerSheetDelegate, CallDrawerSheetStateDelegate, SheetPanDelegate
 {
 
     // MARK: Call Data
@@ -17,12 +17,6 @@ class CallViewController: UIViewController, InCallControlsViewDelegate, CallDraw
     var callService: CallService { AppEnvironment.shared.callService }
 
     // MARK: Subclassing
-
-    var isCallMinimized = false {
-        didSet {
-            scheduleCallDrawerSheetTimeoutIfNecessary()
-        }
-    }
 
     func configureRootViewTapGestureRecognizer(_ tapGestureRecognizer: UITapGestureRecognizer) {
         // Subclasses might call things like `require(toFail:)` on the tap GR before it gets added to the root view.
@@ -74,6 +68,89 @@ class CallViewController: UIViewController, InCallControlsViewDelegate, CallDraw
         scheduleCallDrawerSheetTimeoutIfNecessary()
     }
 
+    // MARK: Minimizing
+
+    var isCallMinimized = false {
+        didSet {
+            scheduleCallDrawerSheetTimeoutIfNecessary()
+        }
+    }
+
+    var canMinimizeCall: Bool { true }
+
+    private func minimize() {
+        isCallMinimized = true
+        cancelCallDrawerSheetTimeout()
+        AppEnvironment.shared.windowManagerRef.leaveCallView()
+        updateCallUI()
+    }
+
+    // MARK: Dismissal
+
+    var hasDismissed = false
+
+    /// Override point for subclasses.
+    func prepareForDismissal() {
+        callDrawerSheetStateManager.submitState(.callControls)
+    }
+
+    final func dismissIfPossible(shouldHangUp: Bool) {
+        guard !hasDismissed else { return }
+
+        dismissCall(shouldHangUp: shouldHangUp)
+    }
+
+    final func dismissCall(shouldHangUp: Bool) {
+        hasDismissed = true
+
+        if shouldHangUp {
+            callService.callUIAdapter.localHangupCall(call)
+        }
+
+        guard isViewLoaded else {
+            // This can happen if the call is canceled before it's ever shown (ie a
+            // ring that's not answered).
+            AppEnvironment.shared.windowManagerRef.endCall(viewController: self)
+            return
+        }
+
+        prepareForDismissal()
+
+        guard
+            let homeViewSnapshot = SignalApp.shared.snapshotHomeTabBarController(afterScreenUpdates: false),
+            view.superview?.insertSubview(homeViewSnapshot, belowSubview: view) != nil
+        else {
+            // This can happen if we're in the background when the call is dismissed (say, from CallKit).
+            AppEnvironment.shared.windowManagerRef.endCall(viewController: self)
+            return
+        }
+
+        homeViewSnapshot.autoPinEdgesToSuperviewEdges()
+
+        guard callDrawerSheetIsPresented else {
+            dismissSelf(splitViewSnapshot: homeViewSnapshot)
+            return
+        }
+
+        callDrawerSheet.cancelAnimationAndUpdateConstraints()
+        callDrawerSheet.dismiss(animated: true) { [self] in
+            dismissSelf(splitViewSnapshot: homeViewSnapshot)
+        }
+    }
+
+    private func dismissSelf(splitViewSnapshot: UIView) {
+        UIView.animate(
+            withDuration: 0.2,
+            animations: {
+                self.view.alpha = 0
+            },
+            completion: { _ in
+                splitViewSnapshot.removeFromSuperview()
+                AppEnvironment.shared.windowManagerRef.endCall(viewController: self)
+            },
+        )
+    }
+
     // MARK: - Incoming Call Controls
 
     private var incomingCallControlsView: IncomingCallControlsView?
@@ -82,10 +159,17 @@ class CallViewController: UIViewController, InCallControlsViewDelegate, CallDraw
         !(incomingCallControlsView?.isHidden ?? true)
     }
 
-    func showIncomingCallControls(isVideoCall: Bool) {
+    func showIncomingCallControls() {
         if let incomingCallControlsView {
             incomingCallControlsView.isHidden = false
             return
+        }
+
+        let isVideoCall: Bool = switch call.mode {
+        case .individual(let individualCall):
+            individualCall.offerMediaType == .video
+        case .groupThread, .callLink:
+            true
         }
 
         let callControlsView = IncomingCallControlsView(
@@ -114,8 +198,10 @@ class CallViewController: UIViewController, InCallControlsViewDelegate, CallDraw
     }
 
     /// Decline incoming ringing call.
-    func declineIncomingCall() {
+    private func declineIncomingCall() {
         Logger.info("")
+
+        dismissIfPossible(shouldHangUp: true)
     }
 
     // MARK: - Call Drawer
@@ -330,7 +416,9 @@ class CallViewController: UIViewController, InCallControlsViewDelegate, CallDraw
 
     func didPressJoin() { owsFailDebug("must override") }
 
-    func didPressHangup() { owsFailDebug("must override") }
+    func didPressHangup() {
+        // UI is dismissed via call state tracking so nothing is done here.
+    }
 
     func didPressMore() { owsFailDebug("must override") }
 
@@ -339,6 +427,30 @@ class CallViewController: UIViewController, InCallControlsViewDelegate, CallDraw
     let callControlsConfirmationToastManager: CallControlsConfirmationToastManager
 
     let callControlsConfirmationToastContainerView: UIView
+
+    // MARK: - CallViewControllerWindowReference
+
+    var localVideoViewReference: CallMemberView { owsFail("Not implemented") }
+
+    var remoteVideoViewReference: CallMemberView { owsFail("Not implemented") }
+
+    var remoteVideoAddress: SignalServiceAddress { owsFail("Not implemented") }
+
+    var isJustMe: Bool { owsFail("Not implemented") }
+
+    func minimizeIfNeeded() {
+        guard !isCallMinimized else { return }
+
+        if canMinimizeCall {
+            minimize()
+        } else {
+            dismissIfPossible(shouldHangUp: true)
+        }
+    }
+
+    func returnFromPip(pipWindow: UIWindow) {}
+
+    func willMoveToPip(pipWindow: UIWindow) {}
 }
 
 // MARK: - CallDrawerSheetStateManager

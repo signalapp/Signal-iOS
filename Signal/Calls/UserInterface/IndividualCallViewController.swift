@@ -624,8 +624,8 @@ class IndividualCallViewController: CallViewController, IndividualCallObserver {
         )
 
         // Show Incoming vs. Ongoing call controls
-        if [.localRinging_Anticipatory, .localRinging_ReadyToAnswer].contains(individualCall.state) {
-            showIncomingCallControls(isVideoCall: individualCall.offerMediaType == .video)
+        if isIncomingRing {
+            showIncomingCallControls()
         } else {
             hideIncomingCallControls()
         }
@@ -688,10 +688,10 @@ class IndividualCallViewController: CallViewController, IndividualCallObserver {
             displayNeedPermissionErrorAndDismiss()
         case .remoteHangup, .remoteBusy, .localFailure, .answeredElsewhere, .declinedElsewhere, .busyElsewhere:
             Logger.debug("dismissing after delay because new state is \(individualCall.state)")
-            dismissIfPossible(shouldDelay: true)
+            dismissAfterDelay()
         case .localHangup:
             Logger.debug("dismissing immediately from local hangup")
-            dismissIfPossible(shouldDelay: false)
+            dismissIfPossible(shouldHangUp: false)
         default: break
         }
 
@@ -717,38 +717,6 @@ class IndividualCallViewController: CallViewController, IndividualCallObserver {
         scheduleCallDrawerSheetTimeoutIfNecessary()
     }
 
-    private func displayNeedPermissionErrorAndDismiss() {
-        if hasDismissed {
-            return
-        }
-        hasDismissed = true
-
-        hideIncomingCallControls()
-
-        contactNameLabel.removeFromSuperview()
-        callStatusLabel.removeFromSuperview()
-        backButton.removeFromSuperview()
-        remoteMemberView.applyChangesToCallMemberViewAndVideoView { view in
-            view.removeFromSuperview()
-        }
-        localVideoView.applyChangesToCallMemberViewAndVideoView { view in
-            view.removeFromSuperview()
-        }
-
-        let permissionErrorView = PermissionErrorView(
-            thread: self.thread,
-            contactManager: SSKEnvironment.shared.contactManagerRef,
-            okButtonAction: UIAction { [weak self] _ in self?.dismissImmediately() },
-        )
-        view.addSubview(permissionErrorView)
-        permissionErrorView.autoPinWidthToSuperview(withMargin: 16)
-        permissionErrorView.autoVCenterInSuperview()
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
-            self?.dismissImmediately()
-        }
-    }
-
     private func updateCallDuration() {
         updateCallStatusLabel()
     }
@@ -761,10 +729,6 @@ class IndividualCallViewController: CallViewController, IndividualCallObserver {
 
     override func didPressJoin() {
         owsFailDebug("Join button should not be available in Call Controls for individual calls!")
-    }
-
-    override func didPressHangup() {
-        dismissIfPossible(shouldDelay: false)
     }
 
     override func didPressMore() {
@@ -789,24 +753,10 @@ class IndividualCallViewController: CallViewController, IndividualCallObserver {
         callService.callUIAdapter.setIsMuted(call: call, isMuted: false)
     }
 
-    override func declineIncomingCall() {
-        super.declineIncomingCall()
-
-        callService.callUIAdapter.localHangupCall(call)
-
-        dismissIfPossible(shouldDelay: false)
-    }
-
     // MARK: -
 
     private func didTapLeaveCall() {
-        _minimize()
-    }
-
-    private func _minimize() {
-        isCallMinimized = true
-        cancelCallDrawerSheetTimeout()
-        AppEnvironment.shared.windowManagerRef.leaveCallView()
+        minimizeIfNeeded()
     }
 
     // MARK: - CallObserver
@@ -892,48 +842,66 @@ class IndividualCallViewController: CallViewController, IndividualCallObserver {
         lastHapticTime = currentTime
     }
 
-    // MARK: - Dismiss
+    // MARK: - Dismissal
 
-    private var hasDismissed = false
+    private func dismissAfterDelay() {
+        guard !hasDismissed else { return }
 
-    private func dismissIfPossible(shouldDelay: Bool) {
-        if hasDismissed {
-            return
-        }
         hasDismissed = true
-        if shouldDelay, CurrentAppContext().isMainAppAndActiveIsolated {
+
+        if CurrentAppContext().isMainAppAndActiveIsolated {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
-                self?.dismissImmediately()
+                self?.dismissCall(shouldHangUp: false)
             }
         } else {
-            dismissImmediately()
+            dismissCall(shouldHangUp: false)
         }
     }
 
-    private func dismissImmediately() {
-        AppEnvironment.shared.windowManagerRef.endCall(viewController: self)
-    }
-}
+    private func displayNeedPermissionErrorAndDismiss() {
+        guard !hasDismissed else { return }
 
-extension IndividualCallViewController: UIGestureRecognizerDelegate {
-    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        return !localVideoView.isHidden && localVideoView.superview == view && individualCall.state == .connected
-    }
-}
+        hasDismissed = true
 
-extension IndividualCallViewController: CallViewControllerWindowReference {
-    var remoteVideoViewReference: CallMemberView { remoteMemberView }
-    var localVideoViewReference: CallMemberView { localVideoView }
-    var remoteVideoAddress: SignalServiceAddress { thread.contactAddress }
-    var isJustMe: Bool { isRenderingLocalVanityVideo }
+        hideIncomingCallControls()
 
-    func minimizeIfNeeded() {
-        if !isCallMinimized {
-            _minimize()
+        contactNameLabel.removeFromSuperview()
+        callStatusLabel.removeFromSuperview()
+        backButton.removeFromSuperview()
+        remoteMemberView.applyChangesToCallMemberViewAndVideoView { view in
+            view.removeFromSuperview()
+        }
+        localVideoView.applyChangesToCallMemberViewAndVideoView { view in
+            view.removeFromSuperview()
+        }
+
+        let permissionErrorView = PermissionErrorView(
+            thread: self.thread,
+            contactManager: SSKEnvironment.shared.contactManagerRef,
+            okButtonAction: UIAction { [weak self] _ in
+                self?.dismissCall(shouldHangUp: false)
+            },
+        )
+        view.addSubview(permissionErrorView)
+        permissionErrorView.autoPinWidthToSuperviewMargins()
+        permissionErrorView.autoVCenterInSuperview()
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
+            self?.dismissCall(shouldHangUp: false)
         }
     }
 
-    func returnFromPip(pipWindow: UIWindow) {
+    // CallViewControllerWindowReference
+
+    override var localVideoViewReference: CallMemberView { localVideoView }
+
+    override var remoteVideoViewReference: CallMemberView { remoteMemberView }
+
+    override var remoteVideoAddress: SignalServiceAddress { thread.contactAddress }
+
+    override var isJustMe: Bool { isRenderingLocalVanityVideo }
+
+    override func returnFromPip(pipWindow: UIWindow) {
         // The call "pip" uses our remote and local video views since only
         // one `AVCaptureVideoPreviewLayer` per capture session is supported.
         // We need to re-add them when we return to this view.
@@ -968,7 +936,7 @@ extension IndividualCallViewController: CallViewControllerWindowReference {
         animateReturnFromPip(pipSnapshot: pipSnapshot, pipFrame: pipWindow.frame, homeViewSnapshot: homeViewSnapshot)
     }
 
-    func willMoveToPip(pipWindow: UIWindow) {
+    override func willMoveToPip(pipWindow: UIWindow) {
         if !isJustMe {
             localVideoView.applyChangesToCallMemberViewAndVideoView { view in
                 view.isHidden = true
@@ -1000,6 +968,12 @@ extension IndividualCallViewController: CallViewControllerWindowReference {
             homeViewSnapshot.removeFromSuperview()
             pipSnapshot.removeFromSuperview()
         }
+    }
+}
+
+extension IndividualCallViewController: UIGestureRecognizerDelegate {
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        return !localVideoView.isHidden && localVideoView.superview == view && individualCall.state == .connected
     }
 }
 
@@ -1040,9 +1014,9 @@ extension IndividualCallViewController: CallServiceStateObserver {
         /// If the call ends before the view is ever loaded, just "dismiss" it
         /// immediately. We don't need to wait or have animations or anything
         /// because it's not even visible yet.
-        owsAssertDebug(!self.isViewLoaded)
-        if self.call === oldValue {
-            self.dismissIfPossible(shouldDelay: false)
+        owsAssertDebug(!isViewLoaded)
+        if call === oldValue {
+            dismissIfPossible(shouldHangUp: false)
         }
     }
 }
