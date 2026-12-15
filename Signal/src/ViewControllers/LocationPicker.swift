@@ -56,24 +56,6 @@ public class LocationPicker: UIViewController {
 
     override open func loadView() {
         view = mapView
-
-        let currentLocationButton = UIButton()
-        currentLocationButton.backgroundColor = UIColor.black.withAlphaComponent(0.7)
-        currentLocationButton.clipsToBounds = true
-        currentLocationButton.layer.cornerRadius = 24
-
-        // This icon doesn't look right when it's actually centered due to its odd shape.
-        currentLocationButton.setTemplateImageName("location", tintColor: .white)
-        currentLocationButton.ows_contentEdgeInsets = UIEdgeInsets(top: 2, left: 0, bottom: 0, right: 2)
-
-        view.addSubview(currentLocationButton)
-        currentLocationButton.autoSetDimensions(to: CGSize(square: 48))
-        currentLocationButton.autoPinEdge(toSuperviewSafeArea: .trailing, withInset: 15)
-        currentLocationButton.autoPinEdge(toSuperviewSafeArea: .bottom, withInset: 15)
-        currentLocationButton.addAction(
-            UIAction { [weak self] _ in self?.didPressCurrentLocation() },
-            for: .primaryActionTriggered,
-        )
     }
 
     override open func viewDidLoad() {
@@ -87,6 +69,17 @@ public class LocationPicker: UIViewController {
 
         locationManager.delegate = self
         mapView.delegate = self
+
+        // Show my location button
+        var buttonConfig = UIButton.Configuration.roundMaterial(image: .location)
+        buttonConfig.contentInsets = .init(margin: 12) // 48 dp button
+        let currentLocationButton = UIButton(
+            configuration: buttonConfig,
+            primaryAction: UIAction { [weak self] _ in self?.didPressCurrentLocation() },
+        )
+        view.addSubview(currentLocationButton)
+        currentLocationButton.autoPinEdge(toSuperviewMargin: .trailing)
+        currentLocationButton.autoPinEdge(toSuperviewMargin: .bottom, withInset: 8)
 
         let searchBar = self.searchController.searchBar
         searchBar.placeholder = OWSLocalizedString(
