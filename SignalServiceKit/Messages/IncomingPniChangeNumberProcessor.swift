@@ -56,7 +56,11 @@ public class IncomingPniChangeNumberProcessorImpl: IncomingPniChangeNumberProces
             return
         }
 
-        guard let pniChangeData = deserializeIncomingPniChangePhoneNumber(proto: proto) else {
+        let pniChangeData: PniChangePhoneNumberData
+        do {
+            pniChangeData = try deserializeIncomingPniChangePhoneNumber(proto: proto)
+        } catch {
+            owsFailDebug("invalid change number message: \(error)")
             return
         }
 
@@ -91,34 +95,23 @@ public class IncomingPniChangeNumberProcessorImpl: IncomingPniChangeNumberProces
 
     private func deserializeIncomingPniChangePhoneNumber(
         proto: SSKProtoSyncMessagePniChangeNumber,
-    ) -> PniChangePhoneNumberData? {
-        guard
-            let pniIdentityKeyPairData = proto.identityKeyPair,
-            let pniSignedPreKeyData = proto.signedPreKey,
-            proto.hasRegistrationID, proto.registrationID > 0,
-            let newE164 = E164(proto.newE164)
-        else {
-            owsFailDebug("Invalid PNI change number proto, missing fields!")
-            return nil
+    ) throws -> PniChangePhoneNumberData {
+        guard let newE164 = E164(proto.newE164) else {
+            throw OWSGenericError("invalid E164")
         }
 
-        do {
-            let pniIdentityKeyPair = try IdentityKeyPair(bytes: pniIdentityKeyPairData)
-            let pniSignedPreKey = try LibSignalClient.SignedPreKeyRecord(bytes: pniSignedPreKeyData)
-            let pniLastResortKyberPreKey = try proto.lastResortKyberPreKey.map { try LibSignalClient.KyberPreKeyRecord(bytes: $0) }
+        let pniIdentityKeyPair = try IdentityKeyPair(bytes: proto.identityKeyPair ?? Data())
+        let pniSignedPreKey = try LibSignalClient.SignedPreKeyRecord(bytes: proto.signedPreKey ?? Data())
+        let pniLastResortKyberPreKey = try proto.lastResortKyberPreKey.map { try LibSignalClient.KyberPreKeyRecord(bytes: $0) }
+        let pniRegistrationId = proto.registrationID
+        try RegistrationIdGenerator.validate(pniRegistrationId)
 
-            let pniRegistrationId = proto.registrationID
-
-            return PniChangePhoneNumberData(
-                identityKeyPair: pniIdentityKeyPair,
-                signedPreKey: pniSignedPreKey,
-                lastResortKyberPreKey: pniLastResortKyberPreKey,
-                registrationId: pniRegistrationId,
-                e164: newE164,
-            )
-        } catch let error {
-            owsFailDebug("Error while deserializing PNI change-number proto: \(error)")
-            return nil
-        }
+        return PniChangePhoneNumberData(
+            identityKeyPair: pniIdentityKeyPair,
+            signedPreKey: pniSignedPreKey,
+            lastResortKyberPreKey: pniLastResortKyberPreKey,
+            registrationId: pniRegistrationId,
+            e164: newE164,
+        )
     }
 }

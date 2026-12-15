@@ -23,6 +23,12 @@ public class RegistrationIdGenerator {
     public func generate() -> UInt32 {
         return Self.generate()
     }
+
+    public static func validate(_ registrationId: UInt32) throws {
+        guard registrationId > 0 else {
+            throw OWSGenericError("invalid registration ID")
+        }
+    }
 }
 
 #if TESTABLE_BUILD
