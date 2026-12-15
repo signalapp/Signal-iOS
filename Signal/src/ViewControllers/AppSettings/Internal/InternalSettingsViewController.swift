@@ -38,6 +38,8 @@ class InternalSettingsViewController: OWSTableViewController2 {
     }
 
     func updateTableContents() {
+        let accountKeyStore = DependenciesBridge.shared.accountKeyStore
+        let db = DependenciesBridge.shared.db
         let tsAccountManager = DependenciesBridge.shared.tsAccountManager
 
         let contents = OWSTableContents()
@@ -140,6 +142,11 @@ class InternalSettingsViewController: OWSTableViewController2 {
         regSection.add(.copyableItem(label: "Phone Number", value: localIdentifiers.phoneNumber))
         regSection.add(.copyableItem(label: "ACI", value: localIdentifiers.aci.serviceIdString))
         regSection.add(.copyableItem(label: "PNI", value: localIdentifiers.pni?.serviceIdString))
+        if let aep = db.read(block: { accountKeyStore.getAccountEntropyPool(tx: $0) }) {
+            regSection.add(.disclosureItem(withText: "AEP", actionBlock: { [weak self] in
+                self?.showAccountEntropyPool(aep: aep)
+            }))
+        }
         if let loggingKey = DebugLogger.shared.loggingKey {
             regSection.add(.copyableItem(label: "Phone Number Log Hash", value: localIdentifiers.phoneNumber.map { loggingKey.hashForLogging(string: $0) }))
             regSection.add(.copyableItem(label: "ACI Log Hash", value: loggingKey.hashForLogging(aci: localIdentifiers.aci)))
@@ -156,7 +163,6 @@ class InternalSettingsViewController: OWSTableViewController2 {
         contents.add(regSection)
 
         let capabilitiesSection = OWSTableSection(title: "Capabilities")
-        let db = DependenciesBridge.shared.db
         db.read { tx in
             let recipientStore = RecipientStore()
             let recipientCapabilityStore = RecipientCapabilityStore()
@@ -305,5 +311,21 @@ class InternalSettingsViewController: OWSTableViewController2 {
             view.layer.add(animation, forKey: "spin")
         }
         InMemorySettings.spinningCheckmarks = !wasSpinning
+    }
+
+    // MARK: - AEP
+
+    private func showAccountEntropyPool(aep: AccountEntropyPool) {
+        Task {
+            let auth = LocalDeviceAuthentication(useCase: .viewRecoveryKey)
+            guard let authSuccess = await auth.performBiometricAuth() else { return }
+
+            let viewController = SaveAccountEntropyPoolViewController(
+                aepMode: .current(aep, authSuccess),
+                aepStartsCollapsed: false,
+                bottomButtonConfigs: [],
+            )
+            navigationController?.pushViewController(viewController, animated: true)
+        }
     }
 }

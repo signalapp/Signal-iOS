@@ -8,7 +8,7 @@ import SignalServiceKit
 import SignalUI
 import SwiftUI
 
-class BackupSaveKeyViewController: OWSViewController, OWSNavigationChildController {
+class SaveAccountEntropyPoolViewController: OWSViewController, OWSNavigationChildController {
     struct BottomButtonConfig {
         enum Style {
             case primary
@@ -17,7 +17,7 @@ class BackupSaveKeyViewController: OWSViewController, OWSNavigationChildControll
 
         let titleText: String
         let style: Style
-        let action: (BackupSaveKeyViewController) -> Void
+        let action: (SaveAccountEntropyPoolViewController) -> Void
     }
 
     enum AEPMode {
@@ -356,13 +356,13 @@ private class FadeUnderlayButton: UIButton {
 
 #if DEBUG
 
-private extension BackupSaveKeyViewController {
+private extension SaveAccountEntropyPoolViewController {
     static func forPreview(
         aepMode: AEPMode,
         aepStartsCollapsed: Bool,
         bottomButtonConfigs: [BottomButtonConfig],
-    ) -> BackupSaveKeyViewController {
-        return BackupSaveKeyViewController(
+    ) -> SaveAccountEntropyPoolViewController {
+        return SaveAccountEntropyPoolViewController(
             aepMode: aepMode,
             aepStartsCollapsed: aepStartsCollapsed,
             bottomButtonConfigs: bottomButtonConfigs,
@@ -372,16 +372,16 @@ private extension BackupSaveKeyViewController {
 
 @available(iOS 17, *)
 #Preview("Collapsed") {
-    UINavigationController(rootViewController: BackupSaveKeyViewController.forPreview(
+    UINavigationController(rootViewController: SaveAccountEntropyPoolViewController.forPreview(
         aepMode: .newCandidate(AccountEntropyPool()),
         aepStartsCollapsed: true,
         bottomButtonConfigs: [
-            BackupSaveKeyViewController.BottomButtonConfig(
+            SaveAccountEntropyPoolViewController.BottomButtonConfig(
                 titleText: "Save to Password Manager",
                 style: .primary,
                 action: { _ in print("Save to Password Manager!") },
             ),
-            BackupSaveKeyViewController.BottomButtonConfig(
+            SaveAccountEntropyPoolViewController.BottomButtonConfig(
                 titleText: "Save Manually",
                 style: .primary,
                 action: { _ in print("Save Manually!") },
@@ -392,11 +392,11 @@ private extension BackupSaveKeyViewController {
 
 @available(iOS 17, *)
 #Preview("Uncollapsed") {
-    UINavigationController(rootViewController: BackupSaveKeyViewController.forPreview(
+    UINavigationController(rootViewController: SaveAccountEntropyPoolViewController.forPreview(
         aepMode: .newCandidate(AccountEntropyPool()),
         aepStartsCollapsed: false,
         bottomButtonConfigs: [
-            BackupSaveKeyViewController.BottomButtonConfig(
+            SaveAccountEntropyPoolViewController.BottomButtonConfig(
                 titleText: "Create New Key",
                 style: .secondary,
                 action: { _ in print("Create New Key!") },

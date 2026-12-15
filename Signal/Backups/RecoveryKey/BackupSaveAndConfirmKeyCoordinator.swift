@@ -24,7 +24,7 @@ class BackupSaveAndConfirmKeyCoordinator {
         case showSaveKeyManually(onConfirmed: () -> Void)
 
         /// Show a "create new key" button, handling presses with the given block.
-        case showCreateNewKey(onPressed: (BackupSaveKeyViewController) -> Void)
+        case showCreateNewKey(onPressed: (SaveAccountEntropyPoolViewController) -> Void)
     }
 
     private var passwordManagerManager: PasswordManagerManager {
@@ -48,7 +48,7 @@ class BackupSaveAndConfirmKeyCoordinator {
     }
 
     func present(
-        aepMode: BackupSaveKeyViewController.AEPMode,
+        aepMode: SaveAccountEntropyPoolViewController.AEPMode,
         options: [Option],
     ) {
         let preconditionFilteredOptions = options.filter {
@@ -81,7 +81,7 @@ class BackupSaveAndConfirmKeyCoordinator {
             }
         }
 
-        let saveKeyViewController = BackupSaveKeyViewController(
+        let saveKeyViewController = SaveAccountEntropyPoolViewController(
             aepMode: aepMode,
             aepStartsCollapsed: true,
             bottomButtonConfigs: preconditionFilteredOptions.compactMap { option in
@@ -92,7 +92,7 @@ class BackupSaveAndConfirmKeyCoordinator {
                         return nil
                     }
 
-                    return BackupSaveKeyViewController.BottomButtonConfig(
+                    return SaveAccountEntropyPoolViewController.BottomButtonConfig(
                         titleText: OWSLocalizedString(
                             "BACKUP_SAVE_KEY_SAVE_TO_PW_MGR_BUTTON_TITLE",
                             comment: "Title for a button that begins saving the user's Recovery Key to their password manager.",
@@ -106,7 +106,7 @@ class BackupSaveAndConfirmKeyCoordinator {
                         },
                     )
                 case .showSaveKeyManually(let onConfirmed):
-                    return BackupSaveKeyViewController.BottomButtonConfig(
+                    return SaveAccountEntropyPoolViewController.BottomButtonConfig(
                         titleText: OWSLocalizedString(
                             "BACKUP_SAVE_KEY_SAVE_MANUALLY_BUTTON_TITLE",
                             comment: "Title for a button that begins saving the user's Recovery Key manually.",
@@ -120,7 +120,7 @@ class BackupSaveAndConfirmKeyCoordinator {
                         },
                     )
                 case .showCreateNewKey(let onPressed):
-                    return BackupSaveKeyViewController.BottomButtonConfig(
+                    return SaveAccountEntropyPoolViewController.BottomButtonConfig(
                         titleText: OWSLocalizedString(
                             "BACKUP_RECORD_KEY_CREATE_NEW_KEY_BUTTON_TITLE",
                             comment: "Title for a button allowing users to create a new 'Recovery Key'.",
@@ -141,7 +141,7 @@ class BackupSaveAndConfirmKeyCoordinator {
 
     @available(iOS 26.2, *)
     private func trySaveAndConfirmKeyViaPasswordManager(
-        aepMode: BackupSaveKeyViewController.AEPMode,
+        aepMode: SaveAccountEntropyPoolViewController.AEPMode,
         onConfirmed: @escaping () -> Void,
     ) {
         let saveKeyConfirmationSheet = ActionSheetController(
@@ -218,7 +218,7 @@ class BackupSaveAndConfirmKeyCoordinator {
 
     @available(iOS 26.2, *)
     private func tryConfirmKeyViaPasswordManager(
-        aepMode: BackupSaveKeyViewController.AEPMode,
+        aepMode: SaveAccountEntropyPoolViewController.AEPMode,
         anchor: UIWindow,
         onConfirmed: @escaping () -> Void,
     ) {
@@ -264,7 +264,7 @@ class BackupSaveAndConfirmKeyCoordinator {
     @available(iOS 26.2, *)
     @MainActor
     private func _tryConfirmKeyViaPasswordManager(
-        aepMode: BackupSaveKeyViewController.AEPMode,
+        aepMode: SaveAccountEntropyPoolViewController.AEPMode,
         anchor: UIWindow,
         onConfirmed: @escaping () -> Void,
     ) async {
@@ -320,14 +320,14 @@ class BackupSaveAndConfirmKeyCoordinator {
     // MARK: - Manual
 
     private func showSaveKeyManually(
-        aepMode: BackupSaveKeyViewController.AEPMode,
+        aepMode: SaveAccountEntropyPoolViewController.AEPMode,
         onConfirmed: @escaping () -> Void,
     ) {
-        let saveKeyManuallyViewController = BackupSaveKeyViewController(
+        let saveKeyManuallyViewController = SaveAccountEntropyPoolViewController(
             aepMode: aepMode,
             aepStartsCollapsed: false,
             bottomButtonConfigs: [
-                BackupSaveKeyViewController.BottomButtonConfig(
+                SaveAccountEntropyPoolViewController.BottomButtonConfig(
                     titleText: CommonStrings.continueButton,
                     style: .primary,
                 ) { [self] _ in
@@ -352,7 +352,7 @@ class BackupSaveAndConfirmKeyCoordinator {
         // Relevant to make sure onSeeKeyAgain (below) correctly pops back to a
         // view showing the key.
         owsAssertDebug(
-            navigationController?.topViewController is BackupSaveKeyViewController,
+            navigationController?.topViewController is SaveAccountEntropyPoolViewController,
             "Unexpected topViewController! \(type(of: navigationController?.topViewController))",
         )
 

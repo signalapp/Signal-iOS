@@ -1428,7 +1428,7 @@ class BackupSettingsViewController:
 
     @MainActor
     private func showCreateNewRecoveryKeyWarningSheet(
-        fromViewController: BackupSaveKeyViewController,
+        fromViewController: SaveAccountEntropyPoolViewController,
     ) async {
         let (
             currentBackupPlan,
@@ -1525,7 +1525,7 @@ class BackupSettingsViewController:
     }
 
     private func _showCreateNewRecoveryKeyWarningSheet(
-        fromViewController: BackupSaveKeyViewController,
+        fromViewController: SaveAccountEntropyPoolViewController,
         currentBackupPlan: BackupPlan,
     ) {
         let primaryButtonTitle: String
