@@ -129,7 +129,7 @@ final class BackupKeyServiceImpl: BackupKeyService {
             // local state and re-register the backupID remotely.
             Logger.error("Verification failed fetching BackupServiceAuth, clearing local state and retrying once.")
             await db.awaitableWrite { tx in
-                BackupSettingsStore().setHaveSetBackupID(haveSetBackupID: false, tx: tx)
+                backupSettingsStore.setHaveSetBackupID(haveSetBackupID: false, tx: tx)
             }
 
             return try await _registerBackupKey(
