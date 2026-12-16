@@ -166,11 +166,25 @@ class RegistrationChooseRestoreMethodViewController: OWSViewController, UIDocume
                 addDefaultTitle(to: stackView)
                 stackView.addArrangedSubviews([
                     prominentRestoreButton(),
+                    localFileBackupRestoreButton(),
                     prominentSkipRestoreButton(),
                     .vStretchingSpacer(),
                 ])
             case .none:
-                addNoRestoreOptionViews(to: stackView, okAction: noBackupOkAction)
+                let bottomButton = UIButton(
+                    configuration: .mediumSecondary(title: CommonStrings.cancelButton),
+                    primaryAction: UIAction { [unowned self] _ in
+                        noBackupOkAction()
+                        self.goToNextStep()
+                    },
+                )
+                addDefaultTitle(to: stackView)
+                stackView.addArrangedSubviews([
+                    localFileBackupRestoreButton(),
+                    prominentSkipRestoreButton(),
+                    .vStretchingSpacer(),
+                    bottomButton.enclosedInVerticalStackView(isFullWidthButton: false),
+                ])
             }
         case .quickRestore(let tier, platform: .ios, noBackupOkAction: _):
             addDefaultTitle(to: stackView)
@@ -249,76 +263,6 @@ class RegistrationChooseRestoreMethodViewController: OWSViewController, UIDocume
             explanationLabel,
         ])
         stackView.setCustomSpacing(24, after: explanationLabel)
-    }
-
-    private func addNoRestoreOptionViews(to stackView: UIStackView, okAction: @escaping @MainActor () -> Void) {
-        let title = UILabel.titleLabelForRegistration(
-            text: OWSLocalizedString(
-                "ONBOARDING_CHOOSE_RESTORE_METHOD_NONE_AVAILABLE_TITLE",
-                comment: "Title displayed to a user during registration if there are no restore options available.",
-            ),
-        )
-        let body = UILabel.explanationLabelForRegistration(
-            text: OWSLocalizedString(
-                "ONBOARDING_CHOOSE_RESTORE_METHOD_NONE_AVAILABLE_BODY",
-                comment: "Message body displayed to a user during registration if there are no restore options available.",
-            ),
-        )
-        stackView.addArrangedSubviews([
-            title,
-            body,
-        ])
-        stackView.setCustomSpacing(32, after: body)
-
-        func labelWithImage(imageName: String, text: String) -> UIView {
-            let image = UIImageView(image: UIImage(named: imageName)?.withRenderingMode(.alwaysTemplate))
-            image.tintColor = .Signal.secondaryLabel
-            let label = UILabel.explanationLabelForRegistration(text: text)
-            label.textAlignment = .natural
-            let stackView = UIStackView(
-                arrangedSubviews: [
-                    image,
-                    label,
-                    SpacerView(),
-                ],
-            )
-            stackView.axis = .horizontal
-            stackView.alignment = .firstBaseline
-            stackView.isLayoutMarginsRelativeArrangement = true
-            stackView.spacing = 16
-            stackView.directionalLayoutMargins = .init(top: 6, leading: 30, bottom: 6, trailing: 30)
-            return stackView
-        }
-
-        stackView.addArrangedSubviews([
-            labelWithImage(imageName: "device-phone", text: OWSLocalizedString(
-                "REGISTRATION_RESTORE_METHOD_MAKE_BACKUP_TUTORIAL_OPEN_SIGNAL",
-                comment: "First step in directions for how to make a backup",
-            )),
-            labelWithImage(imageName: "backup", text: OWSLocalizedString(
-                "REGISTRATION_RESTORE_METHOD_MAKE_BACKUP_TUTORIAL_TAP_SETTINGS",
-                comment: "Second step in directions for how to make a backup",
-            )),
-            labelWithImage(imageName: "check-circle", text: OWSLocalizedString(
-                "REGISTRATION_RESTORE_METHOD_MAKE_BACKUP_TUTORIAL_ENABLE_BACKUPS",
-                comment: "Third step in directions for how to make a backup",
-            )),
-        ])
-
-        // Show large "No backup to restore" and "Skip Restore"
-        let continueButton = UIButton(
-            configuration: .largePrimary(title: CommonStrings.okButton),
-            primaryAction: UIAction { [unowned self] _ in
-                okAction()
-                self.goToNextStep()
-            },
-        )
-        let skipRestoreButton = skipRestoreButton(isLargeButton: true)
-
-        stackView.addArrangedSubviews([
-            .vStretchingSpacer(),
-            [continueButton, skipRestoreButton].enclosedInVerticalStackView(isFullWidthButtons: true),
-        ])
     }
 
     // MARK: Events
