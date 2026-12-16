@@ -1,1 +1,1 @@
-8.41.0.{build_number}-beta
+8.41.0.{build_number}
