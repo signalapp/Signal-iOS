@@ -68,6 +68,7 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
         didSet {
             guard isViewLoaded else { return }
             updateBottomEdgeConstraints()
+            setRootViewBackgroundColorIfNecessary()
         }
     }
 
@@ -116,14 +117,6 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
 
         // Pin top edge of tableView.
         if let topHeaderView {
-            // Set root view's background color to match table view's
-            // because table view isn't going to extend to the top of the view.
-            // We don't set background color by default because that'll interfere
-            // with backgrounds provided by a container, like a glass sheet.
-            if backgroundStyle != .none {
-                view.backgroundColor = .Signal.groupedBackground
-            }
-
             topHeaderView.preservesSuperviewLayoutMargins = true
             topHeaderView.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(topHeaderView)
@@ -157,14 +150,6 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
 
         // Pin bottom edge of tableView.
         if let bottomFooterView {
-            // Set root view's background color to match table view's
-            // because table view isn't going to extend to the bottom of the view.
-            // We don't set background color by default because that'll interfere
-            // with backgrounds provided by a container, like a glass sheet.
-            if backgroundStyle != .none {
-                view.backgroundColor = .Signal.groupedBackground
-            }
-
             bottomFooterView.preservesSuperviewLayoutMargins = true
             bottomFooterView.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(bottomFooterView)
@@ -182,6 +167,7 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
         }
 
         updateBottomEdgeConstraints()
+        setRootViewBackgroundColorIfNecessary()
 
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: Self.cellIdentifier)
         tableView.register(UITableViewHeaderFooterView.self, forHeaderFooterViewReuseIdentifier: Self.sectionHeaderReuseIdentifier)
@@ -227,6 +213,7 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
             break
         }
 
+        setRootViewBackgroundColorIfNecessary()
         updateNavbarStyling()
     }
 
@@ -266,6 +253,20 @@ open class OWSTableViewController2: OWSViewController, OWSNavigationChildControl
 
         guard hasViewAppeared else {
             return
+        }
+    }
+
+    private func setRootViewBackgroundColorIfNecessary() {
+        guard backgroundStyle == .default else { return }
+
+        // There are certain configurations where table view does not
+        // extend to top or bottom (or both) edges of the view controller's root view.
+        // In those scenarios it is necessary to match root view's background color
+        // with table view's background color.
+        // We don't set background color by default because that'll interfere
+        // with backgrounds provided by a container, like a glass sheet.
+        if topHeaderView != nil || bottomFooterView != nil || shouldAvoidKeyboard {
+            view.backgroundColor = .Signal.groupedBackground
         }
     }
 
