@@ -112,24 +112,11 @@ class CryptographyTestsSwift: XCTestCase {
         let (encryptedData, encryptionMetadata) = try Cryptography.encrypt(plaintextData)
         try encryptedData.write(to: encryptedFile)
 
-        var decryptedData = try Cryptography.decryptFile(
+        let decryptedData = try Cryptography.decryptFile(
             at: encryptedFile,
             // Only provide the key; verify that we can decrypt
             // without digest or plaintext length
             metadata: .init(key: encryptionMetadata.key),
-        )
-
-        XCTAssertEqual(plaintextData, decryptedData)
-
-        // Attempt with the digest and plaintext length; that should work too.
-        let decryptionMetadata = DecryptionMetadata(
-            key: encryptionMetadata.key,
-            integrityCheck: .ciphertextDigest(encryptionMetadata.digest),
-            plaintextLength: encryptionMetadata.plaintextLength,
-        )
-        decryptedData = try Cryptography.decryptAttachment(
-            at: encryptedFile,
-            metadata: decryptionMetadata,
         )
 
         XCTAssertEqual(plaintextData, decryptedData)
@@ -271,29 +258,6 @@ class CryptographyTestsSwift: XCTestCase {
         XCTAssertEqual(plaintextData, decryptedData)
     }
 
-    func test_attachmentEncryptionAndDecryptionInMemory() throws {
-        let temporaryDirectory = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
-        let plaintextFile = temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        let encryptedFile = temporaryDirectory.appendingPathComponent(UUID().uuidString)
-
-        let plaintextData = Data.data(fromHex: "6E6F7261207761732068657265")!
-        try plaintextData.write(to: plaintextFile)
-        let encryptionMetadata = try Cryptography.encryptAttachment(at: plaintextFile, output: encryptedFile)
-
-        try FileManager.default.removeItem(at: plaintextFile)
-        let decryptionMetadata = DecryptionMetadata(
-            key: encryptionMetadata.key,
-            integrityCheck: .ciphertextDigest(encryptionMetadata.digest),
-            plaintextLength: encryptionMetadata.plaintextLength,
-        )
-        let decryptedData = try Cryptography.decryptAttachment(
-            at: encryptedFile,
-            metadata: decryptionMetadata,
-        )
-
-        XCTAssertEqual(plaintextData, decryptedData)
-    }
-
     func test_attachmentEncryptionAndDecryptionVariousSizes() throws {
         let plaintextLengths: [UInt32] = [
             1,
@@ -309,6 +273,7 @@ class CryptographyTestsSwift: XCTestCase {
             let temporaryDirectory = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
             let plaintextFile = temporaryDirectory.appendingPathComponent(UUID().uuidString)
             let encryptedFile = temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            let decryptedFile = temporaryDirectory.appendingPathComponent(UUID().uuidString)
 
             let plaintextData = Data(
                 (0..<plaintextLength).map { _ in UInt8.random(in: 0...UInt8.max) },
@@ -318,16 +283,17 @@ class CryptographyTestsSwift: XCTestCase {
             let encryptionMetadata = try Cryptography.encryptAttachment(at: plaintextFile, output: encryptedFile)
 
             try FileManager.default.removeItem(at: plaintextFile)
-            let decryptedData = try Cryptography.decryptAttachment(
+            try Cryptography.decryptAttachment(
                 at: encryptedFile,
                 metadata: .init(
                     key: encryptionMetadata.key,
                     integrityCheck: .ciphertextDigest(encryptionMetadata.digest),
                     plaintextLength: UInt64(safeCast: plaintextLength),
                 ),
+                output: decryptedFile,
             )
 
-            XCTAssertEqual(plaintextData, decryptedData)
+            XCTAssertEqual(plaintextData, try Data(contentsOf: decryptedFile))
         }
     }
 
@@ -346,6 +312,7 @@ class CryptographyTestsSwift: XCTestCase {
             let temporaryDirectory = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
             let plaintextFile = temporaryDirectory.appendingPathComponent(UUID().uuidString)
             let encryptedFile = temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            let decryptedFile = temporaryDirectory.appendingPathComponent(UUID().uuidString)
 
             let plaintextData = Data(
                 (0..<plaintextLength).map { _ in UInt8.random(in: 0...UInt8.max) },
@@ -362,16 +329,17 @@ class CryptographyTestsSwift: XCTestCase {
             let customPaddingLength = customPaddedLength - plaintextLength
             let expectedPlaintextOutput = plaintextData + Data(repeating: 0, count: Int(customPaddingLength))
 
-            let decryptedData = try Cryptography.decryptAttachment(
+            try Cryptography.decryptAttachment(
                 at: encryptedFile,
                 metadata: .init(
                     key: encryptionMetadata.key,
                     integrityCheck: .ciphertextDigest(encryptionMetadata.digest),
                     plaintextLength: nil,
                 ),
+                output: decryptedFile,
             )
 
-            XCTAssertEqual(expectedPlaintextOutput, decryptedData)
+            XCTAssertEqual(expectedPlaintextOutput, try Data(contentsOf: decryptedFile))
         }
     }
 

@@ -523,29 +523,6 @@ public extension Cryptography {
         try decryptFile(at: encryptedUrl, metadata: metadata, output: unencryptedUrl)
     }
 
-    internal static func decryptAttachment(
-        at encryptedUrl: URL,
-        metadata: DecryptionMetadata,
-    ) throws -> Data {
-        // We require integrityChecks for all attachments.
-        guard let integrityCheck = metadata.integrityCheck, !integrityCheck.isEmpty else {
-            throw OWSAssertionError("Missing integrityCheck")
-        }
-        return try decryptFile(at: encryptedUrl, metadata: metadata)
-    }
-
-    internal static func validateAttachment(
-        at encryptedUrl: URL,
-        metadata: DecryptionMetadata,
-    ) -> Bool {
-        // We require integrityChecks for all attachments.
-        guard let integrityCheck = metadata.integrityCheck, !integrityCheck.isEmpty else {
-            owsFailDebug("Missing integrityCheck")
-            return false
-        }
-        return validateFile(at: encryptedUrl, metadata: metadata)
-    }
-
     internal static func encryptedAttachmentFileHandle(
         at encryptedUrl: URL,
         plaintextLength: UInt64,
@@ -675,19 +652,6 @@ public extension Cryptography {
             plaintext = plaintextDataBlock
         }
         return plaintext
-    }
-
-    internal static func validateFile(
-        at encryptedUrl: URL,
-        metadata: DecryptionMetadata,
-    ) -> Bool {
-        do {
-            // Don't do anything with the bytes, just read to the end to validate.
-            try decryptFile(at: encryptedUrl, metadata: metadata) { _ in }
-            return true
-        } catch {
-            return false
-        }
     }
 
     /// - parameter validateHmacAndIntegrityCheck: If true, the source file is assumed to have a computed hmac
