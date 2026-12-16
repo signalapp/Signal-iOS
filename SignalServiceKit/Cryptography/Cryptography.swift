@@ -590,7 +590,7 @@ public extension Cryptography {
             do {
                 try FileManager.default.removeItem(at: outputUrl)
             } catch let fileDeletionError {
-                Logger.warn("couldn't remove output file: \(fileDeletionError)")
+                Logger.warn("couldn't remove output file: \(fileDeletionError.shortDescription)")
             }
             throw error
         }
