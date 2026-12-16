@@ -10943,7 +10943,7 @@
 "STICKER_PACK_SHARE_SHEET_SEND_IN_SIGNAL" = "Signal پر بھیجیں";
 
 /* Message for an action sheet asking the user to confirm if they want to remove a sticker from favorites */
-"STICKER_REMOVE_FROM_FAVORITES_CONFIRM_MESSAGE" = "آپ اسے اس وقت تک دوبارہ نہیں بھیج سکتے یا پسندیدہ میں شامل نہیں کر سکتے جب تک کہ پیک انسٹال نہ ہو، کوئی لنک موجود نہ ہو، یا اسٹیکر میسج نہ ہو۔";
+"STICKER_REMOVE_FROM_FAVORITES_CONFIRM_MESSAGE" = "You won't be able to send or add this sticker to Favorites again unless you have a link or sticker message";
 
 /* Title for an action sheet asking the user to confirm if they want to remove a sticker from favorites */
 "STICKER_REMOVE_FROM_FAVORITES_CONFIRM_TITLE" = "پسندیدہ میں سے ہٹائیں؟";

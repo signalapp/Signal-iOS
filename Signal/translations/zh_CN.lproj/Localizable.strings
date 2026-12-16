@@ -10943,7 +10943,7 @@
 "STICKER_PACK_SHARE_SHEET_SEND_IN_SIGNAL" = "在 Signal 中发送";
 
 /* Message for an action sheet asking the user to confirm if they want to remove a sticker from favorites */
-"STICKER_REMOVE_FROM_FAVORITES_CONFIRM_MESSAGE" = "除非您已安装该贴纸包，或有包含该贴纸包的链接或消息，否则您无法重新发送该贴纸包，也无法将其添加到收藏夹中";
+"STICKER_REMOVE_FROM_FAVORITES_CONFIRM_MESSAGE" = "You won't be able to send or add this sticker to Favorites again unless you have a link or sticker message";
 
 /* Title for an action sheet asking the user to confirm if they want to remove a sticker from favorites */
 "STICKER_REMOVE_FROM_FAVORITES_CONFIRM_TITLE" = "要从收藏夹中移除吗？";

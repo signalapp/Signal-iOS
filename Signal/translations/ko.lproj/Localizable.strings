@@ -10943,7 +10943,7 @@
 "STICKER_PACK_SHARE_SHEET_SEND_IN_SIGNAL" = "Signal로 링크 보내기";
 
 /* Message for an action sheet asking the user to confirm if they want to remove a sticker from favorites */
-"STICKER_REMOVE_FROM_FAVORITES_CONFIRM_MESSAGE" = "스티커 팩을 설치하지 않았거나, 링크 또는 스티커 메시지가 없으면 다시 전송하거나 즐겨찾기에 추가할 수 없습니다.";
+"STICKER_REMOVE_FROM_FAVORITES_CONFIRM_MESSAGE" = "You won't be able to send or add this sticker to Favorites again unless you have a link or sticker message";
 
 /* Title for an action sheet asking the user to confirm if they want to remove a sticker from favorites */
 "STICKER_REMOVE_FROM_FAVORITES_CONFIRM_TITLE" = "즐겨찾기에서 삭제할까요?";

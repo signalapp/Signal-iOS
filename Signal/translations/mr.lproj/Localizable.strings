@@ -10943,7 +10943,7 @@
 "STICKER_PACK_SHARE_SHEET_SEND_IN_SIGNAL" = "Signal मध्ये पाठवा";
 
 /* Message for an action sheet asking the user to confirm if they want to remove a sticker from favorites */
-"STICKER_REMOVE_FROM_FAVORITES_CONFIRM_MESSAGE" = "तुम्ही पॅक इन्स्टॉल केलेला नसेल, तुमच्याकडे लिंक नसेल, किंवा स्टिकर संदेश नसेल, तर तुम्हाला हे पुन्हा पाठवता येणार नाही किंवा आवडीमध्ये समाविष्ट करता येणार नाही";
+"STICKER_REMOVE_FROM_FAVORITES_CONFIRM_MESSAGE" = "You won't be able to send or add this sticker to Favorites again unless you have a link or sticker message";
 
 /* Title for an action sheet asking the user to confirm if they want to remove a sticker from favorites */
 "STICKER_REMOVE_FROM_FAVORITES_CONFIRM_TITLE" = "आवडीमधून हटवून टाकायचा का?";
