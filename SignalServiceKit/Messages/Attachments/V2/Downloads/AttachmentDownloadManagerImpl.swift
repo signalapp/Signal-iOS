@@ -1954,24 +1954,15 @@ public class AttachmentDownloadManagerImpl: AttachmentDownloadManager {
             metadata: DecryptionMetadata,
         ) async throws -> URL {
             return try await decryptionQueue.runWithThrowingTask {
-                do {
-                    // Transient attachments decrypt to a tmp file.
-                    let outputUrl = OWSFileSystem.temporaryFileUrl(
-                        fileExtension: nil,
-                        isAvailableWhileDeviceLocked: false,
-                    )
+                // Transient attachments decrypt to a tmp file.
+                let outputUrl = OWSFileSystem.temporaryFileUrl(
+                    fileExtension: nil,
+                    isAvailableWhileDeviceLocked: false,
+                )
 
-                    try Cryptography.decryptAttachment(at: encryptedFileUrl, metadata: metadata, output: outputUrl)
+                try Cryptography.decryptAttachment(at: encryptedFileUrl, metadata: metadata, output: outputUrl)
 
-                    return outputUrl
-                } catch let error {
-                    do {
-                        try OWSFileSystem.deleteFileIfExists(url: encryptedFileUrl)
-                    } catch let deleteFileError {
-                        owsFailDebug("Error: \(deleteFileError).")
-                    }
-                    throw error
-                }
+                return outputUrl
             }
         }
 

@@ -287,39 +287,30 @@ public extension Cryptography {
 
         let inputFile = try LocalFileHandle(url: unencryptedUrl)
 
-        guard
-            FileManager.default.createFile(
-                atPath: encryptedUrl.path,
-                contents: nil,
-                attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
-            )
-        else {
-            throw OWSAssertionError("Cannot access output file.")
-        }
-        let outputFile = try FileHandle(forWritingTo: encryptedUrl)
-
         let inputKey = inputKey ?? .generate()
 
-        return try _encryptAttachment(
-            enumerateInputInBlocks: { closure in
-                var buffer = Data(count: Constants.diskPageSize)
-                var totalBytesRead: UInt64 = 0
-                var bytesRead: Int
-                repeat {
-                    bytesRead = try inputFile.read(into: &buffer)
-                    if bytesRead > 0 {
-                        totalBytesRead += UInt64(bytesRead)
-                        try closure(buffer.prefix(bytesRead))
-                    }
-                } while bytesRead > 0
-                return totalBytesRead
-            },
-            output: { outputBlock in
-                outputFile.write(outputBlock)
-            },
-            attachmentKey: inputKey,
-            applyExtraPadding: applyExtraPadding,
-        )
+        return try runWithFileHandle(forUrl: encryptedUrl) { outputFile in
+            return try _encryptAttachment(
+                enumerateInputInBlocks: { closure in
+                    var buffer = Data(count: Constants.diskPageSize)
+                    var totalBytesRead: UInt64 = 0
+                    var bytesRead: Int
+                    repeat {
+                        bytesRead = try inputFile.read(into: &buffer)
+                        if bytesRead > 0 {
+                            totalBytesRead += UInt64(bytesRead)
+                            try closure(buffer.prefix(bytesRead))
+                        }
+                    } while bytesRead > 0
+                    return totalBytesRead
+                },
+                output: { outputBlock in
+                    outputFile.write(outputBlock)
+                },
+                attachmentKey: inputKey,
+                applyExtraPadding: applyExtraPadding,
+            )
+        }
     }
 
     /// Re-encrypt the contents of an encrypted file handle source and return the result in a new file.
@@ -339,39 +330,30 @@ public extension Cryptography {
         encryptedOutputUrl outputFileURL: URL,
         applyExtraPadding: Bool,
     ) throws -> EncryptionMetadata {
-        guard
-            FileManager.default.createFile(
-                atPath: outputFileURL.path,
-                contents: nil,
-                attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
-            )
-        else {
-            throw OWSAssertionError("Cannot access output file.")
-        }
-        let outputFileHandle = try FileHandle(forWritingTo: outputFileURL)
-
         let inputKey = inputKey ?? .generate()
 
-        return try _encryptAttachment(
-            enumerateInputInBlocks: { closure in
-                var totalBytesRead: UInt64 = 0
-                var bytesRead: Int
-                repeat {
-                    let data = try encryptedFileHandle.read(upToCount: Constants.diskPageSize)
-                    bytesRead = data.count
-                    if bytesRead > 0 {
-                        totalBytesRead += UInt64(bytesRead)
-                        try closure(data)
-                    }
-                } while bytesRead > 0
-                return totalBytesRead
-            },
-            output: { outputBlock in
-                outputFileHandle.write(outputBlock)
-            },
-            attachmentKey: inputKey,
-            applyExtraPadding: applyExtraPadding,
-        )
+        return try runWithFileHandle(forUrl: outputFileURL) { outputFileHandle in
+            return try _encryptAttachment(
+                enumerateInputInBlocks: { closure in
+                    var totalBytesRead: UInt64 = 0
+                    var bytesRead: Int
+                    repeat {
+                        let data = try encryptedFileHandle.read(upToCount: Constants.diskPageSize)
+                        bytesRead = data.count
+                        if bytesRead > 0 {
+                            totalBytesRead += UInt64(bytesRead)
+                            try closure(data)
+                        }
+                    } while bytesRead > 0
+                    return totalBytesRead
+                },
+                output: { outputBlock in
+                    outputFileHandle.write(outputBlock)
+                },
+                attachmentKey: inputKey,
+                applyExtraPadding: applyExtraPadding,
+            )
+        }
     }
 
     /// Encrypt input data in memory, producing the encrypted output data.
@@ -551,18 +533,7 @@ public extension Cryptography {
         metadata: DecryptionMetadata,
         output unencryptedUrl: URL,
     ) throws {
-        guard
-            FileManager.default.createFile(
-                atPath: unencryptedUrl.path,
-                contents: nil,
-                attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
-            )
-        else {
-            throw OWSAssertionError("Cannot access output file.")
-        }
-        let outputFile = try FileHandle(forWritingTo: unencryptedUrl)
-
-        do {
+        try runWithFileHandle(forUrl: unencryptedUrl) { outputFile in
             try decryptFile(
                 at: encryptedUrl,
                 metadata: metadata,
@@ -571,16 +542,6 @@ public extension Cryptography {
             ) { plaintextDataBlock in
                 outputFile.write(plaintextDataBlock)
             }
-        } catch let error {
-            // In the event of any failure, we both throw *and*
-            // delete the partially decrypted output file.
-            outputFile.closeFile()
-            do {
-                try FileManager.default.removeItem(at: unencryptedUrl)
-            } catch let fileDeletionError {
-                Logger.error("Failed to clean up file after cryptography failure: \(fileDeletionError)")
-            }
-            throw error
         }
     }
 
@@ -590,18 +551,7 @@ public extension Cryptography {
         metadata: DecryptionMetadata,
         output unencryptedUrl: URL,
     ) throws {
-        guard
-            FileManager.default.createFile(
-                atPath: unencryptedUrl.path,
-                contents: nil,
-                attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
-            )
-        else {
-            throw OWSAssertionError("Cannot access output file.")
-        }
-        let outputFile = try FileHandle(forWritingTo: unencryptedUrl)
-
-        do {
+        try runWithFileHandle(forUrl: unencryptedUrl) { outputFile in
             try decryptFile(
                 at: encryptedUrl,
                 metadata: metadata,
@@ -611,11 +561,37 @@ public extension Cryptography {
             ) { plaintextDataBlock in
                 outputFile.write(plaintextDataBlock)
             }
-        } catch let error {
-            // In the event of any failure, we both throw *and*
-            // delete the partially decrypted output file.
-            outputFile.closeFile()
-            try FileManager.default.removeItem(at: unencryptedUrl)
+        }
+    }
+
+    private static func runWithFileHandle<T>(forUrl outputUrl: URL, block: (FileHandle) throws -> T) throws -> T {
+        guard
+            FileManager.default.createFile(
+                atPath: outputUrl.path,
+                contents: nil,
+                attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
+            )
+        else {
+            throw OWSAssertionError("couldn't create output file")
+        }
+        do {
+            let outputFile = try FileHandle(forWritingTo: outputUrl)
+            defer {
+                do {
+                    try outputFile.close()
+                } catch {
+                    Logger.warn("couldn't close file: \(error.shortDescription)")
+                }
+            }
+            return try block(outputFile)
+        } catch {
+            // In the event of any failure, we both throw *and* delete the
+            // partially-complete output file.
+            do {
+                try FileManager.default.removeItem(at: outputUrl)
+            } catch let fileDeletionError {
+                Logger.warn("couldn't remove output file: \(fileDeletionError)")
+            }
             throw error
         }
     }

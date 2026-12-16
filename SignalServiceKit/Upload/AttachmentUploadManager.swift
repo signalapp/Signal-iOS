@@ -1164,6 +1164,13 @@ public class AttachmentUploadManagerImpl: AttachmentUploadManager {
             plaintextLength: UInt64(safeCast: attachmentStream.unencryptedByteCount),
         )
         try attachmentEncrypter.decryptAttachment(at: attachmentStream.fileURL, metadata: decryptionMedatata, output: tmpDecryptedFile)
+        defer {
+            do {
+                try OWSFileSystem.deleteFileIfExists(url: tmpDecryptedFile)
+            } catch {
+                Logger.warn("couldn't remove temporary file: \(error)")
+            }
+        }
 
         // Now re-encrypt with a fresh set of keys.
         // We use a tmp file on purpose; we already have the source file for the attachment
