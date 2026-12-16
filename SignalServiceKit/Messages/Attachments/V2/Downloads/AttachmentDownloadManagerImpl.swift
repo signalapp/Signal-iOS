@@ -213,6 +213,13 @@ public class AttachmentDownloadManagerImpl: AttachmentDownloadManager {
             downloadMetadata: downloadMetadata,
             progressBlock: progressBlock,
         )
+        defer {
+            do {
+                try OWSFileSystem.deleteFileIfExists(url: encryptedFileUrl)
+            } catch let deleteFileError {
+                owsFailDebug("couldn't delete transient file: \(deleteFileError.shortDescription)")
+            }
+        }
         return try await self.decrypter.decryptTransientAttachment(
             encryptedFileUrl: encryptedFileUrl,
             metadata: decryptionMetadata,
