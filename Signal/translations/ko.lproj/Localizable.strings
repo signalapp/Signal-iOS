@@ -1613,13 +1613,13 @@
 "CALL_AUDIO_PERMISSION_TITLE" = "마이크 접근 권한 필요";
 
 /* Text for the big green \"Answer\" button on the incoming call screen. */
-"CALL_CONTROLS_INCOMING_ANSWER" = "Answer";
+"CALL_CONTROLS_INCOMING_ANSWER" = "응답";
 
 /* Text for the smaller \"Answer\" button on the incoming video call screen. */
-"CALL_CONTROLS_INCOMING_ANSWER_WITHOUT_VIDEO" = "Answer Without Video";
+"CALL_CONTROLS_INCOMING_ANSWER_WITHOUT_VIDEO" = "음성 통화로 받기";
 
 /* Text for the big red \"Decline\" button on the incoming call screen. */
-"CALL_CONTROLS_INCOMING_DECLINE" = "Decline";
+"CALL_CONTROLS_INCOMING_DECLINE" = "거절";
 
 /* Title used to represent details about a call. */
 "CALL_DETAILS" = "통화 세부 정보";
@@ -2768,7 +2768,7 @@
 "CONTEXT_MENU_REPLY" = "답장";
 
 /* Message menu action that opens a 1:1 chat with the author to reply to their group message. */
-"CONTEXT_MENU_REPLY_DIRECTLY" = "Reply Directly";
+"CONTEXT_MENU_REPLY_DIRECTLY" = "직접 답장하기";
 
 /* Context menu button title */
 "CONTEXT_MENU_SAVE_MEDIA" = "저장";
@@ -2987,7 +2987,7 @@
 "CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_TITLE_FORMAT" = "\"%1$@\" 님을 내보내고 해당 사용자의 기기에서 그룹 메시지를 삭제할까요?";
 
 /* Shown when a group admin tries to remove a member and delete the group's messages from their device, but the member's devices don't support it. */
-"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE" = "Deleting messages is not available for this user.";
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE" = "해당 사용자의 기기에서는 메시지 삭제 기능이 지원되지 않습니다.";
 
 /* Label for 'remove from group' button in conversation settings view. */
 "CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_BUTTON" = "그룹에서 내보내기";
@@ -3250,26 +3250,50 @@
 /* info message text in conversation view */
 "DECLINED_VOICE_CALL" = "음성 통화를 거부했습니다.";
 
-/* Title for the action sheet 'delete' action of the 'delete account confirmation' view controller. */
+/* Description of how and why Signal iOS uses Touch ID/Face ID/Phone Passcode to delete the current Signal account. */
+"DELETE_ACCOUNT_AUTHENTICATION_REASON" = "Authenticate to delete Signal account";
+
+/* Title for the 'delete account' confirmation sheet action */
 "DELETE_ACCOUNT_CONFIRMATION_ACTION_SHEEET_ACTION" = "계정 삭제";
 
-/* Title for the action sheet message of the 'delete account confirmation' view controller. */
+/* Message for the 'delete account' confirmation sheet */
 "DELETE_ACCOUNT_CONFIRMATION_ACTION_SHEEET_MESSAGE" = "진행 시 Signal 계정이 삭제되며 앱이 초기화됩니다. 프로세스가 완료되면 앱이 자동으로 종료됩니다.";
 
-/* Title for the action sheet confirmation title of the 'delete account confirmation' view controller. */
+/* Title for the 'delete account' confirmation sheet */
 "DELETE_ACCOUNT_CONFIRMATION_ACTION_SHEEET_TITLE" = "정말 계정을 삭제하시겠어요?";
+
+/* First consequence listed on the 'delete account' view. */
+"DELETE_ACCOUNT_CONFIRMATION_BULLET_ACCOUNT_INFO" = "Delete your account info and profile photo";
+
+/* Second consequence listed on the 'delete account' view. */
+"DELETE_ACCOUNT_CONFIRMATION_BULLET_MESSAGES" = "Delete all your messages";
+
+/* Third consequence listed on the 'delete account' view. */
+"DELETE_ACCOUNT_CONFIRMATION_BULLET_UNDONE" = "This action can not be undone";
+
+/* Label for the 'delete account' confirmation checkbox. */
+"DELETE_ACCOUNT_CONFIRMATION_CHECKBOX" = "Yes, delete my account";
 
 /* Title for the 'country code' row of the 'delete account confirmation' view controller. */
 "DELETE_ACCOUNT_CONFIRMATION_COUNTRY_CODE_TITLE" = "국가 코드";
 
+/* Title for the 'delete' button on the 'delete account' screen */
+"DELETE_ACCOUNT_CONFIRMATION_DELETE_BUTTON" = "Delete Account";
+
 /* Title for the action sheet when delete failed on the 'delete account confirmation' view controller. */
 "DELETE_ACCOUNT_CONFIRMATION_DELETE_FAILED" = "계정을 삭제하지 못했습니다. Wi-Fi 또는 모바일 데이터가 켜져 있는지 확인한 다음 다시 시도하세요.";
 
-/* Description for the 'delete account' confirmation view. */
-"DELETE_ACCOUNT_CONFIRMATION_DESCRIPTION" = "계정 정보, 프로필 및 모든 메시지가 삭제됩니다.";
-
 /* Indicates the work we are doing while deleting the account */
 "DELETE_ACCOUNT_CONFIRMATION_IN_PROGRESS" = "계정 삭제 중…";
+
+/* Introduction to the list of consequences on the 'delete account' confirmation view. */
+"DELETE_ACCOUNT_CONFIRMATION_INTRO" = "Deleting your Signal account will permanently:";
+
+/* Introduction to the list of consequences on the 'delete account' confirmation view.  */
+"DELETE_ACCOUNT_CONFIRMATION_INTRO_WITH_PHONE_NUMBER" = "Deleting your Signal account will:";
+
+/* Introduction to the list of consequences on the 'delete account' confirmation view. Embeds {{ username }} */
+"DELETE_ACCOUNT_CONFIRMATION_INTRO_WITH_USERNAME" = "Deleting your Signal account with username “%1$@” will permanently:";
 
 /* Title for the action sheet when you have no internet on the 'delete account confirmation' view controller. */
 "DELETE_ACCOUNT_CONFIRMATION_NO_INTERNET" = "인터넷에 연결되지 않았습니다. Wi-Fi 또는 모바일 데이터가 켜져 있는지 확인한 다음 다시 시도하세요.";
@@ -3285,6 +3309,9 @@
 
 /* Title for the action sheet when you enter the wrong number on the 'delete account confirmation' view controller. */
 "DELETE_ACCOUNT_CONFIRMATION_WRONG_NUMBER" = "입력한 전화번호가 계정의 전화번호와 일치하지 않습니다.";
+
+/* Message for the 'delete account' confirmation sheet when username is present. Embeds {{ username }} */
+"DELETE_ACCOUNT_WITH_USERNAME_CONFIRMATION_ACTION_SHEEET_MESSAGE" = "This will delete your Signal account with username “%1$@” and reset the application. The app will close after this process is complete.";
 
 /* action sheet body */
 "DELETE_ALL_MESSAGES_IN_CONVERSATION_ALERT_BODY" = "대화의 모든 메시지를 삭제하시겠어요?";
@@ -3491,7 +3518,7 @@
 "DEVICE_TRANSFER_TUTORIAL_TAP_PAIR_NEW_DEVICE_MESSAGE" = "아래 \"새 기기 연결하기\"를 탭하세요.";
 
 /* Toast shown in a group chat when the author of a message does not support receiving direct replies. */
-"DIRECT_REPLY_RECIPIENT_UNSUPPORTED" = "This person is on a version of Signal that does not support direct replies";
+"DIRECT_REPLY_RECIPIENT_UNSUPPORTED" = "상대방이 직접 답장 기능을 지원하지 않는 Signal 버전을 사용 중입니다.";
 
 /* Label for a toast that confirms that local backups are disabled. */
 "DISABLE_LOCAL_FILE_BACKUPS_TOAST_CONFIRM" = "기기 내 백업이 비활성화되어 있습니다. 설정에서 백업을 켜 주세요.";
@@ -4421,7 +4448,7 @@
 "GROUP_CALL_INCOMING_RING_FORMAT" = "%1$@ 님이 그룹에 전화를 거는 중입니다";
 
 /* Title for an AX button label to open the call info sheet. */
-"GROUP_CALL_INFO_AX_LABEL" = "Call info";
+"GROUP_CALL_INFO_AX_LABEL" = "통화 정보";
 
 /* Text explaining the group call is full */
 "GROUP_CALL_IS_FULL" = "통화 정원 도달";
@@ -6731,7 +6758,7 @@
 "NOTIFICATION_BODY_PHONE_LOCKED_FORMAT" = "%1$@가 다시 시작했을 때 메시지를 받았을 수 있습니다.";
 
 /* Shown as the body of an alert when notifications can't be shown due to an error. */
-"NOTIFICATION_LOOP_ERROR_MESSAGE" = "Contact support if you’re not receiving Signal notifications.";
+"NOTIFICATION_LOOP_ERROR_MESSAGE" = "Signal 알림을 받지 못하고 있다면 지원팀에 문의하세요.";
 
 /* Body for notification permission action sheet */
 "NOTIFICATION_PERMISSION_ACTION_SHEET_BODY" = "새 메시지 알림을 받으려면 다음을 수행하세요.";
@@ -6840,12 +6867,6 @@
 
 /* If a user is installing Signal on a new phone, they may be asked whether they want to restore their device from a backup. This is a description of that question. */
 "ONBOARDING_CHOOSE_RESTORE_METHOD_DESCRIPTION" = "메시지 기록과 계정 데이터를 복원할 방법을 선택하세요.";
-
-/* Message body displayed to a user during registration if there are no restore options available. */
-"ONBOARDING_CHOOSE_RESTORE_METHOD_NONE_AVAILABLE_BODY" = "Android에서 iOS로 기기를 변경하는 경우, 기존 기기에서 Signal 백업 기능을 켜야만 메시지와 미디어를 이전할 수 있습니다.";
-
-/* Title displayed to a user during registration if there are no restore options available. */
-"ONBOARDING_CHOOSE_RESTORE_METHOD_NONE_AVAILABLE_TITLE" = "복원할 백업이 없음";
 
 /* The body for the skip restore 'choice' option */
 "ONBOARDING_CHOOSE_RESTORE_METHOD_SKIP_RESTORE_BODY" = "메시지와 미디어를 옮기지 않고 계속합니다.";
@@ -8563,15 +8584,6 @@
 /* Title for a button in the registration flow that allows restoring from a local backup */
 "REGISTRATION_RESTORE_FROM_LOCAL_BACKUP_BUTTON_TITLE" = "기기 내 백업 복원";
 
-/* Third step in directions for how to make a backup */
-"REGISTRATION_RESTORE_METHOD_MAKE_BACKUP_TUTORIAL_ENABLE_BACKUPS" = "백업을 활성화하고 백업이 완료될까지 기다립니다";
-
-/* First step in directions for how to make a backup */
-"REGISTRATION_RESTORE_METHOD_MAKE_BACKUP_TUTORIAL_OPEN_SIGNAL" = "이전 장치에서 Signal을 엽니다";
-
-/* Second step in directions for how to make a backup */
-"REGISTRATION_RESTORE_METHOD_MAKE_BACKUP_TUTORIAL_TAP_SETTINGS" = "설정 > 백업을 탭합니다";
-
 /* No comment provided by engineer. */
 "REGISTRATION_RESTRICTED_MESSAGE" = "메시지를 보내려면 먼저 계정을 등록해야 합니다.";
 
@@ -8657,7 +8669,7 @@
 "REGISTRATION_SIGNAL_LOGIN_EXPLANATION" = "Signal Login을 이용해 전화번호 없이 등록하세요. 일회성 구매를 완료하면 시작에 필요한 계정 ID가 발급됩니다.";
 
 /* Title for error displayed when 'Signal Login' fails. */
-"REGISTRATION_SIGNAL_LOGIN_FAILED_TITLE" = "Incorrect Signal Login";
+"REGISTRATION_SIGNAL_LOGIN_FAILED_TITLE" = "Signal Login 실패";
 
 /* Toast shown after copying the account ID on the 'Signal Login' details sheet. */
 "REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_ACCOUNT_ID_COPIED_TOAST" = "계정 ID 복사됨";
@@ -8696,10 +8708,10 @@
 "REGISTRATION_SIGNAL_LOGIN_HELP_BODY" = "Signal Login에는 32자 계정 ID와 64자 복구 키가 포함됩니다.\n\nSignal Login 정보를 잊어버린 경우 Signal 측에서도 계정을 복구해드릴 수 없습니다. 이전 기기를 가지고 있는 경우 '설정 > 계정'에서 Signal Login 정보를 확인할 수 있습니다.";
 
 /* Body for info sheet after failed 'Signal Login'. */
-"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_MESSAGE" = "Make sure you’re entering the same account ID and recovery key that you saved with your Signal Login. Your account can not be recovered without your login info.";
+"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_MESSAGE" = "Signal Login에 저장한 계정 ID와 복구 키를 정확히 입력했는지 확인하세요. 로그인 정보가 없으면 계정을 복구할 수 없습니다.";
 
 /* Title for info sheet after failed 'Signal Login'. */
-"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_TITLE" = "Incorrect Login Info";
+"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_TITLE" = "잘못된 로그인 정보";
 
 /* Title for help button for the 'Signal Login' screen. */
 "REGISTRATION_SIGNAL_LOGIN_NEED_HELP_TITLE" = "도움이 필요하신가요?";
@@ -8708,13 +8720,13 @@
 "REGISTRATION_SIGNAL_LOGIN_PAY" = "%1$@ 결제하기";
 
 /* An error occurred while attempting to purchase a Signal Login because the product isn't available in this country/storefront. */
-"REGISTRATION_SIGNAL_LOGIN_PURCHASE_AVAILABILITY" = "Purchasing a Signal Login isn’t available in your region.";
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_AVAILABILITY" = "해당 지역에서는 Signal Login을 구매할 수 없습니다.";
 
 /* An error occurred while attempting to purchase a Signal Login because purchases aren't allowed in TestFlight builds. */
-"REGISTRATION_SIGNAL_LOGIN_PURCHASE_BUILD" = "Install Signal from the App Store to purchase a Signal Login.";
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_BUILD" = "Signal Login을 구매하려면 App Store에서 Signal을 설치하세요.";
 
 /* An error occurred while attempting to purchase a Signal Login. */
-"REGISTRATION_SIGNAL_LOGIN_PURCHASE_ERROR_TITLE" = "Couldn’t Purchase Signal Login";
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_ERROR_TITLE" = "Signal Login을 구매할 수 없음";
 
 /* Text for a bullet point describing that an existing Signal Login can be used to log in and restore an account. */
 "REGISTRATION_SIGNAL_LOGIN_SELECTION_EXISTING_BULLET_RESTORE" = "로그인 및 계정 복구";
@@ -8756,13 +8768,13 @@
 "REGISTRATION_SUBMIT_CODE_RATE_LIMIT_ALERT_FORMAT" = "코드 입력 횟수를 초과했습니다. %1$@ 후에 다시 시도해 주세요.";
 
 /* Description for the registration screen where the user can add an optional username. */
-"REGISTRATION_USERNAME_BODY" = "People can message you by username instead of a phone number.";
+"REGISTRATION_USERNAME_BODY" = "전화번호 대신 사용자 이름으로 메시지를 보낼 수 있습니다.";
 
 /* Footer text below a text field in the registration UI that how usernames work. Embeds a {{ \"learn more\" link. }}. */
-"REGISTRATION_USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "Usernames are always paired with a set of numbers. %1$@";
+"REGISTRATION_USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "모든 사용자 이름에는 고유 번호가 부여됩니다. %1$@ 님";
 
 /* Title text for the registration screen where the user can add an optional username. */
-"REGISTRATION_USERNAME_TITLE" = "Add an optional username";
+"REGISTRATION_USERNAME_TITLE" = "사용자 이름 추가(선택 사항)";
 
 /* During registration and re-registration, users may have to enter a code to verify ownership of their phone number. If they enter an invalid code, they will see this error message. */
 "REGISTRATION_VERIFICATION_ERROR_INVALID_VERIFICATION_CODE" = "입력하신 코드가 올바르지 않습니다. 코드를 재전송하고 다시 시도해 주세요.";
@@ -10774,6 +10786,9 @@
 /* Placeholder of the 'Account ID' username field. */
 "SIGNAL_LOGIN_ACCOUNT_ID_PLACEHOLDER_TITLE" = "계정 ID";
 
+/* Notice on Signal Login screens explaining that Signal Login is a beta feature. */
+"SIGNAL_LOGIN_BETA_NOTICE" = "This is a Beta feature that will be updated on an ongoing basis.";
+
 /* Placeholder of the 'Recovery Key' password field. */
 "SIGNAL_LOGIN_RECOVERY_KEY_PLACEHOLDER_TITLE" = "복구 키";
 
@@ -10883,13 +10898,13 @@
 "STICKER_PACK_CONFIRM_CLEAR_RECENTS_MESSAGE" = "최근 사용한 스티커를 지울까요?";
 
 /* Confirmation message shown when hiding a sticker pack */
-"STICKER_PACK_CONFIRM_HIDE_AVAILABLE_MESSAGE" = "This will hide the sticker pack from your available packs.";
+"STICKER_PACK_CONFIRM_HIDE_AVAILABLE_MESSAGE" = "이대로 진행하면 사용 가능한 팩에서 스티커 팩이 숨겨집니다.";
 
 /* Button to confirm a user wants to hide a sticker pack */
 "STICKER_PACK_CONFIRM_HIDE_BUTTON" = "숨기기";
 
 /* Confirmation message shown when hiding an installed sticker pack */
-"STICKER_PACK_CONFIRM_HIDE_INSTALLED_MESSAGE" = "This will remove the sticker pack and hide it from your available packs.";
+"STICKER_PACK_CONFIRM_HIDE_INSTALLED_MESSAGE" = "이대로 진행하면 스티커 팩이 삭제되고 사용 가능한 팩에서 숨겨집니다.";
 
 /* Confirmation title when hiding a sticker pack */
 "STICKER_PACK_CONFIRM_HIDE_TITLE" = "스티커 팩을 숨길까요?";
@@ -10997,7 +11012,7 @@
 "STICKERS_MANAGE_VIEW_CONTEXT_MENU_SEND" = "전송";
 
 /* The title for a context menu item to unhide a hidden sticker pack. */
-"STICKERS_MANAGE_VIEW_CONTEXT_MENU_UNHIDE" = "Unhide";
+"STICKERS_MANAGE_VIEW_CONTEXT_MENU_UNHIDE" = "숨기기 취소";
 
 /* Label indicating that one or more known sticker packs failed to load. */
 "STICKERS_MANAGE_VIEW_FAILED_KNOWN_PACKS" = "일부 스티커 팩 불러오기 실패";
@@ -11009,13 +11024,13 @@
 "STICKERS_MANAGE_VIEW_FILTER_TAB_MY_STICKERS" = "내 스티커";
 
 /* Voiceover label for the chevron to hide the hidden packs. */
-"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_HIDE" = "Hide hidden packs";
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_HIDE" = "숨긴 팩 표시하지 않기";
 
 /* Voiceover label for the chevron to show the hidden packs. */
-"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_SHOW" = "Show hidden packs";
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_SHOW" = "숨긴 팩 표시하기";
 
 /* Title for the 'hidden sticker packs' section of the 'manage stickers' view. */
-"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_TITLE" = "Hidden Sticker Packs";
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_TITLE" = "숨긴 스티커 팩";
 
 /* Label indicating that one or more known sticker packs is loading. */
 "STICKERS_MANAGE_VIEW_LOADING_KNOWN_PACKS" = "불러오는 중…";
@@ -11831,7 +11846,7 @@
 "USERNAME_SELECTION_CHANGE_USERNAME_CONFIRMATION_MESSAGE" = "사용자 이름을 변경하면 기존 QR 코드와 링크가 초기화됩니다. 계속할까요?";
 
 /* Footer text below a text field that explains how usernames work. Embeds a {{ \"learn more\" link. }}. */
-"USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "People can message you by username instead of a phone number. Usernames are always paired with a set of numbers. %1$@";
+"USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "전화번호 대신 사용자 이름으로 메시지를 보낼 수 있습니다. 모든 사용자 이름에는 고유 번호가 부여됩니다. %1$@";
 
 /* When the user has entered text into a text field for setting their username, a header displays the username text. This string is shown in the header when the text field is empty. */
 "USERNAME_SELECTION_HEADER_TEXT_FOR_PLACEHOLDER" = "사용자 이름을 선택하세요";

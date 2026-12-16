@@ -1613,13 +1613,13 @@
 "CALL_AUDIO_PERMISSION_TITLE" = "مائیکروفون رسائی چاہئے";
 
 /* Text for the big green \"Answer\" button on the incoming call screen. */
-"CALL_CONTROLS_INCOMING_ANSWER" = "Answer";
+"CALL_CONTROLS_INCOMING_ANSWER" = "جواب دیں";
 
 /* Text for the smaller \"Answer\" button on the incoming video call screen. */
-"CALL_CONTROLS_INCOMING_ANSWER_WITHOUT_VIDEO" = "Answer Without Video";
+"CALL_CONTROLS_INCOMING_ANSWER_WITHOUT_VIDEO" = "ویڈیو کے بغیر جواب دیں";
 
 /* Text for the big red \"Decline\" button on the incoming call screen. */
-"CALL_CONTROLS_INCOMING_DECLINE" = "Decline";
+"CALL_CONTROLS_INCOMING_DECLINE" = "مسترد";
 
 /* Title used to represent details about a call. */
 "CALL_DETAILS" = "کال کی تفصیلات";
@@ -2768,7 +2768,7 @@
 "CONTEXT_MENU_REPLY" = "جواب دیں";
 
 /* Message menu action that opens a 1:1 chat with the author to reply to their group message. */
-"CONTEXT_MENU_REPLY_DIRECTLY" = "Reply Directly";
+"CONTEXT_MENU_REPLY_DIRECTLY" = "براہ راست جواب دیں";
 
 /* Context menu button title */
 "CONTEXT_MENU_SAVE_MEDIA" = "محفوظ کریں";
@@ -2987,7 +2987,7 @@
 "CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_TITLE_FORMAT" = "“%1$@” کو ہٹائیں اور ان کی ڈیوائس سے گروپ کے میسجز حذف کریں؟";
 
 /* Shown when a group admin tries to remove a member and delete the group's messages from their device, but the member's devices don't support it. */
-"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE" = "Deleting messages is not available for this user.";
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE" = "اس یوزر کے لیے میسجز حذف کرنے کی سہولت دستیاب نہیں ہے۔";
 
 /* Label for 'remove from group' button in conversation settings view. */
 "CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_BUTTON" = "گروپ سے ہٹائیں";
@@ -3250,26 +3250,50 @@
 /* info message text in conversation view */
 "DECLINED_VOICE_CALL" = "آپ نے وائس کال مسترد کر دی";
 
-/* Title for the action sheet 'delete' action of the 'delete account confirmation' view controller. */
+/* Description of how and why Signal iOS uses Touch ID/Face ID/Phone Passcode to delete the current Signal account. */
+"DELETE_ACCOUNT_AUTHENTICATION_REASON" = "Authenticate to delete Signal account";
+
+/* Title for the 'delete account' confirmation sheet action */
 "DELETE_ACCOUNT_CONFIRMATION_ACTION_SHEEET_ACTION" = "اکاؤنٹ حذف کریں";
 
-/* Title for the action sheet message of the 'delete account confirmation' view controller. */
+/* Message for the 'delete account' confirmation sheet */
 "DELETE_ACCOUNT_CONFIRMATION_ACTION_SHEEET_MESSAGE" = "یہ آپ کا Signal اکاؤنٹ حذف کردے گا اور درخواست کو دوبارہ ترتیب دے گا۔ یہ عمل مکمل ہونے کے بعد ایپ بند ہوجائے گی۔";
 
-/* Title for the action sheet confirmation title of the 'delete account confirmation' view controller. */
+/* Title for the 'delete account' confirmation sheet */
 "DELETE_ACCOUNT_CONFIRMATION_ACTION_SHEEET_TITLE" = "کیا آپ کو یقین ہے کہ آپ اپنا اکاؤنٹ ختم کرنا چاہتے ہیں؟";
+
+/* First consequence listed on the 'delete account' view. */
+"DELETE_ACCOUNT_CONFIRMATION_BULLET_ACCOUNT_INFO" = "Delete your account info and profile photo";
+
+/* Second consequence listed on the 'delete account' view. */
+"DELETE_ACCOUNT_CONFIRMATION_BULLET_MESSAGES" = "Delete all your messages";
+
+/* Third consequence listed on the 'delete account' view. */
+"DELETE_ACCOUNT_CONFIRMATION_BULLET_UNDONE" = "This action can not be undone";
+
+/* Label for the 'delete account' confirmation checkbox. */
+"DELETE_ACCOUNT_CONFIRMATION_CHECKBOX" = "Yes, delete my account";
 
 /* Title for the 'country code' row of the 'delete account confirmation' view controller. */
 "DELETE_ACCOUNT_CONFIRMATION_COUNTRY_CODE_TITLE" = "ملک کا کوڈ";
 
+/* Title for the 'delete' button on the 'delete account' screen */
+"DELETE_ACCOUNT_CONFIRMATION_DELETE_BUTTON" = "Delete Account";
+
 /* Title for the action sheet when delete failed on the 'delete account confirmation' view controller. */
 "DELETE_ACCOUNT_CONFIRMATION_DELETE_FAILED" = "اکاؤنٹ حذف کرنے میں ناکام۔ یقینی بنائیں کہ Wi-Fi یا موبائل ڈیٹا آن ہے ، پھر دوبارہ کوشش کریں۔";
 
-/* Description for the 'delete account' confirmation view. */
-"DELETE_ACCOUNT_CONFIRMATION_DESCRIPTION" = "اس سے آپ کے اکاؤنٹ کی معلومات ، پروفائل اور آپ کے سارے پیغامات حذف ہوجائیں گے۔";
-
 /* Indicates the work we are doing while deleting the account */
 "DELETE_ACCOUNT_CONFIRMATION_IN_PROGRESS" = "اکاؤنٹ حذف ہو رہا ہے…";
+
+/* Introduction to the list of consequences on the 'delete account' confirmation view. */
+"DELETE_ACCOUNT_CONFIRMATION_INTRO" = "Deleting your Signal account will permanently:";
+
+/* Introduction to the list of consequences on the 'delete account' confirmation view.  */
+"DELETE_ACCOUNT_CONFIRMATION_INTRO_WITH_PHONE_NUMBER" = "Deleting your Signal account will:";
+
+/* Introduction to the list of consequences on the 'delete account' confirmation view. Embeds {{ username }} */
+"DELETE_ACCOUNT_CONFIRMATION_INTRO_WITH_USERNAME" = "Deleting your Signal account with username “%1$@” will permanently:";
 
 /* Title for the action sheet when you have no internet on the 'delete account confirmation' view controller. */
 "DELETE_ACCOUNT_CONFIRMATION_NO_INTERNET" = "انٹرنیٹ کنکشن نہیں ہے۔ یقینی بنائیں کہ Wi-Fi یا موبائل ڈیٹا آن ہے ، پھر دوبارہ کوشش کریں۔";
@@ -3285,6 +3309,9 @@
 
 /* Title for the action sheet when you enter the wrong number on the 'delete account confirmation' view controller. */
 "DELETE_ACCOUNT_CONFIRMATION_WRONG_NUMBER" = "آپ نے جو فون نمبر داخل کیا ہے وہ آپ کے اکاؤنٹ کے مماثل نہیں ہے۔";
+
+/* Message for the 'delete account' confirmation sheet when username is present. Embeds {{ username }} */
+"DELETE_ACCOUNT_WITH_USERNAME_CONFIRMATION_ACTION_SHEEET_MESSAGE" = "This will delete your Signal account with username “%1$@” and reset the application. The app will close after this process is complete.";
 
 /* action sheet body */
 "DELETE_ALL_MESSAGES_IN_CONVERSATION_ALERT_BODY" = "چیٹ میں موجود تمام میسجز کو حذف کریں؟";
@@ -3491,7 +3518,7 @@
 "DEVICE_TRANSFER_TUTORIAL_TAP_PAIR_NEW_DEVICE_MESSAGE" = "نیچے \"نئی ڈیوائس کے ساتھ منسلک کریں\" پر ٹیپ کریں";
 
 /* Toast shown in a group chat when the author of a message does not support receiving direct replies. */
-"DIRECT_REPLY_RECIPIENT_UNSUPPORTED" = "This person is on a version of Signal that does not support direct replies";
+"DIRECT_REPLY_RECIPIENT_UNSUPPORTED" = "یہ شخص Signal کے ایسے ورژن پر ہے جو براہ راست جوابات کی سپورٹ فراہم نہیں کرتا";
 
 /* Label for a toast that confirms that local backups are disabled. */
 "DISABLE_LOCAL_FILE_BACKUPS_TOAST_CONFIRM" = "آن ڈیوائس بیک اپس غیر فعال ہیں۔ سیٹنگز میں بیک اپس فعال کریں";
@@ -4421,7 +4448,7 @@
 "GROUP_CALL_INCOMING_RING_FORMAT" = "%1$@ گروپ میں کال کر رہا ہے";
 
 /* Title for an AX button label to open the call info sheet. */
-"GROUP_CALL_INFO_AX_LABEL" = "Call info";
+"GROUP_CALL_INFO_AX_LABEL" = "کال کی معلومات";
 
 /* Text explaining the group call is full */
 "GROUP_CALL_IS_FULL" = "کال پوری ہے";
@@ -6731,7 +6758,7 @@
 "NOTIFICATION_BODY_PHONE_LOCKED_FORMAT" = "آپ کو پیغامات موصول ہو سکتے تھے جب آپ %1$@کا دوبارہ ترتیب ہو رہا تھا۔";
 
 /* Shown as the body of an alert when notifications can't be shown due to an error. */
-"NOTIFICATION_LOOP_ERROR_MESSAGE" = "Contact support if you’re not receiving Signal notifications.";
+"NOTIFICATION_LOOP_ERROR_MESSAGE" = "اگر آپ کو Signal کی جانب سے اطلاعات موصول نہیں ہو رہیں، تو سپورٹ سے رابطہ کریں۔";
 
 /* Body for notification permission action sheet */
 "NOTIFICATION_PERMISSION_ACTION_SHEET_BODY" = "نئے پیغامات کیلئے اطلاعات موصول کرنے کے لئے:";
@@ -6840,12 +6867,6 @@
 
 /* If a user is installing Signal on a new phone, they may be asked whether they want to restore their device from a backup. This is a description of that question. */
 "ONBOARDING_CHOOSE_RESTORE_METHOD_DESCRIPTION" = "منتخب کریں کہ آپ اپنی میسج ہسٹری اور اکاؤنٹ کے ڈیٹا کو کیسے ری اسٹور کرنا چاہیں گے۔";
-
-/* Message body displayed to a user during registration if there are no restore options available. */
-"ONBOARDING_CHOOSE_RESTORE_METHOD_NONE_AVAILABLE_BODY" = "جیسا کہ آپ Android سے iOS میں منتقل ہو رہے ہیں، اس لیے اپنے میسجز اور میڈیا کو منتقل کرنے کا واحد طریقہ یہ ہے کہ اپنی پرانی ڈیوائس میں Signal بیک اپس کو فعال کریں۔";
-
-/* Title displayed to a user during registration if there are no restore options available. */
-"ONBOARDING_CHOOSE_RESTORE_METHOD_NONE_AVAILABLE_TITLE" = "ری اسٹور کرنے کے لیے کوئی بیک اپ نہیں ہے";
 
 /* The body for the skip restore 'choice' option */
 "ONBOARDING_CHOOSE_RESTORE_METHOD_SKIP_RESTORE_BODY" = "اپنے میسجز اور میڈیا کو منتقل کیے بغیر جاری رکھیں";
@@ -8563,15 +8584,6 @@
 /* Title for a button in the registration flow that allows restoring from a local backup */
 "REGISTRATION_RESTORE_FROM_LOCAL_BACKUP_BUTTON_TITLE" = "آن ڈیوائس بیک اپ کو ری اسٹور کریں";
 
-/* Third step in directions for how to make a backup */
-"REGISTRATION_RESTORE_METHOD_MAKE_BACKUP_TUTORIAL_ENABLE_BACKUPS" = "بیک اپس کو فعال کریں اور انتظار کریں جب تک آپ کا بیک اپ مکمل نہ ہو جائے";
-
-/* First step in directions for how to make a backup */
-"REGISTRATION_RESTORE_METHOD_MAKE_BACKUP_TUTORIAL_OPEN_SIGNAL" = "اپنی پرانی ڈیوائس پر Signal کھولیں";
-
-/* Second step in directions for how to make a backup */
-"REGISTRATION_RESTORE_METHOD_MAKE_BACKUP_TUTORIAL_TAP_SETTINGS" = "سیٹنگز > بیک اپس پر ٹیپ کریں";
-
 /* No comment provided by engineer. */
 "REGISTRATION_RESTRICTED_MESSAGE" = "پیغام بھیجنے سے پہلے آپ کو رجسٹر کرنے کی ضرورت ہے۔";
 
@@ -8657,7 +8669,7 @@
 "REGISTRATION_SIGNAL_LOGIN_EXPLANATION" = "Signal Login استعمال کرتے ہوئے فون نمبر کے بغیر رجسٹر کریں۔ ایک وقتی خریداری کرنے پر، آپ کو اکاؤنٹ ID موصول ہو گی تاکہ آغاز کیا جا سکے۔";
 
 /* Title for error displayed when 'Signal Login' fails. */
-"REGISTRATION_SIGNAL_LOGIN_FAILED_TITLE" = "Incorrect Signal Login";
+"REGISTRATION_SIGNAL_LOGIN_FAILED_TITLE" = "Signal Login غلط ہے";
 
 /* Toast shown after copying the account ID on the 'Signal Login' details sheet. */
 "REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_ACCOUNT_ID_COPIED_TOAST" = "اکاؤنٹ ID کاپی ہو گئی";
@@ -8696,10 +8708,10 @@
 "REGISTRATION_SIGNAL_LOGIN_HELP_BODY" = "آپ کے Signal Login میں 32 ہندسوں پر مشتمل اکاؤنٹ ID کے علاوہ 64 ہندسوں کی بحالی کی کیی شامل ہے۔\n\nاگر آپ سے اپنا Signal Login گم ہو گیا ہے، تو Signal آپ کے اکاؤنٹ کو ری اسٹور کرنے میں مدد نہیں کر سکتا۔ اگر آپ کے پاس اپنی پرانی ڈیوائس ہے تو آپ سیٹنگز > اکاؤنٹ میں اپنا Signal Login دیکھ سکتے ہیں۔";
 
 /* Body for info sheet after failed 'Signal Login'. */
-"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_MESSAGE" = "Make sure you’re entering the same account ID and recovery key that you saved with your Signal Login. Your account can not be recovered without your login info.";
+"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_MESSAGE" = "یقینی بنائیں کہ آپ وہی اکاؤنٹ ID اور بحالی کی کیی درج کر رہے ہیں جو آپ نے اپنے Signal Login کے ساتھ محفوظ کی تھی۔ آپ کی login کی معلومات کے بغیر آپ کا اکاؤنٹ بحال نہیں کیا جا سکتا۔";
 
 /* Title for info sheet after failed 'Signal Login'. */
-"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_TITLE" = "Incorrect Login Info";
+"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_TITLE" = "Login کی معلومات غلط ہیں";
 
 /* Title for help button for the 'Signal Login' screen. */
 "REGISTRATION_SIGNAL_LOGIN_NEED_HELP_TITLE" = "مدد چاہیے؟";
@@ -8708,13 +8720,13 @@
 "REGISTRATION_SIGNAL_LOGIN_PAY" = "%1$@ ادائیگی کریں";
 
 /* An error occurred while attempting to purchase a Signal Login because the product isn't available in this country/storefront. */
-"REGISTRATION_SIGNAL_LOGIN_PURCHASE_AVAILABILITY" = "Purchasing a Signal Login isn’t available in your region.";
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_AVAILABILITY" = "آپ کے علاقے میں Signal Login خریدنے کی سہولت دستیاب نہیں ہے۔";
 
 /* An error occurred while attempting to purchase a Signal Login because purchases aren't allowed in TestFlight builds. */
-"REGISTRATION_SIGNAL_LOGIN_PURCHASE_BUILD" = "Install Signal from the App Store to purchase a Signal Login.";
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_BUILD" = "Signal Login خریدنے کے لیے App Store سے Signal انسٹال کریں۔";
 
 /* An error occurred while attempting to purchase a Signal Login. */
-"REGISTRATION_SIGNAL_LOGIN_PURCHASE_ERROR_TITLE" = "Couldn’t Purchase Signal Login";
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_ERROR_TITLE" = "Signal Login نہیں خرید سکے";
 
 /* Text for a bullet point describing that an existing Signal Login can be used to log in and restore an account. */
 "REGISTRATION_SIGNAL_LOGIN_SELECTION_EXISTING_BULLET_RESTORE" = "لاگ اِن کریں اور اپنا اکاؤنٹ ری اسٹور کریں";
@@ -8756,13 +8768,13 @@
 "REGISTRATION_SUBMIT_CODE_RATE_LIMIT_ALERT_FORMAT" = "آپ کوڈ کو درج کرنے کے لیے بہت مرتبہ کوششیں کر چکے ہیں۔ %1$@ میں دوبارہ کوشش کریں";
 
 /* Description for the registration screen where the user can add an optional username. */
-"REGISTRATION_USERNAME_BODY" = "People can message you by username instead of a phone number.";
+"REGISTRATION_USERNAME_BODY" = "لوگ آپ کو فون نمبر کے بجائے یوزر نیم کے ذریعے میسج بھیج سکتے ہیں۔";
 
 /* Footer text below a text field in the registration UI that how usernames work. Embeds a {{ \"learn more\" link. }}. */
-"REGISTRATION_USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "Usernames are always paired with a set of numbers. %1$@";
+"REGISTRATION_USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "یوزر نیمز کو ہمیشہ نمبرز کے سیٹ کے ساتھ جوڑا جاتا ہے۔ %1$@";
 
 /* Title text for the registration screen where the user can add an optional username. */
-"REGISTRATION_USERNAME_TITLE" = "Add an optional username";
+"REGISTRATION_USERNAME_TITLE" = "ایک اختیاری یوزر نیم شامل کریں";
 
 /* During registration and re-registration, users may have to enter a code to verify ownership of their phone number. If they enter an invalid code, they will see this error message. */
 "REGISTRATION_VERIFICATION_ERROR_INVALID_VERIFICATION_CODE" = "آپ کا درج کردہ کوڈ درست نہیں ہے۔ براہ کرم کوڈ دوبارہ بھیجیں اور دوبارہ کوشش کریں۔";
@@ -10774,6 +10786,9 @@
 /* Placeholder of the 'Account ID' username field. */
 "SIGNAL_LOGIN_ACCOUNT_ID_PLACEHOLDER_TITLE" = "اکاؤنٹ ID";
 
+/* Notice on Signal Login screens explaining that Signal Login is a beta feature. */
+"SIGNAL_LOGIN_BETA_NOTICE" = "This is a Beta feature that will be updated on an ongoing basis.";
+
 /* Placeholder of the 'Recovery Key' password field. */
 "SIGNAL_LOGIN_RECOVERY_KEY_PLACEHOLDER_TITLE" = "ریکوری کیی";
 
@@ -10883,13 +10898,13 @@
 "STICKER_PACK_CONFIRM_CLEAR_RECENTS_MESSAGE" = "حال ہی میں استعمال کیے گئے اسٹیکرز صاف کریں؟";
 
 /* Confirmation message shown when hiding a sticker pack */
-"STICKER_PACK_CONFIRM_HIDE_AVAILABLE_MESSAGE" = "This will hide the sticker pack from your available packs.";
+"STICKER_PACK_CONFIRM_HIDE_AVAILABLE_MESSAGE" = "اس سے اسٹیکر کا یہ پیک آپ کے دستیاب پیکس میں نظر آنا بند ہو جائے گا۔";
 
 /* Button to confirm a user wants to hide a sticker pack */
 "STICKER_PACK_CONFIRM_HIDE_BUTTON" = "پوشیدہ کریں";
 
 /* Confirmation message shown when hiding an installed sticker pack */
-"STICKER_PACK_CONFIRM_HIDE_INSTALLED_MESSAGE" = "This will remove the sticker pack and hide it from your available packs.";
+"STICKER_PACK_CONFIRM_HIDE_INSTALLED_MESSAGE" = "اس سے اسٹیکر کا پیک ہٹا دیا جائے گا اور آپ کے دستیاب پیکس میں نظر نہیں آئے گا۔";
 
 /* Confirmation title when hiding a sticker pack */
 "STICKER_PACK_CONFIRM_HIDE_TITLE" = "اسٹیکر کا پیک چھپائیں؟";
@@ -10997,7 +11012,7 @@
 "STICKERS_MANAGE_VIEW_CONTEXT_MENU_SEND" = "بھیجیں";
 
 /* The title for a context menu item to unhide a hidden sticker pack. */
-"STICKERS_MANAGE_VIEW_CONTEXT_MENU_UNHIDE" = "Unhide";
+"STICKERS_MANAGE_VIEW_CONTEXT_MENU_UNHIDE" = "غیر مخفی کریں";
 
 /* Label indicating that one or more known sticker packs failed to load. */
 "STICKERS_MANAGE_VIEW_FAILED_KNOWN_PACKS" = "کچھ اسٹیکرز پیک لوڈ ہونے میں ناکام";
@@ -11009,13 +11024,13 @@
 "STICKERS_MANAGE_VIEW_FILTER_TAB_MY_STICKERS" = "میرے اسٹیکرز";
 
 /* Voiceover label for the chevron to hide the hidden packs. */
-"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_HIDE" = "Hide hidden packs";
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_HIDE" = "پوشیدہ پیکس چھپائیں";
 
 /* Voiceover label for the chevron to show the hidden packs. */
-"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_SHOW" = "Show hidden packs";
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_SHOW" = "پوشیدہ پیکس دکھائیں";
 
 /* Title for the 'hidden sticker packs' section of the 'manage stickers' view. */
-"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_TITLE" = "Hidden Sticker Packs";
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_TITLE" = "پوشیدہ اسٹیکر پیکس";
 
 /* Label indicating that one or more known sticker packs is loading. */
 "STICKERS_MANAGE_VIEW_LOADING_KNOWN_PACKS" = "لوڈ ہو رہا ہے۔۔۔";
@@ -11831,7 +11846,7 @@
 "USERNAME_SELECTION_CHANGE_USERNAME_CONFIRMATION_MESSAGE" = "اپنا یوزر نیم تبدیل کرنے کی صورت میں آپ کا موجودہ QR کوڈ اور لنک ری سیٹ ہو جائے گا۔ کیا واقعی آپ کرنا چاہتے ہیں؟";
 
 /* Footer text below a text field that explains how usernames work. Embeds a {{ \"learn more\" link. }}. */
-"USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "People can message you by username instead of a phone number. Usernames are always paired with a set of numbers. %1$@";
+"USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "لوگ آپ کو فون نمبر کے بجائے یوزر نیم کے ذریعے میسج بھیج سکتے ہیں۔ یوزر نیمز کو ہمیشہ نمبرز کے سیٹ کے ساتھ جوڑا جاتا ہے۔ %1$@";
 
 /* When the user has entered text into a text field for setting their username, a header displays the username text. This string is shown in the header when the text field is empty. */
 "USERNAME_SELECTION_HEADER_TEXT_FOR_PLACEHOLDER" = "اپنا یوزر نیم منتخب کریں";

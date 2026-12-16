@@ -1613,13 +1613,13 @@
 "CALL_AUDIO_PERMISSION_TITLE" = "Mikrofon hozzáférés szükséges";
 
 /* Text for the big green \"Answer\" button on the incoming call screen. */
-"CALL_CONTROLS_INCOMING_ANSWER" = "Answer";
+"CALL_CONTROLS_INCOMING_ANSWER" = "Válasz";
 
 /* Text for the smaller \"Answer\" button on the incoming video call screen. */
-"CALL_CONTROLS_INCOMING_ANSWER_WITHOUT_VIDEO" = "Answer Without Video";
+"CALL_CONTROLS_INCOMING_ANSWER_WITHOUT_VIDEO" = "Válasz videó nélkül";
 
 /* Text for the big red \"Decline\" button on the incoming call screen. */
-"CALL_CONTROLS_INCOMING_DECLINE" = "Decline";
+"CALL_CONTROLS_INCOMING_DECLINE" = "Elutasítás";
 
 /* Title used to represent details about a call. */
 "CALL_DETAILS" = "Hívás adatai";
@@ -2768,7 +2768,7 @@
 "CONTEXT_MENU_REPLY" = "Válasz";
 
 /* Message menu action that opens a 1:1 chat with the author to reply to their group message. */
-"CONTEXT_MENU_REPLY_DIRECTLY" = "Reply Directly";
+"CONTEXT_MENU_REPLY_DIRECTLY" = "Válasz közvetlenül";
 
 /* Context menu button title */
 "CONTEXT_MENU_SAVE_MEDIA" = "Mentés";
@@ -2987,7 +2987,7 @@
 "CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_TITLE_FORMAT" = "Eltávolítod „%1$@” felhasználót és törlöd a csoportos üzeneteket az eszközéről?";
 
 /* Shown when a group admin tries to remove a member and delete the group's messages from their device, but the member's devices don't support it. */
-"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE" = "Deleting messages is not available for this user.";
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE" = "Az üzenetek törlése nem érhető el ennél a felhasználónál.";
 
 /* Label for 'remove from group' button in conversation settings view. */
 "CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_BUTTON" = "Eltávolítás a csoportból";
@@ -3250,26 +3250,50 @@
 /* info message text in conversation view */
 "DECLINED_VOICE_CALL" = "Elutasítottál egy hanghívást";
 
-/* Title for the action sheet 'delete' action of the 'delete account confirmation' view controller. */
+/* Description of how and why Signal iOS uses Touch ID/Face ID/Phone Passcode to delete the current Signal account. */
+"DELETE_ACCOUNT_AUTHENTICATION_REASON" = "Authenticate to delete Signal account";
+
+/* Title for the 'delete account' confirmation sheet action */
 "DELETE_ACCOUNT_CONFIRMATION_ACTION_SHEEET_ACTION" = "Fiók törlése";
 
-/* Title for the action sheet message of the 'delete account confirmation' view controller. */
+/* Message for the 'delete account' confirmation sheet */
 "DELETE_ACCOUNT_CONFIRMATION_ACTION_SHEEET_MESSAGE" = "Ez törölni fogja a Signal fiókod, és alaphelyzetbe állítja az alkalmazást. A Signal a folyamat végén bezárásra kerül.";
 
-/* Title for the action sheet confirmation title of the 'delete account confirmation' view controller. */
+/* Title for the 'delete account' confirmation sheet */
 "DELETE_ACCOUNT_CONFIRMATION_ACTION_SHEEET_TITLE" = "Biztosan törölni akarod a fiókod?";
+
+/* First consequence listed on the 'delete account' view. */
+"DELETE_ACCOUNT_CONFIRMATION_BULLET_ACCOUNT_INFO" = "Delete your account info and profile photo";
+
+/* Second consequence listed on the 'delete account' view. */
+"DELETE_ACCOUNT_CONFIRMATION_BULLET_MESSAGES" = "Delete all your messages";
+
+/* Third consequence listed on the 'delete account' view. */
+"DELETE_ACCOUNT_CONFIRMATION_BULLET_UNDONE" = "This action can not be undone";
+
+/* Label for the 'delete account' confirmation checkbox. */
+"DELETE_ACCOUNT_CONFIRMATION_CHECKBOX" = "Yes, delete my account";
 
 /* Title for the 'country code' row of the 'delete account confirmation' view controller. */
 "DELETE_ACCOUNT_CONFIRMATION_COUNTRY_CODE_TITLE" = "Országkód";
 
+/* Title for the 'delete' button on the 'delete account' screen */
+"DELETE_ACCOUNT_CONFIRMATION_DELETE_BUTTON" = "Delete Account";
+
 /* Title for the action sheet when delete failed on the 'delete account confirmation' view controller. */
 "DELETE_ACCOUNT_CONFIRMATION_DELETE_FAILED" = "Sikertelen fióktörlés. Ellenőrizd, hogy van-e WiFi vagy mobilnet kapcsolatod, és próbáld újra.";
 
-/* Description for the 'delete account' confirmation view. */
-"DELETE_ACCOUNT_CONFIRMATION_DESCRIPTION" = "Ezzel fiók információid, profilod és minden üzeneted törlésre kerül.";
-
 /* Indicates the work we are doing while deleting the account */
 "DELETE_ACCOUNT_CONFIRMATION_IN_PROGRESS" = "Fiók törlése…";
+
+/* Introduction to the list of consequences on the 'delete account' confirmation view. */
+"DELETE_ACCOUNT_CONFIRMATION_INTRO" = "Deleting your Signal account will permanently:";
+
+/* Introduction to the list of consequences on the 'delete account' confirmation view.  */
+"DELETE_ACCOUNT_CONFIRMATION_INTRO_WITH_PHONE_NUMBER" = "Deleting your Signal account will:";
+
+/* Introduction to the list of consequences on the 'delete account' confirmation view. Embeds {{ username }} */
+"DELETE_ACCOUNT_CONFIRMATION_INTRO_WITH_USERNAME" = "Deleting your Signal account with username “%1$@” will permanently:";
 
 /* Title for the action sheet when you have no internet on the 'delete account confirmation' view controller. */
 "DELETE_ACCOUNT_CONFIRMATION_NO_INTERNET" = "Nincs netkapcsolat. Ellenőrizd, hogy van WiFi vagy mobilnet kapcsolatod és próbáld újra.";
@@ -3285,6 +3309,9 @@
 
 /* Title for the action sheet when you enter the wrong number on the 'delete account confirmation' view controller. */
 "DELETE_ACCOUNT_CONFIRMATION_WRONG_NUMBER" = "A megadott szám nem egyezik a fiókodhoz tartozó telefonszámmal.";
+
+/* Message for the 'delete account' confirmation sheet when username is present. Embeds {{ username }} */
+"DELETE_ACCOUNT_WITH_USERNAME_CONFIRMATION_ACTION_SHEEET_MESSAGE" = "This will delete your Signal account with username “%1$@” and reset the application. The app will close after this process is complete.";
 
 /* action sheet body */
 "DELETE_ALL_MESSAGES_IN_CONVERSATION_ALERT_BODY" = "Minden üzenetet törölsz a csevegésben?";
@@ -3491,7 +3518,7 @@
 "DEVICE_TRANSFER_TUTORIAL_TAP_PAIR_NEW_DEVICE_MESSAGE" = "Koppints az „Új eszköz párosítása” lehetőségre alább";
 
 /* Toast shown in a group chat when the author of a message does not support receiving direct replies. */
-"DIRECT_REPLY_RECIPIENT_UNSUPPORTED" = "This person is on a version of Signal that does not support direct replies";
+"DIRECT_REPLY_RECIPIENT_UNSUPPORTED" = "Ez a személy a Signal olyan verzióját használja, amely nem támogatja a közvetlen válaszokat.";
 
 /* Label for a toast that confirms that local backups are disabled. */
 "DISABLE_LOCAL_FILE_BACKUPS_TOAST_CONFIRM" = "Biztonsági mentések az eszközön letiltva. Biztonsági mentések bekapcsolása a Beállításokban";
@@ -4421,7 +4448,7 @@
 "GROUP_CALL_INCOMING_RING_FORMAT" = "%1$@ hívja a csoportot";
 
 /* Title for an AX button label to open the call info sheet. */
-"GROUP_CALL_INFO_AX_LABEL" = "Call info";
+"GROUP_CALL_INFO_AX_LABEL" = "Hívásinformáció";
 
 /* Text explaining the group call is full */
 "GROUP_CALL_IS_FULL" = "A hívás betelt";
@@ -6731,7 +6758,7 @@
 "NOTIFICATION_BODY_PHONE_LOCKED_FORMAT" = "Lehetséges, hogy volt bejövő üzeneted, amíg az %1$@ újraindult.";
 
 /* Shown as the body of an alert when notifications can't be shown due to an error. */
-"NOTIFICATION_LOOP_ERROR_MESSAGE" = "Contact support if you’re not receiving Signal notifications.";
+"NOTIFICATION_LOOP_ERROR_MESSAGE" = "Ha nem kapod meg a Signal-értesítéseket, vedd fel a kapcsolatot az ügyfélszolgálattal.";
 
 /* Body for notification permission action sheet */
 "NOTIFICATION_PERMISSION_ACTION_SHEET_BODY" = "Értesítések fogadásához új üzenetekről:";
@@ -6840,12 +6867,6 @@
 
 /* If a user is installing Signal on a new phone, they may be asked whether they want to restore their device from a backup. This is a description of that question. */
 "ONBOARDING_CHOOSE_RESTORE_METHOD_DESCRIPTION" = "Válaszd ki, hogyan szeretnéd helyreállítani az üzenet-előzményeket és a fiókadatokat.";
-
-/* Message body displayed to a user during registration if there are no restore options available. */
-"ONBOARDING_CHOOSE_RESTORE_METHOD_NONE_AVAILABLE_BODY" = "Mivel Androidról iOS-re váltasz, az üzenetek és médiafájlok átvitelének egyetlen módja a Signal Biztonsági mentések engedélyezése a régi eszközödön.";
-
-/* Title displayed to a user during registration if there are no restore options available. */
-"ONBOARDING_CHOOSE_RESTORE_METHOD_NONE_AVAILABLE_TITLE" = "Nincs biztonsági mentés a visszaállításhoz";
 
 /* The body for the skip restore 'choice' option */
 "ONBOARDING_CHOOSE_RESTORE_METHOD_SKIP_RESTORE_BODY" = "Folytatás az üzenetek és a médiafájlok átvitele nélkül";
@@ -8563,15 +8584,6 @@
 /* Title for a button in the registration flow that allows restoring from a local backup */
 "REGISTRATION_RESTORE_FROM_LOCAL_BACKUP_BUTTON_TITLE" = "Az eszközön tárolt biztonsági mentés visszaállítása";
 
-/* Third step in directions for how to make a backup */
-"REGISTRATION_RESTORE_METHOD_MAKE_BACKUP_TUTORIAL_ENABLE_BACKUPS" = "Engedélyezd a biztonsági mentéseket, és várd meg, amíg a biztonsági mentés befejeződik";
-
-/* First step in directions for how to make a backup */
-"REGISTRATION_RESTORE_METHOD_MAKE_BACKUP_TUTORIAL_OPEN_SIGNAL" = "Nyisd meg a Signalt a régi eszközödön";
-
-/* Second step in directions for how to make a backup */
-"REGISTRATION_RESTORE_METHOD_MAKE_BACKUP_TUTORIAL_TAP_SETTINGS" = "Koppints a Beállítások > Biztonsági mentések lehetőségre";
-
 /* No comment provided by engineer. */
 "REGISTRATION_RESTRICTED_MESSAGE" = "Üzenetküldés csak regisztráció után lehetséges.";
 
@@ -8657,7 +8669,7 @@
 "REGISTRATION_SIGNAL_LOGIN_EXPLANATION" = "Regisztrálj telefonszám nélkül a Signal Login használatával. Egy egyszeri vásárlással kapsz egy fiókazonosítót a kezdéshez.";
 
 /* Title for error displayed when 'Signal Login' fails. */
-"REGISTRATION_SIGNAL_LOGIN_FAILED_TITLE" = "Incorrect Signal Login";
+"REGISTRATION_SIGNAL_LOGIN_FAILED_TITLE" = "Helytelen Signal Login";
 
 /* Toast shown after copying the account ID on the 'Signal Login' details sheet. */
 "REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_ACCOUNT_ID_COPIED_TOAST" = "Fiókazonosító másolva";
@@ -8696,10 +8708,10 @@
 "REGISTRATION_SIGNAL_LOGIN_HELP_BODY" = "A Signal Login egy 32 karakterből álló fiókazonosítót és egy 64 karakterből álló helyreállítási kulcsot tartalmaz. \n\nHa elvesztetted a Signal Loginodat, a Signal nem tud segíteni a fiókod helyreállításában. Ha megvan a régi eszközöd, a Signal Loginodat a Beállítások > Fiók menüpontban tekintheted meg.";
 
 /* Body for info sheet after failed 'Signal Login'. */
-"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_MESSAGE" = "Make sure you’re entering the same account ID and recovery key that you saved with your Signal Login. Your account can not be recovered without your login info.";
+"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_MESSAGE" = "Gondoskodj róla, hogy ugyanazt a fiókazonosítót és helyreállítási kulcsot add meg, amelyet a Signal Loginhoz elmentettél. A fiókod nem állítható helyre a bejelentkezési adataid nélkül.";
 
 /* Title for info sheet after failed 'Signal Login'. */
-"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_TITLE" = "Incorrect Login Info";
+"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_TITLE" = "Helytelen bejelentkezési adatok";
 
 /* Title for help button for the 'Signal Login' screen. */
 "REGISTRATION_SIGNAL_LOGIN_NEED_HELP_TITLE" = "Segítség?";
@@ -8708,13 +8720,13 @@
 "REGISTRATION_SIGNAL_LOGIN_PAY" = "Összeg: %1$@";
 
 /* An error occurred while attempting to purchase a Signal Login because the product isn't available in this country/storefront. */
-"REGISTRATION_SIGNAL_LOGIN_PURCHASE_AVAILABILITY" = "Purchasing a Signal Login isn’t available in your region.";
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_AVAILABILITY" = "Signal Login vásárlása nem érhető el a régiódban.";
 
 /* An error occurred while attempting to purchase a Signal Login because purchases aren't allowed in TestFlight builds. */
-"REGISTRATION_SIGNAL_LOGIN_PURCHASE_BUILD" = "Install Signal from the App Store to purchase a Signal Login.";
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_BUILD" = "Signal Login vásárlásához telepítsd a Signalt az App Store-ból.";
 
 /* An error occurred while attempting to purchase a Signal Login. */
-"REGISTRATION_SIGNAL_LOGIN_PURCHASE_ERROR_TITLE" = "Couldn’t Purchase Signal Login";
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_ERROR_TITLE" = "Signal Login megvásárlása nem lehetséges";
 
 /* Text for a bullet point describing that an existing Signal Login can be used to log in and restore an account. */
 "REGISTRATION_SIGNAL_LOGIN_SELECTION_EXISTING_BULLET_RESTORE" = "Jelentkezz be és állítsd vissza a fiókodat";
@@ -8756,13 +8768,13 @@
 "REGISTRATION_SUBMIT_CODE_RATE_LIMIT_ALERT_FORMAT" = "Túl sok kísérletet tettél a kód megadására. Próbáld újra %1$@ múlva";
 
 /* Description for the registration screen where the user can add an optional username. */
-"REGISTRATION_USERNAME_BODY" = "People can message you by username instead of a phone number.";
+"REGISTRATION_USERNAME_BODY" = "Az emberek telefonszám helyett felhasználónévvel küldhetnek neked üzenetet.";
 
 /* Footer text below a text field in the registration UI that how usernames work. Embeds a {{ \"learn more\" link. }}. */
-"REGISTRATION_USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "Usernames are always paired with a set of numbers. %1$@";
+"REGISTRATION_USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "A felhasználónevek mindig egy számsorral párosulnak. %1$@";
 
 /* Title text for the registration screen where the user can add an optional username. */
-"REGISTRATION_USERNAME_TITLE" = "Add an optional username";
+"REGISTRATION_USERNAME_TITLE" = "Adj hozzá egy opcionális felhasználónevet";
 
 /* During registration and re-registration, users may have to enter a code to verify ownership of their phone number. If they enter an invalid code, they will see this error message. */
 "REGISTRATION_VERIFICATION_ERROR_INVALID_VERIFICATION_CODE" = "Az általad megadott kód érvénytelen. Kérjük, küldd el újra a kódot, és próbáld újra.";
@@ -10774,6 +10786,9 @@
 /* Placeholder of the 'Account ID' username field. */
 "SIGNAL_LOGIN_ACCOUNT_ID_PLACEHOLDER_TITLE" = "Fiókazonosító";
 
+/* Notice on Signal Login screens explaining that Signal Login is a beta feature. */
+"SIGNAL_LOGIN_BETA_NOTICE" = "This is a Beta feature that will be updated on an ongoing basis.";
+
 /* Placeholder of the 'Recovery Key' password field. */
 "SIGNAL_LOGIN_RECOVERY_KEY_PLACEHOLDER_TITLE" = "Helyreállítási kulcs";
 
@@ -10883,13 +10898,13 @@
 "STICKER_PACK_CONFIRM_CLEAR_RECENTS_MESSAGE" = "Nemrégiben használt matricák törlése?";
 
 /* Confirmation message shown when hiding a sticker pack */
-"STICKER_PACK_CONFIRM_HIDE_AVAILABLE_MESSAGE" = "This will hide the sticker pack from your available packs.";
+"STICKER_PACK_CONFIRM_HIDE_AVAILABLE_MESSAGE" = "Ez elrejti a matricacsomagot az elérhető csomagok közül.";
 
 /* Button to confirm a user wants to hide a sticker pack */
 "STICKER_PACK_CONFIRM_HIDE_BUTTON" = "Elrejtés";
 
 /* Confirmation message shown when hiding an installed sticker pack */
-"STICKER_PACK_CONFIRM_HIDE_INSTALLED_MESSAGE" = "This will remove the sticker pack and hide it from your available packs.";
+"STICKER_PACK_CONFIRM_HIDE_INSTALLED_MESSAGE" = "Ez eltávolítja a matricacsomagot, és elrejti azt az elérhető csomagok közül.";
 
 /* Confirmation title when hiding a sticker pack */
 "STICKER_PACK_CONFIRM_HIDE_TITLE" = "Matricacsomag elrejtése?";
@@ -10997,7 +11012,7 @@
 "STICKERS_MANAGE_VIEW_CONTEXT_MENU_SEND" = "Küldés";
 
 /* The title for a context menu item to unhide a hidden sticker pack. */
-"STICKERS_MANAGE_VIEW_CONTEXT_MENU_UNHIDE" = "Unhide";
+"STICKERS_MANAGE_VIEW_CONTEXT_MENU_UNHIDE" = "Felfedés";
 
 /* Label indicating that one or more known sticker packs failed to load. */
 "STICKERS_MANAGE_VIEW_FAILED_KNOWN_PACKS" = "Nem minden matrica csomagot sikerült betölteni";
@@ -11009,13 +11024,13 @@
 "STICKERS_MANAGE_VIEW_FILTER_TAB_MY_STICKERS" = "Matricáim";
 
 /* Voiceover label for the chevron to hide the hidden packs. */
-"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_HIDE" = "Hide hidden packs";
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_HIDE" = "Rejtett matricacsomagok elrejtése";
 
 /* Voiceover label for the chevron to show the hidden packs. */
-"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_SHOW" = "Show hidden packs";
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_SHOW" = "Rejtett matricacsomagok megjelenítése";
 
 /* Title for the 'hidden sticker packs' section of the 'manage stickers' view. */
-"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_TITLE" = "Hidden Sticker Packs";
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_TITLE" = "Matricacsomagok elrejtve";
 
 /* Label indicating that one or more known sticker packs is loading. */
 "STICKERS_MANAGE_VIEW_LOADING_KNOWN_PACKS" = "Betöltés…";
@@ -11831,7 +11846,7 @@
 "USERNAME_SELECTION_CHANGE_USERNAME_CONFIRMATION_MESSAGE" = "A felhasználónév módosítása visszaállítja a meglévő QR-kódot és hivatkozást. Biztos vagy benne?";
 
 /* Footer text below a text field that explains how usernames work. Embeds a {{ \"learn more\" link. }}. */
-"USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "People can message you by username instead of a phone number. Usernames are always paired with a set of numbers. %1$@";
+"USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "Az emberek telefonszám helyett felhasználónévvel küldhetnek neked üzenetet. A felhasználónevek mindig egy számsorral párosulnak. %1$@";
 
 /* When the user has entered text into a text field for setting their username, a header displays the username text. This string is shown in the header when the text field is empty. */
 "USERNAME_SELECTION_HEADER_TEXT_FOR_PLACEHOLDER" = "Válaszd ki a felhasználóneved";

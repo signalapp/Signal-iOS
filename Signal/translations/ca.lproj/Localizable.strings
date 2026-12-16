@@ -1613,13 +1613,13 @@
 "CALL_AUDIO_PERMISSION_TITLE" = "Cal l'accés al micròfon";
 
 /* Text for the big green \"Answer\" button on the incoming call screen. */
-"CALL_CONTROLS_INCOMING_ANSWER" = "Answer";
+"CALL_CONTROLS_INCOMING_ANSWER" = "Respon";
 
 /* Text for the smaller \"Answer\" button on the incoming video call screen. */
-"CALL_CONTROLS_INCOMING_ANSWER_WITHOUT_VIDEO" = "Answer Without Video";
+"CALL_CONTROLS_INCOMING_ANSWER_WITHOUT_VIDEO" = "Respon sense vídeo";
 
 /* Text for the big red \"Decline\" button on the incoming call screen. */
-"CALL_CONTROLS_INCOMING_DECLINE" = "Decline";
+"CALL_CONTROLS_INCOMING_DECLINE" = "Rebutja";
 
 /* Title used to represent details about a call. */
 "CALL_DETAILS" = "Detalls de la trucada";
@@ -2768,7 +2768,7 @@
 "CONTEXT_MENU_REPLY" = "Respon";
 
 /* Message menu action that opens a 1:1 chat with the author to reply to their group message. */
-"CONTEXT_MENU_REPLY_DIRECTLY" = "Reply Directly";
+"CONTEXT_MENU_REPLY_DIRECTLY" = "Respondre directament";
 
 /* Context menu button title */
 "CONTEXT_MENU_SAVE_MEDIA" = "Desar";
@@ -2987,7 +2987,7 @@
 "CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_TITLE_FORMAT" = "Eliminar \"%1$@\" i els missatges del grup d'aquest dispositiu?";
 
 /* Shown when a group admin tries to remove a member and delete the group's messages from their device, but the member's devices don't support it. */
-"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE" = "Deleting messages is not available for this user.";
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE" = "No es poden eliminar els missatges per a aquest usuari.";
 
 /* Label for 'remove from group' button in conversation settings view. */
 "CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_BUTTON" = "Esborra del grup";
@@ -3250,26 +3250,50 @@
 /* info message text in conversation view */
 "DECLINED_VOICE_CALL" = "Has rebutjat una trucada";
 
-/* Title for the action sheet 'delete' action of the 'delete account confirmation' view controller. */
+/* Description of how and why Signal iOS uses Touch ID/Face ID/Phone Passcode to delete the current Signal account. */
+"DELETE_ACCOUNT_AUTHENTICATION_REASON" = "Authenticate to delete Signal account";
+
+/* Title for the 'delete account' confirmation sheet action */
 "DELETE_ACCOUNT_CONFIRMATION_ACTION_SHEEET_ACTION" = "Suprimeix el compte";
 
-/* Title for the action sheet message of the 'delete account confirmation' view controller. */
+/* Message for the 'delete account' confirmation sheet */
 "DELETE_ACCOUNT_CONFIRMATION_ACTION_SHEEET_MESSAGE" = "Això suprimirà el vostre compte del Signal i restablirà l'aplicació. L’aplicació es tancarà un cop acabat aquest procés.";
 
-/* Title for the action sheet confirmation title of the 'delete account confirmation' view controller. */
+/* Title for the 'delete account' confirmation sheet */
 "DELETE_ACCOUNT_CONFIRMATION_ACTION_SHEEET_TITLE" = "Segur que vols suprimir el compte?";
+
+/* First consequence listed on the 'delete account' view. */
+"DELETE_ACCOUNT_CONFIRMATION_BULLET_ACCOUNT_INFO" = "Delete your account info and profile photo";
+
+/* Second consequence listed on the 'delete account' view. */
+"DELETE_ACCOUNT_CONFIRMATION_BULLET_MESSAGES" = "Delete all your messages";
+
+/* Third consequence listed on the 'delete account' view. */
+"DELETE_ACCOUNT_CONFIRMATION_BULLET_UNDONE" = "This action can not be undone";
+
+/* Label for the 'delete account' confirmation checkbox. */
+"DELETE_ACCOUNT_CONFIRMATION_CHECKBOX" = "Yes, delete my account";
 
 /* Title for the 'country code' row of the 'delete account confirmation' view controller. */
 "DELETE_ACCOUNT_CONFIRMATION_COUNTRY_CODE_TITLE" = "Codi internacional";
 
+/* Title for the 'delete' button on the 'delete account' screen */
+"DELETE_ACCOUNT_CONFIRMATION_DELETE_BUTTON" = "Delete Account";
+
 /* Title for the action sheet when delete failed on the 'delete account confirmation' view controller. */
 "DELETE_ACCOUNT_CONFIRMATION_DELETE_FAILED" = "No s'ha suprimit el compte. Assegura't que la Wi-Fi o les dades mòbils estiguin activades i torna-ho a provar.";
 
-/* Description for the 'delete account' confirmation view. */
-"DELETE_ACCOUNT_CONFIRMATION_DESCRIPTION" = "Això suprimirà la informació del compte, el perfil i tots els missatges.";
-
 /* Indicates the work we are doing while deleting the account */
 "DELETE_ACCOUNT_CONFIRMATION_IN_PROGRESS" = "Eliminant el compte…";
+
+/* Introduction to the list of consequences on the 'delete account' confirmation view. */
+"DELETE_ACCOUNT_CONFIRMATION_INTRO" = "Deleting your Signal account will permanently:";
+
+/* Introduction to the list of consequences on the 'delete account' confirmation view.  */
+"DELETE_ACCOUNT_CONFIRMATION_INTRO_WITH_PHONE_NUMBER" = "Deleting your Signal account will:";
+
+/* Introduction to the list of consequences on the 'delete account' confirmation view. Embeds {{ username }} */
+"DELETE_ACCOUNT_CONFIRMATION_INTRO_WITH_USERNAME" = "Deleting your Signal account with username “%1$@” will permanently:";
 
 /* Title for the action sheet when you have no internet on the 'delete account confirmation' view controller. */
 "DELETE_ACCOUNT_CONFIRMATION_NO_INTERNET" = "No hi ha connexió a Internet. Assegureu-vos que la Wi-Fi o les dades mòbils estiguin activades i torneu-ho a provar.";
@@ -3285,6 +3309,9 @@
 
 /* Title for the action sheet when you enter the wrong number on the 'delete account confirmation' view controller. */
 "DELETE_ACCOUNT_CONFIRMATION_WRONG_NUMBER" = "El número de telèfon introduït no coincideix amb el del compte.";
+
+/* Message for the 'delete account' confirmation sheet when username is present. Embeds {{ username }} */
+"DELETE_ACCOUNT_WITH_USERNAME_CONFIRMATION_ACTION_SHEEET_MESSAGE" = "This will delete your Signal account with username “%1$@” and reset the application. The app will close after this process is complete.";
 
 /* action sheet body */
 "DELETE_ALL_MESSAGES_IN_CONVERSATION_ALERT_BODY" = "Vols eliminar tots els missatges del xat?";
@@ -3491,7 +3518,7 @@
 "DEVICE_TRANSFER_TUTORIAL_TAP_PAIR_NEW_DEVICE_MESSAGE" = "Toca \"Connectar amb nou dispositiu\" a continuació";
 
 /* Toast shown in a group chat when the author of a message does not support receiving direct replies. */
-"DIRECT_REPLY_RECIPIENT_UNSUPPORTED" = "This person is on a version of Signal that does not support direct replies";
+"DIRECT_REPLY_RECIPIENT_UNSUPPORTED" = "Aquesta persona utilitza una versió de Signal que no és compatible amb les respostes directes.";
 
 /* Label for a toast that confirms that local backups are disabled. */
 "DISABLE_LOCAL_FILE_BACKUPS_TOAST_CONFIRM" = "Les còpies de seguretat locals estan desactivades. Activa les còpies de seguretat des d'Ajustos";
@@ -4421,7 +4448,7 @@
 "GROUP_CALL_INCOMING_RING_FORMAT" = "%1$@ està trucant al grup";
 
 /* Title for an AX button label to open the call info sheet. */
-"GROUP_CALL_INFO_AX_LABEL" = "Call info";
+"GROUP_CALL_INFO_AX_LABEL" = "Informació de trucada";
 
 /* Text explaining the group call is full */
 "GROUP_CALL_IS_FULL" = "La trucada és plena";
@@ -6731,7 +6758,7 @@
 "NOTIFICATION_BODY_PHONE_LOCKED_FORMAT" = "Podeu haver rebut missatges mentre el vostre %1$@ es reiniciava.";
 
 /* Shown as the body of an alert when notifications can't be shown due to an error. */
-"NOTIFICATION_LOOP_ERROR_MESSAGE" = "Contact support if you’re not receiving Signal notifications.";
+"NOTIFICATION_LOOP_ERROR_MESSAGE" = "Si no reps notificacions de Signal, posa't en contacte amb el servei d'assistència.";
 
 /* Body for notification permission action sheet */
 "NOTIFICATION_PERMISSION_ACTION_SHEET_BODY" = "Per rebre notificacions de missatges nous:";
@@ -6840,12 +6867,6 @@
 
 /* If a user is installing Signal on a new phone, they may be asked whether they want to restore their device from a backup. This is a description of that question. */
 "ONBOARDING_CHOOSE_RESTORE_METHOD_DESCRIPTION" = "Escull com vols restaurar el teu historial de missatges i les dades del teu compte.";
-
-/* Message body displayed to a user during registration if there are no restore options available. */
-"ONBOARDING_CHOOSE_RESTORE_METHOD_NONE_AVAILABLE_BODY" = "Com que estàs passant d'Android a iOS, l'única manera de transferir els teus missatges i arxius és habilitant les Còpies de seguretat de Signal al teu antic dispositiu.";
-
-/* Title displayed to a user during registration if there are no restore options available. */
-"ONBOARDING_CHOOSE_RESTORE_METHOD_NONE_AVAILABLE_TITLE" = "No hi ha cap còpia de seguretat per restaurar";
 
 /* The body for the skip restore 'choice' option */
 "ONBOARDING_CHOOSE_RESTORE_METHOD_SKIP_RESTORE_BODY" = "Continua sense transferir els teus missatges i arxius multimèdia";
@@ -8563,15 +8584,6 @@
 /* Title for a button in the registration flow that allows restoring from a local backup */
 "REGISTRATION_RESTORE_FROM_LOCAL_BACKUP_BUTTON_TITLE" = "Restaurar la còpia de seguretat local";
 
-/* Third step in directions for how to make a backup */
-"REGISTRATION_RESTORE_METHOD_MAKE_BACKUP_TUTORIAL_ENABLE_BACKUPS" = "Activa les còpies de seguretat i espera fins que la teva còpia de seguretat estigui completa";
-
-/* First step in directions for how to make a backup */
-"REGISTRATION_RESTORE_METHOD_MAKE_BACKUP_TUTORIAL_OPEN_SIGNAL" = "Obre Signal al teu dispositiu antic";
-
-/* Second step in directions for how to make a backup */
-"REGISTRATION_RESTORE_METHOD_MAKE_BACKUP_TUTORIAL_TAP_SETTINGS" = "Toca Ajustos > Còpies de seguretat";
-
 /* No comment provided by engineer. */
 "REGISTRATION_RESTRICTED_MESSAGE" = "Heu de registrar-vos per poder enviar un missatge.";
 
@@ -8657,7 +8669,7 @@
 "REGISTRATION_SIGNAL_LOGIN_EXPLANATION" = "Registra't sense un número de telèfon amb Signal Login Amb una compra única, rebràs un ID de compte per començar.";
 
 /* Title for error displayed when 'Signal Login' fails. */
-"REGISTRATION_SIGNAL_LOGIN_FAILED_TITLE" = "Incorrect Signal Login";
+"REGISTRATION_SIGNAL_LOGIN_FAILED_TITLE" = "Signal Login incorrecte";
 
 /* Toast shown after copying the account ID on the 'Signal Login' details sheet. */
 "REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_ACCOUNT_ID_COPIED_TOAST" = "ID del compte copiat";
@@ -8696,10 +8708,10 @@
 "REGISTRATION_SIGNAL_LOGIN_HELP_BODY" = "El teu Signal Login consta d'un ID del compte de 32 caràcters i una clau de recuperació de 64 caràcters.\n\nSi has perdut el teu Signal Login, Signal no pot ajudar-te a recuperar el teu compte. Si conserves el teu dispositiu antic, podràs veure el teu Signal Login a Ajustos&nbsp;> Compte.";
 
 /* Body for info sheet after failed 'Signal Login'. */
-"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_MESSAGE" = "Make sure you’re entering the same account ID and recovery key that you saved with your Signal Login. Your account can not be recovered without your login info.";
+"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_MESSAGE" = "Assegura't d'introduir el mateix ID del compte i la mateixa clau de recuperació que has guardat amb el teu Signal Login. Sense la teva informació d'inici de sessió, no es pot recuperar el teu compte.";
 
 /* Title for info sheet after failed 'Signal Login'. */
-"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_TITLE" = "Incorrect Login Info";
+"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_TITLE" = "Informació d'inici de sessió incorrecta";
 
 /* Title for help button for the 'Signal Login' screen. */
 "REGISTRATION_SIGNAL_LOGIN_NEED_HELP_TITLE" = "Us cal ajuda?";
@@ -8708,13 +8720,13 @@
 "REGISTRATION_SIGNAL_LOGIN_PAY" = "Pagar %1$@";
 
 /* An error occurred while attempting to purchase a Signal Login because the product isn't available in this country/storefront. */
-"REGISTRATION_SIGNAL_LOGIN_PURCHASE_AVAILABILITY" = "Purchasing a Signal Login isn’t available in your region.";
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_AVAILABILITY" = "La compra d'un Signal Login no està disponible a la teva regió.";
 
 /* An error occurred while attempting to purchase a Signal Login because purchases aren't allowed in TestFlight builds. */
-"REGISTRATION_SIGNAL_LOGIN_PURCHASE_BUILD" = "Install Signal from the App Store to purchase a Signal Login.";
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_BUILD" = "Instal·la Signal des de l'App Store per comprar un Signal Login.";
 
 /* An error occurred while attempting to purchase a Signal Login. */
-"REGISTRATION_SIGNAL_LOGIN_PURCHASE_ERROR_TITLE" = "Couldn’t Purchase Signal Login";
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_ERROR_TITLE" = "No s'ha pogut comprar un Signal Login";
 
 /* Text for a bullet point describing that an existing Signal Login can be used to log in and restore an account. */
 "REGISTRATION_SIGNAL_LOGIN_SELECTION_EXISTING_BULLET_RESTORE" = "Inicia sessió i restaura el teu compte";
@@ -8756,13 +8768,13 @@
 "REGISTRATION_SUBMIT_CODE_RATE_LIMIT_ALERT_FORMAT" = "Has fet massa intents per introduir el codi. Torna-ho a provar en %1$@";
 
 /* Description for the registration screen where the user can add an optional username. */
-"REGISTRATION_USERNAME_BODY" = "People can message you by username instead of a phone number.";
+"REGISTRATION_USERNAME_BODY" = "La gent et pot enviar missatges fent servir el teu àlies en comptes d'un número de telèfon.";
 
 /* Footer text below a text field in the registration UI that how usernames work. Embeds a {{ \"learn more\" link. }}. */
-"REGISTRATION_USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "Usernames are always paired with a set of numbers. %1$@";
+"REGISTRATION_USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "Els àlies sempre es combinen amb un conjunt de números. %1$@";
 
 /* Title text for the registration screen where the user can add an optional username. */
-"REGISTRATION_USERNAME_TITLE" = "Add an optional username";
+"REGISTRATION_USERNAME_TITLE" = "Afegir un àlies opcional";
 
 /* During registration and re-registration, users may have to enter a code to verify ownership of their phone number. If they enter an invalid code, they will see this error message. */
 "REGISTRATION_VERIFICATION_ERROR_INVALID_VERIFICATION_CODE" = "El codi que has introduït no és vàlid. Torna a enviar el codi i torna-ho a provar.";
@@ -10774,6 +10786,9 @@
 /* Placeholder of the 'Account ID' username field. */
 "SIGNAL_LOGIN_ACCOUNT_ID_PLACEHOLDER_TITLE" = "ID del compte";
 
+/* Notice on Signal Login screens explaining that Signal Login is a beta feature. */
+"SIGNAL_LOGIN_BETA_NOTICE" = "This is a Beta feature that will be updated on an ongoing basis.";
+
 /* Placeholder of the 'Recovery Key' password field. */
 "SIGNAL_LOGIN_RECOVERY_KEY_PLACEHOLDER_TITLE" = "Clau de recuperació";
 
@@ -10883,13 +10898,13 @@
 "STICKER_PACK_CONFIRM_CLEAR_RECENTS_MESSAGE" = "Reiniciar els stickers utilitzats recentment?";
 
 /* Confirmation message shown when hiding a sticker pack */
-"STICKER_PACK_CONFIRM_HIDE_AVAILABLE_MESSAGE" = "This will hide the sticker pack from your available packs.";
+"STICKER_PACK_CONFIRM_HIDE_AVAILABLE_MESSAGE" = "Això ocultarà el paquet d'stickers dels teus paquets disponibles.";
 
 /* Button to confirm a user wants to hide a sticker pack */
 "STICKER_PACK_CONFIRM_HIDE_BUTTON" = "Amaga";
 
 /* Confirmation message shown when hiding an installed sticker pack */
-"STICKER_PACK_CONFIRM_HIDE_INSTALLED_MESSAGE" = "This will remove the sticker pack and hide it from your available packs.";
+"STICKER_PACK_CONFIRM_HIDE_INSTALLED_MESSAGE" = "Això eliminarà el paquet d'stickers i l'ocultarà dels teus paquets disponibles.";
 
 /* Confirmation title when hiding a sticker pack */
 "STICKER_PACK_CONFIRM_HIDE_TITLE" = "Ocultar paquet d'stickers?";
@@ -10997,7 +11012,7 @@
 "STICKERS_MANAGE_VIEW_CONTEXT_MENU_SEND" = "Envia";
 
 /* The title for a context menu item to unhide a hidden sticker pack. */
-"STICKERS_MANAGE_VIEW_CONTEXT_MENU_UNHIDE" = "Unhide";
+"STICKERS_MANAGE_VIEW_CONTEXT_MENU_UNHIDE" = "Mostrar";
 
 /* Label indicating that one or more known sticker packs failed to load. */
 "STICKERS_MANAGE_VIEW_FAILED_KNOWN_PACKS" = "Alguns paquets d'adhesius no s'han pogut carregar.";
@@ -11009,13 +11024,13 @@
 "STICKERS_MANAGE_VIEW_FILTER_TAB_MY_STICKERS" = "Stickers";
 
 /* Voiceover label for the chevron to hide the hidden packs. */
-"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_HIDE" = "Hide hidden packs";
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_HIDE" = "Ocultar paquets ocults";
 
 /* Voiceover label for the chevron to show the hidden packs. */
-"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_SHOW" = "Show hidden packs";
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_SHOW" = "Mostrar paquets ocults";
 
 /* Title for the 'hidden sticker packs' section of the 'manage stickers' view. */
-"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_TITLE" = "Hidden Sticker Packs";
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_TITLE" = "Ocultar paquets d'stickers";
 
 /* Label indicating that one or more known sticker packs is loading. */
 "STICKERS_MANAGE_VIEW_LOADING_KNOWN_PACKS" = "Carregant…";
@@ -11831,7 +11846,7 @@
 "USERNAME_SELECTION_CHANGE_USERNAME_CONFIRMATION_MESSAGE" = "Canviar el teu àlies restablirà el teu codi QR i enllaç actuals. Segur que vols fer això?";
 
 /* Footer text below a text field that explains how usernames work. Embeds a {{ \"learn more\" link. }}. */
-"USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "People can message you by username instead of a phone number. Usernames are always paired with a set of numbers. %1$@";
+"USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "La gent et pot enviar missatges fent servir el teu àlies en comptes d'un número de telèfon. Els àlies sempre es combinen amb un conjunt de números. %1$@";
 
 /* When the user has entered text into a text field for setting their username, a header displays the username text. This string is shown in the header when the text field is empty. */
 "USERNAME_SELECTION_HEADER_TEXT_FOR_PLACEHOLDER" = "Tria un àlies";
