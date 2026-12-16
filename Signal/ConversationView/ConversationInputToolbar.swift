@@ -121,13 +121,6 @@ class ConversationInputToolbar: UIView, AttachmentKeyboardDelegate, Conversation
             inputTextViewDelegate: inputTextViewDelegate,
             bodyRangesTextViewDelegate: bodyRangesTextViewDelegate,
         )
-
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(applicationDidBecomeActive(notification:)),
-            name: .OWSApplicationDidBecomeActive,
-            object: nil,
-        )
     }
 
     required init?(coder: NSCoder) {
@@ -3242,13 +3235,6 @@ class ConversationInputToolbar: UIView, AttachmentKeyboardDelegate, Conversation
         desiredKeyboardType = .system
     }
 
-    private func restoreDesiredKeyboardIfNecessary() {
-        AssertIsOnMainThread()
-        if desiredKeyboardType != .system, !inputTextView.isFirstResponder {
-            beginEditingMessage()
-        }
-    }
-
     var isInputViewFirstResponder: Bool {
         return inputTextView.isFirstResponder
     }
@@ -3304,12 +3290,6 @@ class ConversationInputToolbar: UIView, AttachmentKeyboardDelegate, Conversation
 
         // Dismiss keyboard.
         endEditingMessage()
-    }
-
-    @objc
-    private func applicationDidBecomeActive(notification: Notification) {
-        AssertIsOnMainThread()
-        restoreDesiredKeyboardIfNecessary()
     }
 
     private lazy var textInputViewTapGesture = UITapGestureRecognizer(target: self, action: #selector(textInputViewTapped))
