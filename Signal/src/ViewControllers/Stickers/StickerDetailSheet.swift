@@ -235,7 +235,14 @@ extension StickerDetailSheet.Action {
                     )
                     confirmActionSheet.addAction(.cancel)
 
-                    presentingVC?.presentActionSheet(confirmActionSheet)
+                    if !isPackInstalled {
+                        presentingVC?.presentActionSheet(confirmActionSheet)
+                    } else {
+                        Task {
+                            await stickerManager.removeStickerFromFavorites(stickerInfo: stickerInfo)
+                            showToastAction()
+                        }
+                    }
                 }
             },
         )
