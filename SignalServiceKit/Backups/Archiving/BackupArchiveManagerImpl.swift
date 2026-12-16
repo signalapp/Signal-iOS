@@ -290,9 +290,18 @@ public class BackupArchiveManagerImpl: BackupArchiveManager {
             if db.read(block: { needsRestoreFromSVRBBeforeRemoteExport(tx: $0) }) {
                 do {
                     try await fetchRemoteSVRBForwardSecrecyToken(key: key, auth: chatAuth, logger: logger)
-                } catch SVRBError.unrecoverable {
-                    // Not found, so consider a success and fallthrough
-                    logger.info("SVRB not found, skipping restore.")
+                } catch SVRBError.unrecoverable, SVRBError.incorrectRecoveryKey {
+                    // SVRB has no data for our backup key. In the registration
+                    // flow, a user could attempt a different backup key, but
+                    // an error here means this key is no longer correct for
+                    // whatever data is found (or not found) in SVRB. To avoid
+                    // being stuck at this point, drop any next-secret metadata
+                    // we hold for this key (which will start a new chain) and
+                    // fall through.
+                    logger.warn("SVRB has no data for our backup key, skipping restore and starting a new chain.")
+                    await db.awaitableWrite { tx in
+                        backupNonceMetadataStore.deleteNextSecretMetadata(tx: tx)
+                    }
                 } catch {
                     logger.warn("Encountered error restoring SVRB: \(error)")
                     throw error

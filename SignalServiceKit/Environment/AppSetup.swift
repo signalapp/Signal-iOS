@@ -571,19 +571,11 @@ extension AppSetup.GlobalsContinuation {
             tsAccountManager: tsAccountManager,
         )
 
-        let backupRequestManager = BackupRequestManagerImpl(
-            backupAuthCredentialManager: BackupAuthCredentialManagerImpl(
-                authCredentialStore: authCredentialStore,
-                backupIdService: backupIdService,
-                backupSubscriptionManager: backupSubscriptionManager,
-                backupTestFlightEntitlementManager: backupTestFlightEntitlementManager,
-                dateProvider: dateProvider,
-                db: db,
-                networkManager: networkManager,
-            ),
-            backupCDNCredentialStore: backupCDNCredentialStore,
-            backupSettingsStore: backupSettingsStore,
-            chatConnectionManager: chatConnectionManager,
+        let backupAuthCredentialManager = BackupAuthCredentialManagerImpl(
+            authCredentialStore: authCredentialStore,
+            backupIdService: backupIdService,
+            backupSubscriptionManager: backupSubscriptionManager,
+            backupTestFlightEntitlementManager: backupTestFlightEntitlementManager,
             dateProvider: dateProvider,
             db: db,
             networkManager: networkManager,
@@ -591,10 +583,23 @@ extension AppSetup.GlobalsContinuation {
 
         let backupKeyService = BackupKeyServiceImpl(
             accountKeyStore: accountKeyStore,
-            backupRequestManager: backupRequestManager,
+            backupAuthCredentialManager: backupAuthCredentialManager,
             backupSettingsStore: backupSettingsStore,
             db: db,
             networkManager: networkManager,
+        )
+
+        let backupRequestManager = BackupRequestManagerImpl(
+            backupAuthCredentialManager: backupAuthCredentialManager,
+            backupCDNCredentialStore: backupCDNCredentialStore,
+            backupKeyService: backupKeyService,
+            backupSettingsStore: backupSettingsStore,
+            chatConnectionManager: chatConnectionManager,
+            dateProvider: dateProvider,
+            db: db,
+            networkManager: networkManager,
+            notificationPresenter: notificationPresenter,
+            tsAccountManager: tsAccountManager,
         )
 
         let orphanedAttachmentStore = OrphanedAttachmentStore()

@@ -179,28 +179,41 @@ public struct BackupRequestManagerImpl: BackupRequestManager {
 
     private let backupAuthCredentialManager: BackupAuthCredentialManager
     private let backupCDNCredentialStore: BackupCDNCredentialStore
+    private let backupKeyService: BackupKeyService
     private let backupSettingsStore: BackupSettingsStore
     private let chatConnectionManager: ChatConnectionManager
     private let dateProvider: DateProvider
     private let db: any DB
     private let networkManager: NetworkManager
+    private let notificationPresenter: NotificationPresenter
+    private let tsAccountManager: TSAccountManager
+
+    /// When we last tried to set our public keys after a 401. In memory only:
+    /// this just stops a burst of 401s from each repeating the attempt.
+    private let lastPublicKeyRecoveryAttempt = AtomicValue<Date?>(nil, lock: .init())
 
     init(
         backupAuthCredentialManager: BackupAuthCredentialManager,
         backupCDNCredentialStore: BackupCDNCredentialStore,
+        backupKeyService: BackupKeyService,
         backupSettingsStore: BackupSettingsStore,
         chatConnectionManager: ChatConnectionManager,
         dateProvider: @escaping DateProvider,
         db: any DB,
         networkManager: NetworkManager,
+        notificationPresenter: NotificationPresenter,
+        tsAccountManager: TSAccountManager,
     ) {
         self.backupAuthCredentialManager = backupAuthCredentialManager
         self.backupCDNCredentialStore = backupCDNCredentialStore
+        self.backupKeyService = backupKeyService
         self.backupSettingsStore = backupSettingsStore
         self.chatConnectionManager = chatConnectionManager
         self.dateProvider = dateProvider
         self.db = db
         self.networkManager = networkManager
+        self.notificationPresenter = notificationPresenter
+        self.tsAccountManager = tsAccountManager
     }
 
     // MARK: - Backup Auth
@@ -245,12 +258,14 @@ public struct BackupRequestManagerImpl: BackupRequestManager {
     ) async throws -> Upload.Form {
         owsAssertDebug(auth.type == .messages)
         do {
-            return try await chatConnectionManager.withUnauthService(.backups) {
-                try await $0.getUploadForm(
-                    auth: auth.backupAuth,
-                    uploadSize: UInt64(safeCast: backupByteLength),
-                )
-            }.asUploadForm()
+            return try await executeRequestWithErrorRecovery(logger: logger) {
+                try await chatConnectionManager.withUnauthService(.backups) {
+                    try await $0.getUploadForm(
+                        auth: auth.backupAuth,
+                        uploadSize: UInt64(safeCast: backupByteLength),
+                    )
+                }.asUploadForm()
+            }
         } catch SignalError.uploadTooLarge(let message) {
             logger.warn("Backup too large! \(backupByteLength); SignalError.uploadTooLarge(\(message)")
             throw BackupArchive.Response.BackupUploadFormError.tooLarge
@@ -264,12 +279,14 @@ public struct BackupRequestManagerImpl: BackupRequestManager {
         logger: PrefixedLogger,
     ) async throws -> Upload.Form {
         owsAssertDebug(auth.type == .media)
-        return try await chatConnectionManager.withUnauthService(.backups) {
-            try await $0.getMediaUploadForm(
-                auth: auth.backupAuth,
-                uploadSize: UInt64(safeCast: encryptedByteLength),
-            )
-        }.asUploadForm()
+        return try await executeRequestWithErrorRecovery(logger: logger) {
+            try await chatConnectionManager.withUnauthService(.backups) {
+                try await $0.getMediaUploadForm(
+                    auth: auth.backupAuth,
+                    uploadSize: UInt64(safeCast: encryptedByteLength),
+                )
+            }.asUploadForm()
+        }
     }
 
     // MARK: - Backup Info
@@ -484,11 +501,13 @@ public struct BackupRequestManagerImpl: BackupRequestManager {
         chatServiceAuth auth: ChatServiceAuth,
         logger: PrefixedLogger,
     ) async throws -> LibSignalClient.Auth {
-        return try await backupAuthCredentialManager.fetchSVRBAuthCredential(
-            key: key,
-            chatServiceAuth: auth,
-            logger: logger,
-        )
+        return try await executeRequestWithErrorRecovery(logger: logger) {
+            try await backupAuthCredentialManager.fetchSVRBAuthCredential(
+                key: key,
+                chatServiceAuth: auth,
+                logger: logger,
+            )
+        }
     }
 
     // MARK: - Private utility methods
@@ -497,7 +516,91 @@ public struct BackupRequestManagerImpl: BackupRequestManager {
         auth: BackupServiceAuth,
         requestFactory: (BackupServiceAuth) -> TSRequest,
     ) async throws -> HTTPResponse {
-        return try await networkManager.asyncRequest(requestFactory(auth))
+        return try await executeRequestWithErrorRecovery(logger: PrefixedLogger(prefix: "[Backups]")) {
+            try await networkManager.asyncRequest(requestFactory(auth))
+        }
+    }
+
+    // MARK: - Unauthorized recovery
+
+    private static func isUnauthorized(_ error: Error) -> Bool {
+        if case SignalError.requestUnauthorized = error {
+            return true
+        }
+        return error.httpStatusCode == 401
+    }
+
+    /// Runs a Backup-authenticated request. If the server rejects it with a
+    /// 401, sets our public key and tries once more.
+    private func executeRequestWithErrorRecovery<T>(
+        logger: PrefixedLogger,
+        _ block: () async throws -> T,
+    ) async throws -> T {
+        do {
+            return try await block()
+        } catch where Self.isUnauthorized(error) {
+            notificationPresenter.notifyTestPopulation(ofErrorMessage: "Backup authentication failed")
+            guard await reregisterBackupKey(logger: logger) else {
+                throw error
+            }
+            return try await block()
+        }
+    }
+
+    /// Re-set the backupID & backups public key after encountering a 401 unauthorized error.
+    /// This only happens if the device is registered, so effectively only happens for backup exports.
+    /// To avoid excessivly setting the key, limit attempts to 1 every 10 minutes. This limit is held in
+    /// memory, so restarting the app can cause reset attempts to happen more often
+    ///
+    /// - Returns
+    /// Whether the public keys were set, and so whether the request that
+    /// failed is worth trying again.
+    private func reregisterBackupKey(logger: PrefixedLogger) async -> Bool {
+        // Only a primary with Backups enabled should have keys on the server.
+        let localIdentifiers: LocalIdentifiers? = db.read { tx in
+            let registeredState = try? tsAccountManager.registrationState(tx: tx).registeredState()
+            guard let registeredState, registeredState.isPrimary else {
+                return nil
+            }
+            switch backupSettingsStore.backupPlan(tx: tx) {
+            case .disabled, .disabling:
+                return nil
+            case .free, .paid, .paidExpiringSoon, .paidAsTester:
+                return registeredState.localIdentifiers
+            }
+        }
+        guard let localIdentifiers else {
+            return false
+        }
+
+        // If setting the key didn't help (or failed) a moment ago, making the request
+        // most likely won't help, and could result in hitting rate-limits on excessive retries.
+        let now = dateProvider()
+        let attemptedRecently = lastPublicKeyRecoveryAttempt.update { lastAttempt in
+            if let lastAttempt, abs(now.timeIntervalSince(lastAttempt)) < 10 * .minute {
+                return true
+            }
+            lastAttempt = now
+            return false
+        }
+        guard !attemptedRecently else {
+            return false
+        }
+
+        logger.warn("Backup auth was rejected. Setting public keys again.")
+        do {
+            // The same call that enables Backups. It's idempotent, and if the
+            // server doesn't recognize our Backup ID it registers that again.
+            try await backupKeyService.registerBackupKey(
+                localIdentifiers: localIdentifiers,
+                auth: .implicit(),
+                logger: logger,
+            )
+            return true
+        } catch {
+            logger.warn("Failed to set public keys after unauthorized response. \(error)")
+            return false
+        }
     }
 
     private func executeBackupService<T: Decodable>(

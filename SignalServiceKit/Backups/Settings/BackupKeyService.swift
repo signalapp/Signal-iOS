@@ -41,7 +41,7 @@ public protocol BackupKeyService {
 
 final class BackupKeyServiceImpl: BackupKeyService {
     private let accountKeyStore: AccountKeyStore
-    private let backupRequestManager: BackupRequestManager
+    private let backupAuthCredentialManager: BackupAuthCredentialManager
     private let backupSettingsStore: BackupSettingsStore
     private let db: DB
     private let logger: PrefixedLogger
@@ -49,13 +49,13 @@ final class BackupKeyServiceImpl: BackupKeyService {
 
     init(
         accountKeyStore: AccountKeyStore,
-        backupRequestManager: BackupRequestManager,
+        backupAuthCredentialManager: BackupAuthCredentialManager,
         backupSettingsStore: BackupSettingsStore,
         db: DB,
         networkManager: NetworkManager,
     ) {
         self.accountKeyStore = accountKeyStore
-        self.backupRequestManager = backupRequestManager
+        self.backupAuthCredentialManager = backupAuthCredentialManager
         self.backupSettingsStore = backupSettingsStore
         self.db = db
         self.logger = PrefixedLogger(prefix: "[Backups]")
@@ -101,10 +101,11 @@ final class BackupKeyServiceImpl: BackupKeyService {
         }
 
         do {
-            let messageBackupAuth = try await backupRequestManager.fetchBackupServiceAuth(
-                for: messageBackupKey,
+            let messageBackupAuth = try await backupAuthCredentialManager.fetchBackupServiceAuth(
+                key: messageBackupKey,
                 localAci: localIdentifiers.aci,
-                auth: auth,
+                chatServiceAuth: auth,
+                forceRefreshUnlessCachedPaidCredential: false,
                 logger: logger,
             )
 
@@ -112,10 +113,11 @@ final class BackupKeyServiceImpl: BackupKeyService {
                 .backupSetPublicKeyRequest(backupAuth: messageBackupAuth),
             )
 
-            let mediaBackupAuth = try await backupRequestManager.fetchBackupServiceAuth(
-                for: mediaBackupKey,
+            let mediaBackupAuth = try await backupAuthCredentialManager.fetchBackupServiceAuth(
+                key: mediaBackupKey,
                 localAci: localIdentifiers.aci,
-                auth: auth,
+                chatServiceAuth: auth,
+                forceRefreshUnlessCachedPaidCredential: false,
                 logger: logger,
             )
 
@@ -157,10 +159,11 @@ final class BackupKeyServiceImpl: BackupKeyService {
         ) }
 
         func deleteBackup(key: BackupKeyMaterial) async throws {
-            let backupAuth = try await backupRequestManager.fetchBackupServiceAuth(
-                for: key,
+            let backupAuth = try await backupAuthCredentialManager.fetchBackupServiceAuth(
+                key: key,
                 localAci: localIdentifiers.aci,
-                auth: auth,
+                chatServiceAuth: auth,
+                forceRefreshUnlessCachedPaidCredential: false,
                 logger: logger,
             )
 
