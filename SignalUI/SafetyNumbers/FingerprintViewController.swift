@@ -192,8 +192,60 @@ public class FingerprintViewController: OWSViewController, OWSNavigationChildCon
 
     override public func viewDidLoad() {
         super.viewDidLoad()
+
         view.backgroundColor = .Signal.groupedBackground
-        configureUI()
+
+        let scrollView = UIScrollView()
+        scrollView.preservesSuperviewLayoutMargins = true
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(scrollView)
+        NSLayoutConstraint.activate([
+            scrollView.topAnchor.constraint(equalTo: view.topAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+        ])
+
+        let containerView = UIView()
+        containerView.preservesSuperviewLayoutMargins = true
+        containerView.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.addSubview(containerView)
+        NSLayoutConstraint.activate([
+            containerView.widthAnchor.constraint(equalTo: view.safeAreaLayoutGuide.widthAnchor),
+            containerView.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
+            containerView.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor),
+            containerView.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor),
+            containerView.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
+        ])
+
+        let fingerprintCardContainerView = UIView()
+        fingerprintCard.translatesAutoresizingMaskIntoConstraints = false
+        fingerprintCardContainerView.addSubview(fingerprintCard)
+        NSLayoutConstraint.activate([
+            fingerprintCard.topAnchor.constraint(equalTo: fingerprintCardContainerView.topAnchor),
+            fingerprintCard.leadingAnchor.constraint(greaterThanOrEqualTo: fingerprintCardContainerView.leadingAnchor),
+            fingerprintCard.centerXAnchor.constraint(equalTo: fingerprintCardContainerView.centerXAnchor),
+            fingerprintCard.bottomAnchor.constraint(equalTo: fingerprintCardContainerView.bottomAnchor),
+        ])
+
+        let stackView = UIStackView(arrangedSubviews: [fingerprintCardContainerView, instructionsTextView])
+        if keyTransparencyState.isEnabled {
+            stackView.addArrangedSubview(keyTransparencyView)
+        }
+        stackView.axis = .vertical
+        stackView.alignment = .fill
+        stackView.spacing = 24
+        stackView.translatesAutoresizingMaskIntoConstraints = false
+        containerView.addSubview(stackView)
+
+        NSLayoutConstraint.activate([
+            fingerprintCard.widthAnchor.constraint(equalTo: stackView.widthAnchor, multiplier: 0.8),
+
+            stackView.topAnchor.constraint(equalTo: containerView.safeAreaLayoutGuide.topAnchor, constant: 12),
+            stackView.leadingAnchor.constraint(equalTo: containerView.layoutMarginsGuide.leadingAnchor),
+            stackView.trailingAnchor.constraint(equalTo: containerView.layoutMarginsGuide.trailingAnchor),
+            stackView.bottomAnchor.constraint(equalTo: containerView.safeAreaLayoutGuide.bottomAnchor, constant: -12),
+        ])
     }
 
     @objc
@@ -261,40 +313,6 @@ public class FingerprintViewController: OWSViewController, OWSNavigationChildCon
         initialState: keyTransparencyState.viewInitialState,
         controller: self,
     )
-
-    private func configureUI() {
-        let scrollView = UIScrollView()
-        view.addSubview(scrollView)
-        scrollView.autoPinEdgesToSuperviewEdges()
-
-        let containerView = UIView()
-        scrollView.addSubview(containerView)
-        containerView.autoPinEdges(toEdgesOf: scrollView)
-        containerView.autoPinWidth(toWidthOf: view)
-
-        containerView.addSubview(fingerprintCard)
-        containerView.addSubview(instructionsTextView)
-        if keyTransparencyState.isEnabled {
-            containerView.addSubview(keyTransparencyView)
-        }
-
-        fingerprintCard.autoPinEdge(toSuperviewSafeArea: .top, withInset: 10)
-        fingerprintCard.autoPinWidth(toWidthOf: containerView, offset: -.scaleFromIPhone5To7Plus(60, 105))
-        fingerprintCard.autoHCenterInSuperview()
-
-        instructionsTextView.autoPinEdge(.top, to: .bottom, of: fingerprintCard, withOffset: 24)
-        instructionsTextView.autoPinEdge(.leading, to: .leading, of: containerView, withOffset: .scaleFromIPhone5To7Plus(18, 28))
-        instructionsTextView.autoPinEdge(.trailing, to: .trailing, of: containerView, withOffset: -.scaleFromIPhone5To7Plus(18, 28))
-
-        if keyTransparencyState.isEnabled {
-            keyTransparencyView.autoPinEdge(.top, to: .bottom, of: instructionsTextView, withOffset: 44)
-            keyTransparencyView.autoPinEdge(.leading, to: .leading, of: containerView, withOffset: 16)
-            keyTransparencyView.autoPinEdge(.trailing, to: .trailing, of: containerView, withOffset: -16)
-            keyTransparencyView.autoPinEdge(.bottom, to: .bottom, of: scrollView, withOffset: -8)
-        } else {
-            instructionsTextView.autoPinEdge(.bottom, to: .bottom, of: scrollView, withOffset: -8)
-        }
-    }
 
     // MARK: - Fingerprint Card
 
@@ -505,16 +523,13 @@ public class FingerprintViewController: OWSViewController, OWSNavigationChildCon
             addSubview(footerTextView)
 
             sectionHeaderLabel.autoPinEdge(toSuperviewEdge: .top, withInset: 12)
-            sectionHeaderLabel.autoPinEdge(toSuperviewEdge: .leading, withInset: 26)
-            sectionHeaderLabel.autoPinEdge(toSuperviewEdge: .trailing, withInset: 26)
+            sectionHeaderLabel.autoPinWidthToSuperview(withMargin: OWSTableViewController2.cellHInnerMargin)
 
             verifyButton.autoPinEdge(.top, to: .bottom, of: sectionHeaderLabel, withOffset: 10)
-            verifyButton.autoPinEdge(toSuperviewEdge: .leading, withInset: 16)
-            verifyButton.autoPinEdge(toSuperviewEdge: .trailing, withInset: 16)
+            verifyButton.autoPinWidthToSuperview()
 
             footerTextView.autoPinEdge(.top, to: .bottom, of: verifyButton, withOffset: 12)
-            footerTextView.autoPinEdge(toSuperviewEdge: .leading, withInset: 32)
-            footerTextView.autoPinEdge(toSuperviewEdge: .trailing, withInset: 32)
+            footerTextView.autoPinWidthToSuperview(withMargin: OWSTableViewController2.cellHInnerMargin)
             footerTextView.autoPinEdge(toSuperviewEdge: .bottom, withInset: 24)
 
             updateForCurrentState()
@@ -568,13 +583,13 @@ public class FingerprintViewController: OWSViewController, OWSNavigationChildCon
             for view in verifyButtonLeadingViews {
                 view.isHidden = view !== leadingView
             }
-            verifyButton.configuration!.title = titleText
-            verifyButton.configuration!.baseForegroundColor = foregroundColor
+            verifyButton.configuration?.title = titleText
+            verifyButton.configuration?.baseForegroundColor = foregroundColor
             if showChevron {
-                verifyButton.configuration!.image = UIImage(named: "chevron-right-20")!
+                verifyButton.configuration?.image = UIImage(named: "chevron-right-20")!
                 verifyButton.contentHorizontalAlignment = .fill
             } else {
-                verifyButton.configuration!.image = nil
+                verifyButton.configuration?.image = nil
                 verifyButton.contentHorizontalAlignment = .leading
             }
         }
@@ -589,8 +604,8 @@ public class FingerprintViewController: OWSViewController, OWSNavigationChildCon
                 "SAFETY_NUMBERS_AUTOMATIC_VERIFICATION_HEADER",
                 comment: "Header for automatic key verification",
             )
-            label.font = .dynamicTypeBody.semibold()
-            label.textColor = .Signal.label
+            label.font = OWSTableViewController2.defaultHeaderFont
+            label.textColor = OWSTableViewController2.defaultHeaderTextColor
             label.numberOfLines = 0
             return label
         }()
@@ -629,20 +644,28 @@ public class FingerprintViewController: OWSViewController, OWSNavigationChildCon
         }
 
         private lazy var verifyButton: UIButton = {
-            // Define overall insets for the button, with extra inset at the
-            // leading edge since we'll be manually overlaying a view there.
-            let inset: CGFloat = 16
-            var buttonInsets = NSDirectionalEdgeInsets(margin: inset)
-            buttonInsets.leading += Self.leadingViewSize + 12
+            // We're configuring this button to look like a UITableViewCell.
+            let imagePadding: CGFloat = 12
+
+            var buttonInsets = NSDirectionalEdgeInsets(
+                hMargin: OWSTableViewController2.cellHInnerMargin,
+                vMargin: 15, // Match UIKit default, not OWSTableViewController2.cellVInnerMargin
+            )
+            buttonInsets.leading += Self.leadingViewSize + imagePadding
 
             // This configuration is updated in updateForCurrentState() as well.
             var configuration = UIButton.Configuration.filled()
-            configuration.imagePadding = 12
+            configuration.imagePadding = imagePadding
             configuration.imagePlacement = .trailing
             configuration.contentInsets = buttonInsets
-            configuration.baseBackgroundColor = .Signal.tertiaryBackground
-            configuration.cornerStyle = .capsule
+            configuration.baseBackgroundColor = OWSTableViewController2.defaultCellBackgroundColor
             configuration.titleTextAttributesTransformer = .defaultFont(.dynamicTypeBody)
+            if #available(iOS 26, *) {
+                configuration.cornerStyle = .capsule
+            } else {
+                configuration.cornerStyle = .fixed
+                configuration.background.cornerRadius = OWSTableViewController2.cellRounding
+            }
 
             let button = UIButton(
                 configuration: configuration,
@@ -655,7 +678,7 @@ public class FingerprintViewController: OWSViewController, OWSNavigationChildCon
             for view in verifyButtonLeadingViews {
                 button.addSubview(view)
                 view.autoSetDimensions(to: .square(Self.leadingViewSize))
-                view.autoPinEdge(.leading, to: .leading, of: button, withOffset: inset)
+                view.autoPinEdge(.leading, to: .leading, of: button, withOffset: OWSTableViewController2.cellHInnerMargin)
                 view.autoVCenterInSuperview()
             }
 
@@ -680,8 +703,8 @@ public class FingerprintViewController: OWSViewController, OWSNavigationChildCon
                 " ",
                 learnMoreLink,
             ]).styled(
-                with: .font(.dynamicTypeCaption1),
-                .color(.Signal.secondaryLabel),
+                with: .font(OWSTableViewController2.defaultFooterFont),
+                .color(OWSTableViewController2.defaultFooterTextColor),
             )
             textView.linkTextAttributes = [.foregroundColor: UIColor.Signal.label]
 
