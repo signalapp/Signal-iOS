@@ -30,7 +30,6 @@ class ConversationHeaderView: UIView {
         label.textColor = UIColor.Signal.label
         label.lineBreakMode = .byTruncatingTail
         label.font = .systemFont(ofSize: 17, weight: .semibold)
-        label.setContentHuggingHigh()
         return label
     }()
 
@@ -39,7 +38,6 @@ class ConversationHeaderView: UIView {
         label.textColor = .Signal.label
         label.lineBreakMode = .byTruncatingTail
         label.font = .systemFont(ofSize: 13, weight: .medium)
-        label.setContentHuggingHigh()
         return label
     }()
 
@@ -47,7 +45,6 @@ class ConversationHeaderView: UIView {
         let titleIconView = UIImageView()
         titleIconView.isHidden = true
         titleIconView.contentMode = .scaleAspectFit
-        titleIconView.setCompressionResistanceHigh()
         return titleIconView
     }()
 
@@ -85,17 +82,22 @@ class ConversationHeaderView: UIView {
             titleIconView.widthAnchor.constraint(equalTo: titleIconView.heightAnchor),
         ])
 
+        // Give bottom label lower compression resistance priority
+        // in case vertical space gets constrained and labels won't fit.
+        subtitleLabel.setContentCompressionResistancePriority(
+            titleLabel.contentCompressionResistancePriority(for: .vertical) - 10,
+            for: .vertical,
+        )
+
         let titleColumns = UIStackView(arrangedSubviews: [titleLabel, titleIconView])
         titleColumns.spacing = 5
+        titleColumns.alignment = .center
         titleColumns.translatesAutoresizingMaskIntoConstraints = false
-        // There is a strange bug where an initial height of 0
-        // breaks the layout, so set an initial height.
-        titleColumns.heightAnchor.constraint(greaterThanOrEqualToConstant: titleLabel.font.lineHeight.rounded(.up)).isActive = true
 
         let textRows = UIStackView(arrangedSubviews: [titleColumns, subtitleLabel])
         textRows.axis = .vertical
         textRows.alignment = .leading
-        textRows.distribution = .fillProportionally
+        textRows.distribution = .fill
 
         let rootStack = UIStackView(arrangedSubviews: [avatarView, textRows])
         rootStack.isLayoutMarginsRelativeArrangement = true
