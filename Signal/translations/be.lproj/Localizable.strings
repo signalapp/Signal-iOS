@@ -1034,10 +1034,10 @@
 "BACKUP_SETTINGS_DISABLING_CONFIRMATION_ACTION_SHEET_TITLE" = "Адключыць і выдаліць рэзервовыя копіі?";
 
 /* Message shown in an action sheet when the user disables Backups, explaining that their media is downloading first. */
-"BACKUP_SETTINGS_DISABLING_DOWNLOADS_STARTED_ACTION_SHEET_MESSAGE" = "Вы можаце спампаваць медыяфайлы з вашай рэзервовай копіі, якіх няма на гэтай прыладзе. Пампаванне можа заняць шмат часу, таму не выходзьце з Signal, каб пазбегнуць перарывання.";
+"BACKUP_SETTINGS_DISABLING_DOWNLOADS_STARTED_ACTION_SHEET_MESSAGE" = "Вы можаце спампаваць медыяфайлы з вашай рэзервовай копіі, якіх няма на гэтай прыладзе. Спампоўка можа заняць шмат часу, таму не выходзьце з Signal, каб пазбегнуць перарывання.";
 
 /* Title shown in an action sheet when the user disables Backups, explaining that their media is downloading first. */
-"BACKUP_SETTINGS_DISABLING_DOWNLOADS_STARTED_ACTION_SHEET_TITLE" = "Пампуем вашу рэзервовую копію";
+"BACKUP_SETTINGS_DISABLING_DOWNLOADS_STARTED_ACTION_SHEET_TITLE" = "Спампоўка вашай рэзервовай копіі";
 
 /* Message shown in an action sheet indicating we failed to delete the user's Backup due to an unexpected error. */
 "BACKUP_SETTINGS_DISABLING_ERROR_GENERIC_ERROR_ACTION_SHEET_MESSAGE" = "Адбылася памылка падчас выдалення вашых даных з сэрвіса бяспечнага захоўвання Signal.";
@@ -1058,31 +1058,31 @@
 "BACKUP_SETTINGS_DISABLING_SUBSCRIPTION_CANCEL_ACTION_SHEET_TITLE" = "Вы па-ранейшаму падпісаны на платны тарыфны план рэзервовага капіравання";
 
 /* Title for a button shown in Backup Settings that lets a user cancel an in-progress download. */
-"BACKUP_SETTINGS_DOWNLOAD_PROGRESS_ACTION_BUTTON_CANCEL_DOWNLOAD" = "Скасаваць пампаванне";
+"BACKUP_SETTINGS_DOWNLOAD_PROGRESS_ACTION_BUTTON_CANCEL_DOWNLOAD" = "Скасаваць спампоўку";
 
 /* Title for a button shown in Backup Settings that lets a user initiate an available download. */
 "BACKUP_SETTINGS_DOWNLOAD_PROGRESS_ACTION_BUTTON_INITIATE_DOWNLOAD" = "Спампаваць";
 
 /* Title for a button shown in Backup Settings that lets a user resume a download paused due to needing Wi-Fi. */
-"BACKUP_SETTINGS_DOWNLOAD_PROGRESS_ACTION_BUTTON_RESUME_DOWNLOAD_WITHOUT_WIFI" = "Працягнуць пампаванне";
+"BACKUP_SETTINGS_DOWNLOAD_PROGRESS_ACTION_BUTTON_RESUME_DOWNLOAD_WITHOUT_WIFI" = "Працягнуць спампоўку";
 
 /* Subtitle for a progress bar tracking downloads that are paused because of low battery. */
-"BACKUP_SETTINGS_DOWNLOAD_PROGRESS_SUBTITLE_PAUSED_LOW_BATTERY" = "Пампаванне прыпынена: акумулятар разраджаны на прыладзе";
+"BACKUP_SETTINGS_DOWNLOAD_PROGRESS_SUBTITLE_PAUSED_LOW_BATTERY" = "Спампоўка прыпынена: акумулятар разраджаны на прыладзе";
 
 /* Subtitle for a progress bar tracking downloads that are paused because of low power mode. */
-"BACKUP_SETTINGS_DOWNLOAD_PROGRESS_SUBTITLE_PAUSED_LOW_POWER_MODE" = "Пампаванне прыпынена: уключаны рэжым энергазберажэння";
+"BACKUP_SETTINGS_DOWNLOAD_PROGRESS_SUBTITLE_PAUSED_LOW_POWER_MODE" = "Спампоўка прыпынена: уключаны рэжым энергазберажэння";
 
 /* Subtitle for a progress bar tracking downloads that are paused because they need more disk space available. Embeds {{ the amount of space needed as a file size, e.g. 100 MB }}. */
 "BACKUP_SETTINGS_DOWNLOAD_PROGRESS_SUBTITLE_PAUSED_NEEDS_DISK_SPACE" = "Недастаткова месца, каб спампаваць медыяфайы. Каб працягнуць, вызваліце %1$@.";
 
 /* Subtitle for a progress bar tracking downloads that are paused because they need internet. */
-"BACKUP_SETTINGS_DOWNLOAD_PROGRESS_SUBTITLE_PAUSED_NEEDS_INTERNET" = "Пампаванне прыпынена: няма інтэрнэту…";
+"BACKUP_SETTINGS_DOWNLOAD_PROGRESS_SUBTITLE_PAUSED_NEEDS_INTERNET" = "Спампоўка прыпынена: няма інтэрнэту…";
 
 /* Subtitle for a progress bar tracking downloads that are paused because they need WiFi. */
-"BACKUP_SETTINGS_DOWNLOAD_PROGRESS_SUBTITLE_PAUSED_NEEDS_WIFI" = "Пампаванне прыпынена: чакаем Wi-Fi";
+"BACKUP_SETTINGS_DOWNLOAD_PROGRESS_SUBTITLE_PAUSED_NEEDS_WIFI" = "Спампоўка прыпынена: чакаем Wi-Fi";
 
 /* Subtitle for a progress bar tracking active downloading. Embeds 1:{{ the amount downloaded as a file size, e.g. 100 MB }}; 2:{{ the total amount to download as a file size, e.g. 1 GB }}; 3:{{ the amount downloaded as a percentage, e.g. 10% }}. */
-"BACKUP_SETTINGS_DOWNLOAD_PROGRESS_SUBTITLE_RUNNING" = "Пампуецца: %1$@ з %2$@ (%3$@)";
+"BACKUP_SETTINGS_DOWNLOAD_PROGRESS_SUBTITLE_RUNNING" = "Спампоўка: %1$@ з %2$@ (%3$@)";
 
 /* Subtitle for a view explaining that downloads are available but not running. Embeds {{ the amount available to download as a file size, e.g. 100 MB }}. */
 "BACKUP_SETTINGS_DOWNLOAD_PROGRESS_SUBTITLE_SUSPENDED" = "Вы можаце спампаваць 1 з %1$@ медыяфайлаў, якіх няма на гэтай прыладзе.";
@@ -1169,7 +1169,7 @@
 "BACKUP_SETTINGS_OPTIMIZE_LOCAL_STORAGE_DOWNLOAD_SHEET_LATER_ACTION" = "Спампаваць пазней";
 
 /* Message for an action sheet allowing users to download their offloaded media. */
-"BACKUP_SETTINGS_OPTIMIZE_LOCAL_STORAGE_DOWNLOAD_SHEET_MESSAGE" = "Вы можаце спампаваць медыяфайлы з вашай рэзервовай копіі, якіх няма на гэтай прыладзе. Пампаванне можа заняць шмат часу, таму не выходзьце з Signal, каб пазбегнуць перарывання падчас пампавання.";
+"BACKUP_SETTINGS_OPTIMIZE_LOCAL_STORAGE_DOWNLOAD_SHEET_MESSAGE" = "Вы можаце спампаваць медыяфайлы з вашай рэзервовай копіі, якіх няма на гэтай прыладзе. Спампоўка можа заняць шмат часу, таму не выходзьце з Signal, каб пазбегнуць перарывання падчас спампоўкі.";
 
 /* Action in an action sheet allowing users to download their offloaded media now. */
 "BACKUP_SETTINGS_OPTIMIZE_LOCAL_STORAGE_DOWNLOAD_SHEET_NOW_ACTION" = "Спампаваць";
@@ -1220,25 +1220,25 @@
 "BACKUP_SETTINGS_SKIP_DOWNLOADS_DISABLING_WARNING_SHEET_MESSAGE" = "Вы можаце спампаваць медыяфайлы з вашай рэзервовай копіі, якіх няма на гэтай прыладзе. Неспампаваныя медыяфайлы будуць назаўсёды выдалены, як толькі адключылася рэзервовае капіраванне.";
 
 /* Title for a sheet warning the user about skipping downloads while disabling Backups. */
-"BACKUP_SETTINGS_SKIP_DOWNLOADS_DISABLING_WARNING_SHEET_TITLE" = "Прапусціць спампаванне?";
+"BACKUP_SETTINGS_SKIP_DOWNLOADS_DISABLING_WARNING_SHEET_TITLE" = "Прапусціць спампоўку?";
 
 /* Message for a sheet warning the user about skipping downloads that will expire. */
 "BACKUP_SETTINGS_SKIP_DOWNLOADS_EXPIRING_WARNING_SHEET_MESSAGE" = "Вы можаце спампаваць медыяфайлы з вашай рэзервовай копіі, якіх няма на гэтай прыладзе. Неспампаваныя медыяфайлы будуць назаўсёды выдалены, калi няма платнай падпіскі.";
 
 /* Title for a sheet warning the user about skipping downloads that will expire. */
-"BACKUP_SETTINGS_SKIP_DOWNLOADS_EXPIRING_WARNING_SHEET_TITLE" = "Прапусціць спампаванне?";
+"BACKUP_SETTINGS_SKIP_DOWNLOADS_EXPIRING_WARNING_SHEET_TITLE" = "Прапусціць спампоўку?";
 
 /* Title for an action in a double-confirmation sheet warning the user about skipping downloads. */
-"BACKUP_SETTINGS_SKIP_DOWNLOADS_SECOND_WARNING_SHEET_ACTION_SKIP" = "Прапусціць спампаванне";
+"BACKUP_SETTINGS_SKIP_DOWNLOADS_SECOND_WARNING_SHEET_ACTION_SKIP" = "Прапусціць спампоўку";
 
 /* Message for a double-confirmation sheet warning the user about skipping downloads. */
-"BACKUP_SETTINGS_SKIP_DOWNLOADS_SECOND_WARNING_SHEET_MESSAGE" = "Вы ўпэўнены, што жадаеце прапусціць пампаванне сваіх медыяфайлаў?";
+"BACKUP_SETTINGS_SKIP_DOWNLOADS_SECOND_WARNING_SHEET_MESSAGE" = "Вы ўпэўнены, што жадаеце прапусціць спампоўку сваіх медыяфайлаў?";
 
 /* Title for a double-confirmation sheet warning the user about skipping downloads. */
-"BACKUP_SETTINGS_SKIP_DOWNLOADS_SECOND_WARNING_SHEET_TITLE" = "Прапусціць спампаванне?";
+"BACKUP_SETTINGS_SKIP_DOWNLOADS_SECOND_WARNING_SHEET_TITLE" = "Прапусціць спампоўку?";
 
 /* Title for an action in a sheet warning the user about skipping downloads. */
-"BACKUP_SETTINGS_SKIP_DOWNLOADS_WARNING_SHEET_ACTION_SKIP" = "Прапусціць спампаванне";
+"BACKUP_SETTINGS_SKIP_DOWNLOADS_WARNING_SHEET_ACTION_SKIP" = "Прапусціць спампоўку";
 
 /* Title for detail button in notice that the user's Backups subscription couldn't be redeemed. */
 "BACKUP_SETTINGS_SUBSCRIPTION_ALREADY_REDEEMED_NOTICE_DETAIL_BUTTON" = "Звесткі";
@@ -1304,7 +1304,7 @@
 "BACKUP_SUBSCRIPTION_EXPIRING_SOON_PENDING_DOWNLOADS_HERO_SHEET_SECOND_WARNING_TITLE" = "Спампуйце свае рэзервовыя медыяфайлы сёння";
 
 /* Secondary button for a sheet warning users that their Backup subscription is expiring soon, and they have pending downloads. */
-"BACKUP_SUBSCRIPTION_EXPIRING_SOON_PENDING_DOWNLOADS_HERO_SHEET_SECONDARY_BUTTON" = "Не пампаваць рэзервовую копію";
+"BACKUP_SUBSCRIPTION_EXPIRING_SOON_PENDING_DOWNLOADS_HERO_SHEET_SECONDARY_BUTTON" = "Не спампоўваць рэзервовую копію";
 
 /* Message for a sheet shown when your Backup subscription fails to renew. */
 "BACKUP_SUBSCRIPTION_FAILED_TO_RENEW_SHEET_MESSAGE" = "Праверце, ці правільны ваш спосаб аплаты. Націсніце «Кіраваць падпіскай» > «Signal» > «Абнавіць спосаб аплаты».";
@@ -1613,13 +1613,13 @@
 "CALL_AUDIO_PERMISSION_TITLE" = "Патрабуецца доступ да мікрафона";
 
 /* Text for the big green \"Answer\" button on the incoming call screen. */
-"CALL_CONTROLS_INCOMING_ANSWER" = "Answer";
+"CALL_CONTROLS_INCOMING_ANSWER" = "Адказаць";
 
 /* Text for the smaller \"Answer\" button on the incoming video call screen. */
-"CALL_CONTROLS_INCOMING_ANSWER_WITHOUT_VIDEO" = "Answer Without Video";
+"CALL_CONTROLS_INCOMING_ANSWER_WITHOUT_VIDEO" = "Адказаць без відэа";
 
 /* Text for the big red \"Decline\" button on the incoming call screen. */
-"CALL_CONTROLS_INCOMING_DECLINE" = "Decline";
+"CALL_CONTROLS_INCOMING_DECLINE" = "Адхіліць";
 
 /* Title used to represent details about a call. */
 "CALL_DETAILS" = "Звесткі аб званку";
@@ -2768,7 +2768,7 @@
 "CONTEXT_MENU_REPLY" = "Адказаць";
 
 /* Message menu action that opens a 1:1 chat with the author to reply to their group message. */
-"CONTEXT_MENU_REPLY_DIRECTLY" = "Reply Directly";
+"CONTEXT_MENU_REPLY_DIRECTLY" = "Адказаць непасрэдна";
 
 /* Context menu button title */
 "CONTEXT_MENU_SAVE_MEDIA" = "Захаваць";
@@ -2987,7 +2987,7 @@
 "CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_TITLE_FORMAT" = "Выдалiць «%1$@» і прыбраць паведамленні ў групе з прылады гэтага ўдзельніка?";
 
 /* Shown when a group admin tries to remove a member and delete the group's messages from their device, but the member's devices don't support it. */
-"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE" = "Deleting messages is not available for this user.";
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE" = "Выдаленне паведамленняў недаступнае для гэтага карыстальніка.";
 
 /* Label for 'remove from group' button in conversation settings view. */
 "CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_BUTTON" = "Выдаліць з групы";
@@ -3491,7 +3491,7 @@
 "DEVICE_TRANSFER_TUTORIAL_TAP_PAIR_NEW_DEVICE_MESSAGE" = "Нацiснiце «Спалучыць з новай прыладай» ніжэй";
 
 /* Toast shown in a group chat when the author of a message does not support receiving direct replies. */
-"DIRECT_REPLY_RECIPIENT_UNSUPPORTED" = "This person is on a version of Signal that does not support direct replies";
+"DIRECT_REPLY_RECIPIENT_UNSUPPORTED" = "Гэтая асоба выкарыстоўвае версію Signal, якая не падтрымлівае непасрэдныя адказы";
 
 /* Label for a toast that confirms that local backups are disabled. */
 "DISABLE_LOCAL_FILE_BACKUPS_TOAST_CONFIRM" = "Рэзервовае капіраванне на прыладзе адключана. Уключыце рэзервовае капіраванне ў наладах";
@@ -4421,7 +4421,7 @@
 "GROUP_CALL_INCOMING_RING_FORMAT" = "%1$@ званіць групе";
 
 /* Title for an AX button label to open the call info sheet. */
-"GROUP_CALL_INFO_AX_LABEL" = "Call info";
+"GROUP_CALL_INFO_AX_LABEL" = "Інфармацыя аб званку";
 
 /* Text explaining the group call is full */
 "GROUP_CALL_IS_FULL" = "Званок запоўнены";
@@ -5666,7 +5666,7 @@
 "LINK_NEW_DEVICE_FINISH_ON_OTHER_DEVICE_SHEET_TITLE" = "Завяршыце звязванне на іншай прыладзе";
 
 /* Progress label showing the download progress of a linked device sync. Embeds {{ formatted downloaded size (such as megabytes), formatted total download size, formatted percentage }} */
-"LINK_NEW_DEVICE_SYNC_DOWNLOAD_PROGRESS" = "Пампуецца: %1$@ з %2$@ (%3$@)…";
+"LINK_NEW_DEVICE_SYNC_DOWNLOAD_PROGRESS" = "Спампоўка: %1$@ з %2$@ (%3$@)…";
 
 /* Button for a sheet indicating that a newly linked device failed to sync messages, to link without transferring. */
 "LINK_NEW_DEVICE_SYNC_FAILED_CONTINUE_BUTTON" = "Працягнуць без пераносу";
@@ -5792,7 +5792,7 @@
 "LINKING_SYNCING_MESSAGES_TITLE" = "Сінхранізуем паведамленні";
 
 /* Progress label when the message loading has not yet started during the device linking process */
-"LINKING_SYNCING_PREPARING_TO_DOWNLOAD" = "Iдзе падрыхтоўка да пампавання…";
+"LINKING_SYNCING_PREPARING_TO_DOWNLOAD" = "Iдзе падрыхтоўка да спампоўкі…";
 
 /* Label below the progress bar when loading messages during linking process */
 "LINKING_SYNCING_TIMING_INFO" = "Гэта займае некалькі хвілін";
@@ -6731,7 +6731,7 @@
 "NOTIFICATION_BODY_PHONE_LOCKED_FORMAT" = "Магчыма, вы атрымалі паведамленні падчас перазапуску вашага %1$@.";
 
 /* Shown as the body of an alert when notifications can't be shown due to an error. */
-"NOTIFICATION_LOOP_ERROR_MESSAGE" = "Contact support if you’re not receiving Signal notifications.";
+"NOTIFICATION_LOOP_ERROR_MESSAGE" = "Звяжыцеся з падтрымкай, калі вы не атрымліваеце апавяшчэнні Signal.";
 
 /* Body for notification permission action sheet */
 "NOTIFICATION_PERMISSION_ACTION_SHEET_BODY" = "Каб атрымліваць апавяшчэнні аб новых паведамленнях:";
@@ -8657,7 +8657,7 @@
 "REGISTRATION_SIGNAL_LOGIN_EXPLANATION" = "Зарэгіструйцеся без нумара тэлефона з дапамогай Signal Login. Падчас аднаразовай куплі вы атрымаеце ID уліковага запісу, каб пачаць працэс.";
 
 /* Title for error displayed when 'Signal Login' fails. */
-"REGISTRATION_SIGNAL_LOGIN_FAILED_TITLE" = "Incorrect Signal Login";
+"REGISTRATION_SIGNAL_LOGIN_FAILED_TITLE" = "Няправільны Signal Login";
 
 /* Toast shown after copying the account ID on the 'Signal Login' details sheet. */
 "REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_ACCOUNT_ID_COPIED_TOAST" = "ID уліковага запісу скапіраваны";
@@ -8696,10 +8696,10 @@
 "REGISTRATION_SIGNAL_LOGIN_HELP_BODY" = "Ваш Signal Login уключае ID уліковага запісу з 32 сімвалаў і код для аднаўлення з 64 сімвалаў.\n\nКалі вы згубіце свой Signal Login, Signal не зможа аднавіць ваш уліковы запіс. На вашай старой прыладзе вы можаце прагледзець свой Signal Login у меню Налады > Уліковы запіс.";
 
 /* Body for info sheet after failed 'Signal Login'. */
-"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_MESSAGE" = "Make sure you’re entering the same account ID and recovery key that you saved with your Signal Login. Your account can not be recovered without your login info.";
+"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_MESSAGE" = "Праверце, што вы ўвялі тыя жа ID улiковага запiсу і код для аднаўлення, якія вы захавалі са сваім Signal Login. Ваш уліковы запіс немагчыма аднавіць без вашых звестак лагіна.";
 
 /* Title for info sheet after failed 'Signal Login'. */
-"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_TITLE" = "Incorrect Login Info";
+"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_TITLE" = "Няправільныя звесткі лагіна";
 
 /* Title for help button for the 'Signal Login' screen. */
 "REGISTRATION_SIGNAL_LOGIN_NEED_HELP_TITLE" = "Патрэбна дапамога?";
@@ -8708,13 +8708,13 @@
 "REGISTRATION_SIGNAL_LOGIN_PAY" = "Заплаціць %1$@";
 
 /* An error occurred while attempting to purchase a Signal Login because the product isn't available in this country/storefront. */
-"REGISTRATION_SIGNAL_LOGIN_PURCHASE_AVAILABILITY" = "Purchasing a Signal Login isn’t available in your region.";
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_AVAILABILITY" = "Набыццё Signal Login недаступнае ў вашым рэгіёне.";
 
 /* An error occurred while attempting to purchase a Signal Login because purchases aren't allowed in TestFlight builds. */
-"REGISTRATION_SIGNAL_LOGIN_PURCHASE_BUILD" = "Install Signal from the App Store to purchase a Signal Login.";
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_BUILD" = "Усталюйце Signal з App Store, каб набыць Signal Login.";
 
 /* An error occurred while attempting to purchase a Signal Login. */
-"REGISTRATION_SIGNAL_LOGIN_PURCHASE_ERROR_TITLE" = "Couldn’t Purchase Signal Login";
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_ERROR_TITLE" = "Не атрымалася набыць Signal Login";
 
 /* Text for a bullet point describing that an existing Signal Login can be used to log in and restore an account. */
 "REGISTRATION_SIGNAL_LOGIN_SELECTION_EXISTING_BULLET_RESTORE" = "Увайдзіце і аднавіце свой уліковы запіс";
@@ -8756,13 +8756,13 @@
 "REGISTRATION_SUBMIT_CODE_RATE_LIMIT_ALERT_FORMAT" = "Вы зрабілі занадта шмат спроб увесці гэты код. Паўтарыце спробу праз %1$@";
 
 /* Description for the registration screen where the user can add an optional username. */
-"REGISTRATION_USERNAME_BODY" = "People can message you by username instead of a phone number.";
+"REGISTRATION_USERNAME_BODY" = "Вам могуць адпраўляць паведамленні праз імя карыстальніка замест нумара тэлефона.";
 
 /* Footer text below a text field in the registration UI that how usernames work. Embeds a {{ \"learn more\" link. }}. */
-"REGISTRATION_USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "Usernames are always paired with a set of numbers. %1$@";
+"REGISTRATION_USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "Імёны карыстальнікаў заўсёды спалучаюцца з наборам лічбаў. %1$@";
 
 /* Title text for the registration screen where the user can add an optional username. */
-"REGISTRATION_USERNAME_TITLE" = "Add an optional username";
+"REGISTRATION_USERNAME_TITLE" = "Дадайце дадатковае імя карыстальніка";
 
 /* During registration and re-registration, users may have to enter a code to verify ownership of their phone number. If they enter an invalid code, they will see this error message. */
 "REGISTRATION_VERIFICATION_ERROR_INVALID_VERIFICATION_CODE" = "Код, што вы ўвялі, несапраўдны. Калі ласка, адпраўце код паўторна і паўтарыце спробу.";
@@ -8912,7 +8912,7 @@
 "RESTORING_MEDIA_BANNER_PAUSED_NOT_REACHABLE_SUBTITLE" = "Няма інтэрнэту…";
 
 /* Title shown on chat list banner for restoring media from a backup when paused for some reason */
-"RESTORING_MEDIA_BANNER_PAUSED_TITLE" = "Пампаванне прыпынена";
+"RESTORING_MEDIA_BANNER_PAUSED_TITLE" = "Спампоўка прыпынена";
 
 /* Download progress for media from a backup. Embeds {{ %1$@ formatted number of bytes downloaded, e.g. '100 MB', %2$@ formatted total number of bytes to download, e.g. '3 GB' }} */
 "RESTORING_MEDIA_BANNER_PROGRESS_FORMAT" = "%1$@ з %2$@";
@@ -8921,16 +8921,16 @@
 "RESTORING_MEDIA_BANNER_RESUME_WITHOUT_WIFI_BUTTON" = "Працягнуць";
 
 /* Title shown on chat list banner for restoring media from a backup */
-"RESTORING_MEDIA_BANNER_TITLE" = "Пампаванне медыяфайлаў";
+"RESTORING_MEDIA_BANNER_TITLE" = "Спампоўка медыяфайлаў";
 
 /* Title shown on chat list banner for restoring media from a backup when waiting for wifi */
 "RESTORING_MEDIA_BANNER_WAITING_FOR_WIFI_TITLE" = "Чакаем Wi-Fi";
 
 /* Button to skip restoring media, shown on a bottom sheet for restoring media from a backup when paused because the device has insufficient disk space. */
-"RESTORING_MEDIA_DISK_SPACE_SHEET_SKIP_BUTTON" = "Прапусціць спампаванне";
+"RESTORING_MEDIA_DISK_SPACE_SHEET_SKIP_BUTTON" = "Прапусціць спампоўку";
 
 /* Subtitle shown on a bottom sheet for restoring media from a backup when paused because the device has insufficient disk space. Embeds {{ %@ formatted number of bytes downloaded, e.g. '100 MB' }} */
-"RESTORING_MEDIA_DISK_SPACE_SHEET_SUBTITLE_FORMAT" = "Каб завяршыць пампаванне медыяфайлаў, вашай прыладзе патрабуецца %1$@ памяці.\n\nКаб вызваліць месца са сховішча, перайдзіце ў Налады > Агульныя > Сховішча iPhone. Вы можаце выгрузіць або выдаліць праграмы і змесціва, што вы не выкарыстоўваеце.";
+"RESTORING_MEDIA_DISK_SPACE_SHEET_SUBTITLE_FORMAT" = "Каб завяршыць спампоўку медыяфайлаў, вашай прыладзе патрабуецца %1$@ памяці.\n\nКаб вызваліць месца са сховішча, перайдзіце ў Налады > Агульныя > Сховішча iPhone. Вы можаце выгрузіць або выдаліць праграмы і змесціва, што вы не выкарыстоўваеце.";
 
 /* Title shown on a bottom sheet for restoring media from a backup when paused because the device has insufficient disk space. Embeds {{ %@ formatted number of bytes downloaded, e.g. '100 MB' }} */
 "RESTORING_MEDIA_DISK_SPACE_SHEET_TITLE_FORMAT" = "Вызваліце %1$@ на гэтай прыладзе";
@@ -8939,13 +8939,13 @@
 "RESTORING_MEDIA_DISK_SPACE_SKIP_PAID_EXPIRING_SOON_SHEET_MESSAGE" = "Вы можаце спампаваць медыяфайлы з вашай рэзервовай копіі, якіх няма на гэтай прыладзе. Неспампаваныя медыяфайлы будуць назаўсёды выдалены, калi няма платнай падпіскі.";
 
 /* Message shown on a bottom sheet to skip restoring media from a backup when paused because the device has insufficient disk space. */
-"RESTORING_MEDIA_DISK_SPACE_SKIP_SHEET_MESSAGE" = "Калі вы прапусціце спампаванне, медыяфайлы і далучэнні з вашай рэзервовай копіі можна будзе спампаваць пазней, калі будзе больш месца для захоўвання.";
+"RESTORING_MEDIA_DISK_SPACE_SKIP_SHEET_MESSAGE" = "Калі вы прапусціце спампоўку, медыяфайлы і далучэнні з вашай рэзервовай копіі можна будзе спампаваць пазней, калі будзе больш месца для захоўвання.";
 
 /* Button shown on a bottom sheet to skip restoring media from a backup when paused because the device has insufficient disk space. */
-"RESTORING_MEDIA_DISK_SPACE_SKIP_SHEET_SKIP_BUTTON" = "Прапусціць спампаванне";
+"RESTORING_MEDIA_DISK_SPACE_SKIP_SHEET_SKIP_BUTTON" = "Прапусціць спампоўку";
 
 /* Title shown on a bottom sheet to skip restoring media from a backup when paused because the device has insufficient disk space. */
-"RESTORING_MEDIA_DISK_SPACE_SKIP_SHEET_TITLE" = "Прапусціць спампаванне?";
+"RESTORING_MEDIA_DISK_SPACE_SKIP_SHEET_TITLE" = "Прапусціць спампоўку?";
 
 /* Generic text for button that retries whatever the last action was. */
 "RETRY_BUTTON_TEXT" = "Паспрабаваць зноў";
@@ -10883,13 +10883,13 @@
 "STICKER_PACK_CONFIRM_CLEAR_RECENTS_MESSAGE" = "Ачысціць нядаўна выкарыстаныя стыкеры?";
 
 /* Confirmation message shown when hiding a sticker pack */
-"STICKER_PACK_CONFIRM_HIDE_AVAILABLE_MESSAGE" = "This will hide the sticker pack from your available packs.";
+"STICKER_PACK_CONFIRM_HIDE_AVAILABLE_MESSAGE" = "Пасля гэтага набор стыкераў будзе схаваны са спіса даступных вам набораў.";
 
 /* Button to confirm a user wants to hide a sticker pack */
 "STICKER_PACK_CONFIRM_HIDE_BUTTON" = "Схаваць";
 
 /* Confirmation message shown when hiding an installed sticker pack */
-"STICKER_PACK_CONFIRM_HIDE_INSTALLED_MESSAGE" = "This will remove the sticker pack and hide it from your available packs.";
+"STICKER_PACK_CONFIRM_HIDE_INSTALLED_MESSAGE" = "Пасля гэтага набор стыкераў будзе выдалены і схаваны са спіса даступных вам набораў.";
 
 /* Confirmation title when hiding a sticker pack */
 "STICKER_PACK_CONFIRM_HIDE_TITLE" = "Схаваць набор стыкераў?";
@@ -10997,7 +10997,7 @@
 "STICKERS_MANAGE_VIEW_CONTEXT_MENU_SEND" = "Адправіць";
 
 /* The title for a context menu item to unhide a hidden sticker pack. */
-"STICKERS_MANAGE_VIEW_CONTEXT_MENU_UNHIDE" = "Unhide";
+"STICKERS_MANAGE_VIEW_CONTEXT_MENU_UNHIDE" = "Паказаць";
 
 /* Label indicating that one or more known sticker packs failed to load. */
 "STICKERS_MANAGE_VIEW_FAILED_KNOWN_PACKS" = "Не атрымалася загрузіць некаторыя наборы стыкераў";
@@ -11009,13 +11009,13 @@
 "STICKERS_MANAGE_VIEW_FILTER_TAB_MY_STICKERS" = "Мае стыкеры";
 
 /* Voiceover label for the chevron to hide the hidden packs. */
-"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_HIDE" = "Hide hidden packs";
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_HIDE" = "Схаваць схаваныя наборы";
 
 /* Voiceover label for the chevron to show the hidden packs. */
-"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_SHOW" = "Show hidden packs";
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_SHOW" = "Паказаць схаваныя наборы";
 
 /* Title for the 'hidden sticker packs' section of the 'manage stickers' view. */
-"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_TITLE" = "Hidden Sticker Packs";
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_TITLE" = "Схаваныя наборы стыкераў";
 
 /* Label indicating that one or more known sticker packs is loading. */
 "STICKERS_MANAGE_VIEW_LOADING_KNOWN_PACKS" = "Загрузка…";
@@ -11831,7 +11831,7 @@
 "USERNAME_SELECTION_CHANGE_USERNAME_CONFIRMATION_MESSAGE" = "Калі вы мяняеце сваё імя карыстальніка, вашы існуючыя QR-код і спасылкі будуць скінуты. Вы ўпэўнены?";
 
 /* Footer text below a text field that explains how usernames work. Embeds a {{ \"learn more\" link. }}. */
-"USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "People can message you by username instead of a phone number. Usernames are always paired with a set of numbers. %1$@";
+"USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "Вам могуць адпраўляць паведамленні праз імя карыстальніка замест нумара тэлефона. Імёны карыстальнікаў заўсёды спалучаюцца з наборам лічбаў. %1$@";
 
 /* When the user has entered text into a text field for setting their username, a header displays the username text. This string is shown in the header when the text field is empty. */
 "USERNAME_SELECTION_HEADER_TEXT_FOR_PLACEHOLDER" = "Выберыце для сябе імя карыстальніка";

@@ -1613,13 +1613,13 @@
 "CALL_AUDIO_PERMISSION_TITLE" = "Signal doit accéder au microphone";
 
 /* Text for the big green \"Answer\" button on the incoming call screen. */
-"CALL_CONTROLS_INCOMING_ANSWER" = "Answer";
+"CALL_CONTROLS_INCOMING_ANSWER" = "Répondre";
 
 /* Text for the smaller \"Answer\" button on the incoming video call screen. */
-"CALL_CONTROLS_INCOMING_ANSWER_WITHOUT_VIDEO" = "Answer Without Video";
+"CALL_CONTROLS_INCOMING_ANSWER_WITHOUT_VIDEO" = "Répondre sans vidéo";
 
 /* Text for the big red \"Decline\" button on the incoming call screen. */
-"CALL_CONTROLS_INCOMING_DECLINE" = "Decline";
+"CALL_CONTROLS_INCOMING_DECLINE" = "Refuser";
 
 /* Title used to represent details about a call. */
 "CALL_DETAILS" = "Infos sur l'appel";
@@ -2768,7 +2768,7 @@
 "CONTEXT_MENU_REPLY" = "Répondre";
 
 /* Message menu action that opens a 1:1 chat with the author to reply to their group message. */
-"CONTEXT_MENU_REPLY_DIRECTLY" = "Reply Directly";
+"CONTEXT_MENU_REPLY_DIRECTLY" = "Répondre en privé";
 
 /* Context menu button title */
 "CONTEXT_MENU_SAVE_MEDIA" = "Enregistrer";
@@ -2987,7 +2987,7 @@
 "CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_TITLE_FORMAT" = "Retirer \"%1$@\" et supprimer les messages du groupe de son appareil ?";
 
 /* Shown when a group admin tries to remove a member and delete the group's messages from their device, but the member's devices don't support it. */
-"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE" = "Deleting messages is not available for this user.";
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE" = "Impossible de supprimer les messages pour ce membre.";
 
 /* Label for 'remove from group' button in conversation settings view. */
 "CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_BUTTON" = "Retirer du groupe";
@@ -3491,7 +3491,7 @@
 "DEVICE_TRANSFER_TUTORIAL_TAP_PAIR_NEW_DEVICE_MESSAGE" = "Touchez \"Jumeler avec le nouvel appareil\" ci-dessous";
 
 /* Toast shown in a group chat when the author of a message does not support receiving direct replies. */
-"DIRECT_REPLY_RECIPIENT_UNSUPPORTED" = "This person is on a version of Signal that does not support direct replies";
+"DIRECT_REPLY_RECIPIENT_UNSUPPORTED" = "La version de Signal qu'utilise cette personne ne prend pas en charge les réponses en privé.";
 
 /* Label for a toast that confirms that local backups are disabled. */
 "DISABLE_LOCAL_FILE_BACKUPS_TOAST_CONFIRM" = "Les sauvegardes locales sont désactivées. Accédez aux paramètres pour les activer.";
@@ -4064,7 +4064,7 @@
 "END_GROUP_BOTTOM_PANEL_LABEL" = "Vous ne pouvez pas envoyer de messages, car ce groupe est désactivé.";
 
 /* End group confirmation description */
-"END_GROUP_DESCRIPTION" = "Personne ne pourra plus envoyer de messages ni passer d'appels dans ce groupe. Ses membres seront informés que vous avez désactivé le groupe et pourront toujours accéder à l'historique des messages.";
+"END_GROUP_DESCRIPTION" = "Personne ne pourra plus envoyer de messages ni passer d'appels dans ce groupe. Ses membres seront informés que vous l'avez désactivé et pourront toujours accéder à l'historique des messages.";
 
 /* Description for final confirmation screen when user tries to end a group */
 "END_GROUP_DESCRIPTION_FINAL_CONFIRMATION" = "Vous êtes sur le point de désactiver ce groupe définitivement. Voulez-vous vraiment continuer ?";
@@ -4079,7 +4079,7 @@
 "END_GROUP_LABEL_SPECIFIC" = "Désactiver le groupe \"%1$@\" ?";
 
 /* Description in the sheet that offers to end a group, with or without deleting its messages. */
-"END_GROUP_WITH_DELETE_OPTION_DESCRIPTION" = "Personne ne pourra plus envoyer de messages ni passer d'appels dans ce groupe. Les membres sauront que vous avez désactivé le groupe.";
+"END_GROUP_WITH_DELETE_OPTION_DESCRIPTION" = "Personne ne pourra plus envoyer de messages ni passer d'appels dans ce groupe. Les membres seront informés que vous l'avez désactivé.";
 
 /* Label explaining that an entered 'Recovery Key' is incorrect. */
 "ENTER_ACCOUNT_ENTROPY_POOL_VIEW_INCORRECT_AEP_LABEL" = "Clé de récupération incorrecte";
@@ -4421,7 +4421,7 @@
 "GROUP_CALL_INCOMING_RING_FORMAT" = "%1$@ appelle le groupe";
 
 /* Title for an AX button label to open the call info sheet. */
-"GROUP_CALL_INFO_AX_LABEL" = "Call info";
+"GROUP_CALL_INFO_AX_LABEL" = "Informations sur l'appel";
 
 /* Text explaining the group call is full */
 "GROUP_CALL_IS_FULL" = "Cet appel est complet";
@@ -6731,7 +6731,7 @@
 "NOTIFICATION_BODY_PHONE_LOCKED_FORMAT" = "Vous avez peut-être reçu des messages pendant le redémarrage de votre %1$@.";
 
 /* Shown as the body of an alert when notifications can't be shown due to an error. */
-"NOTIFICATION_LOOP_ERROR_MESSAGE" = "Contact support if you’re not receiving Signal notifications.";
+"NOTIFICATION_LOOP_ERROR_MESSAGE" = "Si vous ne recevez pas de notifications Signal, contactez l'assistance.";
 
 /* Body for notification permission action sheet */
 "NOTIFICATION_PERMISSION_ACTION_SHEET_BODY" = "Pour recevoir des notifications à l'arrivée de nouveaux messages :";
@@ -8657,7 +8657,7 @@
 "REGISTRATION_SIGNAL_LOGIN_EXPLANATION" = "Inscrivez-vous sans numéro de téléphone, via un login Signal. Effectuez un seul paiement, recevez votre identifiant de compte et lancez-vous.";
 
 /* Title for error displayed when 'Signal Login' fails. */
-"REGISTRATION_SIGNAL_LOGIN_FAILED_TITLE" = "Incorrect Signal Login";
+"REGISTRATION_SIGNAL_LOGIN_FAILED_TITLE" = "Login Signal incorrect";
 
 /* Toast shown after copying the account ID on the 'Signal Login' details sheet. */
 "REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_ACCOUNT_ID_COPIED_TOAST" = "Identifiant de compte copié";
@@ -8696,10 +8696,10 @@
 "REGISTRATION_SIGNAL_LOGIN_HELP_BODY" = "Votre login Signal comprend un identifiant de compte de 32 caractères et une clé de récupération de 64 caractères.\n\nSans ce login, Signal ne peut pas vous aider à restaurer votre compte. Si vous avez toujours accès à votre ancien appareil, vous pouvez retrouver votre login sous Paramètres > Compte.";
 
 /* Body for info sheet after failed 'Signal Login'. */
-"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_MESSAGE" = "Make sure you’re entering the same account ID and recovery key that you saved with your Signal Login. Your account can not be recovered without your login info.";
+"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_MESSAGE" = "Vérifiez que vous utilisez bien l'identifiant de compte et la clé de récupération enregistrés avec votre login Signal. Vous ne pourrez pas récupérer votre compte sans votre login.";
 
 /* Title for info sheet after failed 'Signal Login'. */
-"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_TITLE" = "Incorrect Login Info";
+"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_TITLE" = "Login incorrect";
 
 /* Title for help button for the 'Signal Login' screen. */
 "REGISTRATION_SIGNAL_LOGIN_NEED_HELP_TITLE" = "Besoin d'aide ?";
@@ -8708,13 +8708,13 @@
 "REGISTRATION_SIGNAL_LOGIN_PAY" = "Payer %1$@";
 
 /* An error occurred while attempting to purchase a Signal Login because the product isn't available in this country/storefront. */
-"REGISTRATION_SIGNAL_LOGIN_PURCHASE_AVAILABILITY" = "Purchasing a Signal Login isn’t available in your region.";
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_AVAILABILITY" = "Les logins Signal ne sont pas disponibles dans votre région.";
 
 /* An error occurred while attempting to purchase a Signal Login because purchases aren't allowed in TestFlight builds. */
-"REGISTRATION_SIGNAL_LOGIN_PURCHASE_BUILD" = "Install Signal from the App Store to purchase a Signal Login.";
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_BUILD" = "Pour acheter un login Signal, veuillez installer Signal depuis l'App Store.";
 
 /* An error occurred while attempting to purchase a Signal Login. */
-"REGISTRATION_SIGNAL_LOGIN_PURCHASE_ERROR_TITLE" = "Couldn’t Purchase Signal Login";
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_ERROR_TITLE" = "Impossible d'acheter un login Signal";
 
 /* Text for a bullet point describing that an existing Signal Login can be used to log in and restore an account. */
 "REGISTRATION_SIGNAL_LOGIN_SELECTION_EXISTING_BULLET_RESTORE" = "Identifiez-vous et restaurez votre compte";
@@ -8756,13 +8756,13 @@
 "REGISTRATION_SUBMIT_CODE_RATE_LIMIT_ALERT_FORMAT" = "Vous avez dépassé le nombre de tentatives autorisées. Veuillez réessayer dans %1$@.";
 
 /* Description for the registration screen where the user can add an optional username. */
-"REGISTRATION_USERNAME_BODY" = "People can message you by username instead of a phone number.";
+"REGISTRATION_USERNAME_BODY" = "Vos amis pourront vous contacter via votre nom d'utilisateur facultatif, sans que vous ayez à partager votre numéro de téléphone.";
 
 /* Footer text below a text field in the registration UI that how usernames work. Embeds a {{ \"learn more\" link. }}. */
-"REGISTRATION_USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "Usernames are always paired with a set of numbers. %1$@";
+"REGISTRATION_USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "Les noms d'utilisateur sont toujours associés à une série de chiffres. %1$@";
 
 /* Title text for the registration screen where the user can add an optional username. */
-"REGISTRATION_USERNAME_TITLE" = "Add an optional username";
+"REGISTRATION_USERNAME_TITLE" = "Ajouter un nom d'utilisateur facultatif";
 
 /* During registration and re-registration, users may have to enter a code to verify ownership of their phone number. If they enter an invalid code, they will see this error message. */
 "REGISTRATION_VERIFICATION_ERROR_INVALID_VERIFICATION_CODE" = "Le code saisi est incorrect. Veuillez le ressaisir et réessayer.";
@@ -10883,13 +10883,13 @@
 "STICKER_PACK_CONFIRM_CLEAR_RECENTS_MESSAGE" = "Supprimer les stickers récemment utilisés ?";
 
 /* Confirmation message shown when hiding a sticker pack */
-"STICKER_PACK_CONFIRM_HIDE_AVAILABLE_MESSAGE" = "This will hide the sticker pack from your available packs.";
+"STICKER_PACK_CONFIRM_HIDE_AVAILABLE_MESSAGE" = "Ce pack de stickers ne sera plus visible dans les packs disponibles.";
 
 /* Button to confirm a user wants to hide a sticker pack */
 "STICKER_PACK_CONFIRM_HIDE_BUTTON" = "Masquer";
 
 /* Confirmation message shown when hiding an installed sticker pack */
-"STICKER_PACK_CONFIRM_HIDE_INSTALLED_MESSAGE" = "This will remove the sticker pack and hide it from your available packs.";
+"STICKER_PACK_CONFIRM_HIDE_INSTALLED_MESSAGE" = "Ce pack de stickers sera supprimé et ne sera plus visible dans les packs disponibles.";
 
 /* Confirmation title when hiding a sticker pack */
 "STICKER_PACK_CONFIRM_HIDE_TITLE" = "Masquer le pack de stickers ?";
@@ -10997,7 +10997,7 @@
 "STICKERS_MANAGE_VIEW_CONTEXT_MENU_SEND" = "Envoyer";
 
 /* The title for a context menu item to unhide a hidden sticker pack. */
-"STICKERS_MANAGE_VIEW_CONTEXT_MENU_UNHIDE" = "Unhide";
+"STICKERS_MANAGE_VIEW_CONTEXT_MENU_UNHIDE" = "Afficher";
 
 /* Label indicating that one or more known sticker packs failed to load. */
 "STICKERS_MANAGE_VIEW_FAILED_KNOWN_PACKS" = "Impossible de charger certains packs de stickers";
@@ -11009,13 +11009,13 @@
 "STICKERS_MANAGE_VIEW_FILTER_TAB_MY_STICKERS" = "Mes stickers";
 
 /* Voiceover label for the chevron to hide the hidden packs. */
-"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_HIDE" = "Hide hidden packs";
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_HIDE" = "Ne pas afficher les packs masqués";
 
 /* Voiceover label for the chevron to show the hidden packs. */
-"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_SHOW" = "Show hidden packs";
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_SHOW" = "Afficher les packs masqués";
 
 /* Title for the 'hidden sticker packs' section of the 'manage stickers' view. */
-"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_TITLE" = "Hidden Sticker Packs";
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_TITLE" = "Packs de stickers masqués";
 
 /* Label indicating that one or more known sticker packs is loading. */
 "STICKERS_MANAGE_VIEW_LOADING_KNOWN_PACKS" = "Chargement…";
@@ -11831,7 +11831,7 @@
 "USERNAME_SELECTION_CHANGE_USERNAME_CONFIRMATION_MESSAGE" = "Si vous changez de nom d'utilisateur, votre lien et votre code QR existants seront réinitialisés. Voulez-vous vraiment continuer ?";
 
 /* Footer text below a text field that explains how usernames work. Embeds a {{ \"learn more\" link. }}. */
-"USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "People can message you by username instead of a phone number. Usernames are always paired with a set of numbers. %1$@";
+"USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "Vos amis pourront vous contacter via votre nom d'utilisateur facultatif, sans que vous ayez à partager votre numéro de téléphone. Les noms d'utilisateur sont toujours associés à une série de chiffres. %1$@";
 
 /* When the user has entered text into a text field for setting their username, a header displays the username text. This string is shown in the header when the text field is empty. */
 "USERNAME_SELECTION_HEADER_TEXT_FOR_PLACEHOLDER" = "Choisissez votre nom d'utilisateur";

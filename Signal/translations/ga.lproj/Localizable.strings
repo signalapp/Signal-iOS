@@ -1613,13 +1613,13 @@
 "CALL_AUDIO_PERMISSION_TITLE" = "Rochtain ar an Micreafón ag Teastáil";
 
 /* Text for the big green \"Answer\" button on the incoming call screen. */
-"CALL_CONTROLS_INCOMING_ANSWER" = "Answer";
+"CALL_CONTROLS_INCOMING_ANSWER" = "Freagra";
 
 /* Text for the smaller \"Answer\" button on the incoming video call screen. */
-"CALL_CONTROLS_INCOMING_ANSWER_WITHOUT_VIDEO" = "Answer Without Video";
+"CALL_CONTROLS_INCOMING_ANSWER_WITHOUT_VIDEO" = "Freagair gan fís";
 
 /* Text for the big red \"Decline\" button on the incoming call screen. */
-"CALL_CONTROLS_INCOMING_DECLINE" = "Decline";
+"CALL_CONTROLS_INCOMING_DECLINE" = "Diúltaigh";
 
 /* Title used to represent details about a call. */
 "CALL_DETAILS" = "Sonraí an ghlao";
@@ -2768,7 +2768,7 @@
 "CONTEXT_MENU_REPLY" = "Freagair";
 
 /* Message menu action that opens a 1:1 chat with the author to reply to their group message. */
-"CONTEXT_MENU_REPLY_DIRECTLY" = "Reply Directly";
+"CONTEXT_MENU_REPLY_DIRECTLY" = "Freagair go díreach";
 
 /* Context menu button title */
 "CONTEXT_MENU_SAVE_MEDIA" = "Sábháil";
@@ -2987,7 +2987,7 @@
 "CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_TITLE_FORMAT" = "Bain \"%1$@\" agus scrios teachtaireachtaí an ghrúpa óna ngléas?";
 
 /* Shown when a group admin tries to remove a member and delete the group's messages from their device, but the member's devices don't support it. */
-"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE" = "Deleting messages is not available for this user.";
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE" = "Níl scriosadh teachtaireachtaí ar fáil i gcás an úsáideora sin.";
 
 /* Label for 'remove from group' button in conversation settings view. */
 "CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_BUTTON" = "Bain den Ghrúpa";
@@ -3491,7 +3491,7 @@
 "DEVICE_TRANSFER_TUTORIAL_TAP_PAIR_NEW_DEVICE_MESSAGE" = "Tapáil \"Péireáil le Gléas Nua\" thíos";
 
 /* Toast shown in a group chat when the author of a message does not support receiving direct replies. */
-"DIRECT_REPLY_RECIPIENT_UNSUPPORTED" = "This person is on a version of Signal that does not support direct replies";
+"DIRECT_REPLY_RECIPIENT_UNSUPPORTED" = "Tá leagan de Signal ag an duine seo nach bhfuil tacaíocht do fhreagraí díreacha ar fáil ann";
 
 /* Label for a toast that confirms that local backups are disabled. */
 "DISABLE_LOCAL_FILE_BACKUPS_TOAST_CONFIRM" = "Tá cúltacaí ar an ngléas díchumasaithe. Cas air cúltacaí sna Socruithe";
@@ -4421,7 +4421,7 @@
 "GROUP_CALL_INCOMING_RING_FORMAT" = "Tá %1$@ ag glaoch ar an ngrúpa";
 
 /* Title for an AX button label to open the call info sheet. */
-"GROUP_CALL_INFO_AX_LABEL" = "Call info";
+"GROUP_CALL_INFO_AX_LABEL" = "Faisnéis faoin nglao";
 
 /* Text explaining the group call is full */
 "GROUP_CALL_IS_FULL" = "Call is Full";
@@ -6731,7 +6731,7 @@
 "NOTIFICATION_BODY_PHONE_LOCKED_FORMAT" = "D'fhéadfadh sé go bhfuair tú teachtaireachtaí nuair a bhí an %1$@ á atosú.";
 
 /* Shown as the body of an alert when notifications can't be shown due to an error. */
-"NOTIFICATION_LOOP_ERROR_MESSAGE" = "Contact support if you’re not receiving Signal notifications.";
+"NOTIFICATION_LOOP_ERROR_MESSAGE" = "Déan teagmháil leis an bhfoireann tacaíochta mura bhfuil fógraí Signal á bhfáil agat.";
 
 /* Body for notification permission action sheet */
 "NOTIFICATION_PERMISSION_ACTION_SHEET_BODY" = "Chun fógra a fháil nuair a thagann teachtaireacht nua isteach:";
@@ -8657,7 +8657,7 @@
 "REGISTRATION_SIGNAL_LOGIN_EXPLANATION" = "Cláraigh gan uimhir ghutháin le Signal Login. Le ceannachán aonuaire, gheobhaidh tú ID cuntais le tosú air.";
 
 /* Title for error displayed when 'Signal Login' fails. */
-"REGISTRATION_SIGNAL_LOGIN_FAILED_TITLE" = "Incorrect Signal Login";
+"REGISTRATION_SIGNAL_LOGIN_FAILED_TITLE" = "Signal Login Mícheart";
 
 /* Toast shown after copying the account ID on the 'Signal Login' details sheet. */
 "REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_ACCOUNT_ID_COPIED_TOAST" = "ID an chuntais cóipeáilte";
@@ -8696,10 +8696,10 @@
 "REGISTRATION_SIGNAL_LOGIN_HELP_BODY" = "Tá ID an Chuntais 32 carachtar i do Signal Login in éineacht le hEochair Athshlánaithe 64 carachtar.\n\nMá tá do Signal Login caillte agat, ní féidir le Signal cabhrú le do chuntas a aischur. Má tá do sheanghléas agat, beidh tú in ann do Signal Login a fheiceáil i Socruithe > Cuntas.";
 
 /* Body for info sheet after failed 'Signal Login'. */
-"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_MESSAGE" = "Make sure you’re entering the same account ID and recovery key that you saved with your Signal Login. Your account can not be recovered without your login info.";
+"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_MESSAGE" = "Cinntigh go bhfuil tú ag cur isteach ID an chuntais agus eochair athshlánaithe chéanna a shábháil tú le do Signal Login. Ní féidir do chuntas a athshlánú gan d'fhaisnéis logála isteach.";
 
 /* Title for info sheet after failed 'Signal Login'. */
-"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_TITLE" = "Incorrect Login Info";
+"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_TITLE" = "Faisnéis Logála Isteach Mhícheart";
 
 /* Title for help button for the 'Signal Login' screen. */
 "REGISTRATION_SIGNAL_LOGIN_NEED_HELP_TITLE" = "An bhfuil cabhair uait?";
@@ -8708,13 +8708,13 @@
 "REGISTRATION_SIGNAL_LOGIN_PAY" = "Íoc %1$@";
 
 /* An error occurred while attempting to purchase a Signal Login because the product isn't available in this country/storefront. */
-"REGISTRATION_SIGNAL_LOGIN_PURCHASE_AVAILABILITY" = "Purchasing a Signal Login isn’t available in your region.";
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_AVAILABILITY" = "Ní ceannach Signal Login ar fáil i do réigiún.";
 
 /* An error occurred while attempting to purchase a Signal Login because purchases aren't allowed in TestFlight builds. */
-"REGISTRATION_SIGNAL_LOGIN_PURCHASE_BUILD" = "Install Signal from the App Store to purchase a Signal Login.";
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_BUILD" = "Suiteáil Signal ón App Store chun Signal Login a cheannach.";
 
 /* An error occurred while attempting to purchase a Signal Login. */
-"REGISTRATION_SIGNAL_LOGIN_PURCHASE_ERROR_TITLE" = "Couldn’t Purchase Signal Login";
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_ERROR_TITLE" = "Níorbh Fhéidir Signal Login a Cheannach";
 
 /* Text for a bullet point describing that an existing Signal Login can be used to log in and restore an account. */
 "REGISTRATION_SIGNAL_LOGIN_SELECTION_EXISTING_BULLET_RESTORE" = "Logáil isteach agus aischuir do chuntas";
@@ -8756,13 +8756,13 @@
 "REGISTRATION_SUBMIT_CODE_RATE_LIMIT_ALERT_FORMAT" = "Rinne tú an iomarca iarrachtaí ar an gcód a chur isteach. Triail arís i gceann %1$@";
 
 /* Description for the registration screen where the user can add an optional username. */
-"REGISTRATION_USERNAME_BODY" = "People can message you by username instead of a phone number.";
+"REGISTRATION_USERNAME_BODY" = "Is féidir le daoine teachtaireacht a sheoladh chugat ach d'ainm úsáideora a úsáid in ionad uimhir ghutháin.";
 
 /* Footer text below a text field in the registration UI that how usernames work. Embeds a {{ \"learn more\" link. }}. */
-"REGISTRATION_USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "Usernames are always paired with a set of numbers. %1$@";
+"REGISTRATION_USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "Déantar ainmneacha úsáideora a phéireáil le tacar uimhreacha i gcónaí. %1$@";
 
 /* Title text for the registration screen where the user can add an optional username. */
-"REGISTRATION_USERNAME_TITLE" = "Add an optional username";
+"REGISTRATION_USERNAME_TITLE" = "Cuir ainm úsáideora roghnach leis";
 
 /* During registration and re-registration, users may have to enter a code to verify ownership of their phone number. If they enter an invalid code, they will see this error message. */
 "REGISTRATION_VERIFICATION_ERROR_INVALID_VERIFICATION_CODE" = "Níl an cód a chuir tú isteach bailí. Seol an cód arís agus triail arís.";
@@ -10883,13 +10883,13 @@
 "STICKER_PACK_CONFIRM_CLEAR_RECENTS_MESSAGE" = "Glan greamáin a úsáideadh le déanaí?";
 
 /* Confirmation message shown when hiding a sticker pack */
-"STICKER_PACK_CONFIRM_HIDE_AVAILABLE_MESSAGE" = "This will hide the sticker pack from your available packs.";
+"STICKER_PACK_CONFIRM_HIDE_AVAILABLE_MESSAGE" = "Folófar an beart greamán ó do bhearta atá ar fáil leis sin.";
 
 /* Button to confirm a user wants to hide a sticker pack */
 "STICKER_PACK_CONFIRM_HIDE_BUTTON" = "Folaigh";
 
 /* Confirmation message shown when hiding an installed sticker pack */
-"STICKER_PACK_CONFIRM_HIDE_INSTALLED_MESSAGE" = "This will remove the sticker pack and hide it from your available packs.";
+"STICKER_PACK_CONFIRM_HIDE_INSTALLED_MESSAGE" = "Bainfear an beart greamán leis sin agus folófar ó do bhearta atá ar fáil é.";
 
 /* Confirmation title when hiding a sticker pack */
 "STICKER_PACK_CONFIRM_HIDE_TITLE" = "Folaigh an Beart Greamán?";
@@ -10997,7 +10997,7 @@
 "STICKERS_MANAGE_VIEW_CONTEXT_MENU_SEND" = "Seol";
 
 /* The title for a context menu item to unhide a hidden sticker pack. */
-"STICKERS_MANAGE_VIEW_CONTEXT_MENU_UNHIDE" = "Unhide";
+"STICKERS_MANAGE_VIEW_CONTEXT_MENU_UNHIDE" = "Dífholaigh";
 
 /* Label indicating that one or more known sticker packs failed to load. */
 "STICKERS_MANAGE_VIEW_FAILED_KNOWN_PACKS" = "Níorbh fhéidir pacaí greamán áirithe a lódáil";
@@ -11009,13 +11009,13 @@
 "STICKERS_MANAGE_VIEW_FILTER_TAB_MY_STICKERS" = "Mo Ghreamáin";
 
 /* Voiceover label for the chevron to hide the hidden packs. */
-"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_HIDE" = "Hide hidden packs";
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_HIDE" = "Folaigh bearta folaithe";
 
 /* Voiceover label for the chevron to show the hidden packs. */
-"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_SHOW" = "Show hidden packs";
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_SHOW" = "Taispeáin bearta folaithe";
 
 /* Title for the 'hidden sticker packs' section of the 'manage stickers' view. */
-"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_TITLE" = "Hidden Sticker Packs";
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_TITLE" = "Bearta Greamán Folaithe";
 
 /* Label indicating that one or more known sticker packs is loading. */
 "STICKERS_MANAGE_VIEW_LOADING_KNOWN_PACKS" = "Lódáil…";
@@ -11831,7 +11831,7 @@
 "USERNAME_SELECTION_CHANGE_USERNAME_CONFIRMATION_MESSAGE" = "Athshocrófar an cód QR agus an nasc atá agat cheana féin má athraíonn tú d'ainm úsáideora. An bhfuil tú cinnte?";
 
 /* Footer text below a text field that explains how usernames work. Embeds a {{ \"learn more\" link. }}. */
-"USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "People can message you by username instead of a phone number. Usernames are always paired with a set of numbers. %1$@";
+"USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "Is féidir le daoine teachtaireacht a sheoladh chugat ach d'ainm úsáideora a úsáid in ionad uimhir ghutháin. Déantar ainmneacha úsáideora a phéireáil le tacar uimhreacha i gcónaí. %1$@";
 
 /* When the user has entered text into a text field for setting their username, a header displays the username text. This string is shown in the header when the text field is empty. */
 "USERNAME_SELECTION_HEADER_TEXT_FOR_PLACEHOLDER" = "Roghnaigh d'ainm úsáideora";

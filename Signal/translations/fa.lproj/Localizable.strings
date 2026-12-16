@@ -1613,13 +1613,13 @@
 "CALL_AUDIO_PERMISSION_TITLE" = "نیاز به دسترسی به میکروفن";
 
 /* Text for the big green \"Answer\" button on the incoming call screen. */
-"CALL_CONTROLS_INCOMING_ANSWER" = "Answer";
+"CALL_CONTROLS_INCOMING_ANSWER" = "پاسخ دادن";
 
 /* Text for the smaller \"Answer\" button on the incoming video call screen. */
-"CALL_CONTROLS_INCOMING_ANSWER_WITHOUT_VIDEO" = "Answer Without Video";
+"CALL_CONTROLS_INCOMING_ANSWER_WITHOUT_VIDEO" = "پاسخ دادن بدون تصویر";
 
 /* Text for the big red \"Decline\" button on the incoming call screen. */
-"CALL_CONTROLS_INCOMING_DECLINE" = "Decline";
+"CALL_CONTROLS_INCOMING_DECLINE" = "رد کردن";
 
 /* Title used to represent details about a call. */
 "CALL_DETAILS" = "جزئیات تماس";
@@ -2768,7 +2768,7 @@
 "CONTEXT_MENU_REPLY" = "پاسخ";
 
 /* Message menu action that opens a 1:1 chat with the author to reply to their group message. */
-"CONTEXT_MENU_REPLY_DIRECTLY" = "Reply Directly";
+"CONTEXT_MENU_REPLY_DIRECTLY" = "پاسخ مستقیم";
 
 /* Context menu button title */
 "CONTEXT_MENU_SAVE_MEDIA" = "ذخیره";
@@ -2987,7 +2987,7 @@
 "CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_TITLE_FORMAT" = "«‏%1$@» حذف و پیام‌های گروه از دستگاه او حذف شود؟";
 
 /* Shown when a group admin tries to remove a member and delete the group's messages from their device, but the member's devices don't support it. */
-"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE" = "Deleting messages is not available for this user.";
+"CONVERSATION_SETTINGS_REMOVE_AND_DELETE_MESSAGES_UNAVAILABLE" = "امکان حذف پیام‌ها برای این کاربر وجود ندارد.";
 
 /* Label for 'remove from group' button in conversation settings view. */
 "CONVERSATION_SETTINGS_REMOVE_FROM_GROUP_BUTTON" = "حذف از گروه";
@@ -3491,7 +3491,7 @@
 "DEVICE_TRANSFER_TUTORIAL_TAP_PAIR_NEW_DEVICE_MESSAGE" = "روی «جفت‌سازی با دستگاه جدید» در زیر ضربه بزنید";
 
 /* Toast shown in a group chat when the author of a message does not support receiving direct replies. */
-"DIRECT_REPLY_RECIPIENT_UNSUPPORTED" = "This person is on a version of Signal that does not support direct replies";
+"DIRECT_REPLY_RECIPIENT_UNSUPPORTED" = "این شخص از نسخه‌ای از سیگنال استفاده می‌کند که از قابلیت پاسخ مستقیم پشتیبانی نمی‌کند";
 
 /* Label for a toast that confirms that local backups are disabled. */
 "DISABLE_LOCAL_FILE_BACKUPS_TOAST_CONFIRM" = "پشتیبان‌گیری روی دستگاه غیرفعال است. در «تنظیمات»، پشتیبان‌گیری را روشن کنید";
@@ -3926,7 +3926,7 @@
 "DONATION_VIEW_MY_SUPPORT_TITLE" = "پشتیبانی من";
 
 /* Title on the 'Donate to Signal' screen */
-"DONATION_VIEW_TITLE" = "حمایت از سیگنال";
+"DONATION_VIEW_TITLE" = "کمک مالی به سیگنال";
 
 /* Label for the currency picker button in donation views */
 "DONATIONS_CURRENCY_PICKER_LABEL" = "ارز";
@@ -4421,7 +4421,7 @@
 "GROUP_CALL_INCOMING_RING_FORMAT" = "%1$@ در حال تماس با گروه است";
 
 /* Title for an AX button label to open the call info sheet. */
-"GROUP_CALL_INFO_AX_LABEL" = "Call info";
+"GROUP_CALL_INFO_AX_LABEL" = "اطلاعات تماس";
 
 /* Text explaining the group call is full */
 "GROUP_CALL_IS_FULL" = "تماس کامل است";
@@ -6731,7 +6731,7 @@
 "NOTIFICATION_BODY_PHONE_LOCKED_FORMAT" = "ممکن است شما زمانی که %1$@ در حال ری استارت بود پیام هایی دریافت کرده باشید.";
 
 /* Shown as the body of an alert when notifications can't be shown due to an error. */
-"NOTIFICATION_LOOP_ERROR_MESSAGE" = "Contact support if you’re not receiving Signal notifications.";
+"NOTIFICATION_LOOP_ERROR_MESSAGE" = "اگر اعلان‌های سیگنال را دریافت نمی‌کنید، با پشتیبانی تماس بگیرید.";
 
 /* Body for notification permission action sheet */
 "NOTIFICATION_PERMISSION_ACTION_SHEET_BODY" = "برای دریافت اعلان‌ها برای پیام‌های جدید:";
@@ -8657,7 +8657,7 @@
 "REGISTRATION_SIGNAL_LOGIN_EXPLANATION" = "با استفاده از Signal Login و بدون شماره تلفن، ثبت‌نام کنید. با خرید یک‌باره، یک شناسه حساب برای شروع دریافت خواهید کرد.";
 
 /* Title for error displayed when 'Signal Login' fails. */
-"REGISTRATION_SIGNAL_LOGIN_FAILED_TITLE" = "Incorrect Signal Login";
+"REGISTRATION_SIGNAL_LOGIN_FAILED_TITLE" = "Signal Login نادرست است";
 
 /* Toast shown after copying the account ID on the 'Signal Login' details sheet. */
 "REGISTRATION_SIGNAL_LOGIN_FULL_DETAILS_ACCOUNT_ID_COPIED_TOAST" = "شناسه حساب کپی شد";
@@ -8696,10 +8696,10 @@
 "REGISTRATION_SIGNAL_LOGIN_HELP_BODY" = "Signal Login شما شامل یک شناسه حساب ۳۲ نویسه‌ای و رمز بازیابی ۶۴ نویسه‌ای است.\n\nاگر Signal Login را گم کنید، سیگنال نمی‌تواند در بازیابی حساب کمکتان کند. اگر دستگاه قدیمی خود را دارید، می‌توانید Signal Login را در «تنظیمات > حساب» مشاهده کنید.";
 
 /* Body for info sheet after failed 'Signal Login'. */
-"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_MESSAGE" = "Make sure you’re entering the same account ID and recovery key that you saved with your Signal Login. Your account can not be recovered without your login info.";
+"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_MESSAGE" = "مطمئن شوید همان شناسه حساب و رمز بازیابی را وارد می‌کنید که هنگام ایجاد Signal Login ذخیره کرده بودید. بدون اطلاعات ورود، امکان بازیابی حسابتان وجود ندارد.";
 
 /* Title for info sheet after failed 'Signal Login'. */
-"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_TITLE" = "Incorrect Login Info";
+"REGISTRATION_SIGNAL_LOGIN_INCORRECT_LOGIN_SHEET_TITLE" = "اطلاعات ورود نادرست است";
 
 /* Title for help button for the 'Signal Login' screen. */
 "REGISTRATION_SIGNAL_LOGIN_NEED_HELP_TITLE" = "به کمک نیاز دارید؟";
@@ -8708,13 +8708,13 @@
 "REGISTRATION_SIGNAL_LOGIN_PAY" = "پرداخت %1$@";
 
 /* An error occurred while attempting to purchase a Signal Login because the product isn't available in this country/storefront. */
-"REGISTRATION_SIGNAL_LOGIN_PURCHASE_AVAILABILITY" = "Purchasing a Signal Login isn’t available in your region.";
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_AVAILABILITY" = "خرید Signal Login در منطقه شما امکان‌پذیر نیست.";
 
 /* An error occurred while attempting to purchase a Signal Login because purchases aren't allowed in TestFlight builds. */
-"REGISTRATION_SIGNAL_LOGIN_PURCHASE_BUILD" = "Install Signal from the App Store to purchase a Signal Login.";
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_BUILD" = "برای خرید Signal Login، برنامه سیگنال را از App Store نصب کنید.";
 
 /* An error occurred while attempting to purchase a Signal Login. */
-"REGISTRATION_SIGNAL_LOGIN_PURCHASE_ERROR_TITLE" = "Couldn’t Purchase Signal Login";
+"REGISTRATION_SIGNAL_LOGIN_PURCHASE_ERROR_TITLE" = "Signal Login خریداری نشد";
 
 /* Text for a bullet point describing that an existing Signal Login can be used to log in and restore an account. */
 "REGISTRATION_SIGNAL_LOGIN_SELECTION_EXISTING_BULLET_RESTORE" = "وارد شوید و حسابتان را بازیابی کنید";
@@ -8756,13 +8756,13 @@
 "REGISTRATION_SUBMIT_CODE_RATE_LIMIT_ALERT_FORMAT" = "دفعات تلاش‌تان برای وارد کردن کد بیش‌ از حد مجاز بوده است. تلاش دوباره در %1$@";
 
 /* Description for the registration screen where the user can add an optional username. */
-"REGISTRATION_USERNAME_BODY" = "People can message you by username instead of a phone number.";
+"REGISTRATION_USERNAME_BODY" = "افراد می‌توانند به‌جای شماره تلفن، با نام کاربری به شما پیام دهند.";
 
 /* Footer text below a text field in the registration UI that how usernames work. Embeds a {{ \"learn more\" link. }}. */
-"REGISTRATION_USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "Usernames are always paired with a set of numbers. %1$@";
+"REGISTRATION_USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "نام‌های کاربری همیشه با مجموعه‌ای از اعداد همراه هستند. %1$@";
 
 /* Title text for the registration screen where the user can add an optional username. */
-"REGISTRATION_USERNAME_TITLE" = "Add an optional username";
+"REGISTRATION_USERNAME_TITLE" = "یک نام کاربری اختیاری اضافه کنید";
 
 /* During registration and re-registration, users may have to enter a code to verify ownership of their phone number. If they enter an invalid code, they will see this error message. */
 "REGISTRATION_VERIFICATION_ERROR_INVALID_VERIFICATION_CODE" = "کد واردشده معتبر نیست. لطفاً کد را دوباره بفرستید و مجدداً تلاش کنید.";
@@ -9698,7 +9698,7 @@
 "SETTINGS_DISAPPEARING_MESSAGES_FOOTER" = "یک زمان‌سنج پیام ناپدید شونده پیش‌فرض برای همهٔ گفتگوهایی که آغاز می‌کنید تنظیم کنید.";
 
 /* Title for the 'donate to signal' link in settings. */
-"SETTINGS_DONATE" = "حمایت از سیگنال";
+"SETTINGS_DONATE" = "کمک مالی به سیگنال";
 
 /* Title for help button and help pages in app settings. */
 "SETTINGS_HELP" = "راهنمایی";
@@ -10502,7 +10502,7 @@
 "SETTINGS_SCREEN_LOCK_SWITCH_LABEL" = "قفل صفحه نمایش";
 
 /* No comment provided by engineer. */
-"SETTINGS_SCREEN_SECURITY" = "پنهان کردن صفحه هنگام تعویض برنامه‌ها";
+"SETTINGS_SCREEN_SECURITY" = "پنهان کردن صفحه‌نمایش در جابه‌جاگر برنامه";
 
 /* Message for a sheet shown when tapping the disabled screen security switch in privacy settings. */
 "SETTINGS_SCREEN_SECURITY_LOCKED_SHEET_MESSAGE" = "برای محافظت از حریم خصوصی شما، وقتی قابلیت «مسدود کردن هوش مصنوعی Siri» روشن است، صفحه‌نمایش‌تان همیشه در جابه‌جاگر برنامه پنهان است. خاموش کردن «مسدود کردن هوش مصنوعی Siri» این تنظیمات را فعال می‌کند.";
@@ -10883,13 +10883,13 @@
 "STICKER_PACK_CONFIRM_CLEAR_RECENTS_MESSAGE" = "استیکرهای اخیراً استفاده‌شده پاک شود؟";
 
 /* Confirmation message shown when hiding a sticker pack */
-"STICKER_PACK_CONFIRM_HIDE_AVAILABLE_MESSAGE" = "This will hide the sticker pack from your available packs.";
+"STICKER_PACK_CONFIRM_HIDE_AVAILABLE_MESSAGE" = "این کار بسته استیکر را از میان بسته‌های موجودتان پنهان خواهد کرد.";
 
 /* Button to confirm a user wants to hide a sticker pack */
 "STICKER_PACK_CONFIRM_HIDE_BUTTON" = "مخفی‌سازی";
 
 /* Confirmation message shown when hiding an installed sticker pack */
-"STICKER_PACK_CONFIRM_HIDE_INSTALLED_MESSAGE" = "This will remove the sticker pack and hide it from your available packs.";
+"STICKER_PACK_CONFIRM_HIDE_INSTALLED_MESSAGE" = "این کار بسته استیکر را حذف و آن را از میان بسته‌های موجودتان پنهان می‌کند.";
 
 /* Confirmation title when hiding a sticker pack */
 "STICKER_PACK_CONFIRM_HIDE_TITLE" = "بسته استیکر پنهان شود؟";
@@ -10997,7 +10997,7 @@
 "STICKERS_MANAGE_VIEW_CONTEXT_MENU_SEND" = "ارسال";
 
 /* The title for a context menu item to unhide a hidden sticker pack. */
-"STICKERS_MANAGE_VIEW_CONTEXT_MENU_UNHIDE" = "Unhide";
+"STICKERS_MANAGE_VIEW_CONTEXT_MENU_UNHIDE" = "نمایان کردن";
 
 /* Label indicating that one or more known sticker packs failed to load. */
 "STICKERS_MANAGE_VIEW_FAILED_KNOWN_PACKS" = "برخی از بسته‌ های استیکر بارگیری نشدند";
@@ -11009,13 +11009,13 @@
 "STICKERS_MANAGE_VIEW_FILTER_TAB_MY_STICKERS" = "استیکرهای من";
 
 /* Voiceover label for the chevron to hide the hidden packs. */
-"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_HIDE" = "Hide hidden packs";
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_HIDE" = "پنهان کردن بسته‌های پنهان‌شده";
 
 /* Voiceover label for the chevron to show the hidden packs. */
-"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_SHOW" = "Show hidden packs";
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_ACCESSIBILITY_HINT_SHOW" = "نمایش بسته‌های پنهان‌شده";
 
 /* Title for the 'hidden sticker packs' section of the 'manage stickers' view. */
-"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_TITLE" = "Hidden Sticker Packs";
+"STICKERS_MANAGE_VIEW_HIDDEN_PACKS_SECTION_TITLE" = "بسته‌های استیکر پنهان‌شده";
 
 /* Label indicating that one or more known sticker packs is loading. */
 "STICKERS_MANAGE_VIEW_LOADING_KNOWN_PACKS" = "در حال بارگیری…";
@@ -11831,7 +11831,7 @@
 "USERNAME_SELECTION_CHANGE_USERNAME_CONFIRMATION_MESSAGE" = "تغییر نام کاربری‌تان موجب بازنشانی کد و پیوند QR فعلی شما می‌شود. مطمئن هستید؟";
 
 /* Footer text below a text field that explains how usernames work. Embeds a {{ \"learn more\" link. }}. */
-"USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "People can message you by username instead of a phone number. Usernames are always paired with a set of numbers. %1$@";
+"USERNAME_SELECTION_EXPLANATION_FOOTER_FORMAT" = "افراد می‌توانند به‌جای شماره تلفن، با نام کاربری به شما پیام دهند. نام‌های کاربری همیشه با مجموعه‌ای از اعداد همراه هستند. %1$@";
 
 /* When the user has entered text into a text field for setting their username, a header displays the username text. This string is shown in the header when the text field is empty. */
 "USERNAME_SELECTION_HEADER_TEXT_FOR_PLACEHOLDER" = "نام کاربری خود را انتخاب کنید";
