@@ -325,6 +325,8 @@ public class CVTextLabel {
 
         private var animationTimer: Timer?
 
+        fileprivate var linkAccessibilityElements: [CVTextLabel.LinkAccessibilityElement]?
+
         // MARK: -
 
         override init(frame: CGRect) {
@@ -369,6 +371,7 @@ public class CVTextLabel {
 
             animationTimer?.invalidate()
             animationTimer = nil
+            linkAccessibilityElements = nil
             updateSpoilerAnimationState()
         }
 
@@ -685,26 +688,114 @@ extension CVTextLabel.Label: UIDragInteractionDelegate {
             let itemProvider = NSItemProvider(object: dataItem.snippet as NSString)
             let dragItem = UIDragItem(itemProvider: itemProvider)
 
-            let glyphRange = self.layoutManager.glyphRange(
-                forCharacterRange: selectedItem.range,
-                actualCharacterRange: nil,
-            )
-            var textLineRects = [NSValue]()
-            self.layoutManager.enumerateEnclosingRects(
-                forGlyphRange: glyphRange,
-                withinSelectedGlyphRange: NSRange(
-                    location: NSNotFound,
-                    length: 0,
-                ),
-                in: self.textContainer,
-            ) { rect, _ in
-                textLineRects.append(NSValue(cgRect: rect))
-            }
+            let textLineRects = lineRects(forCharacterRange: selectedItem.range).map { NSValue(cgRect: $0) }
             let previewParameters = UIDragPreviewParameters(textLineRects: textLineRects)
             let preview = UIDragPreview(view: self, parameters: previewParameters)
             dragItem.previewProvider = { preview }
 
             return [dragItem]
         }
+    }
+}
+
+// MARK: - Accessibility
+
+extension CVTextLabel {
+    public final class LinkAccessibilityElement: UIAccessibilityElement {
+        public let item: Item
+        private let characterRange: NSRange
+        private weak var label: Label?
+        private let onActivate: (Item) -> Bool
+
+        fileprivate init(
+            label: Label,
+            item: Item,
+            characterRange: NSRange,
+            accessibilityLabel: String,
+            onActivate: @escaping (Item) -> Bool,
+        ) {
+            self.item = item
+            self.characterRange = characterRange
+            self.label = label
+            self.onActivate = onActivate
+            super.init(accessibilityContainer: label)
+            self.accessibilityLabel = accessibilityLabel
+            self.accessibilityTraits = .link
+
+            let lineRects = label.lineRects(forCharacterRange: characterRange)
+            if let first = lineRects.first {
+                self.accessibilityFrameInContainerSpace = lineRects.dropFirst().reduce(first) { $0.union($1) }
+            }
+        }
+
+        override public var accessibilityPath: UIBezierPath? {
+            get {
+                guard let label else { return nil }
+                let lineRects = label.lineRects(forCharacterRange: characterRange)
+                guard !lineRects.isEmpty else { return nil }
+                let path = UIBezierPath()
+                for rect in lineRects {
+                    path.append(UIBezierPath(rect: rect))
+                }
+                return UIAccessibility.convertToScreenCoordinates(path, in: label)
+            }
+            set {}
+        }
+
+        override public func accessibilityActivate() -> Bool {
+            onActivate(item)
+        }
+    }
+
+    public func linkAccessibilityElements(onActivate: @escaping (Item) -> Bool) -> [LinkAccessibilityElement] {
+        label.linkAccessibilityElements(onActivate: onActivate)
+    }
+}
+
+extension CVTextLabel.Label {
+    fileprivate func lineRects(forCharacterRange characterRange: NSRange) -> [CGRect] {
+        textContainer.size = bounds.size
+        let glyphRange = layoutManager.glyphRange(forCharacterRange: characterRange, actualCharacterRange: nil)
+        var rects: [CGRect] = []
+        layoutManager.enumerateEnclosingRects(
+            forGlyphRange: glyphRange,
+            withinSelectedGlyphRange: NSRange(location: NSNotFound, length: 0),
+            in: textContainer,
+        ) { rect, _ in
+            rects.append(rect)
+        }
+        return rects
+    }
+
+    fileprivate func linkAccessibilityElements(
+        onActivate: @escaping (CVTextLabel.Item) -> Bool,
+    ) -> [CVTextLabel.LinkAccessibilityElement] {
+        AssertIsOnMainThread()
+
+        if let linkAccessibilityElements {
+            return linkAccessibilityElements
+        }
+
+        guard let config, textStorage.length > 0, bounds.width > 0, bounds.height > 0 else {
+            return []
+        }
+
+        textContainer.size = bounds.size
+        let elements = config.items
+            .sorted { $0.range.location < $1.range.location }
+            .compactMap { item -> CVTextLabel.LinkAccessibilityElement? in
+                guard case .dataItem(let dataItem) = item, dataItem.dataType == .link else {
+                    return nil
+                }
+                return CVTextLabel.LinkAccessibilityElement(
+                    label: self,
+                    item: item,
+                    characterRange: item.range,
+                    accessibilityLabel: dataItem.snippet,
+                    onActivate: onActivate,
+                )
+            }
+        linkAccessibilityElements = elements
+        return elements
     }
 }

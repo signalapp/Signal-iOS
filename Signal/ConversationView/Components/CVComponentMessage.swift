@@ -812,6 +812,10 @@ class CVComponentMessage: CVComponentBase, CVRootComponent {
             componentView.hInnerStack.accessibilityLabel = buildAccessibilityLabel(componentView: componentView)
             componentView.hInnerStack.isAccessibilityElement = true
         }
+        componentView.hInnerStack.accessibilityCustomRotors = buildAccessibilityCustomRotors(
+            componentView: componentView,
+            componentDelegate: componentDelegate,
+        )
 
         var selectionViews: [ManualLayoutView] = [componentView.primarySelectionView]
         if hasSecondaryContentForSelection {
@@ -1387,6 +1391,24 @@ class CVComponentMessage: CVComponentBase, CVRootComponent {
         }
 
         return .spacingDefault
+    }
+
+    // Builds an accessibility rotor for the entire message.
+    // e.g. a "Links" rotor for stepping through links in the body text.
+    // The rotor's elements aren't in the accessibility hierarchy,
+    // so swiping still treats the message as a single element.
+    private func buildAccessibilityCustomRotors(
+        componentView: CVComponentViewMessage,
+        componentDelegate: CVComponentDelegate,
+    ) -> [UIAccessibilityCustomRotor]? {
+        guard
+            let bodyText = bodyText as? CVComponentBodyText,
+            let bodyTextView = componentView.subcomponentView(key: .bodyText) as? CVComponentBodyText.CVComponentViewBodyText,
+            let linkRotor = bodyText.buildLinkRotor(componentView: bodyTextView, componentDelegate: componentDelegate)
+        else {
+            return nil
+        }
+        return [linkRotor]
     }
 
     // Builds an accessibility label for the entire message.

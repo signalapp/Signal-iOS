@@ -840,6 +840,66 @@ class CVComponentBodyText: CVComponentBase, CVComponent, CVAccessibilityComponen
         return nil
     }
 
+    // MARK: - Accessibility
+
+    func buildLinkRotor(
+        componentView: CVComponentViewBodyText,
+        componentDelegate: CVComponentDelegate,
+    ) -> UIAccessibilityCustomRotor? {
+        let hasLinks = bodyTextState.items.contains { item in
+            if case .dataItem(let dataItem) = item, dataItem.dataType == .link {
+                return true
+            }
+            return false
+        }
+        guard hasLinks else {
+            return nil
+        }
+
+        return UIAccessibilityCustomRotor(systemType: .link) { [weak componentView, weak componentDelegate] predicate in
+            guard let componentView, let componentDelegate else { return nil }
+            let bodyTextLabel = componentView.bodyTextLabel
+            let elements = bodyTextLabel.linkAccessibilityElements { [weak bodyTextLabel, weak componentDelegate] item in
+                guard let bodyTextLabel, let componentDelegate else { return false }
+                bodyTextLabel.animate(selectedItem: item)
+                componentDelegate.didTapBodyTextItem(item)
+                return true
+            }
+            guard !elements.isEmpty else {
+                return nil
+            }
+
+            let currentElement = predicate.currentItem.targetElement as? CVTextLabel.LinkAccessibilityElement
+
+            // Find where the current link element is in the message.
+            let currentIndex = currentElement.flatMap { current in
+                elements.firstIndex { $0 === current }
+            }
+
+            let nextIndex: Int
+            switch predicate.searchDirection {
+            case .next:
+                if let currentIndex {
+                    nextIndex = currentIndex + 1
+                } else {
+                    nextIndex = 0
+                }
+            case .previous:
+                if let currentIndex {
+                    nextIndex = currentIndex - 1
+                } else {
+                    nextIndex = elements.count - 1
+                }
+            @unknown default:
+                return nil
+            }
+            guard elements.indices.contains(nextIndex) else {
+                return nil
+            }
+            return UIAccessibilityCustomRotorItemResult(targetElement: elements[nextIndex], targetRange: nil)
+        }
+    }
+
     // MARK: -
 
     // Used for rendering some portion of an Conversation View item.
