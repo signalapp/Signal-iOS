@@ -6,7 +6,7 @@
 import SignalServiceKit
 import UIKit
 
-public class OWSWindow: UIWindow {
+open class OWSWindow: UIWindow {
 
     /// Set this to something other than `.unspecified` to prevent the window from following the app-wide setting.
     public var fixedUserInterfaceStyle: UIUserInterfaceStyle = .unspecified {
@@ -26,7 +26,7 @@ public class OWSWindow: UIWindow {
     }
 
     @available(*, unavailable, message: "Must use windowScene init!")
-    required init?(coder: NSCoder) {
+    public required init?(coder: NSCoder) {
         owsFail("Not implemented!")
     }
 

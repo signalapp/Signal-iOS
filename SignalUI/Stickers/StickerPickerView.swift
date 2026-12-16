@@ -28,6 +28,7 @@ public class StickerPickerView: UIView {
         delegate: StickerPickerViewDelegate,
         storyStickerConfiguration: StoryStickerConfiguration = .hide,
         contextMenuActions: StickerPackCollectionView.StickerContextMenuActions,
+        toastPresenter: ToastPresenter? = nil,
     ) {
         self.delegate = delegate
         self.storyStickerConfigation = storyStickerConfiguration
@@ -35,6 +36,7 @@ public class StickerPickerView: UIView {
 
         super.init(frame: .zero)
 
+        stickerPageView.toastPresenter = toastPresenter
         addSubview(stickerPageView)
         stickerPageView.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
@@ -477,6 +479,7 @@ public enum StickerPickerPage: Equatable {
 private class StickerPickerPageView: UIView {
 
     private weak var delegate: StickerPickerPageViewDelegate?
+    weak var toastPresenter: ToastPresenter?
 
     private let storyStickerConfiguration: StoryStickerConfiguration
 
@@ -704,16 +707,10 @@ private class StickerPickerPageView: UIView {
 
     private func recentsButtonWasTapped() {
         if !shouldShowRecents {
-            ToastController(
-                text: OWSLocalizedString(
-                    "STICKER_KEYBOARD_NO_RECENTS_TOAST",
-                    comment: "Toast shown when user tries to tap Recents in sticker keyboard but has none",
-                ),
-            ).presentToastView(
-                from: .bottom,
-                of: self,
-                inset: stickerPageContentInset.bottom + safeAreaInsets.bottom + 16,
-            )
+            presentEmptyPageToast(OWSLocalizedString(
+                "STICKER_KEYBOARD_NO_RECENTS_TOAST",
+                comment: "Toast shown when user tries to tap Recents in sticker keyboard but has none",
+            ))
             return
         }
         updateSelectedStickerPack(.recents)
@@ -721,20 +718,23 @@ private class StickerPickerPageView: UIView {
 
     private func favoritesButtonWasTapped() {
         if !hasFavorites {
-            ToastController(
-                text: OWSLocalizedString(
-                    "STICKER_KEYBOARD_NO_FAVORITES_TOAST",
-                    comment: "Toast shown when user tries to tap Favorites in sticker keyboard but has none",
-                ),
-            ).presentToastView(
-                from: .bottom,
-                of: self,
-                inset: stickerPageContentInset.bottom + safeAreaInsets.bottom + 16,
-            )
+            presentEmptyPageToast(OWSLocalizedString(
+                "STICKER_KEYBOARD_NO_FAVORITES_TOAST",
+                comment: "Toast shown when user tries to tap Favorites in sticker keyboard but has none",
+            ))
             return
         }
 
         updateSelectedStickerPack(.favorites)
+    }
+
+    private func presentEmptyPageToast(_ text: String) {
+        let inset = stickerPageContentInset.bottom + safeAreaInsets.bottom + 16
+        if let toastPresenter {
+            toastPresenter.presentToast(Toast(text: text, inset: inset))
+        } else {
+            Toast(text: text).presentToastView(from: .bottom, of: self, inset: inset)
+        }
     }
 
     private func updateSelectedStickerPack(_ stickerPage: StickerPickerPage, scrollToSelected: Bool = false) {

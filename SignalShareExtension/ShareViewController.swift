@@ -10,7 +10,7 @@ import SignalServiceKit
 public import SignalUI
 import UniformTypeIdentifiers
 
-public class ShareViewController: OWSNavigationController, ShareViewDelegate {
+public class ShareViewController: OWSNavigationController, ShareViewDelegate, ToastPresenter {
 
     enum ShareViewControllerError: Error {
         case obsoleteShare
@@ -31,12 +31,15 @@ public class ShareViewController: OWSNavigationController, ShareViewDelegate {
 
     private var initialLoadViewController: SAELoadViewController?
 
+    private lazy var toastViewController = ToastViewController()
+
     override open func loadView() {
         super.loadView()
 
         // This should be the first thing we do.
         let appContext = ShareAppExtensionContext(rootViewController: self)
         SetCurrentAppContext(appContext, isRunningTests: false)
+        SUIEnvironment.shared.toastPresenter = self
 
         let debugLogger = DebugLogger.shared
         debugLogger.enableTTYLoggingIfNeeded()
@@ -528,4 +531,16 @@ public class ShareViewController: OWSNavigationController, ShareViewDelegate {
 
         shareViewWasCancelled()
     }
+
+    // MARK: ToastPresenter
+
+    public func presentToast(_ toast: Toast) {
+        // No dedicated window for toasts like in the main app
+        guard let window = view.window else {
+            owsFailDebug("Nowhere to present toast.")
+            return
+        }
+        toastViewController.presentToast(toast, in: window)
+    }
+
 }

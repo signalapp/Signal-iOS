@@ -19,6 +19,7 @@ public extension RecipientContextMenuHelperDelegate {
     func additionalActions(for groupThread: TSGroupThread) -> [UIAction] { [] }
 }
 
+@MainActor
 class RecipientContextMenuHelper {
 
     private let databaseStorage: SDSDatabaseStorage

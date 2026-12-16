@@ -441,8 +441,7 @@ class DonationSettingsViewController: OWSTableViewController2 {
                 }
             case let .monthlySubscriptionCancelled(_, toastText):
                 self.navigationController?.popToViewController(self, animated: true) { [weak self] in
-                    guard let self else { return }
-                    self.view.presentToast(text: toastText, fromViewController: self)
+                    self?.presentToast(text: toastText)
                 }
             }
 

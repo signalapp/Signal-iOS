@@ -3540,22 +3540,16 @@ class ConversationInputToolbar: UIView, AttachmentKeyboardDelegate, Conversation
         case .added:
             inputToolbarDelegate?.openStickerKeyboard(page: .favorites, bouncing: stickerInfo)
         case .removed:
-            ToastController(
+            stickerKeyboard.presentToast(Toast(
                 text: StickerToastStrings.removedFromFavorites,
                 image: UIImage(named: "favorite-slash"),
-            ).presentToastView(
-                from: .bottom,
-                of: stickerKeyboard,
                 inset: stickerKeyboard.safeAreaInsets.bottom + 48,
-            )
+            ))
         case .limitReached:
-            ToastController(
+            stickerKeyboard.presentToast(Toast(
                 text: StickerToastStrings.favoriteLimitReached,
-            ).presentToastView(
-                from: .bottom,
-                of: stickerKeyboard,
                 inset: stickerKeyboard.safeAreaInsets.bottom + 48,
-            )
+            ))
         }
     }
 

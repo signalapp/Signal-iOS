@@ -23,11 +23,14 @@ extension UIWindow.Level {
     // an ongoing call, which doesn't depend on the chat connection.
     fileprivate static let _clockSkewBlocking: UIWindow.Level = .init(rawValue: UIWindow.Level.normal.rawValue + 1)
 
-    // In front of the status bar and CallView
+    // In front of the status bar and CallView, behind the screen blocking window.
+    fileprivate static let _toast: UIWindow.Level = .init(rawValue: UIWindow.Level.statusBar.rawValue + 1)
+
+    // In front of the status bar, CallView, and toasts
     fileprivate static let _screenBlocking: UIWindow.Level = .init(rawValue: UIWindow.Level.statusBar.rawValue + 2)
 }
 
-class WindowManager {
+class WindowManager: ToastPresenter {
 
     init() {
         AssertIsOnMainThread()
@@ -41,6 +44,8 @@ class WindowManager {
                 self?.windowDidBecomeVisible(window)
             },
         )
+
+        SUIEnvironment.shared.toastPresenter = self
     }
 
     // MARK: Windows
@@ -113,14 +118,37 @@ class WindowManager {
             return window
         }()
 
+        // UIWindow.Level._toast
+        lazy var toast: UIWindow = {
+            let window = newWindow(level: ._toast)
+            window.rootViewController = toastViewController
+            return window
+        }()
+
+        lazy var toastViewController: ToastViewController = {
+            let viewController = ToastViewController()
+            viewController.didDismissLastToast = { [weak self] in
+                self?.toast.isHidden = true
+            }
+            return viewController
+        }()
+
         private func newWindow(level: UIWindow.Level) -> OWSWindow {
             AssertIsOnMainThread()
 
-            let window = OWSWindow(windowScene: windowScene)
+            let window: OWSWindow
+            switch level {
+            case ._toast:
+                window = ToastWindow(windowScene: windowScene)
+                window.isOpaque = false
+            default:
+                window = OWSWindow(windowScene: windowScene)
+                window.isOpaque = true
+            }
+
             window.frame = root.bounds
             window.windowLevel = level
             window.isHidden = true
-            window.isOpaque = true
 
             createdWindows.append(window)
             return window
@@ -549,6 +577,27 @@ class WindowManager {
 
     var isCallInPip: Bool {
         return connectedWindows.returnToCallViewController.isCallInPip
+    }
+
+    // MARK: - ToastPresenter
+
+    @MainActor
+    func presentToast(_ toast: Toast) {
+        guard let windows else {
+            owsFailDebug("Nowhere to present toast; no scene has connected.")
+            return
+        }
+        windows.toast.isHidden = false
+        windows.toastViewController.presentToast(toast)
+    }
+}
+
+private final class ToastWindow: OWSWindow {
+    override var canBecomeKey: Bool { false }
+
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        let hitView = super.hitTest(point, with: event)
+        return hitView === self ? nil : hitView
     }
 }
 

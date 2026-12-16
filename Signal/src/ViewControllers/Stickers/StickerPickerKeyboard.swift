@@ -28,7 +28,7 @@ protocol StickerKeyboardDelegate: StickerPickerContextMenuDelegate {
     func didTapSearchStickerKeyboard()
 }
 
-class StickerKeyboard: CustomKeyboard, StickerPickerViewDelegate, UIGestureRecognizerDelegate, UISearchBarDelegate {
+class StickerKeyboard: CustomKeyboard, StickerPickerViewDelegate, ToastPresenter, UIGestureRecognizerDelegate, UISearchBarDelegate {
 
     weak var delegate: StickerKeyboardDelegate?
 
@@ -42,7 +42,9 @@ class StickerKeyboard: CustomKeyboard, StickerPickerViewDelegate, UIGestureRecog
             + 2 * InteractiveSheetViewController.Constants.handleInsideMargin
     }
 
-    private lazy var stickerPickerView = StickerPickerView(delegate: self, contextMenuActions: .all)
+    private lazy var stickerPickerView = StickerPickerView(delegate: self, contextMenuActions: .all, toastPresenter: self)
+
+    private lazy var toastViewController = ToastViewController(avoidsKeyboard: false)
 
     lazy var searchBar: UISearchBar = {
         let searchBar = UISearchBar()
@@ -161,6 +163,13 @@ class StickerKeyboard: CustomKeyboard, StickerPickerViewDelegate, UIGestureRecog
         // If search bar is visible, we've already considered the
         // handleContainerHeight and don't need to add it again.
         stickerPickerView.directionalLayoutMargins.top = isVisible ? 8 : Self.handleContainerHeight + 8
+    }
+
+    // MARK: ToastPresenter
+
+    // Sticker toasts go inside the keyboard rather than in the toast window
+    func presentToast(_ toast: Toast) {
+        toastViewController.presentToast(toast, in: self)
     }
 
     // MARK: StickerPickerViewDelegate

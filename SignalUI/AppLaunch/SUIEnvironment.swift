@@ -34,6 +34,8 @@ public class SUIEnvironment: NSObject {
 
     public private(set) var linkPreviewFetcher: (any LinkPreviewFetcher)!
 
+    public weak var toastPresenter: ToastPresenter?
+
     override private init() {
         super.init()
 

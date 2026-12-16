@@ -76,13 +76,17 @@ extension ImageEditorViewController {
             presentationDelay: 0.5,
         ) { modal in
             func showToast() {
-                let toastController = ToastController(text: OWSLocalizedString(
-                    "IMAGE_EDITOR_BLUR_TOAST",
-                    comment: "A toast indicating that you can blur more faces after detection",
-                ))
-                let blurToolPanelFrame = self.blurToolPanel.convert(self.blurToolPanel.bounds, to: self.view)
-                let bottomInset = self.view.bounds.maxY - blurToolPanelFrame.minY + Self.toolbarSpacing
-                toastController.presentToastView(from: .bottom, of: self.view, inset: bottomInset)
+                // Only called from the modal's dismissal completion, which
+                // runs on the main thread.
+                MainActor.assumeIsolated {
+                    let toastController = ToastController(text: OWSLocalizedString(
+                        "IMAGE_EDITOR_BLUR_TOAST",
+                        comment: "A toast indicating that you can blur more faces after detection",
+                    ))
+                    let blurToolPanelFrame = self.blurToolPanel.convert(self.blurToolPanel.bounds, to: self.view)
+                    let bottomInset = self.view.bounds.maxY - blurToolPanelFrame.minY + Self.toolbarSpacing
+                    toastController.presentToastView(from: .bottom, of: self.view, inset: bottomInset)
+                }
             }
 
             func faceDetectionFailed() {

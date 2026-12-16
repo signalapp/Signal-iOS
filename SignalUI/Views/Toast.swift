@@ -3,10 +3,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
 
-public import PureLayout
+import PureLayout
 import SignalServiceKit
+public import UIKit
 
-public class ToastController: NSObject, ToastViewDelegate {
+public struct Toast {
 
     public struct Button {
         let title: String
@@ -18,182 +19,251 @@ public class ToastController: NSObject, ToastViewDelegate {
         }
     }
 
-    static let defaultToastDuration: DispatchTimeInterval = .seconds(4)
+    public enum Edge {
+        case top
+        case bottom
+    }
 
-    static var currentToastController: ToastController?
-
-    private weak var toastView: ToastView?
-    private var isDismissing: Bool
-    private let toastText: String
-    private let toastIcon: UIImage?
-    private let toastButton: Button?
-    private let toastDuration: DispatchTimeInterval
-
-    // MARK: Initializers
+    let text: String
+    let image: UIImage?
+    let button: Button?
+    let duration: DispatchTimeInterval
+    private(set) var edge: Edge
+    private(set) var inset: CGFloat
 
     public init(
         text: String,
         image: UIImage? = nil,
         button: Button? = nil,
         duration: DispatchTimeInterval? = nil,
+        edge: Edge = .bottom,
+        inset: CGFloat = 0,
     ) {
-        self.toastText = text
-        self.toastIcon = image
-        self.toastButton = button
-        self.toastDuration = duration ?? Self.defaultToastDuration
-        isDismissing = false
-
-        super.init()
-
-        NotificationCenter.default.addObserver(self, selector: #selector(keyboardDidHide), name: UIResponder.keyboardDidHideNotification, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(keyboardDidAppear), name: UIResponder.keyboardDidShowNotification, object: nil)
+        self.text = text
+        self.image = image
+        self.button = button
+        self.duration = duration ?? .seconds(4)
+        self.edge = edge
+        self.inset = inset
     }
 
-    // MARK: Public
+    @MainActor
+    public func present() {
+        guard let presenter = SUIEnvironment.shared.toastPresenter else {
+            owsFailDebug("Nowhere to present toast.")
+            return
+        }
+        presenter.presentToast(self)
+    }
 
-    public func presentToastView(
-        from edge: ALEdge,
-        of view: UIView,
-        inset: CGFloat,
-    ) {
-        let toastView = ToastView()
-        toastView.text = self.toastText
-        toastView.image = self.toastIcon
-        toastView.button = self.toastButton
-        toastView.delegate = self
-        self.toastView = toastView
+    /// Most callers can use ``present()`` directly.
+    @MainActor
+    public func presentToastView(from edge: Edge, of view: UIView, inset: CGFloat) {
+        var toast = self
+        toast.edge = edge
+        toast.inset = inset
+        // Convert the caller's view-relative inset to window coordinates.
+        if let window = view.window {
+            let frame = view.convert(view.bounds, to: window)
+            toast.inset += edge == .top ? frame.minY : window.bounds.maxY - frame.maxY
+        }
+        toast.present()
+    }
+}
 
-        owsAssertDebug(edge == .bottom || edge == .top)
-        let offset = (edge == .top) ? inset : -inset
+// MARK: - Legacy toast presentation
 
-        // Add to the first non-scrollview in the hierarchy, but still pin to the original view.
-        // We don't want the toast to be a subview of any scrollview or it will be subject to scrolling.
-        var parentView = view
-        while parentView is UIScrollView, let superview = view.superview {
-            parentView = superview
+/// For existing callers. New code should use ``Toast`` directly.
+public typealias ToastController = Toast
+
+// MARK: - ToastPresenter
+
+public protocol ToastPresenter: AnyObject {
+    @MainActor
+    func presentToast(_ toast: Toast)
+}
+
+// MARK: - ToastViewController
+
+public final class ToastViewController: UIViewController, ToastViewDelegate {
+
+    /// Called when the last toast finishes animating out.
+    public var didDismissLastToast: (() -> Void)?
+
+    private let avoidsKeyboard: Bool
+
+    private weak var currentToastView: ToastView?
+
+    public init(avoidsKeyboard: Bool = true) {
+        self.avoidsKeyboard = avoidsKeyboard
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override public func loadView() {
+        view = PassthroughView()
+        if #available(iOS 17, *) {
+            view.keyboardLayoutGuide.usesBottomSafeArea = false
+        }
+    }
+
+    // MARK: Presenting
+
+    /// For the share extension and sticker keyboard, which host toasts in their own views.
+    public func presentToast(_ toast: Toast, in container: UIView) {
+        view.frame = container.bounds
+        view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        container.addSubview(view)
+        didDismissLastToast = { [weak self] in
+            self?.view.removeFromSuperview()
+        }
+        presentToast(toast)
+    }
+
+    public func presentToast(_ toast: Toast) {
+        if let currentToastView {
+            dismissToastView(currentToastView)
         }
 
-        Logger.debug("")
-        parentView.addSubview(toastView)
+        let keyboardHeight = (toast.edge == .bottom && avoidsKeyboard) ? self.keyboardHeight : nil
+
+        let toastView = ToastView()
+        toastView.text = toast.text
+        toastView.image = toast.image
+        toastView.button = toast.button
+        toastView.delegate = self
+        currentToastView = toastView
+
+        if
+            let frontmost = keyWindowRootViewController?.findFrontmostViewController(ignoringAlerts: true),
+            frontmost.traitCollection.userInterfaceStyle != view.traitCollection.userInterfaceStyle
+        {
+            toastView.overrideUserInterfaceStyle = frontmost.traitCollection.userInterfaceStyle
+        }
+
+        view.addSubview(toastView)
         toastView.setCompressionResistanceHigh()
 
-        self.viewToPinTo = view
-        self.offset = offset
-        if
-            edge == .bottom,
-            // If keyboard is closed, its layout guide height is equivalent to the bottom safe area inset.
-            view.keyboardLayoutGuide.layoutFrame.height > view.safeAreaInsets.totalHeight
-        {
-            let constraint = keyboardConstraint(toastView: toastView, viewOwningKeyboard: view)
-            NSLayoutConstraint.activate([constraint])
-            self.toastBottomConstraint = constraint
-        } else {
-            self.toastBottomConstraint = toastView.autoPinEdge(edge, to: edge, of: view, withOffset: offset)
+        switch toast.edge {
+        case .bottom:
+            // Some callers include the keyboard in their inset. Keep the
+            // remaining spacing as the keyboard moves or dismisses.
+            let spacing = keyboardHeight.map { max(8, toast.inset - $0) } ?? 8
+            let bottom = toastView.bottomAnchor
+            let insetConstraint = bottom.constraint(equalTo: view.bottomAnchor, constant: keyboardHeight == nil ? -toast.inset : 0)
+            insetConstraint.priority = .defaultHigh
+            NSLayoutConstraint.activate([
+                insetConstraint,
+                bottom.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -spacing),
+            ])
+            if avoidsKeyboard {
+                bottom.constraint(lessThanOrEqualTo: view.keyboardLayoutGuide.topAnchor, constant: -spacing).isActive = true
+            }
+        case .top:
+            let insetConstraint = toastView.topAnchor.constraint(equalTo: view.topAnchor, constant: toast.inset)
+            insetConstraint.priority = .defaultHigh
+            NSLayoutConstraint.activate([
+                insetConstraint,
+                toastView.topAnchor.constraint(greaterThanOrEqualTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
+            ])
         }
 
         // As wide as possible, not exceeding 512 pt, and not exceeding superview width
         toastView.autoSetDimension(.width, toSize: 512, relation: .lessThanOrEqual)
-        toastView.centerXAnchor.constraint(equalTo: parentView.safeAreaLayoutGuide.centerXAnchor).isActive = true
+        toastView.centerXAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerXAnchor).isActive = true
 
         toastView.autoPinEdge(toSuperviewSafeArea: .leading, withInset: 8, relation: .greaterThanOrEqual)
         toastView.autoPinEdge(toSuperviewSafeArea: .trailing, withInset: 8, relation: .greaterThanOrEqual)
         toastView.autoPinEdge(toSuperviewSafeArea: .leading, withInset: 8).priority = .defaultHigh
         toastView.autoPinEdge(toSuperviewSafeArea: .trailing, withInset: 8).priority = .defaultHigh
 
-        if let currentToastController = type(of: self).currentToastController {
-            currentToastController.dismissToastView()
-            type(of: self).currentToastController = nil
-        }
-        type(of: self).currentToastController = self
-
         toastView.animateIn()
 
-        DispatchQueue.main.asyncAfter(deadline: DispatchTime.now() + toastDuration) {
-            // intentional strong reference to self.
-            // As with an AlertController, the caller likely expects toast to
-            // be presented and dismissed without maintaining a strong reference to ToastController
-            self.dismissToastView()
+        DispatchQueue.main.asyncAfter(deadline: .now() + toast.duration) { [weak self, weak toastView] in
+            guard let self, let toastView else { return }
+            self.dismissToastView(toastView)
         }
     }
 
-    // MARK: - Keyboard
-
-    private var toastBottomConstraint: NSLayoutConstraint?
-    private var viewToPinTo: UIView?
-    private var offset: CGFloat?
-
-    private func keyboardConstraint(toastView: ToastView, viewOwningKeyboard: UIView) -> NSLayoutConstraint {
-        return NSLayoutConstraint(
-            item: toastView,
-            attribute: .bottom,
-            relatedBy: .equal,
-            toItem: viewOwningKeyboard.keyboardLayoutGuide,
-            attribute: .top,
-            multiplier: 1.0,
-            constant: -8,
-        )
+    private var keyboardHeight: CGFloat? {
+        view.layoutIfNeeded()
+        let keyboardFrame = view.keyboardLayoutGuide.layoutFrame
+        // Before iOS 17, the hidden keyboard guide covers the bottom safe area.
+        guard keyboardFrame.height > view.safeAreaInsets.bottom else {
+            return nil
+        }
+        return view.bounds.maxY - keyboardFrame.minY
     }
 
-    @objc
-    private func keyboardDidAppear() {
-        keyboardPresenceDidChange(isPresent: true)
-    }
+    private func dismissToastView(_ toastView: ToastView) {
+        guard currentToastView === toastView else {
+            return
+        }
+        currentToastView = nil
 
-    @objc
-    private func keyboardDidHide() {
-        keyboardPresenceDidChange(isPresent: false)
-    }
-
-    private func keyboardPresenceDidChange(isPresent: Bool) {
-        if
-            let constraint = self.toastBottomConstraint,
-            let view = self.viewToPinTo,
-            let offset,
-            let toastView
-        {
-            NSLayoutConstraint.deactivate([constraint])
-            let newConstraint: NSLayoutConstraint
-            if isPresent {
-                newConstraint = keyboardConstraint(toastView: toastView, viewOwningKeyboard: view)
-            } else {
-                newConstraint = toastView.autoPinEdge(.bottom, to: .bottom, of: view, withOffset: offset)
+        toastView.animateOut {
+            toastView.removeFromSuperview()
+            if self.view.subviews.isEmpty {
+                self.didDismissLastToast?()
             }
-            NSLayoutConstraint.activate([newConstraint])
-            self.toastBottomConstraint = newConstraint
         }
     }
 
     // MARK: ToastViewDelegate
 
     fileprivate func didTapToastView(_ toastView: ToastView) {
-        Logger.debug("")
-        self.toastButton?.onPrimaryAction()
-        self.dismissToastView()
+        toastView.button?.onPrimaryAction()
+        dismissToastView(toastView)
     }
 
     fileprivate func didSwipeToastView(_ toastView: ToastView) {
-        Logger.debug("")
-        self.dismissToastView()
+        dismissToastView(toastView)
     }
 
-    // MARK: Internal
+    // MARK: Underlying view controllers
 
-    func dismissToastView() {
-        Logger.debug("")
-
-        guard !isDismissing, let toastView else {
-            return
+    private var keyWindowRootViewController: UIViewController? {
+        guard
+            let keyWindow = view.window?.windowScene?.keyWindow,
+            keyWindow !== view.window
+        else {
+            return nil
         }
-        isDismissing = true
+        return keyWindow.rootViewController
+    }
 
-        if type(of: self).currentToastController == self {
-            type(of: self).currentToastController = nil
+    /// What decides rotation and the status bar, if this weren't in front.
+    private var underlyingViewController: UIViewController? {
+        guard var viewController = keyWindowRootViewController else {
+            return nil
         }
+        while
+            let presentedViewController = viewController.presentedViewController,
+            !presentedViewController.isBeingDismissed,
+            presentedViewController.presentationController?.shouldPresentInFullscreen == true
+        {
+            viewController = presentedViewController
+        }
+        return viewController
+    }
 
-        toastView.animateOut {
-            toastView.removeFromSuperview()
-            self.toastView = nil
-        }
+    override public var childForStatusBarStyle: UIViewController? { underlyingViewController }
+
+    override public var childForStatusBarHidden: UIViewController? { underlyingViewController }
+
+    override public var childForHomeIndicatorAutoHidden: UIViewController? { underlyingViewController }
+}
+
+// MARK: - PassthroughView
+
+private class PassthroughView: UIView {
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        let hitView = super.hitTest(point, with: event)
+        return hitView === self ? nil : hitView
     }
 }
 
@@ -222,7 +292,7 @@ private class ToastView: UIView, UIGestureRecognizerDelegate {
         }
     }
 
-    var button: ToastController.Button? {
+    var button: Toast.Button? {
         didSet {
             buttonView.configuration?.title = button?.title
             buttonView.isHiddenInStackView = (button == nil)
@@ -341,6 +411,11 @@ private class ToastView: UIView, UIGestureRecognizerDelegate {
 
     // MARK: Gestures
 
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        // Allow taps beside a glass toast pass through.
+        return backgroundView.frame.contains(point)
+    }
+
     @objc
     private func didTap(gesture: UITapGestureRecognizer) {
         self.delegate?.didTapToastView(self)
@@ -411,39 +486,22 @@ private class ToastView: UIView, UIGestureRecognizerDelegate {
 
 // MARK: -
 
-extension UIView {
-    public func presentToast(
-        text: String,
-        image: UIImage? = nil,
-        button: ToastController.Button? = nil,
-        fromViewController: UIViewController,
-    ) {
-        fromViewController.presentToast(
-            text: text,
-            image: image,
-            button: button,
-        )
-    }
-}
-
-// MARK: -
-
 extension UIViewController {
     public func presentToast(
         text: String,
         image: UIImage? = nil,
-        button: ToastController.Button? = nil,
+        button: Toast.Button? = nil,
         extraVInset: CGFloat = 0,
         duration: DispatchTimeInterval? = nil,
     ) {
-        let toastController = ToastController(
+        let toast = Toast(
             text: text,
             image: image,
             button: button,
             duration: duration,
         )
         let bottomInset = view.safeAreaInsets.bottom + 8 + extraVInset
-        toastController.presentToastView(from: .bottom, of: view, inset: bottomInset)
+        toast.presentToastView(from: .bottom, of: view, inset: bottomInset)
     }
 }
 
@@ -453,39 +511,41 @@ extension UIViewController {
 
 private class ToastPreviewViewController: UIViewController {
 
+    private let toastViewController = ToastViewController()
+
     private lazy var buttonStack: UIStackView = {
         let stackView = UIStackView(arrangedSubviews: [
             button(title: "Text only") {
-                $0.presentToast(text: "Message sent")
+                $0.presentToast(Toast(text: "Message sent"))
             },
             button(title: "Text and image") {
-                $0.presentToast(
+                $0.presentToast(Toast(
                     text: CommonStrings.copiedToClipboardToast,
                     image: Theme.iconImage(.buttonCopy),
-                )
+                ))
             },
             button(title: "Long text") {
-                $0.presentToast(
+                $0.presentToast(Toast(
                     text: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean id magna sed mauris eleifend pellentesque ut consequat neque. Vestibulum ac neque a diam varius fringilla lacinia et odio. Aenean non lectus eget augue tristique dictum.",
                     image: Theme.iconImage(.checkmark),
-                )
+                ))
             },
             button(title: "Text and button") {
-                $0.presentToast(
+                $0.presentToast(Toast(
                     text: "Message deleted",
-                    button: ToastController.Button(title: "Undo", onPrimaryAction: {
+                    button: Toast.Button(title: "Undo", onPrimaryAction: {
                         print("Undoing!")
                     }),
-                )
+                ))
             },
             button(title: "Text, image, and button") {
-                $0.presentToast(
+                $0.presentToast(Toast(
                     text: CommonStrings.copiedToClipboardToast,
                     image: Theme.iconImage(.buttonCopy),
-                    button: ToastController.Button(title: "Undo", onPrimaryAction: {
+                    button: Toast.Button(title: "Undo", onPrimaryAction: {
                         print("Undoing!")
                     }),
-                )
+                ))
             },
         ])
         stackView.axis = .vertical
@@ -496,13 +556,13 @@ private class ToastPreviewViewController: UIViewController {
 
     private func button(
         title: String,
-        handler: @escaping (ToastPreviewViewController) -> Void,
+        handler: @escaping (ToastViewController) -> Void,
     ) -> UIButton {
         let button = UIButton(configuration: .mediumSecondary(title: title))
         button.addAction(
             UIAction { [weak self] _ in
                 guard let self else { return }
-                handler(self)
+                handler(toastViewController)
             },
             for: .primaryActionTriggered,
         )
@@ -517,6 +577,11 @@ private class ToastPreviewViewController: UIViewController {
         view.addSubview(buttonStack)
         buttonStack.autoPinWidthToSuperviewMargins()
         buttonStack.autoVCenterInSuperview()
+
+        addChild(toastViewController)
+        view.addSubview(toastViewController.view)
+        toastViewController.view.autoPinEdgesToSuperviewEdges()
+        toastViewController.didMove(toParent: self)
     }
 }
 
