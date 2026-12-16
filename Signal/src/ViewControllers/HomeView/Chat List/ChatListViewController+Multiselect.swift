@@ -182,28 +182,28 @@ extension ChatListViewController {
             children: muteMenuActions,
         )
 
-        let archiveButton = UIBarButtonItem.button(
+        let archiveButton = UIBarButtonItem(primaryAction: UIAction(
             title: viewState.chatListMode == .archive ? CommonStrings.unarchiveAction : CommonStrings.archiveAction,
-        ) { [weak self] in self?.performArchive() }
-        if #available(iOS 26, *) {
-            archiveButton.image = UIImage(resource: .archive)
-        }
+            image: UIImage(resource: .archive),
+        ) { [weak self] _ in
+            self?.performArchive()
+        })
 
-        let readButton = UIBarButtonItem.button(title: CommonStrings.readAction) { [weak self] in
+        let readButton = UIBarButtonItem(primaryAction: UIAction(title: CommonStrings.readAction) { [weak self] _ in
             guard let self else { return }
             if tableView.indexPathsForSelectedRows?.isEmpty ?? true {
                 performReadAll()
             } else {
                 performRead()
             }
-        }
+        })
 
-        let deleteButton = UIBarButtonItem.button(title: CommonStrings.deleteButton) { [weak self] in
+        let deleteButton = UIBarButtonItem(primaryAction: UIAction(
+            title: CommonStrings.deleteButton,
+            image: UIImage(resource: .trash),
+        ) { [weak self] _ in
             self?.performDelete()
-        }
-        if #available(iOS 26, *) {
-            deleteButton.image = UIImage(resource: .trash)
-        }
+        })
 
         return ChatListToolbarButtons(
             mute: muteButton,
@@ -230,16 +230,12 @@ extension ChatListViewController {
                 self?.performUnmute()
             }
             toolbarButtons.mute.title = CommonStrings.unmuteButton
-            if #available(iOS 26, *) {
-                toolbarButtons.mute.image = UIImage(resource: .bell)
-            }
+            toolbarButtons.mute.image = UIImage(resource: .bell)
         } else {
             toolbarButtons.mute.primaryAction = nil
             toolbarButtons.mute.menu = toolbarButtons.muteMenu
             toolbarButtons.mute.title = CommonStrings.muteButton
-            if #available(iOS 26, *) {
-                toolbarButtons.mute.image = UIImage(resource: .bellSlash)
-            }
+            toolbarButtons.mute.image = UIImage(resource: .bellSlash)
         }
 
         if hasSelectedEntries {
