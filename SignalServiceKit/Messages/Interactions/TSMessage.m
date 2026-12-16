@@ -581,11 +581,6 @@ static const NSUInteger OWSMessageSchemaVersion = 4;
     return _expireStartedAt > 0 && _expiresInSeconds > 0;
 }
 
-- (BOOL)shouldUseReceiptDateForSorting
-{
-    return YES;
-}
-
 - (nullable NSString *)body
 {
     if (self.isPoll) {

@@ -188,13 +188,6 @@ NS_ASSUME_NONNULL_BEGIN
     OWSAssertDebug(!self.createdByRemoteName || !self.createdInExistingGroup);
 }
 
-- (BOOL)shouldUseReceiptDateForSorting
-{
-    // Use the timestamp, not the "received at" timestamp to sort,
-    // since we're creating these interactions after the fact and back-dating them.
-    return NO;
-}
-
 - (NSString *)infoMessagePreviewTextWithTransaction:(DBReadTransaction *)transaction
 {
     DisappearingMessageToken *newToken =
