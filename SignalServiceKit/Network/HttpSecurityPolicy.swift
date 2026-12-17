@@ -166,7 +166,7 @@ public struct HttpSecurityPolicy {
         private var index: Int
 
         init(data: Data) {
-            self.init(data: data, range: 0..<data.count)
+            self.init(data: data, range: data.startIndex..<data.endIndex)
         }
 
         init(data: Data, range: Range<Int>) {
