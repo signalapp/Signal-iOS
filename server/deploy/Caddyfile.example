@@ -1,0 +1,11 @@
+# 맥미니에서 Caddy 로 TLS 종단. signalize-server 는 127.0.0.1:8080 에만 바인드.
+# 이 구성을 쓰면 config.toml 의 trust_proxy_headers = true 로 바꾼다.
+# 공인 도메인 없이 내부망/Tailscale 만 쓸 거면 Tailscale 쪽(문서 8.3)이 더 단순하다.
+chat.example.home {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8080
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}

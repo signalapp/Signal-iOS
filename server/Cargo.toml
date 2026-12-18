@@ -1,0 +1,38 @@
+[package]
+name = "signalize-server"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+publish = false
+rust-version = "1.88"
+
+[dependencies]
+axum = { version = "0.8.9", features = ["ws", "macros"] }
+base64 = "0.23.1"
+bytes = "1.12.2"
+futures-util = "0.3.34"
+getrandom = "0.4.4"
+http-body-util = "0.1.5"
+prost = "0.14.6"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = "0.11.3"
+subtle = "2.6.1"
+tokio = { version = "1.54.2", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "time"] }
+toml = "1.2.3"
+tower = { version = "0.5.3", features = ["util"] }
+tower-http = { version = "0.7.1", features = ["limit", "cors", "timeout", "trace", "set-header"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+uuid = { version = "1.29.3", features = ["v4", "serde"] }
+
+[dev-dependencies]
+tempfile = "3.27.0"
+tokio-tungstenite = "0.30.0"
+
+[profile.release]
+# 경량화: 바이너리 크기와 상주 메모리를 줄인다. panic 은 unwind 유지(요청 하나의 패닉이 프로세스를 죽이지 않게)
+lto = "thin"
+codegen-units = 1
+strip = true

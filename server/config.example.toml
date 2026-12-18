@@ -1,0 +1,35 @@
+# signalize-server 설정 예시
+# 모든 키는 생략 가능하며, 생략하면 아래 값(기본값)이 쓰인다.
+# 모르는 키가 있으면 기동을 거부한다(오타 방지). 키 설명: docs/SERVER_SPEC.md 7장
+# 환경변수 SIGNALIZE_BIND, SIGNALIZE_DB 가 있으면 파일 값보다 우선한다.
+
+[server]
+# 외부에 직접 열지 말고 Caddy 또는 Tailscale 뒤에 둘 것(TLS 는 그쪽이 담당)
+bind = "127.0.0.1:8080"
+# 리버스 프록시 뒤에서만 true. true 이면 X-Forwarded-For 첫 값을 클라이언트 IP 로 본다
+trust_proxy_headers = false
+# 브라우저 클라이언트를 붙일 때만 Origin 을 적는다. 예: ["https://chat.example.home"]
+cors_allowed_origins = []
+# 브라우저 WebSocket 은 헤더를 못 붙이므로 ?login=&password= 를 허용할지
+allow_query_auth_for_websocket = true
+request_timeout_secs = 30
+
+[storage]
+# 실행 계정만 읽을 수 있는 디렉터리 안에 둘 것. 파일은 0600 으로 만들어진다
+database_path = "/usr/local/var/signalize/signalize.sqlite3"
+message_ttl_days = 30
+purge_interval_secs = 600
+
+[limits]
+max_body_bytes = 1048576
+max_message_content_bytes = 262144
+max_queue_per_device = 10000
+max_devices_per_account = 6
+max_prekeys_per_upload = 100
+websocket_ping_secs = 30
+
+[rate_limits]
+registration_per_minute = 5
+auth_failures_per_minute = 10
+prekey_fetch_per_minute = 60
+messages_per_minute = 600

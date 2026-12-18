@@ -1,0 +1,161 @@
+// 원본: Signal/translations/ko.lproj/Localizable.strings, PluralAware.stringsdict
+// 키는 원본 키를 그대로 유지. 원문에 "Signal" 상표가 들어간 문자열은 가져오지 않았다.
+// [포팅 추가] 표시가 붙은 항목은 원본에 대응 키가 없어 새로 쓴 문자열.
+
+export const ko = {
+  DATE_NOW: '방금 전',
+  DATE_TODAY: '오늘',
+  DATE_YESTERDAY: '어제',
+  DATE_MINUTES_AGO: '%d분',
+  DATE_MINUTES_AGO_LONG: '%d분 전',
+
+  TIME_AMOUNT_SECONDS: '%s초',
+  TIME_AMOUNT_SECONDS_SHORT_FORMAT: '%s초',
+  TIME_AMOUNT_SINGLE_MINUTE: '%s분',
+  TIME_AMOUNT_MINUTES: '%s분',
+  TIME_AMOUNT_MINUTES_SHORT_FORMAT: '%s분',
+  TIME_AMOUNT_SINGLE_HOUR: '%s시간',
+  TIME_AMOUNT_HOURS: '%s시간',
+  TIME_AMOUNT_HOURS_SHORT_FORMAT: '%s시간',
+  TIME_AMOUNT_SINGLE_DAY: '%s일',
+  TIME_AMOUNT_DAYS: '%s일',
+  TIME_AMOUNT_DAYS_SHORT_FORMAT: '%s일',
+  TIME_AMOUNT_SINGLE_WEEK: '%s주',
+  TIME_AMOUNT_WEEKS: '%s주',
+  TIME_AMOUNT_WEEKS_SHORT_FORMAT: '%s주',
+
+  MESSAGE_STATUS_DELIVERED: '전달됨',
+  MESSAGE_STATUS_FAILED: '전송하지 못했습니다.',
+  MESSAGE_STATUS_FAILED_SHORT: '실패',
+  MESSAGE_STATUS_PENDING: '전송 일시 중지됨',
+  MESSAGE_STATUS_PENDING_SHORT: '일시 중지됨',
+  MESSAGE_STATUS_READ: '읽음',
+  MESSAGE_STATUS_RECIPIENT_SKIPPED: '건너뜀',
+  MESSAGE_STATUS_SEND_FAILED: '전송 실패',
+  MESSAGE_STATUS_SENDING: '전송 중…',
+  MESSAGE_STATUS_SENT: '보냄',
+  MESSAGE_STATUS_UPLOADING: '업로드 중…',
+  MESSAGE_STATUS_VIEWED: '조회함',
+
+  MESSAGE_METADATA_VIEW_TITLE: '메시지 세부 정보',
+  MESSAGE_METADATA_VIEW_SENT_DATE_TIME: '보낸 시간',
+  MESSAGE_METADATA_VIEW_RECEIVED_DATE_TIME: '받은 시간',
+  MESSAGE_METADATA_VIEW_MESSAGE_STATUS_DELIVERED: '전달 완료',
+  MESSAGE_METADATA_VIEW_MESSAGE_STATUS_FAILED: '실패',
+  MESSAGE_METADATA_VIEW_MESSAGE_STATUS_PAUSED: '전송이 일시 중지됨',
+  MESSAGE_METADATA_VIEW_MESSAGE_STATUS_READ: '읽은 사람',
+  MESSAGE_METADATA_VIEW_MESSAGE_STATUS_SENDING: '전송 중',
+  MESSAGE_METADATA_VIEW_MESSAGE_STATUS_SENT: '받은 사람',
+  MESSAGE_METADATA_VIEW_MESSAGE_STATUS_SKIPPED: '건너뜀',
+  MESSAGE_METADATA_VIEW_MESSAGE_STATUS_UPLOADING: '업로드 중',
+  MESSAGE_METADATA_VIEW_MESSAGE_STATUS_VIEWED: '조회함',
+
+  MESSAGE_ACTION_REPLY: '메시지 답장',
+  MESSAGE_ACTION_COPY_TEXT: '메시지 내용 복사',
+  MESSAGE_ACTION_DELETE_MESSAGE: '이 메시지 삭제',
+  MESSAGE_ACTION_DETAILS: '자세한 정보',
+  MESSAGES_VIEW_UNREAD_INDICATOR: '새 메시지',
+  INPUT_TOOLBAR_MESSAGE_PLACEHOLDER: '메시지',
+
+  CHATS_TAB: '채팅', // [포팅 추가]
+  CALLS_LIST_TITLE: '통화',
+  STORIES_TITLE: '스토리',
+  SETTINGS_NAV_BAR_TITLE: '설정',
+  HOME_VIEW_CONVERSATION_SEARCHBAR_PLACEHOLDER: '검색',
+  HOME_VIEW_ARCHIVED_CONVERSATIONS: '보관한 대화',
+  HOME_VIEW_TITLE_ARCHIVE: '보관',
+  HOME_VIEW_SEARCH_NO_RESULTS_FORMAT: "'%s' 검색 결과 없음",
+  CHAT_LIST_UNREAD_FILTER_MENU_ACTION: '읽지 않은 메시지로 필터링',
+  CHAT_LIST_FILTERED_BY_UNREAD_CLEAR_BUTTON: '읽지 않은 메시지로 필터링함',
+  CHAT_LIST_UNREAD_FILTER_NO_CHATS: '안 읽은 대화 없음',
+  CHAT_LIST_EMPTY_FILTER_CLEAR_BUTTON: '필터 지우기',
+  PINNED_SECTION_TITLE: '고정됨',
+  CHATS_SECTION_TITLE: '채팅', // [포팅 추가]
+  PIN_ACTION: '고정',
+  UNPIN_ACTION: '고정 해제', // [포팅 추가]
+  ARCHIVE_ACTION: '보관',
+  UNARCHIVE_ACTION: '보관 해제', // [포팅 추가]
+  MARK_AS_READ: '읽음으로 표시', // [포팅 추가]
+  MARK_AS_UNREAD: '읽지 않음으로 표시', // [포팅 추가]
+  PINNED_LIMIT_REACHED: '최대 %d개까지 고정할 수 있습니다.', // [포팅 추가]
+  SEARCH_SECTION_CONVERSATIONS: '대화',
+  SEARCH_SECTION_CONTACTS: '기타 연락처',
+  SEARCH_SECTION_MESSAGES: '메시지', // [포팅 추가]
+  CONVERSATION_SEARCH_NO_RESULTS: '검색 결과 없음',
+
+  MESSAGE_COMPOSEVIEW_TITLE: '새 메시지',
+  COMPOSE_MESSAGE_CONTACT_SECTION_TITLE: '연락처',
+  COMPOSE_MESSAGE_GROUP_SECTION_TITLE: '그룹',
+  NEW_GROUP_BUTTON: '새 그룹',
+  NEW_GROUP_SELECT_MEMBERS_VIEW_TITLE: '멤버 선택',
+  NEW_GROUP_NAME_GROUP_VIEW_TITLE: '그룹 이름 입력',
+  NEW_GROUP_CREATE_BUTTON: '만들기',
+  NEW_GROUP_CREATION_MISSING_NAME_ALERT_MESSAGE: '그룹 이름을 입력하세요.',
+  NOTE_TO_SELF: '개인 메모',
+  YOU: '나', // [포팅 추가]
+  GROUP_CREATED_INFO: '%s 님이 그룹을 만들었습니다.', // [포팅 추가]
+  GROUP_CREATED_BY_YOU: '그룹을 만들었습니다.', // [포팅 추가]
+
+  CONVERSATION_SETTINGS: '대화 설정',
+  CONVERSATION_SETTINGS_ARCHIVE_CHAT: '대화 보관',
+  CONVERSATION_SETTINGS_MUTE_LABEL: '알림 끄기',
+  CONVERSATION_SETTINGS_MUTE_NOT_MUTED: '알림 켜짐',
+  CONVERSATION_SETTINGS_MUTE_ONE_HOUR_ACTION: '1시간',
+  CONVERSATION_SETTINGS_MUTE_EIGHT_HOUR_ACTION: '8시간',
+  CONVERSATION_SETTINGS_MUTE_ONE_DAY_ACTION: '1일',
+  CONVERSATION_SETTINGS_MUTE_ONE_WEEK_ACTION: '1주',
+  CONVERSATION_SETTINGS_MUTE_ALWAYS_ACTION: '항상',
+  CONVERSATION_SETTINGS_MUTED_ALWAYS: '항상',
+  CONVERSATION_SETTINGS_MUTED_UNTIL_FORMAT: '%s까지',
+  CONVERSATION_SETTINGS_UNMUTE_ACTION: '알림 켜기',
+  CONVERSATION_DELETE_CONFIRMATION_ALERT_TITLE: '대화를 삭제할까요?',
+  CONVERSATION_DELETE_CONFIRMATION_ALERT_MESSAGE: '내 모든 기기에서 이 대화를 삭제합니다.',
+  MESSAGE_REQUEST_DELETE_CONVERSATION_ACTION: '삭제',
+  GROUP_MEMBERS_SECTION_TITLE_MEMBERS: '멤버',
+  MUTED_BADGE: '음소거 상태',
+
+  DISAPPEARING_MESSAGES: '자동 삭제 메시지',
+  DISAPPEARING_MESSAGES_DESCRIPTION: '이 기능을 켤 경우, 대화에서 주고받는 새 메시지는 확인 후 자동 삭제됩니다.',
+  DISAPPEARING_MESSAGES_OFF: '끄기', // [포팅 추가]
+  DISAPPEARING_TIMER_CHANGED_BY_YOU: '자동 삭제 메시지 시간을 %s(으)로 설정했습니다.', // [포팅 추가]
+  DISAPPEARING_TIMER_CHANGED_BY: '%s 님이 자동 삭제 메시지 시간을 %s(으)로 설정했습니다.', // [포팅 추가]
+  DISAPPEARING_TIMER_DISABLED_BY_YOU: '자동 삭제 메시지를 껐습니다.', // [포팅 추가]
+  DISAPPEARING_TIMER_DISABLED_BY: '%s 님이 자동 삭제 메시지를 껐습니다.', // [포팅 추가]
+
+  PROFILE_VIEW_TITLE: '프로필',
+  SETTINGS_ACCOUNT: '계정',
+  APPEARANCE_SETTINGS_TITLE: '화면 스타일', // [포팅 추가]
+  APPEARANCE_SETTINGS_THEME: '테마', // [포팅 추가]
+  APPEARANCE_SETTINGS_SYSTEM_THEME_NAME: '시스템',
+  APPEARANCE_SETTINGS_LIGHT_THEME_NAME: '밝게',
+  APPEARANCE_SETTINGS_DARK_THEME_NAME: '어둡게',
+  SETTINGS_PRIVACY_TITLE: '개인정보 보호', // [포팅 추가]
+  SETTINGS_READ_RECEIPT: '읽음 확인', // [포팅 추가]
+  SETTINGS_TYPING_INDICATORS: '입력 상태 표시', // [포팅 추가]
+  SETTINGS_LINK_PREVIEWS: '링크 미리보기 생성', // [포팅 추가]
+  SETTINGS_DATA_RESET: '데모 데이터 초기화', // [포팅 추가]
+  PROFILE_GIVEN_NAME: '이름', // [포팅 추가]
+  PROFILE_FAMILY_NAME: '성', // [포팅 추가]
+  PROFILE_ABOUT: '소개', // [포팅 추가]
+
+  MY_STORIES_TITLE: '내 스토리',
+  MY_STORY_TAP_TO_ADD: '탭하여 추가',
+  MY_STORIES_NO_STORIES: '내 스토리에 대한 업데이트가 여기 표시됩니다.',
+  CALLS_EMPTY: '최근 통화가 없습니다.', // [포팅 추가]
+  WEB_PORT_NOT_SUPPORTED: '웹 프로토타입에서는 지원하지 않는 기능입니다.', // [포팅 추가]
+
+  BUTTON_DONE: '확인',
+  TXT_CANCEL_TITLE: '취소', // [포팅 추가]
+  TYPING_INDICATOR_LABEL: '입력 중', // [포팅 추가]
+} as const
+
+export type StringKey = keyof typeof ko
+
+/** %s / %d 를 순서대로 치환. iOS의 String(format:) 단순 대체 */
+export function t(key: StringKey, ...args: ReadonlyArray<string | number>): string {
+  let i = 0
+  return ko[key].replace(/%[sd]/g, (m) => {
+    const v = args[i++]
+    return v === undefined ? m : String(v)
+  })
+}
