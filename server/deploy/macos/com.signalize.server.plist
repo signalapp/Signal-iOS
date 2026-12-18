@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.signalize.server</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/bin/signalize-server</string>
+    <string>--config</string>
+    <string>/usr/local/etc/signalize/config.toml</string>
+    <string>serve</string>
+  </array>
+  <key>UserName</key>
+  <string>_signalize</string>
+  <key>GroupName</key>
+  <string>_signalize</string>
+  <key>WorkingDirectory</key>
+  <string>/usr/local/var/signalize</string>
+  <key>Umask</key>
+  <integer>63</integer>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>RUST_LOG</key>
+    <string>info</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>SoftResourceLimits</key>
+  <dict>
+    <key>NumberOfFiles</key>
+    <integer>4096</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>/usr/local/var/log/signalize/server.log</string>
+  <key>StandardErrorPath</key>
+  <string>/usr/local/var/log/signalize/server.log</string>
+</dict>
+</plist>
