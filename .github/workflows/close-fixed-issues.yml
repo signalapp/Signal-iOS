@@ -1,0 +1,53 @@
+name: 'Close issues fixed in a release'
+on:
+  release:
+    types: [released]
+
+# Commits name the issues they fix with an "Issue: #1234" line. GitHub's
+# closing keywords ("Fixes #1234") would close the issue as soon as the
+# commit reaches main, before the fix is in a release people can install.
+
+jobs:
+  close-fixed-issues:
+    permissions:
+      contents: read
+      issues: write
+
+    runs-on: ubuntu-latest
+    steps:
+    - name: Close open issues named in this release's commits
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPO: ${{ github.repository }}
+        TAG: ${{ github.event.release.tag_name }}
+        PUBLISHED_AT: ${{ github.event.release.published_at }}
+        RELEASE_URL: ${{ github.event.release.html_url }}
+      run: |
+        previous=$(gh api --paginate --slurp "repos/$REPO/releases?per_page=100" \
+          | jq -r --arg tag "$TAG" --arg published "$PUBLISHED_AT" '
+              add
+              | map(select(.draft == false and .prerelease == false))
+              | map(select(.tag_name != $tag and .published_at < $published))
+              | sort_by(.published_at)
+              | last
+              | .tag_name // empty')
+        if [ -z "$previous" ]; then
+          echo "No earlier release to compare $TAG with."
+          exit 0
+        fi
+
+        issues=$(gh api --paginate "repos/$REPO/compare/$previous...$TAG?per_page=100" \
+            --jq '.commits[].commit.message | split("\n")[] | select(test("^Issues?:"; "i")) | scan("#([0-9]+)")[]' \
+          | sort -n -u)
+        echo "Issues named in the commits from $previous to $TAG: ${issues:-none}"
+
+        for number in $issues; do
+          state=$(gh api "repos/$REPO/issues/$number" \
+            --jq 'if .pull_request then "a pull request" else .state end') || continue
+          if [ "$state" = open ]; then
+            gh issue close "$number" --repo "$REPO" --reason completed \
+              --comment "Fixed in [$TAG]($RELEASE_URL)."
+          else
+            echo "#$number is $state, skipped."
+          fi
+        done
