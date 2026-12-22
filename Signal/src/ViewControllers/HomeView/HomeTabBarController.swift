@@ -154,12 +154,22 @@ class HomeTabBarController: UITabBarController, UINavigationControllerDelegate, 
     }
 
     lazy var chatListViewController = ChatListViewController(chatListMode: .inbox)
-    lazy var chatsSplitViewController = makeSplit(
-        primary: chatListViewController,
-        placeholder: SplitViewDetailPlaceholderViewController(
-            contentConfiguration: Tabs.chatList.detailPlaceholderViewContentConfiguration,
-        ),
-    )
+    lazy var chatsSplitViewController = {
+        let splitVC = makeSplit(
+            primary: chatListViewController,
+            placeholder: SplitViewDetailPlaceholderViewController(
+                contentConfiguration: Tabs.chatList.detailPlaceholderViewContentConfiguration,
+            ),
+        )
+        // The inner display of iPhone Duo is narrow in portrait, so let the
+        // user hide the chat list to give the conversation the full width.
+        if !UIDevice.current.isIPad {
+            splitVC.displayModeButtonVisibility = .always
+            // Leave room for the title next to the button.
+            splitVC.minimumPrimaryColumnWidth = 330
+        }
+        return splitVC
+    }()
     lazy var chatListTabBarItem = Tabs.chatList.tabBarItem
 
     lazy var callsListViewController = CallsListViewController()
@@ -584,6 +594,7 @@ class HomeTabBarController: UITabBarController, UINavigationControllerDelegate, 
             primaryNavigationController.popToViewController(targetViewController, animated: animated)
         } else {
             chatsSplitViewController.resetSecondaryViewController()
+            chatsSplitViewController.showPrimaryIfOnlyPlaceholderIsVisible()
         }
     }
 
@@ -1358,6 +1369,17 @@ class HomeTabSplitViewController: UISplitViewController, UISplitViewControllerDe
         setViewController(placeholderViewController, for: .secondary)
     }
 
+    /// The primary column can be hidden when `displayModeButtonVisibility` allows it, and UIKit
+    /// also hides it when the window becomes narrow. Bring it back if there's nothing else to see.
+    fileprivate func showPrimaryIfOnlyPlaceholderIsVisible() {
+        guard
+            !isCollapsed,
+            displayMode == .secondaryOnly,
+            secondaryNavigationController?.topViewController === placeholderViewController
+        else { return }
+        show(.primary)
+    }
+
     private func resetSecondaryViewControllerIfNeeded() {
         guard isCollapsed else { return }
         if #available(iOS 26, *) {
@@ -1407,6 +1429,18 @@ class HomeTabSplitViewController: UISplitViewController, UISplitViewControllerDe
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         updateTabBar(animated: animated) // covers tab switches
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        showPrimaryIfOnlyPlaceholderIsVisible()
+    }
+
+    override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
+        super.viewWillTransition(to: size, with: coordinator)
+        coordinator.animate(alongsideTransition: nil) { _ in
+            self.showPrimaryIfOnlyPlaceholderIsVisible()
+        }
     }
 
     override func viewWillLayoutSubviews() {
