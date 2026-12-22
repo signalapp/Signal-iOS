@@ -7,6 +7,16 @@ import SignalServiceKit
 public import SwiftUI
 import UIKit
 
+// MARK: - Sidebar Trait
+
+/// Set on the primary column of an expanded split view, where `UIColor.Signal.background`
+/// needs to stand out from the content in the secondary column.
+@available(iOS 17, *)
+public struct SidebarTrait: UITraitDefinition {
+    public static let defaultValue = false
+    public static let affectsColorAppearance = true
+}
+
 // MARK: - Custom Colors -
 
 extension UIColor {
@@ -195,7 +205,7 @@ extension UIColor.Signal {
     // MARK: Background
 
     public static var background: UIColor {
-        UIColor.byUserInterfaceLevel(
+        let contentBackground = UIColor.byUserInterfaceLevel(
             base: UIColor.byRGBHex(
                 light: 0xFFFFFF,
                 dark: 0x000000,
@@ -206,6 +216,18 @@ extension UIColor.Signal {
                 darkHighContrast: 0x343438,
             ),
         )
+        guard #available(iOS 17, *) else {
+            return contentBackground
+        }
+        let sidebarBackground = UIColor.byRGBHex(
+            light: 0xEFEFF0,
+            lightHighContrast: 0xE4E4E7,
+            dark: 0x1C1C1E,
+            darkHighContrast: 0x343438,
+        )
+        return UIColor { traitCollection in
+            traitCollection[SidebarTrait.self] ? sidebarBackground : contentBackground
+        }
     }
 
     /// Background for all media content. Black in dark mode and white in light mode.

@@ -1412,8 +1412,21 @@ class HomeTabSplitViewController: UISplitViewController, UISplitViewControllerDe
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
 
+        updateSidebarTrait()
+
         if #available(iOS 27.1, *) {
             isPartiallyFolded = !view.reservedRegions(kind: .division).isEmpty
+        }
+    }
+
+    /// Gives the primary column its own background on iPhone Duo, so that it can be told apart from
+    /// the conversation, and so that it looks the same beside the conversation and on top of it.
+    private func updateSidebarTrait() {
+        guard #available(iOS 17, *), !UIDevice.current.isIPad else { return }
+        // When collapsed, conversations are pushed onto this navigation controller.
+        let isSidebar = !isCollapsed
+        if let primaryNavigationController, primaryNavigationController.traitCollection[SidebarTrait.self] != isSidebar {
+            primaryNavigationController.traitOverrides[SidebarTrait.self] = isSidebar
         }
     }
 
