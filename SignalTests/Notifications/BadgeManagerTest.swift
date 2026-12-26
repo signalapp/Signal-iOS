@@ -9,6 +9,28 @@ import XCTest
 @testable import SignalServiceKit
 
 class BadgeManagerTest: XCTestCase {
+    @MainActor
+    func testUnreadBackBadge() throws {
+        let list = UIViewController()
+        let chat = UIViewController()
+        let navigation = UINavigationController(rootViewController: list)
+        navigation.pushViewController(chat, animated: false)
+        chat.setUnreadBackBadge(1)
+        let button = try XCTUnwrap(chat.navigationItem.leftBarButtonItem?.customView as? UIButton)
+        XCTAssertTrue(chat.navigationItem.leftItemsSupplementBackButton)
+        XCTAssertEqual(button.accessibilityValue, "1")
+        chat.setUnreadBackBadge(125)
+        XCTAssertEqual(button.accessibilityValue, "125")
+        XCTAssertEqual(button.currentTitle, "99+")
+        chat.setUnreadBackBadge(0)
+        XCTAssertNil(chat.navigationItem.leftBarButtonItem)
+        XCTAssertFalse(chat.navigationItem.leftItemsSupplementBackButton)
+        chat.setUnreadBackBadge(2)
+        let back = try XCTUnwrap(chat.navigationItem.leftBarButtonItem?.customView as? UIButton)
+        back.sendActions(for: .touchUpInside)
+        XCTAssertTrue(navigation.topViewController === list)
+    }
+
     private class MockBadgeObserver: BadgeObserver {
         var badgeValues = [UInt]()
         func didUpdateBadgeCount(_ badgeManager: BadgeManager, badgeCount: BadgeCount) {
@@ -78,7 +100,7 @@ private extension BadgeManager {
         fetchIntBadgeValue: @escaping () -> UInt,
     ) {
         self.init(
-            fetchBadgeCountBlock: { BadgeCount(unreadChatCount: fetchIntBadgeValue(), unreadCallsCount: 0, unreadCountsByChatFolder: [:]) },
+            fetchBadgeCountBlock: { BadgeCount(unreadChatCount: fetchIntBadgeValue(), unreadCallsCount: 0) },
         )
     }
 

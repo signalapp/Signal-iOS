@@ -564,7 +564,7 @@ struct ThreadFinderChatFolderTests {
         _ folders: [ChatFolder],
         badgeCountType: BadgeCountType,
         includeMutedThreads: Bool = false,
-    ) -> (unreadChatCount: UInt, unreadCountsByChatFolder: [UUID: UInt]) {
+    ) -> BadgeCount {
         return db.read { tx in
             BadgeCountFetcher.unreadCounts(
                 unreadThreads: threadFinder.unreadInboxThreads(tx: tx),
@@ -574,6 +574,23 @@ struct ThreadFinderChatFolderTests {
                 nowMs: Date.ows_millisecondTimestamp(),
             )
         }
+    }
+
+    @Test
+    func testUnreadMessagesOutsideCurrentChat() throws {
+        let a = try insert(contactThread(), lastInteractionRowId: 3)
+        let b = try insert(contactThread(), lastInteractionRowId: 2)
+        let muted = try insert(contactThread(), lastInteractionRowId: 1, mutedUntilTimestamp: TSThread.alwaysMutedTimestamp)
+        try insertIncomingMessage(in: a, read: false)
+        try insertIncomingMessage(in: muted, read: false)
+        #expect(badgeCounts([], badgeCountType: .unreadMessages).unreadMessages(excluding: a.uniqueId) == 0)
+        try insertIncomingMessage(in: b, read: false)
+        try insertIncomingMessage(in: b, read: false)
+        let counts = badgeCounts([], badgeCountType: .unreadChats)
+        #expect(counts.unreadMessages(excluding: a.uniqueId) == 2)
+        #expect(counts.unreadMessages(excluding: b.uniqueId) == 1)
+        #expect(counts.unreadMessages(excluding: muted.uniqueId) == 3)
+        #expect(badgeCounts([], badgeCountType: .unreadChats, includeMutedThreads: true).unreadMessages(excluding: a.uniqueId) == 3)
     }
 
     @Test
@@ -622,6 +639,7 @@ struct ThreadFinderChatFolderTests {
         // The app badge skips muted chats unless the setting includes them.
         // Chat folders always count the muted chats they show.
         let counts = badgeCounts(folders, badgeCountType: .unreadMessages)
+        #expect(counts.unreadMessages(excluding: markedUnread.uniqueId) == 3)
         #expect(counts.unreadChatCount == 4)
         #expect(badgeCounts(folders, badgeCountType: .unreadMessages, includeMutedThreads: true).unreadChatCount == 5)
         #expect(counts.unreadCountsByChatFolder[all.chatFolderId, default: 0] == 5)

@@ -392,6 +392,8 @@ class HomeTabBarController: UITabBarController, UINavigationControllerDelegate, 
     // MARK: - BadgeObserver
 
     func didUpdateBadgeCount(_ badgeManager: BadgeManager, badgeCount: BadgeCount) {
+        selectedConversationViewController?.updateUnreadBackBadge(badgeCount)
+
         func stringify(_ badgeValue: UInt) -> String? {
             return badgeValue > 0 ? badgeValue.formatted() : nil
         }

@@ -6,9 +6,18 @@
 import Foundation
 
 public struct BadgeCount {
-    public let unreadChatCount: UInt
+    // The app icon may count chats or include manually marked threads.
+    // Keep actual message counts from the same snapshot for the back button.
+    fileprivate(set) var messageCount: UInt = 0
+    fileprivate(set) var messagesByThread = [String: UInt]()
+
+    public func unreadMessages(excluding threadId: String) -> UInt {
+        messageCount - messagesByThread[threadId, default: 0]
+    }
+
+    public fileprivate(set) var unreadChatCount: UInt = 0
     public let unreadCallsCount: UInt
-    public let unreadCountsByChatFolder: [UUID: UInt]
+    public fileprivate(set) var unreadCountsByChatFolder = [UUID: UInt]()
 
     public var unreadTotalCount: UInt {
         unreadChatCount + unreadCallsCount
@@ -42,20 +51,14 @@ public struct BadgeCountFetcher {
         }
 
         let unreadThreads = threadFinder.unreadInboxThreads(tx: tx)
-        let unreadCounts = Self.unreadCounts(
+        return Self.unreadCounts(
             unreadThreads: unreadThreads,
             badgeCountType: badgeCountType,
             includeMutedThreads: notificationPreferencesManager.includeMutedThreadsInBadgeCount(tx: tx),
             // If there's only one folder, it's the All Chats folder alone
             chatFolders: chatFolders.count > 1 ? chatFolders : [],
             nowMs: Date.ows_millisecondTimestamp(),
-        )
-        let unreadMissedCallCount = callRecordMissedCallManager.countUnreadMissedCalls(tx: tx)
-
-        return BadgeCount(
-            unreadChatCount: unreadCounts.unreadChatCount,
-            unreadCallsCount: unreadMissedCallCount,
-            unreadCountsByChatFolder: unreadCounts.unreadCountsByChatFolder,
+            unreadCallsCount: callRecordMissedCallManager.countUnreadMissedCalls(tx: tx),
         )
     }
 
@@ -65,9 +68,9 @@ public struct BadgeCountFetcher {
         includeMutedThreads: Bool,
         chatFolders: [ChatFolder],
         nowMs: UInt64,
-    ) -> (unreadChatCount: UInt, unreadCountsByChatFolder: [UUID: UInt]) {
-        var unreadChatCount: UInt = 0
-        var unreadCountsByChatFolder = [UUID: UInt]()
+        unreadCallsCount: UInt = 0,
+    ) -> BadgeCount {
+        var counts = BadgeCount(unreadCallsCount: unreadCallsCount)
         for unreadThread in unreadThreads {
             let unreadCount: UInt = switch badgeCountType {
             case .unreadMessages:
@@ -77,14 +80,16 @@ public struct BadgeCountFetcher {
             }
             let isMuted = UInt64(bitPattern: unreadThread.inboxThread.mutedUntilTimestamp) > nowMs
             if includeMutedThreads || !isMuted {
-                unreadChatCount += unreadCount
+                counts.unreadChatCount += unreadCount
+                counts.messageCount += unreadThread.unreadMessageCount
+                counts.messagesByThread[unreadThread.inboxThread.uniqueId] = unreadThread.unreadMessageCount
             }
 
             // Chat folders badge included muted chats
             for folder in chatFolders where folder.contains(unreadThread.inboxThread, nowMs: nowMs) {
-                unreadCountsByChatFolder[folder.chatFolderId, default: 0] += unreadCount
+                counts.unreadCountsByChatFolder[folder.chatFolderId, default: 0] += unreadCount
             }
         }
-        return (unreadChatCount, unreadCountsByChatFolder)
+        return counts
     }
 }
