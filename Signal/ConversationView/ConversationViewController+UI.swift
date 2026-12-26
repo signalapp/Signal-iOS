@@ -142,7 +142,13 @@ extension ConversationViewController {
         }
     }
 
+    func updateUnreadBackBadge(_ counts: BadgeCount?) {
+        guard uiMode == .normal else { return }
+        setUnreadBackBadge(counts?.unreadMessages(excluding: thread.uniqueId) ?? 0)
+    }
+
     func updateBarButtonItems() {
+        updateUnreadBackBadge(AppEnvironment.shared.badgeManager.mostRecentBadgeCount)
         guard !thread.isReleaseNotesThread else {
             return
         }
@@ -154,11 +160,11 @@ extension ConversationViewController {
         }
 
         navigationItem.hidesBackButton = false
-        navigationItem.leftBarButtonItem = nil
         groupCallBarButtonItem = nil
 
         switch uiMode {
         case .search:
+            setUnreadBackBadge(0)
             if userLeftGroup {
                 navigationItem.rightBarButtonItems = []
                 return
@@ -166,6 +172,7 @@ extension ConversationViewController {
             owsAssertDebug(navigationItem.searchController != nil)
 
         case .selection:
+            navigationItem.leftItemsSupplementBackButton = false
             navigationItem.rightBarButtonItems = [cancelSelectionBarButtonItem]
             navigationItem.leftBarButtonItem = deleteAllBarButtonItem
             navigationItem.hidesBackButton = true
@@ -523,5 +530,65 @@ extension ConversationViewController {
         }
 
         showGifPicker()
+    }
+}
+
+extension UIViewController {
+    func setUnreadBackBadge(_ count: UInt) {
+        let pushed = navigationController.map { $0.viewControllers.first !== self } ?? false
+        let hasBackButton = splitViewController?.isCollapsed ?? pushed
+        guard count > 0, hasBackButton else {
+            navigationItem.leftItemsSupplementBackButton = false
+            navigationItem.leftBarButtonItem = nil
+            return
+        }
+        let existing = navigationItem.leftBarButtonItem?.customView as? UnreadBackButton
+        let button = existing ?? UnreadBackButton(type: .custom)
+        let number = count.formatted()
+        guard button.accessibilityValue != number else { return }
+        button.accessibilityValue = number
+        button.setTitle(count > 99 ? "99+" : number, for: .normal)
+        guard existing == nil else { return }
+
+        button.accessibilityIdentifier = "conversation.unreadBackBadge"
+        button.accessibilityLabel = BadgeCountType.unreadMessages.title
+        button.titleLabel?.font = .dynamicTypeCaption1Clamped.semibold()
+        button.titleLabel?.adjustsFontForContentSizeCategory = true
+        button.titleLabel?.backgroundColor = .Signal.accent
+        button.titleLabel?.textAlignment = .center
+        button.titleLabel?.clipsToBounds = true
+        button.addAction(UIAction { [weak self] _ in
+            if let home = (self as? ConversationViewController)?.homeTabBarController {
+                home.closeSelectedConversation(animated: true)
+            } else {
+                self?.navigationController?.popViewController(animated: true)
+            }
+        }, for: .touchUpInside)
+        let item = UIBarButtonItem(customView: button)
+        if #available(iOS 26, *) { item.hidesSharedBackground = true }
+        navigationItem.leftItemsSupplementBackButton = true
+        navigationItem.leftBarButtonItem = item
+    }
+}
+
+private final class UnreadBackButton: UIButton {
+    override var intrinsicContentSize: CGSize { CGSize(width: 20, height: 20) }
+
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        super.point(inside: point, with: event) || titleLabel?.frame.contains(point) == true
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard let label = titleLabel else { return }
+        let height = ceil(label.font.lineHeight * 1.25)
+        let width = max(height, label.intrinsicContentSize.width + ceil(height / 2))
+        label.frame = CGRect(x: bounds.midX - width / 2, y: bounds.midY - height / 2, width: width, height: height)
+        label.layer.cornerRadius = height / 2
+        if #available(iOS 26, *) {
+            // Bridge the 16 pt gap to the native back button without replacing it.
+            let offset = bounds.width / 2 + 16
+            transform = CGAffineTransform(translationX: effectiveUserInterfaceLayoutDirection == .rightToLeft ? offset : -offset, y: -14)
+        }
     }
 }
