@@ -319,7 +319,9 @@ struct CVItemModelBuilder: CVItemBuilding {
             }
             let maxClusterTimeDifferenceMs = UInt64.minuteInMs * 3
             let elapsedMs = rightTime - leftTime
-            return elapsedMs < maxClusterTimeDifferenceMs
+            // Messages sent far apart can arrive together and in either order.
+            let sentGapMs = max(left.originalTimestamp, right.originalTimestamp) - min(left.originalTimestamp, right.originalTimestamp)
+            return elapsedMs < maxClusterTimeDifferenceMs && sentGapMs < maxClusterTimeDifferenceMs
         }
 
         if let outgoingMessage = interaction as? TSOutgoingMessage {
@@ -630,6 +632,7 @@ struct CVItemModelBuilder: CVItemBuilding {
                 thread: thread,
                 itemBuildingContext: itemBuildingContext,
                 componentStateCache: componentStateCache,
+                originalTimestamp: messageLoader.originalTimestamp(interaction: interaction, tx: transaction),
             )
         else {
             return nil
@@ -672,6 +675,7 @@ struct CVItemModelBuilder: CVItemBuilding {
         thread: TSThread,
         itemBuildingContext: CVItemBuildingContext,
         componentStateCache: ComponentStateCache,
+        originalTimestamp: UInt64? = nil,
     ) -> ItemBuilder? {
         let componentState: CVComponentState
         do {
@@ -689,6 +693,7 @@ struct CVItemModelBuilder: CVItemBuilding {
             interaction: interaction,
             thread: thread,
             componentState: componentState,
+            originalTimestamp: originalTimestamp ?? interaction.timestamp,
         )
     }
 
@@ -776,16 +781,19 @@ private class ItemBuilder {
     let interaction: TSInteraction
     let thread: TSThread
     let componentState: CVComponentState
+    let originalTimestamp: UInt64
     var itemViewState = CVItemViewState.Builder()
 
     init(
         interaction: TSInteraction,
         thread: TSThread,
         componentState: CVComponentState,
+        originalTimestamp: UInt64,
     ) {
         self.interaction = interaction
         self.thread = thread
         self.componentState = componentState
+        self.originalTimestamp = originalTimestamp
     }
 
     func build(coreState: CVCoreState) -> CVItemModel {
