@@ -843,7 +843,7 @@ class MessageLoader {
 
     /// - Returns: The timestamp of the original message, if this message has been edited.
     /// Otherwise, the message's own timestamp.
-    private func originalTimestamp(interaction: TSInteraction, tx: DBReadTransaction) -> UInt64 {
+    func originalTimestamp(interaction: TSInteraction, tx: DBReadTransaction) -> UInt64 {
         guard let message = interaction as? TSMessage else {
             return interaction.timestamp
         }
